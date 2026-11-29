@@ -45,9 +45,9 @@
   dutyBox.className = 'ops-fb';
   dutyBox.id = 'ops-expected-duty';
   dutyBox.setAttribute('data-ops-sec', 'expectedduty');
-  dutyBox.setAttribute('data-ops-title', '저번 주 미참 · 예상 봉사자');
+  dutyBox.setAttribute('data-ops-title', '미참 봉사자');
   dutyBox.innerHTML =
-    '<div class="ops-fb-hd"><span class="ops-fb-t">저번 주 미참 · 예상 봉사자</span>' +
+    '<div class="ops-fb-hd"><span class="ops-fb-t">미참 봉사자</span>' +
     '<span class="ops-fb-s" id="duty-exp-sync">미완료 · 지각 · 한 번도 참여 안 함 (실시간 창고 기준)</span></div>' +
     '<div class="ops-fb-row"><div class="ops-fb-n" id="duty-exp-n">-<small>명</small></div><div class="ops-fb-p" id="duty-exp-sum"></div></div>' +
     '<div id="duty-exp-list" style="margin-top:10px;display:flex;flex-direction:column;gap:5px;"></div>' +
