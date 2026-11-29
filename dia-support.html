@@ -597,6 +597,8 @@
         return it.region !== '전국' && x.region === '전국';
       });
       pool.sort(function(a, b){
+        var ra = (a.region === it.region) ? 0 : 1, rb = (b.region === it.region) ? 0 : 1;
+        if(ra !== rb) return ra - rb;
         var da = dday(a), db = dday(b);
         var va = (da === null || da < 0) ? 1e9 : da, vb = (db === null || db < 0) ? 1e9 : db;
         if(va !== vb) return va - vb;
