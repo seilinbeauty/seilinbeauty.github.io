@@ -40,6 +40,19 @@ body.dia-page{background:var(--n-bg);color:var(--n-text);font-family:'Pretendard
 .n-footer strong{display:block;font-size:13px;font-weight:800;color:var(--n-deep);letter-spacing:.04em;margin-bottom:6px;}
 .n-footer p{margin:2px 0;word-break:keep-all;}
 .n-footer a{color:var(--n-muted);text-decoration:none;}
+/* 들어오자마자 보이는 아카데미 띠 + 아래 고정 버튼 */
+.n-top{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#be465e,#e88295);color:#fff !important;text-decoration:none;box-shadow:0 8px 22px rgba(190,70,94,.22);}
+.n-top img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:0 0 auto;border:2px solid rgba(255,255,255,.6);}
+.n-top span{min-width:0;}
+.n-top b{display:block;font-size:15px;font-weight:800;line-height:1.35;word-break:keep-all;}
+.n-top small{display:block;margin-top:2px;font-size:12px;opacity:.92;word-break:keep-all;}
+.n-top i{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:800;background:#fff;color:#be465e;border-radius:999px;padding:7px 12px;white-space:nowrap;}
+.n-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #f1dde4;box-shadow:0 -6px 18px rgba(190,70,94,.10);box-sizing:border-box;}
+.n-bar span{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#4a3941;line-height:1.35;word-break:keep-all;}
+.n-bar a{flex:0 0 auto;display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:#be465e;color:#fff !important;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;}
+body.dia-page{padding-bottom:72px;}
+@media (min-width:881px){.n-bar{left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:min(720px,calc(100% - 32px));border:1px solid #f1dde4;border-radius:999px;padding:8px 8px 8px 20px;}}
+@media (max-width:380px){.n-top i{display:none;}}
 .n-mo-home{display:none;align-items:center;height:34px;padding:0 13px;border:1px solid #dcc4bf;border-radius:18px;font-size:12.5px;font-weight:700;color:#6a5a60;text-decoration:none;}
 @media (max-width:880px){.n-mo-home{display:inline-flex;}}
 @media (max-width:600px){.n-main{padding:60px 12px 32px;}.n-art{padding:18px 15px;border-radius:16px;}.n-art h1{font-size:20px;}.n-lead,.n-body p{font-size:14.5px;}.n-body h2{font-size:16.5px;}.n-cta a{width:100%;box-sizing:border-box;}}
