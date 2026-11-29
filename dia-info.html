@@ -6653,26 +6653,8 @@ document.addEventListener('DOMContentLoaded', function(){
   if (!neverListEl || !newListEl) return;
 
   var esc2 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
-  var NEVER_BASE = [
-    "강원/_jihye_kiiara/반영구", "경기/93_nail_", "경기/bonnie_extension/", "경기/hedini_studio_",
-    "경기/leeji_nail/네일", "경기/sio_lashhh/속눈썹", "경기/yoonbrow__/속눈썹", "광명/aesthetic_time_01",
-    "대구/labelbrows/반영구", "대전/ _.b_x_b._ /반영구", "부산/le.belle_lash/속눈럽", "부산/lloveenaill/네일",
-    "부산/n.de_nuel/네일", "서울 / myua.brow/반영구", "서울/@eveof_studio", "서울/5wol_lash/토탈",
-    "서울/beau_onne/속눈썹", "서울/dyeon.seoul/반영구", "서울/lehee.studio/속눈썹", "서울/nudiwaxing/왁싱",
-    "수원/hion_lash_/속눈썹", "수원/la_bu_na/네일", "울산/nailndd/네일", "인천/browchaeum_/반영구",
-    "인천/browe____/반영구", "인천/eye_min/반영구", "인천/onend_lash/속눈썹", "인천/uni.salon/네일",
-    "창원/gangshop/토탈", "춘천/_brow.name/반영구", "호주/pium.au/속눈썹", "💙0813/ddumi_nail/네일"
-  ];
-  var NEW60 = [
-    ["10-11", "경기/yoonbrow__/속눈썹"], ["10-11", "대구/lumi_point_/속눈썹"],
-    ["10-11", "대전/ _.b_x_b._ /반영구"], ["10-11", "부산/le.belle_lash/속눈럽"],
-    ["10-14", "서울/dyeon.seoul/반영구"], ["11-02", "전북/long_bou_tique속눈썹"],
-    ["11-11", "서울/lehee.studio/속눈썹"], ["11-12", "경기/black.city_brow"],
-    ["11-12", "경기/hedini_studio_"], ["11-13", "춘천/_brow.name/반영구"],
-    ["11-15", "서울/mubit_brow/반영구"], ["11-17", "경기/93_nail_"],
-    ["11-17", "부산/_ella_beauty._/토탈"], ["11-19", "수원/hion_lash_/속눈썹"],
-    ["11-26", "서울/noble.wxaing/왁싱"], ["11-26", "서울/nuzzik_beauty /토탈"]
-  ];
+  var NEVER_BASE = ["강원/_jihye_kiiara/반영구", "경기/93_nail_", "경기/bonnie_extension/", "경기/hedini_studio_", "경기/leeji_nail/네일", "경기/sio_lashhh/속눈썹", "경기/yoonbrow__/속눈썹", "광명/aesthetic_time_01", "대구/labelbrows/반영구", "대전/ _.b_x_b._ /반영구", "부산/le.belle_lash/속눈럽", "부산/lloveenaill/네일", "부산/n.de_nuel/네일", "서울 / myua.brow/반영구", "서울/5wol_lash/토탈", "서울/@eveof_studio", "서울/beau_onne/속눈썹", "서울/dyeon.seoul/반영구", "서울/lehee.studio/속눈썹", "서울/nudiwaxing/왁싱", "수원/hion_lash_/속눈썹", "수원/la_bu_na/네일", "울산/nailndd/네일", "인천/browchaeum_/반영구", "인천/browe____/반영구", "인천/eye_min/반영구", "인천/onend_lash/속눈썹", "인천/uni.salon/네일", "창원/gangshop/토탈", "춘천/_brow.name/반영구", "호주/pium.au/속눈썹", "💙0813/ddumi_nail/네일"];
+  var NEW60 = [["10-11", "경기/yoonbrow__/속눈썹"], ["10-11", "대구/lumi_point_/속눈썹"], ["10-11", "대전/ _.b_x_b._ /반영구"], ["10-11", "부산/le.belle_lash/속눈럽"], ["10-14", "서울/dyeon.seoul/반영구"], ["11-02", "전북/long_bou_tique속눈썹"], ["11-11", "서울/lehee.studio/속눈썹"], ["11-12", "경기/black.city_brow"], ["11-12", "경기/hedini_studio_"], ["11-13", "춘천/_brow.name/반영구"], ["11-15", "서울/mubit_brow/반영구"], ["11-17", "경기/93_nail_"], ["11-17", "부산/_ella_beauty._/토탈"], ["11-19", "수원/hion_lash_/속눈썹"], ["11-26", "서울/noble.wxaing/왁싱"], ["11-26", "서울/nuzzik_beauty /토탈"]];
 
   function renderNever(arr){
     if (neverCntEl) neverCntEl.innerHTML = arr.length + "<small>명</small>";
