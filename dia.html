@@ -7457,12 +7457,12 @@ window.창고읽기 = function(url){
           try { var raw = localStorage.getItem('dia_santa_cfg_v1'); return raw ? Object.assign({}, santaCfgDef, JSON.parse(raw)) : santaCfgDef; }
           catch(e){ return santaCfgDef; }
         }
-        var santa = { x: 40, dir: 1, turn: 1, depthZ: 0, targetZ: 0, walk: 0, y: 58, vx: 0, vy: 0, state: 'idle', timer: 0, subTick: 0, targetX: 40, targetMode: 'top', tapCount: 0, broomSwing: 0, wipeWait: 0, flyFromX: 40, flyFromY: 58, flyToX: 40, flyToY: 58, flyT: 0, bridgeX1: 0, bridgeX2: 0, bridgeY: 0, energy: 100, boredom: 0, headLook: 0, lastJob: '', playful: 65, laziness: 45, playStreak: 0, moodIcon: '', moodTimer: 0, callOk: true, hitCount: 0, grudge: 0, bsMode: 'clock', bsDoorX: 180, gear: { hatGold: false, gloveGold: false, sledGold: false }, dayMood: 'normal', dayMoodTimer: 0 };
+        var santa = { x: 40, dir: 1, turn: 1, depthZ: 0, targetZ: 0, walk: 0, y: 58, vx: 0, vy: 0, state: 'idle', timer: 0, subTick: 0, targetX: 40, targetMode: 'top', tapCount: 0, broomSwing: 0, wipeWait: 0, flyFromX: 40, flyFromY: 58, flyToX: 40, flyToY: 58, flyT: 0, bridgeX1: 0, bridgeX2: 0, bridgeY: 0, energy: 100, boredom: 0, headLook: 0, lastJob: '', playful: 65, laziness: 45, playStreak: 0, moodIcon: '', moodTimer: 0, callOk: true, hitCount: 0, grudge: 0, bsMode: 'clock', bsDoorX: 180, gear: { hatGold: false, gloveGold: false, sledGold: false, carOwned: false }, dayMood: 'normal', dayMoodTimer: 0 };
         try {
           var savedLife = JSON.parse(localStorage.getItem('dia_santa_life_v1') || 'null');
           if (savedLife && typeof savedLife === 'object') {
             if (typeof savedLife.money === 'number' && isFinite(savedLife.money)) santa.money = savedLife.money;
-            if (savedLife.gear && typeof savedLife.gear === 'object') santa.gear = Object.assign({ hatGold: false, gloveGold: false, sledGold: false }, savedLife.gear);
+            if (savedLife.gear && typeof savedLife.gear === 'object') santa.gear = Object.assign({ hatGold: false, gloveGold: false, sledGold: false, carOwned: false }, savedLife.gear);
             if (typeof savedLife.dayMood === 'string') santa.dayMood = savedLife.dayMood;
             if (typeof savedLife.dayMoodTimer === 'number') santa.dayMoodTimer = savedLife.dayMoodTimer;
             if (typeof savedLife.energy === 'number' && isFinite(savedLife.energy)) santa.energy = Math.max(15, Math.min(100, savedLife.energy));
@@ -8146,13 +8146,19 @@ window.창고읽기 = function(url){
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
                 }
-              } else if (santa.timer > 72 && santa.money >= 65 && (!santa.gear.hatGold || !santa.gear.gloveGold || !santa.gear.sledGold) && Math.random() < 0.015) {
-                // 알바·쇼핑 순환: 번 돈으로 모자·장갑·썰매 업그레이드 구매!
-                santa.money = Math.max(0, santa.money - 55);
-                if (!santa.gear.hatGold) santa.gear.hatGold = true;
-                else if (!santa.gear.gloveGold) santa.gear.gloveGold = true;
-                else santa.gear.sledGold = true;
-                setMood('🛍️', 105);
+              } else if (santa.timer > 72 && ((santa.money >= 110 && !santa.gear.carOwned) || (santa.money >= 65 && (!santa.gear.hatGold || !santa.gear.gloveGold || !santa.gear.sledGold))) && Math.random() < 0.015) {
+                // 알바·쇼핑 순환: 돈 모아서 차(100) 또는 모자·장갑·썰매(55) 직접 구매!
+                if (santa.money >= 110 && !santa.gear.carOwned) {
+                  santa.money = Math.max(0, santa.money - 100);
+                  santa.gear.carOwned = true;
+                  setMood('🚗', 110);
+                } else {
+                  santa.money = Math.max(0, santa.money - 55);
+                  if (!santa.gear.hatGold) santa.gear.hatGold = true;
+                  else if (!santa.gear.gloveGold) santa.gear.gloveGold = true;
+                  else santa.gear.sledGold = true;
+                  setMood('🛍️', 105);
+                }
                 for (var sg = 0; sg < 8; sg++) {
                   if (sparkles.length < 28) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 18, y: santa.y - 14, life: 1.0 });
                 }
@@ -8270,7 +8276,7 @@ window.창고읽기 = function(url){
                       setMood('💡', 65);
                     } else if (!friend.active && pick < w1 && walkMaxX > sLeft + 55) {
                       santa.state = 'call_friend'; santa.timer = 0; santa.callOk = (Math.random() < 0.72); friend.mode = (Math.random() < 0.55 ? 'work' : 'play'); setMood('📞', 65);
-                    } else if (pick < w2 && walkMaxX > sLeft + 70) {
+                    } else if (pick < w2 && walkMaxX > sLeft + 70 && santa.gear && santa.gear.carOwned) {
                       santa.state = 'magic_car'; santa.timer = 0; setMood('💡', 65);
                     } else if (pick < w3) {
                       santa.state = 'pet_rudolph'; santa.timer = 0; setMood('❤️', 85);
