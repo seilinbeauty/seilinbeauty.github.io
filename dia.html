@@ -7691,21 +7691,22 @@ window.창고읽기 = function(url){
           var isWorldDusk = (wh >= 17 && wh < 19);
           var isWorldDawn = (wh >= 5.5 && wh < 7.5);
           var skyCtx = bgCtx || ctx;
-          if (isWorldNight) {
-            var nightA = (wh >= 19 && wh < 20) ? (wh - 19) : ((wh >= 4.5 && wh < 5.5) ? (5.5 - wh) : 1);
-            // 배너 배경색은 유지하고, 밤에만 은은한 별 & 초승달만 띄움
-            for (var st = 0; st < 12; st++) {
+          var showMoon = (wh >= 19 && wh < 21.5);
+          var showSun = (wh >= 6 && wh < 8.5);
+          if (showMoon) {
+            var moonFade = Math.sin(((wh - 19) / 2.5) * Math.PI);
+            for (var st = 0; st < 10; st++) {
               var sxW = ((st * 97 + 29) % Math.max(80, W - 20)) + 10;
               var syW = ((st * 43 + 7) % Math.max(20, Math.round(H * 0.55))) + 5;
               var tw = 0.22 + Math.abs(Math.sin(Date.now() * 0.002 + st * 1.7)) * 0.45;
-              skyCtx.fillStyle = 'rgba(234, 179, 8, ' + (tw * nightA).toFixed(2) + ')';
+              skyCtx.fillStyle = 'rgba(234, 179, 8, ' + (tw * moonFade).toFixed(2) + ')';
               skyCtx.fillRect(sxW, syW, 1.5, 1.5);
             }
             var moonX = (tagRight > tagLeft) ? (tagRight + 14) : (W - 36);
             var moonY = (tagRight > tagLeft) ? Math.max(8, tagTop + 3) : 20;
             var mp = santa.moonPhase || 'crescent';
             skyCtx.save();
-            skyCtx.globalAlpha = Math.min(0.88, nightA * 0.88);
+            skyCtx.globalAlpha = Math.min(0.9, moonFade * 0.9);
             if (mp === 'full' || mp === 'blood') {
               var mCol = (mp === 'blood') ? '#f87171' : '#fde047';
               var mGrd = skyCtx.createRadialGradient(moonX, moonY, 2, moonX, moonY, 11);
@@ -7724,6 +7725,20 @@ window.창고읽기 = function(url){
               skyCtx.globalCompositeOperation = 'destination-out';
               skyCtx.beginPath(); skyCtx.arc(moonX + 2.5, moonY - 1.5, 4.9, 0, Math.PI * 2); skyCtx.fill();
             }
+            skyCtx.restore();
+          } else if (showSun) {
+            var sunFade = Math.sin(((wh - 6) / 2.5) * Math.PI);
+            var sunX = (tagRight > tagLeft) ? (tagRight + 14) : (W - 36);
+            var sunY = (tagRight > tagLeft) ? Math.max(8, tagTop + 3) : 20;
+            skyCtx.save();
+            skyCtx.globalAlpha = Math.min(0.9, sunFade * 0.9);
+            var sGrd = skyCtx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 10);
+            sGrd.addColorStop(0, 'rgba(251, 146, 60, 0.5)');
+            sGrd.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            skyCtx.fillStyle = sGrd;
+            skyCtx.beginPath(); skyCtx.arc(sunX, sunY, 10, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.fillStyle = '#fb923c';
+            skyCtx.beginPath(); skyCtx.arc(sunX, sunY, 5.2, 0, Math.PI * 2); skyCtx.fill();
             skyCtx.restore();
           }
 
