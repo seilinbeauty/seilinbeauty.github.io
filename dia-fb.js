@@ -122,11 +122,102 @@
   }
 
   // 그날 목록 읽기
+  var _aliasPromise = null;
+  function buildAliasMaps(m){
+    var nickMap = {}, infoMap = {};
+    var patch = (m && m.patch) || {};
+    for(var nk in patch){
+      var pt = patch[nk] || {};
+      if(pt.nn && pt.nn !== nk){ nickMap[nk] = pt.nn; }
+      infoMap[nk] = pt;
+      if(pt.nn) infoMap[pt.nn] = pt;
+    }
+    return { nickMap: nickMap, infoMap: infoMap, meta: m || { add: [], patch: {} } };
+  }
+  function resolveNick(nick, nickMap){
+    var cur = String(nick || '').trim();
+    if(!cur || !nickMap) return cur;
+    for(var step = 0; step < 5; step++){
+      var nxt = nickMap[cur];
+      if(!nxt || nxt === cur) break;
+      cur = nxt;
+    }
+    return cur;
+  }
+  function getNickAliases(force){
+    if(_aliasPromise && !force) return _aliasPromise;
+    _aliasPromise = getMeta('members').then(function(m){
+      return buildAliasMaps(m);
+    }, function(){
+      return { nickMap: {}, infoMap: {}, meta: { add: [], patch: {} } };
+    });
+    return _aliasPromise;
+  }
+  function applySelfEdit(oldNick, newNick, newCat, newReg, pin){
+    var oldN = String(oldNick || '').trim();
+    var newN = String(newNick || oldN).trim();
+    var cat = String(newCat || '').trim();
+    var reg = String(newReg || '').trim();
+    var p = String(pin || '').trim();
+    if(!oldN) return Promise.resolve({ ok: false, error: 'NO_NICK' });
+    if(!/^\d{4}$/.test(p)) return Promise.resolve({ ok: false, error: 'INVALID_PIN' });
+    function verifyPin(){
+      return req('documents/pins/' + encodeURIComponent(safeId(oldN)), null, 'GET').then(function(doc){
+        var has = !!(doc && doc.name);
+        if(!has) return ensurePin(oldN, p);
+        var cid = rid('pc_');
+        return commit([createDoc('checks', cid, { op: 'pin', id: oldN, pin: p })]).then(function(){
+          tidy('checks', cid);
+          return { ok: true };
+        }, function(e){
+          tidy('checks', cid);
+          return { ok: false, error: errOf(e) || 'PIN_MISMATCH' };
+        });
+      }, function(){
+        return ensurePin(oldN, p);
+      });
+    }
+    return verifyPin().then(function(pr){
+      if(!pr || !pr.ok) return { ok: false, error: 'PIN_MISMATCH' };
+      return getMeta('members').then(function(m){
+        var obj = m && typeof m === 'object' ? m : { add: [], patch: {} };
+        if(!Array.isArray(obj.add)) obj.add = [];
+        if(!obj.patch || typeof obj.patch !== 'object') obj.patch = {};
+        var rootKey = oldN;
+        for(var k in obj.patch){
+          if(obj.patch[k] && obj.patch[k].nn === oldN){ rootKey = k; break; }
+        }
+        var cur = obj.patch[rootKey] || {};
+        if(newN && newN !== rootKey) cur.nn = newN;
+        if(cat) cur.c = cat;
+        if(reg) cur.r = reg;
+        var pts = newN.split('/');
+        if(pts.length >= 2 && pts[1].trim()) cur.i = pts[1].trim();
+        obj.patch[rootKey] = cur;
+        if(rootKey !== oldN){
+          obj.patch[oldN] = Object.assign({}, cur);
+        }
+        return saveMeta('members', obj).then(function(sr){
+          if(!sr || !sr.ok) return sr || { ok: false, error: 'SAVE_FAILED' };
+          _aliasPromise = null;
+          if(newN && newN !== oldN){
+            return ensurePin(newN, p).then(function(){ return { ok: true, nick: newN }; }, function(){ return { ok: true, nick: newN }; });
+          }
+          return { ok: true, nick: newN };
+        });
+      });
+    });
+  }
+
   function day(date){
-    return req('documents:runQuery', { structuredQuery: {
-      from: [{ collectionId: 'links' }],
-      where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'EQUAL', value: str(date) } }
-    } }).then(function(rows){
+    return Promise.all([
+      req('documents:runQuery', { structuredQuery: {
+        from: [{ collectionId: 'links' }],
+        where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'EQUAL', value: str(date) } }
+      } }),
+      getNickAliases()
+    ]).then(function(pair){
+      var rows = pair[0], al = pair[1] || { nickMap: {} };
       var out = [];
       (rows || []).forEach(function(r){
         var doc = r && r.document;
@@ -140,9 +231,10 @@
         }
         var id = String(doc.name || '').split('/').pop();
         remember(id, d);
+        var rawShop = d.shop || '';
         out.push({
           row: id, id: id, date: d.date || '', no: (d.no === undefined ? '' : d.no),
-          shop: d.shop || '', kind: d.kind || '', url: d.url || '',
+          _rawShop: rawShop, shop: resolveNick(rawShop, al.nickMap), kind: d.kind || '', url: d.url || '',
           t: hhmm(d.createdAt), at: Date.parse(d.createdAt || '') || 0, memo: d.memo || ''
         });
       });
@@ -492,8 +584,31 @@
   //    매일 09:00 동기화가 창고의 참여·완료·기준 날짜를 이 문서에 넣는다.
   //    사이트는 이 값을 먼저 읽고, 없거나 실패하면 창고(구글 앱스크립트)를 그대로 부른다.
   function getWarehouse(){
-    return getMeta('warehouse').then(function(w){
+    return Promise.all([getMeta('warehouse'), getNickAliases()]).then(function(pair){
+      var w = pair[0], al = pair[1] || { nickMap: {} };
       if(!w || !w.days) return null;
+      var nm = al.nickMap;
+      if(nm && Object.keys(nm).length){
+        for(var dk in w.days){
+          var arr = w.days[dk];
+          if(Array.isArray(arr)){
+            arr.forEach(function(it){
+              if(!it) return;
+              if(it.nick) it.nick = resolveNick(it.nick, nm);
+              if(it.name) it.name = resolveNick(it.name, nm);
+              if(it.n) it.n = resolveNick(it.n, nm);
+            });
+          }
+        }
+        if(Array.isArray(w.today)){
+          w.today.forEach(function(it){
+            if(!it) return;
+            if(it.nick) it.nick = resolveNick(it.nick, nm);
+            if(it.name) it.name = resolveNick(it.name, nm);
+            if(it.n) it.n = resolveNick(it.n, nm);
+          });
+        }
+      }
       return w;
     }, function(){ return null; });
   }
@@ -895,6 +1010,7 @@
     ensurePin: ensurePin, setPin: setPin, safeId: safeId, stat: stat, kstDay: kstDay,
     linkId: linkId, keyOf: keyOf, STAFF_PW: STAFF_PW,
     getMeta: getMeta, saveMeta: saveMeta,
+    getNickAliases: getNickAliases, resolveNick: resolveNick, applySelfEdit: applySelfEdit,
     getClicks: getClicks, hitClick: hitClick,
     addSuggestion: addSuggestion, listSuggestions: listSuggestions, doneSuggestion: doneSuggestion,
     addConsult: addConsult, listConsults: listConsults, doneConsult: doneConsult,

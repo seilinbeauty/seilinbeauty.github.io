@@ -276,21 +276,26 @@
       '</label>' +
       '<div style="min-width:0;flex:1;">' +
         '<div style="display:flex;align-items:center;gap:8px;">' +
-          '<div class="mp-nm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(m.n) + '</div>' +
-          '<button type="button" class="mp-edit-btn" id="mpEditBtn">✏️ 지역·업종</button>' +
+          '<div class="mp-nm" id="mpProfName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(m.n) + '</div>' +
+          '<button type="button" class="mp-edit-btn" id="mpEditBtn">✏️ 내 정보 수정</button>' +
         '</div>' +
-        '<div class="mp-id">' + esc(idLine) + '</div>' +
+        '<div class="mp-id" id="mpIdLine">' + esc(idLine) + '</div>' +
         '<div class="mp-meta" id="mpMetaLine">' + esc(m.r || '지역 미상') + ' · ' + esc(m.c || '업종 미상') + ' · 이번 달 ' + (m.mc || 0) + '회</div>' +
       '</div>' +
     '</div>' +
     '<div class="mp-edit-box" id="mpEditBox">' +
       '<div class="mp-edit-row">' +
         '<div><label for="mpEditR">지역</label><input type="text" id="mpEditR" value="' + esc(m.r || '') + '" placeholder="예: 서울, 경기, 부산"></div>' +
-        '<div><label for="mpEditC">업종</label><input type="text" id="mpEditC" value="' + esc(m.c || '') + '" placeholder="예: 속눈썹, 반영구, 네일"></div>' +
+        '<div><label for="mpEditI">인스타 ID</label><input type="text" id="mpEditI" value="' + esc(m.i || '') + '" placeholder="예: seilin_beauty"></div>' +
       '</div>' +
+      '<div class="mp-edit-row" style="margin-top:8px;">' +
+        '<div><label for="mpEditC">업종</label><input type="text" id="mpEditC" value="' + esc(m.c || '') + '" placeholder="예: 속눈썹, 반영구, 네일"></div>' +
+        '<div><label for="mpEditPin">본인 확인 (숫자 4자리 PIN)</label><input type="password" id="mpEditPin" maxlength="4" inputmode="numeric" placeholder="예: 1234"></div>' +
+      '</div>' +
+      '<div id="mpEditMsg" style="font-size:12px;color:#b85d79;margin-top:6px;display:none;"></div>' +
       '<div class="mp-edit-acts">' +
         '<button type="button" id="mpEditCancel">취소</button>' +
-        '<button type="button" class="save" id="mpEditSave">저장</button>' +
+        '<button type="button" class="save" id="mpEditSave">저장 (전 페이지 반영)</button>' +
       '</div>' +
     '</div>' +
     (badges.length ? '<div class="mp-badges">' + badges.join('') + '</div>' : '');
@@ -330,14 +335,84 @@
     if (ec && ebox) ec.addEventListener('click', function(){ ebox.classList.remove('open'); });
     if (es) {
       es.addEventListener('click', function(){
-        var nr = (document.getElementById('mpEditR').value || '').trim();
-        var nc = (document.getElementById('mpEditC').value || '').trim();
-        customProf.r = nr || m.r || '';
-        customProf.c = nc || m.c || '';
-        try { localStorage.setItem(profKey, JSON.stringify(customProf)); } catch(e){}
+        var nr = (document.getElementById('mpEditR').value || '').trim() || m.r || '';
+        var ni = (document.getElementById('mpEditI').value || '').trim().replace(/^@+/, '') || m.i || '';
+        var nc = (document.getElementById('mpEditC').value || '').trim() || m.c || '';
+        var pin = (document.getElementById('mpEditPin').value || '').trim();
+        var msgEl = document.getElementById('mpEditMsg');
+        function showMsg(t, ok){
+          if(!msgEl) return;
+          msgEl.style.display = t ? '' : 'none';
+          msgEl.style.color = ok ? '#15803d' : '#b91c1c';
+          msgEl.textContent = t;
+        }
+        if(!/^\d{4}$/.test(pin)){ showMsg('본인 확인용 숫자 4자리 PIN을 입력해 주세요.', false); return; }
+        var oldNick = m.n;
+        var newNick = (nr && ni && nc) ? (nr + '/' + ni + '/' + nc) : oldNick;
+        es.disabled = true;
+        showMsg('저장 및 전 페이지 반영 중…', true);
+        function finishLocal(finalNick){
+          customProf.r = nr; customProf.c = nc; customProf.i = ni;
+          m.r = nr; m.c = nc; m.i = ni; m.n = finalNick;
+          try {
+            localStorage.setItem(profKey, JSON.stringify(customProf));
+            localStorage.setItem('dia_login_member', finalNick);
+            localStorage.setItem('dia_login_member_bak', finalNick);
+          } catch(e){}
+          var nmEl = document.getElementById('mpProfName');
+          var idEl = document.getElementById('mpIdLine');
+          var meta = document.getElementById('mpMetaLine');
+          if (nmEl) nmEl.textContent = finalNick;
+          if (idEl) idEl.textContent = (ni ? '@' + ni + ' · ' : '') + (m.o || '정회원');
+          if (meta) meta.textContent = (nr || '지역 미상') + ' · ' + (nc || '업종 미상') + ' · 이번 달 ' + (m.mc || 0) + '회';
+        }
+        if (window.DiaFB && DiaFB.applySelfEdit) {
+          DiaFB.applySelfEdit(oldNick, newNick, nc, nr, pin).then(function(res){
+            es.disabled = false;
+            if (res && res.ok) {
+              finishLocal(res.nick || newNick);
+              showMsg('✅ 저장 완료! 모든 페이지에 새 정보로 반영됩니다.', true);
+              setTimeout(function(){ if (ebox) ebox.classList.remove('open'); }, 900);
+            } else if (res && res.error === 'PIN_MISMATCH') {
+              showMsg('❌ 4자리 PIN 번호가 맞지 않습니다.', false);
+            } else {
+              showMsg('❌ 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.', false);
+            }
+          });
+        } else {
+          es.disabled = false;
+          finishLocal(newNick);
+          if (ebox) ebox.classList.remove('open');
+        }
+      });
+    }
+    if (window.DiaFB && DiaFB.getNickAliases) {
+      DiaFB.getNickAliases().then(function(al){
+        if (!al || !al.nickMap) return;
+        var resolved = DiaFB.resolveNick(m.n, al.nickMap);
+        var info = (al.infoMap && (al.infoMap[resolved] || al.infoMap[m.n])) || null;
+        if (resolved && resolved !== m.n) {
+          m.n = resolved;
+          var pts = resolved.split('/');
+          if (pts[0]) m.r = pts[0].trim();
+          if (pts[1]) m.i = pts[1].trim();
+          if (pts[2]) m.c = pts[2].trim();
+          try {
+            localStorage.setItem('dia_login_member', resolved);
+            localStorage.setItem('dia_login_member_bak', resolved);
+          } catch(e){}
+        }
+        if (info) {
+          if (info.r) m.r = info.r;
+          if (info.c) m.c = info.c;
+          if (info.i) m.i = info.i;
+        }
+        var nmEl = document.getElementById('mpProfName');
+        var idEl = document.getElementById('mpIdLine');
         var meta = document.getElementById('mpMetaLine');
-        if (meta) meta.textContent = (customProf.r || '지역 미상') + ' · ' + (customProf.c || '업종 미상') + ' · 이번 달 ' + (m.mc || 0) + '회';
-        if (ebox) ebox.classList.remove('open');
+        if (nmEl) nmEl.textContent = m.n;
+        if (idEl) idEl.textContent = (m.i ? '@' + m.i + ' · ' : '') + (m.o || '정회원');
+        if (meta) meta.textContent = (m.r || '지역 미상') + ' · ' + (m.c || '업종 미상') + ' · 이번 달 ' + (m.mc || 0) + '회';
       });
     }
   })();
@@ -502,6 +577,7 @@
   })();
 })();
 </script>
+<script src="dia-fb.js"></script>
 <script src="dia-sub-header.js?v=1"></script>
 <script src="dia-track.js?v=1" defer></script>
 </body>

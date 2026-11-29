@@ -50,7 +50,7 @@
   function norm(it){
     return {
       row: it.row, date: it['날짜'] || it.date || '', no: it['번호'] || it.no || '',
-      shop: it['샵이름'] || it.shop || '', kind: it['구분'] || it.kind || '',
+      shop: it['샵이름'] || it.shop || '', _rawShop: it._rawShop || it['샵이름'] || it.shop || '', kind: it['구분'] || it.kind || '',
       url: it['게시물주소'] || it.url || '', t: (it['등록시각'] ? String(it['등록시각']).slice(11, 16) : (it.t || '')),
       memo: (it['메모'] === undefined ? (it.memo || '') : it['메모'])
     };
@@ -103,7 +103,7 @@
   function whEdit(nick, pin, it, kind, url){ return api(qs({ mode:'link_add', shop:nick, pin:pin, row:it.row, kind:kind, url:url })); }
   function sendEdit(nick, pin, it, kind, url){
     if(!window.DiaFB || src === 'wh') return whEdit(nick, pin, it, kind, url);
-    return window.DiaFB.edit({ id:it.row, date:it.date || today(), shop:nick, pin:pin, kind:kind, url:url, no:it.no || nextNo(nick) })
+    return window.DiaFB.edit({ id:it.row, date:it.date || today(), shop:(it._rawShop || nick), pin:pin, kind:kind, url:url, no:it.no || nextNo(nick) })
       .then(function(r){
         if(r && r.ok) return r;
         if(r && r.error === 'net') return whEdit(nick, pin, it, kind, url);
@@ -113,7 +113,7 @@
   function whDel(nick, pin, it){ return api(qs({ mode:'link_del', shop:nick, pin:pin, row:it.row })); }
   function sendDel(nick, pin, it){
     if(!window.DiaFB || src === 'wh') return whDel(nick, pin, it);
-    return window.DiaFB.del({ id:it.row, shop:nick, pin:pin })
+    return window.DiaFB.del({ id:it.row, shop:(it._rawShop || nick), pin:pin })
       .then(function(r){
         if(r && r.ok) return r;
         if(r && r.error === 'net') return whDel(nick, pin, it);
