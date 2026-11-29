@@ -2183,8 +2183,8 @@
           </div>
           <a href="dia-shop.html" class="board-nav-link staff-only-nav">뷰티샵 직거래 <span class="nav-new">NEW</span></a>
           <a href="dia-course.html" class="board-nav-link">전국 뷰티수강 비교</a>
-          <hr style="border:0;border-top:1px solid #f0e4e8;margin:6px 4px;">
           <a href="dia-tools.html" class="board-nav-link">다이아 마케팅 프로 <span class="nav-new">PRO</span></a>
+          <hr style="border:0;border-top:1px solid #f0e4e8;margin:6px 4px;">
           <a class="board-nav-link" href="https://open.kakao.com/o/gQOf8yAf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><path fill="#FEE500" stroke="#c9a800" stroke-width="0.7" d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.8 4.3 6.1l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4.1.7.1 1.1.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3 12 3z"/></svg>마케팅 오픈채팅 입장하기</a>
           <hr style="border:0;border-top:1px solid #f0e4e8;margin:6px 4px;">
           <a href="dia-info.html" class="board-nav-link">⚙️ 운영 센터 <span class="nav-new">NEW</span></a>
@@ -2244,7 +2244,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:16px;font-weight:900;color:#2c1d22;">1:1 문의 게시판</div>
-              <div style="font-size:12px;color:#8f7880;margin-top:2px;">작성자와 관리자만 내용을 확인할 수 있습니다.</div>
+              <div style="font-size:12px;color:#8f7880;margin-top:2px;">본인 계정 또는 익명으로 남길 수 있고, 작성자와 관리자만 내용을 확인할 수 있습니다.</div>
             </div>
             <div style="display:flex;gap:7px;align-items:center;">
               <button type="button" id="qnaAdminBtn" style="padding:8px 12px;border-radius:10px;border:1px solid #ecd8df;background:#fff;color:#7a6069;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">관리자</button>
@@ -2254,9 +2254,18 @@
 
           <div id="qnaWriteBox" style="display:none;margin-bottom:16px;padding:16px;border:1px solid #f0d7e0;border-radius:14px;background:#fffafc;">
             <div style="font-size:13.5px;font-weight:900;color:#33262a;margin-bottom:10px;">문의 작성</div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+              <label style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1.5px solid #e88295;background:#fff;color:#a83e55;font-size:12px;font-weight:800;cursor:pointer;">
+                <input type="radio" name="qnaMode" value="me" id="qnaModeMe" checked style="margin:0;accent-color:#d55576;"> 본인 계정
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1.5px solid #ecd8df;background:#fff;color:#7a6069;font-size:12px;font-weight:800;cursor:pointer;">
+                <input type="radio" name="qnaMode" value="anon" id="qnaModeAnon" style="margin:0;accent-color:#d55576;"> 익명
+              </label>
+            </div>
+            <p id="qnaModeHint" style="margin:0 0 8px;font-size:11.5px;color:#8f7880;line-height:1.5;">로그인한 계정으로 그대로 문의가 남습니다. 필요하면 익명(암호)으로 바꿔 주세요.</p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
               <input type="text" id="qnaAuthor" class="bd-ed-t" placeholder="작성자" readonly style="background:#f9f4f6;color:#6d5860;">
-              <input type="password" id="qnaPin" class="bd-ed-t" placeholder="암호 (4자리 이상)" maxlength="12" inputmode="numeric">
+              <input type="password" id="qnaPin" class="bd-ed-t" placeholder="암호 (4자리 이상)" maxlength="12" inputmode="numeric" style="display:none;">
             </div>
             <input type="text" id="qnaTitle" class="bd-ed-t" value="문의합니다" readonly style="margin-bottom:8px;background:#f9f4f6;color:#33262a;font-weight:700;">
             <textarea id="qnaContent" class="bd-ed-b" placeholder="문의 내용을 입력해 주세요 (작성자와 관리자만 내용을 볼 수 있습니다)"></textarea>
@@ -2488,9 +2497,44 @@
                 }
                 return;
               }
-              document.getElementById("qnaAuthor").value = nick;
               document.getElementById("qnaTitle").value = "문의합니다";
+              var meRadio = document.getElementById("qnaModeMe");
+              if (meRadio) meRadio.checked = true;
+              applyQnaMode();
               wBox.style.display = (wBox.style.display === "none") ? "block" : "none";
+            });
+            function qnaMode(){
+              var a = document.getElementById("qnaModeAnon");
+              return (a && a.checked) ? "anon" : "me";
+            }
+            function applyQnaMode(){
+              var me = qnaMode() === "me";
+              var nick = getLoginNick();
+              var author = document.getElementById("qnaAuthor");
+              var pin = document.getElementById("qnaPin");
+              var hint = document.getElementById("qnaModeHint");
+              var lbMe = document.getElementById("qnaModeMe"), lbAn = document.getElementById("qnaModeAnon");
+              if (author) author.value = me ? nick : "익명";
+              if (pin) {
+                pin.style.display = me ? "none" : "";
+                pin.disabled = me;
+                if (me) pin.value = "";
+              }
+              if (hint) {
+                hint.textContent = me
+                  ? "로그인한 계정으로 그대로 문의가 남습니다. 필요하면 익명(암호)으로 바꿔 주세요."
+                  : "작성자가 '익명'으로 등록됩니다. 확인할 암호 4자리 이상을 꼭 입력해 주세요.";
+              }
+              if (lbMe && lbAn) {
+                lbMe.style.borderColor = me ? "#e88295" : "#ecd8df";
+                lbMe.style.color = me ? "#a83e55" : "#7a6069";
+                lbAn.style.borderColor = me ? "#ecd8df" : "#e88295";
+                lbAn.style.color = me ? "#7a6069" : "#a83e55";
+              }
+            }
+            ["qnaModeMe","qnaModeAnon"].forEach(function(id){
+              var el = document.getElementById(id);
+              if (el) el.addEventListener("change", applyQnaMode);
             });
             if (wCancel) wCancel.addEventListener("click", function(){
               wBox.style.display = "none";
@@ -2507,13 +2551,14 @@
               }
             });
             if (wSubmit) wSubmit.addEventListener("click", function(){
-              var author = getLoginNick();
-              if (!author) { wMsg.textContent = "로그인 후 작성해 주세요."; return; }
+              var nick = getLoginNick();
+              if (!nick) { wMsg.textContent = "로그인 후 작성해 주세요."; return; }
+              var anon = qnaMode() === "anon";
+              var author = anon ? "익명" : nick;
               var pin = (document.getElementById("qnaPin").value || "").trim();
               var title = (document.getElementById("qnaTitle").value || "").trim();
               var bodyTxt = (document.getElementById("qnaContent").value || "").trim();
-              if (!author) { wMsg.textContent = "작성자를 입력해 주세요."; return; }
-              if (pin.length < 4) { wMsg.textContent = "암호를 4자리 이상 입력해 주세요."; return; }
+              if (anon && pin.length < 4) { wMsg.textContent = "익명 문의는 암호를 4자리 이상 입력해 주세요."; return; }
               if (!title) { wMsg.textContent = "제목을 입력해 주세요."; return; }
               if (!bodyTxt) { wMsg.textContent = "문의 내용을 입력해 주세요."; return; }
               wSubmit.disabled = true;
