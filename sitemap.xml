@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://seilinbeauty.github.io/beauty-news.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://seilinbeauty.github.io/dia.html</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
