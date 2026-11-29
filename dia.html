@@ -9845,8 +9845,13 @@ window.창고읽기 = function(url){
               ctx.restore();
             }
 
-            // 인간 팔 4관절 렌더러 (어깨 → 상완 → 팔꿈치 → 전완 → 손목 → 엄지/장갑 손)
+            // 인간 팔 4관절 렌더러 (어깨 → 상완 → 팔꿈치 → 전완 → 손목 → 엄지/장갑 손, 길이 상한 적용)
             function drawLimb(x0, y0, x1, y1, x2, y2, c1, c2, w){
+              var maxU = 3.8, maxF = 4.0;
+              var udx = x1 - x0, udy = y1 - y0, uLen = Math.hypot(udx, udy) || 1;
+              if (uLen > maxU) { x1 = x0 + udx / uLen * maxU; y1 = y0 + udy / uLen * maxU; }
+              var fdx = x2 - x1, fdy = y2 - y1, fLen = Math.hypot(fdx, fdy) || 1;
+              if (fLen > maxF) { x2 = x1 + fdx / fLen * maxF; y2 = y1 + fdy / fLen * maxF; }
               var wx = x1 + (x2 - x1) * 0.80, wy = y1 + (y2 - y1) * 0.80;
               var dx = x2 - wx, dy = y2 - wy, len = Math.hypot(dx, dy) || 1;
               var ux = dx / len, uy = dy / len;
