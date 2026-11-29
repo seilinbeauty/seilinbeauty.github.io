@@ -7687,38 +7687,22 @@ window.창고읽기 = function(url){
           var isWorldDawn = (wh >= 5.5 && wh < 7.5);
           var skyCtx = bgCtx || ctx;
           if (isWorldNight) {
-            var nightA = (wh >= 19 && wh < 20) ? (wh - 19) * 0.16 : ((wh >= 4.5 && wh < 5.5) ? (5.5 - wh) * 0.16 : 0.16);
-            var nGrd = skyCtx.createLinearGradient(0, 0, 0, H);
-            nGrd.addColorStop(0, 'rgba(15, 23, 42, ' + nightA.toFixed(3) + ')');
-            nGrd.addColorStop(1, 'rgba(30, 41, 59, ' + (nightA * 0.45).toFixed(3) + ')');
-            skyCtx.fillStyle = nGrd; skyCtx.fillRect(0, 0, W, H);
-            // 반짝이는 별 & 초승달
-            for (var st = 0; st < 16; st++) {
+            var nightA = (wh >= 19 && wh < 20) ? (wh - 19) : ((wh >= 4.5 && wh < 5.5) ? (5.5 - wh) : 1);
+            // 배너 배경색은 유지하고, 밤에만 은은한 별 & 초승달만 띄움
+            for (var st = 0; st < 12; st++) {
               var sxW = ((st * 97 + 29) % Math.max(80, W - 20)) + 10;
               var syW = ((st * 43 + 7) % Math.max(20, Math.round(H * 0.55))) + 5;
-              var tw = 0.25 + Math.abs(Math.sin(Date.now() * 0.002 + st * 1.7)) * 0.55;
-              skyCtx.fillStyle = 'rgba(254, 240, 138, ' + (tw * (nightA / 0.16)).toFixed(2) + ')';
+              var tw = 0.22 + Math.abs(Math.sin(Date.now() * 0.002 + st * 1.7)) * 0.45;
+              skyCtx.fillStyle = 'rgba(234, 179, 8, ' + (tw * nightA).toFixed(2) + ')';
               skyCtx.fillRect(sxW, syW, 1.5, 1.5);
             }
             skyCtx.save();
-            skyCtx.globalAlpha = Math.min(0.85, nightA / 0.16);
-            skyCtx.fillStyle = '#fde68a';
-            skyCtx.beginPath(); skyCtx.arc(W - 36, 20, 7, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.globalAlpha = Math.min(0.75, nightA * 0.75);
+            skyCtx.fillStyle = '#f59e0b';
+            skyCtx.beginPath(); skyCtx.arc(W - 36, 20, 6.5, 0, Math.PI * 2); skyCtx.fill();
             skyCtx.globalCompositeOperation = 'destination-out';
-            skyCtx.beginPath(); skyCtx.arc(W - 33, 18, 6.2, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.beginPath(); skyCtx.arc(W - 33, 18, 5.8, 0, Math.PI * 2); skyCtx.fill();
             skyCtx.restore();
-          } else if (isWorldDusk) {
-            var dA = Math.sin(((wh - 17) / 2) * Math.PI) * 0.14;
-            var dGrd = skyCtx.createLinearGradient(0, 0, 0, H);
-            dGrd.addColorStop(0, 'rgba(251, 146, 60, ' + dA.toFixed(3) + ')');
-            dGrd.addColorStop(1, 'rgba(244, 114, 182, ' + (dA * 0.7).toFixed(3) + ')');
-            skyCtx.fillStyle = dGrd; skyCtx.fillRect(0, 0, W, H);
-          } else if (isWorldDawn) {
-            var dwA = Math.sin(((wh - 5.5) / 2) * Math.PI) * 0.12;
-            var dwGrd = skyCtx.createLinearGradient(0, 0, 0, H);
-            dwGrd.addColorStop(0, 'rgba(147, 197, 253, ' + dwA.toFixed(3) + ')');
-            dwGrd.addColorStop(1, 'rgba(253, 186, 116, ' + (dwA * 0.6).toFixed(3) + ')');
-            skyCtx.fillStyle = dwGrd; skyCtx.fillRect(0, 0, W, H);
           }
 
           for (var i = 0; i < flakes.length; i++) {
