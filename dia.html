@@ -7377,7 +7377,7 @@ window.창고읽기 = function(url){
             mouse.vx = mouse.x - mouse.px; mouse.vy = mouse.y - mouse.py;
             var spd = Math.hypot(mouse.vx, mouse.vy);
             if (spd > 7 && Math.hypot(mouse.x - santa.x, mouse.y - (santa.y - 8)) < 18) {
-              if (santa.state !== 'knockback' && santa.state !== 'hurt' && santa.state !== 'sweep_btn' && santa.state !== 'btn_bridge' && santa.state !== 'btn_jump' && santa.state !== 'fly_to_btn' && santa.state !== 'fly_back' && santa.state !== 'top_ladder' && !(santa.state === 'house_rest' && santa.timer > 62 && santa.timer <= 485)) {
+              if (santa.state !== 'knockback' && santa.state !== 'hurt' && santa.state !== 'sweep_btn' && santa.state !== 'btn_bridge' && santa.state !== 'btn_jump' && santa.state !== 'fly_to_btn' && santa.state !== 'fly_back' && santa.state !== 'top_ladder' && santa.state !== 'sleigh_ride' && !(santa.state === 'house_rest' && santa.timer > 62 && santa.timer <= 485)) {
                 santa.state = 'knockback';
                 santa.timer = 0;
                 santa.vx = Math.max(-5.5, Math.min(5.5, mouse.vx * 0.32));
@@ -7428,7 +7428,7 @@ window.창고읽기 = function(url){
               if (sparkles.length < 22) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 14, y: santa.y - 14 - Math.random() * 8, life: 0.95 });
             }
             // 버튼 위나 사다리/비행 중일 땐 떨어지지 않고 반짝이만 반응
-            if (santa.state === 'sweep_btn' || santa.state === 'btn_bridge' || santa.state === 'btn_jump' || santa.state === 'fly_to_btn' || santa.state === 'fly_back' || santa.y < roadY - 6) {
+            if (santa.state === 'sweep_btn' || santa.state === 'btn_bridge' || santa.state === 'btn_jump' || santa.state === 'fly_to_btn' || santa.state === 'fly_back' || santa.state === 'sleigh_ride' || santa.y < roadY - 6) {
               return;
             }
             santa.state = 'dance_egg'; santa.timer = 0; santa.targetZ = 0.55; setMood('🕶️', 190);
@@ -7853,7 +7853,7 @@ window.창고읽기 = function(url){
 
             // 지상(버튼 위가 아닐 때) 산타가 버튼 아래 영역으로 절대 걸어 들어가지 않도록 X 상한 제한
             var walkMaxX = (bLeft > sLeft + 40) ? Math.min(sRight - 10, bLeft - 14) : (sRight - 10);
-            if (santa.state !== 'knockback' && santa.state !== 'hurt' && santa.state !== 'fly_to_btn' && santa.state !== 'fly_back' && santa.state !== 'sweep_btn' && santa.state !== 'btn_jump' && santa.state !== 'btn_bridge' && santa.state !== 'top_ladder') {
+            if (santa.state !== 'knockback' && santa.state !== 'hurt' && santa.state !== 'fly_to_btn' && santa.state !== 'fly_back' && santa.state !== 'sweep_btn' && santa.state !== 'btn_jump' && santa.state !== 'btn_bridge' && santa.state !== 'top_ladder' && santa.state !== 'sleigh_ride') {
               if (santa.x > walkMaxX && bLeft > sLeft + 40) santa.x = walkMaxX;
               var rx = Math.round(santa.x);
               var curRoad = (rx >= sLeft && rx <= sRight && subSurfaceY[rx] >= 0) ? subSurfaceY[rx] : roadY;
@@ -8137,18 +8137,106 @@ window.창고읽기 = function(url){
                       santa.state = 'gift_toss'; santa.timer = 0; setMood('🎁', 80);
                     } else if (!friend.active && Math.random() < 0.12 && walkMaxX > sLeft + 65) {
                       santa.state = 'call_friend'; santa.timer = 0; santa.callOk = true; friend.mode = 'snowfight'; setMood('📞', 65);
+                    } else if (Math.random() < 0.14 && walkMaxX > sLeft + 70) {
+                      santa.state = 'sleigh_ride'; santa.timer = 0; santa.flyFromX = santa.x; setMood('🛷', 95);
                     } else if (totalSub >= 1.5 && pick < w7) {
                       santa.state = 'snow_angel'; santa.timer = 0; santa.targetZ = 0.45;
                       setMood('❄️', 85);
                     } else if (pick < w8) {
-                      var toys = ['hot_choco', 'snowboard', 'gift', 'trampoline', 'megaphone', 'drone', 'firework', 'umbrella', 'guitar', 'robot', 'ice_fishing', 'marshmallow', 'ski', 'spyglass'];
-                      if (gifts.length >= 2) toys = toys.filter(function(t){ return t !== 'gift'; });
-                      if (bots.length >= 1) toys = toys.filter(function(t){ return t !== 'robot'; });
-                      santa.toyType = toys[Math.floor(Math.random() * toys.length)];
-                      santa.state = 'pocket_toy'; santa.timer = 0;
-                      if (santa.toyType === 'ice_fishing') santa.fishCatch = ['boot', 'fish', 'gift'][Math.floor(Math.random() * 3)];
-                      var toyMoods = { hot_choco: '☕', snowboard: '🏂', gift: '🎁', trampoline: '🎵', megaphone: '📢', drone: '✨', firework: '🎆', umbrella: '☂️', guitar: '🎵', robot: '🤖', paint_text: '🎨', ice_fishing: '🎣', marshmallow: '🔥', ski: '⛷️', spyglass: '🔭' };
-                      setMood(toyMoods[santa.toyType] || '🎵', 75);
+                      var MINI_ACTS = [
+                        {id:'bell',m:'🔔',mo:'wave',p:'dot',c:'#facc15',fx:'sparkle'},
+                        {id:'baton',m:'🎼',mo:'wave',p:'stick',c:'#e2e8f0',fx:'sparkle'},
+                        {id:'hat_rabbit',m:'🎩',mo:'bounce',p:'tall',c:'#1e293b',fx:'sparkle'},
+                        {id:'candle',m:'🕯️',mo:'wave',p:'tall',c:'#fef08a',fx:'sparkle'},
+                        {id:'wand',m:'🪄',mo:'wave',p:'stick',c:'#a855f7',fx:'sparkle'},
+                        {id:'snowglobe',m:'🔮',mo:'bounce',p:'round',c:'#bae6fd',fx:'snow'},
+                        {id:'ribbon',m:'🎀',mo:'dance',p:'arc',c:'#ec4899',fx:'sparkle'},
+                        {id:'juggle',m:'🤹',mo:'juggle',p:'round',c:'#ffffff',fx:'puff'},
+                        {id:'tambourine',m:'🥁',mo:'clap',p:'round',c:'#f59e0b',fx:'sparkle'},
+                        {id:'violin',m:'🎻',mo:'play',p:'box',c:'#b45309',fx:'sparkle'},
+                        {id:'trumpet',m:'🎺',mo:'play',p:'horn',c:'#facc15',fx:'sparkle'},
+                        {id:'drum',m:'🥁',mo:'clap',p:'box',c:'#ef4444',fx:'puff'},
+                        {id:'sax',m:'🎷',mo:'play',p:'horn',c:'#eab308',fx:'sparkle'},
+                        {id:'harmonica',m:'🎵',mo:'play',p:'bar',c:'#94a3b8',fx:'sparkle'},
+                        {id:'skateboard',m:'🛹',mo:'slide',p:'board',c:'#0ea5e9',fx:'puff'},
+                        {id:'unicycle',m:'🎪',mo:'slide',p:'wheel',c:'#e11d48',fx:'sparkle'},
+                        {id:'train',m:'🚂',mo:'slide',p:'box',c:'#10b981',fx:'puff'},
+                        {id:'paper_plane',m:'✈️',mo:'wave',p:'tri',c:'#f8fafc',fx:'puff'},
+                        {id:'balloon',m:'🎈',mo:'jump',p:'float',c:'#f43f5e',fx:'sparkle'},
+                        {id:'jetpack',m:'🚀',mo:'jump',p:'back',c:'#38bdf8',fx:'firework'},
+                        {id:'parachute',m:'🪂',mo:'jump',p:'canopy',c:'#fb7185',fx:'snow'},
+                        {id:'bungeoppang',m:'🐟',mo:'eat',p:'dot',c:'#d97706',fx:'puff'},
+                        {id:'sweet_potato',m:'🍠',mo:'eat',p:'dot',c:'#a855f7',fx:'puff'},
+                        {id:'odeng',m:'🍢',mo:'eat',p:'stick',c:'#fef3c7',fx:'puff'},
+                        {id:'ramen',m:'🍜',mo:'eat',p:'cup',c:'#ef4444',fx:'puff'},
+                        {id:'chestnut',m:'🌰',mo:'eat',p:'dot',c:'#92400e',fx:'puff'},
+                        {id:'tangerine',m:'🍊',mo:'eat',p:'round',c:'#f97316',fx:'sparkle'},
+                        {id:'blanket',m:'🧣',mo:'crouch',p:'cape',c:'#ec4899',fx:'snow'},
+                        {id:'handwarmer',m:'🔥',mo:'clap',p:'dot',c:'#fb923c',fx:'puff'},
+                        {id:'scarf',m:'🧣',mo:'wave',p:'bar',c:'#e11d48',fx:'snow'},
+                        {id:'comb',m:'🪮',mo:'wave',p:'bar',c:'#cbd5e1',fx:'sparkle'},
+                        {id:'mirror',m:'🪞',mo:'read',p:'round',c:'#bae6fd',fx:'sparkle'},
+                        {id:'phone_selfie',m:'🤳',mo:'wave',p:'stick',c:'#334155',fx:'sparkle'},
+                        {id:'letter',m:'✉️',mo:'read',p:'box',c:'#ffffff',fx:'sparkle'},
+                        {id:'map',m:'🗺️',mo:'read',p:'wide',c:'#fde68a',fx:'sparkle'},
+                        {id:'compass',m:'🧭',mo:'read',p:'round',c:'#d97706',fx:'sparkle'},
+                        {id:'book',m:'📖',mo:'read',p:'wide',c:'#3b82f6',fx:'sparkle'},
+                        {id:'pillow',m:'😴',mo:'crouch',p:'box',c:'#e2e8f0',fx:'snow'},
+                        {id:'dumbbell',m:'🏋️',mo:'squat',p:'bar',c:'#475569',fx:'puff'},
+                        {id:'jumprope',m:'🤸',mo:'jump',p:'arc',c:'#22c55e',fx:'puff'},
+                        {id:'hulahoop',m:'⭕',mo:'spin',p:'ring',c:'#ec4899',fx:'sparkle'},
+                        {id:'yoyo',m:'🪀',mo:'bounce',p:'drop',c:'#ef4444',fx:'sparkle'},
+                        {id:'curling',m:'🥌',mo:'slide',p:'dot',c:'#94a3b8',fx:'puff'},
+                        {id:'hockey',m:'🏒',mo:'play',p:'stick',c:'#78350f',fx:'puff'},
+                        {id:'tube',m:'🛟',mo:'slide',p:'ring',c:'#f43f5e',fx:'snow'},
+                        {id:'snowshoe',m:'🥾',mo:'slide',p:'board',c:'#92400e',fx:'puff'},
+                        {id:'monoski',m:'⛷️',mo:'slide',p:'board',c:'#14b8a6',fx:'snow'},
+                        {id:'igloo',m:'🧊',mo:'crouch',p:'canopy',c:'#e0f2fe',fx:'snow'},
+                        {id:'ice_sculpt',m:'🗿',mo:'clap',p:'tall',c:'#7dd3fc',fx:'sparkle'},
+                        {id:'thermometer',m:'🌡️',mo:'read',p:'tall',c:'#ef4444',fx:'snow'},
+                        {id:'pinwheel',m:'🎡',mo:'wave',p:'stick',c:'#f472b6',fx:'sparkle'},
+                        {id:'flashlight',m:'🔦',mo:'wave',p:'horn',c:'#fde047',fx:'sparkle'},
+                        {id:'camera',m:'📷',mo:'bounce',p:'box',c:'#1e293b',fx:'sparkle'},
+                        {id:'mic',m:'🎤',mo:'dance',p:'stick',c:'#64748b',fx:'sparkle'},
+                        {id:'gift_wrap',m:'🎀',mo:'clap',p:'box',c:'#f43f5e',fx:'sparkle'},
+                        {id:'scroll',m:'📜',mo:'read',p:'wide',c:'#fef3c7',fx:'sparkle'},
+                        {id:'cupcake',m:'🧁',mo:'eat',p:'cup',c:'#f472b6',fx:'sparkle'},
+                        {id:'hotdog',m:'🌭',mo:'eat',p:'bar',c:'#ea580c',fx:'puff'},
+                        {id:'popcorn',m:'🍿',mo:'eat',p:'cup',c:'#fde047',fx:'puff'},
+                        {id:'donut',m:'🍩',mo:'eat',p:'ring',c:'#f472b6',fx:'sparkle'},
+                        {id:'coffee',m:'☕',mo:'eat',p:'cup',c:'#78350f',fx:'puff'},
+                        {id:'tea',m:'🍵',mo:'eat',p:'cup',c:'#4ade80',fx:'puff'},
+                        {id:'watering',m:'🚿',mo:'wave',p:'cup',c:'#38bdf8',fx:'snow'},
+                        {id:'paint_brush',m:'🖌️',mo:'wave',p:'stick',c:'#ec4899',fx:'sparkle'},
+                        {id:'magnifier',m:'🔍',mo:'read',p:'round',c:'#94a3b8',fx:'sparkle'},
+                        {id:'flag',m:'🚩',mo:'wave',p:'tall',c:'#ef4444',fx:'sparkle'},
+                        {id:'trophy',m:'🏆',mo:'jump',p:'cup',c:'#facc15',fx:'sparkle'},
+                        {id:'crown',m:'👑',mo:'dance',p:'dot',c:'#fbbf24',fx:'sparkle'},
+                        {id:'sunglasses',m:'😎',mo:'dance',p:'bar',c:'#0f172a',fx:'sparkle'},
+                        {id:'kite',m:'🪁',mo:'wave',p:'float',c:'#38bdf8',fx:'puff'},
+                        {id:'bubble_wand',m:'🫧',mo:'wave',p:'stick',c:'#bae6fd',fx:'sparkle'},
+                        {id:'sparkler',m:'🎇',mo:'wave',p:'stick',c:'#fde047',fx:'firework'},
+                        {id:'lantern',m:'🏮',mo:'wave',p:'float',c:'#ef4444',fx:'sparkle'},
+                        {id:'wreath',m:'🎄',mo:'clap',p:'ring',c:'#16a34a',fx:'sparkle'},
+                        {id:'pushup',m:'💪',mo:'pushup',p:'none',c:'#d93848',fx:'puff'}
+                      ];
+                      if (Math.random() < 0.72) {
+                        var ma = MINI_ACTS[Math.floor(Math.random() * MINI_ACTS.length)];
+                        santa.toyType = 'mini_' + ma.id;
+                        santa.miniAct = ma;
+                        santa.state = 'pocket_toy'; santa.timer = 0;
+                        setMood(ma.m, 85);
+                      } else {
+                        var toys = ['hot_choco', 'snowboard', 'gift', 'trampoline', 'megaphone', 'drone', 'firework', 'umbrella', 'guitar', 'robot', 'ice_fishing', 'marshmallow', 'ski', 'spyglass'];
+                        if (gifts.length >= 2) toys = toys.filter(function(t){ return t !== 'gift'; });
+                        if (bots.length >= 1) toys = toys.filter(function(t){ return t !== 'robot'; });
+                        santa.toyType = toys[Math.floor(Math.random() * toys.length)];
+                        santa.miniAct = null;
+                        santa.state = 'pocket_toy'; santa.timer = 0;
+                        if (santa.toyType === 'ice_fishing') santa.fishCatch = ['boot', 'fish', 'gift'][Math.floor(Math.random() * 3)];
+                        var toyMoods = { hot_choco: '☕', snowboard: '🏂', gift: '🎁', trampoline: '🎵', megaphone: '📢', drone: '✨', firework: '🎆', umbrella: '☂️', guitar: '🎵', robot: '🤖', paint_text: '🎨', ice_fishing: '🎣', marshmallow: '🔥', ski: '⛷️', spyglass: '🔭' };
+                        setMood(toyMoods[santa.toyType] || '🎵', 75);
+                      }
                     } else if (pick < 0.94) {
                       if (Math.random() < 0.5) { santa.state = 'blow_hands'; santa.timer = 0; setMood('🥶', 60); }
                       else { santa.state = 'sky_watch'; santa.timer = 0; setMood('😋', 70); }
@@ -8268,7 +8356,36 @@ window.창고읽기 = function(url){
                   }
                 }
               }
-              if (santa.timer >= 340) { santa.state = 'idle'; santa.timer = 0; }
+              if (santa.miniAct && santa.timer > 22 && santa.timer <= 320) {
+                var maU = santa.miniAct;
+                if (maU.mo === 'slide') {
+                  santa.x += santa.dir * 1.35;
+                  if (santa.x >= walkMaxX - 10) santa.dir = -1;
+                  if (santa.x <= sLeft + 14) santa.dir = 1;
+                } else if (maU.mo === 'spin' || maU.mo === 'dance') {
+                  if (santa.timer % 26 === 0) santa.dir *= -1;
+                }
+                if (santa.timer % 28 === 0) {
+                  if (maU.fx === 'sparkle' && sparkles.length < 22) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 14, y: santa.y - 12 - Math.random() * 8, life: 0.9 });
+                  else if (maU.fx === 'puff' && puffs.length < 75) puffs.push({ x: santa.x + (Math.random() - 0.5) * 10, y: santa.y - 4, vx: (Math.random() - 0.5) * 1.4, vy: -0.7, r: 1.2, life: 0.75 });
+                  else if (maU.fx === 'firework' && santa.timer % 56 === 0) fworks.push({ x: santa.x, y: santa.y - 24, vx: (Math.random() - 0.5) * 1.6, vy: -1.4, c: maU.c, life: 1.0 });
+                }
+              }
+              if (santa.timer >= 340) { santa.miniAct = null; santa.state = 'idle'; santa.timer = 0; }
+            } else if (santa.state === 'sleigh_ride') {
+              santa.timer++;
+              if (santa.timer > 30 && santa.timer <= 210) {
+                var srT = (santa.timer - 30) / 180;
+                var minSX = sLeft + 20, maxSX = Math.max(minSX + 40, walkMaxX - 16);
+                var prevSX = santa.x;
+                santa.x = minSX + (maxSX - minSX) * (0.5 - 0.5 * Math.cos(srT * Math.PI * 2));
+                santa.dir = (santa.x >= prevSX) ? 1 : -1;
+                santa.y = roadY - 24 - Math.sin(srT * Math.PI) * 14 - Math.sin(srT * Math.PI * 4) * 4;
+                if (Math.random() < 0.45 && sparkles.length < 24) sparkles.push({ x: santa.x - santa.dir * 12, y: santa.y - 4 + (Math.random() - 0.5) * 6, life: 0.95 });
+              } else if (santa.timer > 210) {
+                santa.y += (roadY - santa.y) * 0.25;
+              }
+              if (santa.timer >= 235) { santa.y = roadY; santa.state = 'idle'; santa.timer = 0; }
             } else if (santa.state === 'snow_roll') {
               santa.timer++;
               if (santa.timer <= 115) {
@@ -9234,7 +9351,7 @@ window.창고읽기 = function(url){
             // 인체 관절 기반 3D 미니 산타 그리기 (발 위치 = santa.y)
             ctx.save();
             var isWalking = (santa.state === 'walk_to' || santa.state === 'return' || santa.state === 'sweep_btn' || santa.state === 'top_ladder' || (santa.state === 'btn_bridge' && santa.timer > 80 && santa.timer <= 108) || (santa.state === 'blower' && santa.timer > 30 && santa.timer <= 240) || (santa.state === 'pocket_toy' && santa.toyType === 'umbrella' && santa.timer > 22 && santa.timer <= 326) || (santa.state === 'dance_egg' && santa.timer > 22 && santa.timer <= 130) || (santa.state === 'snow_roll' && santa.timer <= 115) || (santa.state === 'clock_poke' && santa.timer <= 60));
-            var isFlying = (santa.state === 'fly_to_btn' || santa.state === 'fly_back');
+            var isFlying = (santa.state === 'fly_to_btn' || santa.state === 'fly_back' || (santa.state === 'sleigh_ride' && santa.timer > 30 && santa.timer <= 210));
             var isPullChair = (santa.state === 'sit_rest' && santa.timer <= 42);
             var isPutChair = (santa.state === 'sit_rest' && santa.timer > 150);
             var isSitting = (santa.state === 'sit_rest' && santa.timer > 42 && santa.timer <= 150);
@@ -9243,8 +9360,8 @@ window.창고읽기 = function(url){
             var isInsideHouse = (santa.state === 'house_rest' && santa.timer > 62 && santa.timer <= 485);
             var isBagHouse = (santa.state === 'house_rest' && (santa.timer <= 50 || santa.timer > 505));
             var isBagLamp = (santa.state === 'place_lamp' || santa.state === 'pack_item' || (santa.state === 'snowman' && santa.timer <= 35));
-            var isRummage = ((santa.state === 'summon_sleigh' && santa.timer <= 26) || (santa.state === 'sit_rest' && santa.timer <= 24) || (santa.state === 'btn_bridge' && santa.timer <= 16) || (santa.state === 'place_lamp' && santa.timer <= 20) || (santa.state === 'snowman' && santa.timer <= 20) || (santa.state === 'pack_item' && santa.timer <= 18) || (santa.state === 'house_rest' && santa.timer <= 22) || (santa.state === 'blower' && santa.timer <= 18) || (santa.state === 'pet_rudolph' && santa.timer <= 20) || (santa.state === 'magic_car' && santa.timer <= 20) || (santa.state === 'call_friend' && santa.timer <= 18) || (santa.state === 'pocket_toy' && santa.timer <= 18));
-            var isBagAction = (santa.state === 'summon_sleigh' || isPullChair || isPutChair || isPullBridge || isBagLamp || isBagHouse || (santa.state === 'blower' && (santa.timer <= 30 || santa.timer > 250)) || (santa.state === 'pet_rudolph' && (santa.timer <= 34 || santa.timer > 98)) || (santa.state === 'magic_car' && (santa.timer <= 36 || santa.timer > 175)) || (santa.state === 'call_friend' && santa.timer <= 22) || (santa.state === 'pocket_toy' && (santa.timer <= 22 || santa.timer > 328)) || (santa.state === 'decorate_text' && santa.timer <= 40));
+            var isRummage = ((santa.state === 'summon_sleigh' && santa.timer <= 26) || (santa.state === 'sleigh_ride' && santa.timer <= 22) || (santa.state === 'sit_rest' && santa.timer <= 24) || (santa.state === 'btn_bridge' && santa.timer <= 16) || (santa.state === 'place_lamp' && santa.timer <= 20) || (santa.state === 'snowman' && santa.timer <= 20) || (santa.state === 'pack_item' && santa.timer <= 18) || (santa.state === 'house_rest' && santa.timer <= 22) || (santa.state === 'blower' && santa.timer <= 18) || (santa.state === 'pet_rudolph' && santa.timer <= 20) || (santa.state === 'magic_car' && santa.timer <= 20) || (santa.state === 'call_friend' && santa.timer <= 18) || (santa.state === 'pocket_toy' && santa.timer <= 18));
+            var isBagAction = (santa.state === 'summon_sleigh' || (santa.state === 'sleigh_ride' && (santa.timer <= 30 || santa.timer > 210)) || isPullChair || isPutChair || isPullBridge || isBagLamp || isBagHouse || (santa.state === 'blower' && (santa.timer <= 30 || santa.timer > 250)) || (santa.state === 'pet_rudolph' && (santa.timer <= 34 || santa.timer > 98)) || (santa.state === 'magic_car' && (santa.timer <= 36 || santa.timer > 175)) || (santa.state === 'call_friend' && santa.timer <= 22) || (santa.state === 'pocket_toy' && (santa.timer <= 22 || santa.timer > 328)) || (santa.state === 'decorate_text' && santa.timer <= 40));
             var isCrouch = (santa.state === 'hurt' || (santa.state === 'snowball' && santa.timer < 28) || (santa.state === 'snowman' && santa.timer < 65) || (santa.state === 'decorate_text' && !!santa.decoCrouch));
             var isSnowAngel = (santa.state === 'snow_angel' && santa.timer > 10 && santa.timer < 230);
             var trampJump = (santa.state === 'pocket_toy' && santa.toyType === 'trampoline' && santa.timer > 24 && santa.timer <= 326) ? Math.abs(Math.sin((santa.timer - 24) * 0.22)) * 13 : 0;
@@ -9758,6 +9875,36 @@ window.창고읽기 = function(url){
                 drawLimb(2.2, -4.2, 4.5, -7.2, 5.2, -8.8, '#d93848', '#ffffff', 1.8);
                 ctx.fillStyle = '#d97706'; ctx.fillRect(3.8, -9.8, 6.2, 1.8);
                 ctx.fillStyle = '#bae6fd'; ctx.fillRect(9.8, -10.1, 1.0, 2.4);
+              } else if (santa.miniAct) {
+                var maD = santa.miniAct, swM = Math.sin(santa.timer * 0.34);
+                if (maD.mo === 'pushup') {
+                  var pu = Math.abs(Math.sin(santa.timer * 0.25)) * 2.2;
+                  drawLimb(2.2, -4.2, 4.5, -2.5 + pu, 5.8, 0, '#d93848', '#ffffff', 1.9);
+                  drawLimb(-2.2, -4.2, -4.2, -2.5 + pu, -5.2, 0, '#c12737', '#ffffff', 1.8);
+                } else if (maD.mo === 'jump' || maD.mo === 'bounce') {
+                  var jM = Math.abs(swM) * 3.5;
+                  drawLimb(2.2, -4.2, 4.8, -6.5 - jM * 0.4, 5.8, -9.2 - jM * 0.5, '#d93848', '#ffffff', 1.8);
+                  drawLimb(-2.2, -4.2, -4.8, -6.5 - jM * 0.4, -5.8, -9.2 - jM * 0.5, '#c12737', '#ffffff', 1.8);
+                } else if (maD.mo === 'eat') {
+                  drawLimb(2.2, -4.2, 4.2, -5.5, 2.5, -7.2 + swM * 0.8, '#d93848', '#ffffff', 1.8);
+                } else if (maD.mo === 'read') {
+                  drawLimb(2.2, -4.2, 4.5, -5.2, 5.5, -6.5, '#d93848', '#ffffff', 1.8);
+                  drawLimb(-2.2, -4.2, 1.5, -5.2, 4.5, -6.5, '#c12737', '#ffffff', 1.8);
+                } else {
+                  drawLimb(2.2, -4.2, 4.6, -5.6, 5.8 + swM * 2.2, -7.8 + Math.cos(santa.timer * 0.34) * 1.4, '#d93848', '#ffffff', 1.8);
+                  drawLimb(-2.2, -4.2, -4.2, -5.2, -5.2 - swM * 1.6, -7.0, '#c12737', '#ffffff', 1.8);
+                }
+                ctx.fillStyle = maD.c; ctx.strokeStyle = maD.c;
+                var pxP = (maD.mo === 'eat') ? 2.5 : 5.8 + swM * 1.2, pyP = (maD.mo === 'eat') ? -7.5 + swM * 0.8 : -8.5;
+                if (maD.p === 'stick') { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(pxP + 3.5, pyP - 5); ctx.stroke(); }
+                else if (maD.p === 'round') { ctx.beginPath(); ctx.arc(pxP, pyP, 2.1, 0, Math.PI * 2); ctx.fill(); }
+                else if (maD.p === 'box' || maD.p === 'wide') { ctx.fillRect(pxP - 2.2, pyP - 1.8, maD.p === 'wide' ? 5.5 : 3.6, 3.0); }
+                else if (maD.p === 'board') { ctx.fillRect(-7.5, 2.8, 15, 1.8); }
+                else if (maD.p === 'ring') { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -3.5, 5.5 + swM, 0, Math.PI * 2); ctx.stroke(); }
+                else if (maD.p === 'float') { ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(pxP + 1, pyP - 9); ctx.stroke(); ctx.beginPath(); ctx.arc(pxP + 1, pyP - 11, 2.8, 0, Math.PI * 2); ctx.fill(); }
+                else if (maD.p === 'canopy') { ctx.beginPath(); ctx.arc(0, -14, 7.5, Math.PI, 0); ctx.fill(); }
+                else if (maD.p === 'horn') { ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(pxP + 5, pyP - 2); ctx.lineTo(pxP + 5, pyP + 2); ctx.closePath(); ctx.fill(); }
+                else if (maD.p !== 'none') { ctx.fillRect(pxP - 1.4, pyP - 1.4, 2.8, 2.8); }
               } else {
                 drawLimb(2.2, -4.2, 4.5, -3.8, 6.2, -3.5, '#d93848', '#ffffff', 1.8);
               }
