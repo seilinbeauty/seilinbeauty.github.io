@@ -7696,12 +7696,14 @@ window.창고읽기 = function(url){
               skyCtx.fillStyle = 'rgba(234, 179, 8, ' + (tw * nightA).toFixed(2) + ')';
               skyCtx.fillRect(sxW, syW, 1.5, 1.5);
             }
+            var moonX = (tagRight > tagLeft) ? (tagRight + 14) : (W - 36);
+            var moonY = (tagRight > tagLeft) ? Math.max(8, tagTop + 3) : 20;
             skyCtx.save();
-            skyCtx.globalAlpha = Math.min(0.75, nightA * 0.75);
+            skyCtx.globalAlpha = Math.min(0.85, nightA * 0.85);
             skyCtx.fillStyle = '#f59e0b';
-            skyCtx.beginPath(); skyCtx.arc(W - 36, 20, 6.5, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 5.5, 0, Math.PI * 2); skyCtx.fill();
             skyCtx.globalCompositeOperation = 'destination-out';
-            skyCtx.beginPath(); skyCtx.arc(W - 33, 18, 5.8, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.beginPath(); skyCtx.arc(moonX + 2.5, moonY - 1.5, 4.9, 0, Math.PI * 2); skyCtx.fill();
             skyCtx.restore();
           }
 
