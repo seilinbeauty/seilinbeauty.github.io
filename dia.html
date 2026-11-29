@@ -7677,6 +7677,7 @@ window.창고읽기 = function(url){
 
           // 월드 자체 시간 (현실 1분(60초) = 산타 월드 하루 24시간)
           if (typeof santa.worldHour !== 'number') santa.worldHour = 10.5;
+          if (typeof santa.money !== 'number') santa.money = 50;
           santa.worldHour = (santa.worldHour + (24 / (60 * 60))) % 24;
           santa.hunger = Math.min(100, (santa.hunger || 0) + 0.025);
           santa.cold = Math.min(100, Math.max(0, (santa.cold || 0) + (santa.worldHour >= 19 || santa.worldHour < 5.5 ? 0.045 : 0.015)));
@@ -8095,17 +8096,26 @@ window.창고읽기 = function(url){
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
                 }
-              } else if (santa.timer > 72 && (santa.hunger || 0) >= 75) {
-                // 식(먹기): 배고프면 간식/식사 꺼내 먹기
+              } else if (santa.timer > 72 && (santa.hunger || 0) >= 75 && santa.money >= 15) {
+                // 식(먹기): 돈 내고 간식 사 먹기 또는 모닥불 고기/소세지 구워 먹기
+                santa.money = Math.max(0, santa.money - 15);
                 santa.hunger = 0;
                 santa.energy = Math.min(100, santa.energy + 22);
-                var foods = ['bungeoppang', 'sweet_potato', 'odeng', 'ramen', 'tangerine', 'cupcake', 'donut'];
-                var fPick = foods[Math.floor(Math.random() * foods.length)];
-                var fAct = (typeof MINI_ACTS !== 'undefined' && MINI_ACTS.filter(function(x){ return x.id === fPick; })[0]) || {id:fPick,m:'😋',mo:'eat',p:'dot',c:'#f97316',fx:'puff'};
-                santa.toyType = 'mini_' + fAct.id; santa.miniAct = fAct;
-                santa.state = 'pocket_toy'; santa.timer = 0; setMood('😋', 90);
-              } else if (santa.timer > 72 && (santa.cold || 0) >= 70) {
-                // 의(체온): 추우면 목도리 두르고 따뜻하게 데우기
+                if (Math.random() < 0.45) {
+                  santa.toyType = (Math.random() < 0.5) ? 'bbq_meat' : 'bbq_sausage';
+                  santa.miniAct = null;
+                  santa.state = 'pocket_toy'; santa.timer = 0;
+                  setMood(santa.toyType === 'bbq_meat' ? '🥩' : '🌭', 95);
+                } else {
+                  var foods = ['bungeoppang', 'sweet_potato', 'odeng', 'ramen', 'tangerine', 'cupcake', 'donut'];
+                  var fPick = foods[Math.floor(Math.random() * foods.length)];
+                  var fAct = (typeof MINI_ACTS !== 'undefined' && MINI_ACTS.filter(function(x){ return x.id === fPick; })[0]) || {id:fPick,m:'😋',mo:'eat',p:'dot',c:'#f97316',fx:'puff'};
+                  santa.toyType = 'mini_' + fAct.id; santa.miniAct = fAct;
+                  santa.state = 'pocket_toy'; santa.timer = 0; setMood('😋', 90);
+                }
+              } else if (santa.timer > 72 && (santa.cold || 0) >= 70 && santa.money >= 20) {
+                // 의(체온): 돈 내고 목도리·난방 해결
+                santa.money = Math.max(0, santa.money - 20);
                 santa.cold = Math.max(0, santa.cold - 55);
                 santa.wearingScarf = true;
                 if (Math.random() < 0.5) {
@@ -8137,15 +8147,18 @@ window.창고읽기 = function(url){
                   if (subInView && (maxSub >= 1.4 || totalSub >= 50) && bestSubX <= walkMaxX) cands.push('road');
                   if (btnInView && (maxBtn >= 1.4 || totalBtn >= 30)) cands.push('btn');
                   var scfg = getSantaCfg();
-                  var mustWork = (maxTop >= 3.8 || maxSub >= 3.2 || maxBtn >= 2.8 || santa.playStreak >= 2);
-                  var wantPlay = !mustWork && (Math.random() < ((100 - scfg.workRatio) / 100));
+                  var isBroke = (santa.money < 20);
+                  var isRich = (santa.money >= 100);
+                  var mustWork = (isBroke || maxTop >= 3.8 || maxSub >= 3.2 || maxBtn >= 2.8 || santa.playStreak >= 2);
+                  var wantPlay = !mustWork && (Math.random() < ((100 - scfg.workRatio) / 100) || (isRich && Math.random() < 0.55));
                   if (cands.length > 0 && !wantPlay) {
                     var filtered = cands.filter(function(c){ return c !== santa.lastJob; });
                     var chosen = (filtered.length > 0) ? filtered[Math.floor(Math.random() * filtered.length)] : cands[Math.floor(Math.random() * cands.length)];
                     if (cands.indexOf('btn') >= 0 && santa.lastJob !== 'btn' && Math.random() < 0.5) chosen = 'btn';
                     santa.lastJob = chosen;
                     santa.boredom = 0;
-                    if (santa.playStreak >= 2) setMood('❗', 65);
+                    if (isBroke) setMood('💸', 80);
+                    else if (santa.playStreak >= 2) setMood('❗', 65);
                     else setMood('💡', 65);
                     santa.playStreak = 0;
                     santa.playful = Math.min(100, santa.playful + 22);
@@ -8312,7 +8325,12 @@ window.창고읽기 = function(url){
                       ];
                       if (Math.random() < (isWorldNight ? 0.68 : 0.72)) {
                         var ma = null;
-                        if (isWorldNight && Math.random() < 0.45) {
+                        if (isRich && Math.random() < 0.5) {
+                          santa.money = Math.max(0, santa.money - 40);
+                          var richPool = ['crown', 'sunglasses', 'trophy', 'sparkler', 'camera'];
+                          var rid = richPool[Math.floor(Math.random() * richPool.length)];
+                          ma = MINI_ACTS.filter(function(x){ return x.id === rid; })[0] || null;
+                        } else if (isWorldNight && Math.random() < 0.45) {
                           var nightPool = ['candle', 'lantern', 'blanket', 'pillow', 'handwarmer', 'coffee', 'tea', 'snowglobe'];
                           var nid = nightPool[Math.floor(Math.random() * nightPool.length)];
                           ma = MINI_ACTS.filter(function(x){ return x.id === nid; })[0] || null;
@@ -8321,7 +8339,7 @@ window.창고읽기 = function(url){
                         santa.toyType = 'mini_' + ma.id;
                         santa.miniAct = ma;
                         santa.state = 'pocket_toy'; santa.timer = 0;
-                        setMood(ma.m, 85);
+                        setMood(isRich ? '🤑' : ma.m, 85);
                       } else {
                         var toys = ['hot_choco', 'snowboard', 'gift', 'trampoline', 'megaphone', 'drone', 'firework', 'umbrella', 'guitar', 'robot', 'ice_fishing', 'marshmallow', 'ski', 'spyglass'];
                         if (isWorldNight && Math.random() < 0.5) toys = ['marshmallow', 'hot_choco', 'firework', 'spyglass'];
@@ -8428,7 +8446,7 @@ window.창고읽기 = function(url){
                   puffs.push({ x: santa.x - santa.dir * 5, y: santa.y - 1, vx: -santa.dir * (0.9 + Math.random() * 0.7), vy: -0.5 - Math.random() * 0.5, r: 1.2, life: 0.75 });
                 }
               }
-              if (santa.toyType === 'marshmallow' && santa.timer > 24 && santa.timer <= 320 && santa.timer % 12 === 0) {
+              if ((santa.toyType === 'marshmallow' || santa.toyType === 'bbq_meat' || santa.toyType === 'bbq_sausage') && santa.timer > 24 && santa.timer <= 320 && santa.timer % 12 === 0) {
                 var fCenter = Math.round(santa.x + santa.dir * 8);
                 for (var mdx = -10; mdx <= 10; mdx++) {
                   var mcx = fCenter + mdx;
@@ -8440,6 +8458,8 @@ window.창고읽기 = function(url){
               if (santa.toyType === 'ice_fishing') {
                 if (santa.timer === 240) {
                   var catchMood = (santa.fishCatch === 'boot') ? '🥾' : ((santa.fishCatch === 'gift') ? '🎁' : '🐟');
+                  if (santa.fishCatch === 'gift') santa.money += 40;
+                  else if (santa.fishCatch === 'fish') santa.money += 20;
                   setMood(catchMood, 85);
                   if (sparkles.length < 20) sparkles.push({ x: santa.x + santa.dir * 10, y: santa.y - 10, life: 0.9 });
                 }
@@ -9129,6 +9149,8 @@ window.창고읽기 = function(url){
                 }
               } else {
                 santa.y = roadY;
+                santa.money += 25;
+                setMood('🪙', 70);
                 santa.state = 'return';
                 santa.timer = 0;
               }
@@ -9258,6 +9280,7 @@ window.창고읽기 = function(url){
                 santa.x += santa.dir * 0.75;
                 santa.walk += 0.2;
               } else {
+                santa.money += 10;
                 santa.state = 'idle'; santa.timer = 0;
               }
             }
@@ -9998,15 +10021,22 @@ window.창고읽기 = function(url){
                 } else {
                   ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(11.5, 1.2 + bobF * 0.4, 1.0, 0, Math.PI * 2); ctx.fill();
                 }
-              } else if (tt === 'marshmallow') {
+              } else if (tt === 'marshmallow' || tt === 'bbq_meat' || tt === 'bbq_sausage') {
                 drawLimb(2.2, -4.2, 4.8, -4.8, 6.6, -5.2, '#d93848', '#ffffff', 1.8);
-                // 모닥불 + 꼬치 마시멜로
+                // 모닥불 + 꼬치(마시멜로 / 고기 / 소세지)
                 ctx.fillStyle = '#78350f'; ctx.fillRect(8.5, 0.8, 5.5, 1.4);
                 var flk = Math.sin(santa.timer * 0.45) * 1.2;
                 ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(9.2, 0.8); ctx.lineTo(11.2, -4.8 + flk); ctx.lineTo(13.2, 0.8); ctx.closePath(); ctx.fill();
                 ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(10.0, 0.8); ctx.lineTo(11.2, -2.8 + flk * 0.6); ctx.lineTo(12.4, 0.8); ctx.closePath(); ctx.fill();
                 ctx.strokeStyle = '#92400e'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(6.2, -5.2); ctx.lineTo(11.2, -4.5); ctx.stroke();
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(10.6, -5.4, 1.8, 1.6);
+                if (tt === 'bbq_meat') {
+                  ctx.fillStyle = '#7f1d1d'; ctx.fillRect(10.0, -5.6, 2.8, 2.0);
+                  ctx.fillStyle = '#fca5a5'; ctx.fillRect(10.4, -5.2, 0.9, 0.7);
+                } else if (tt === 'bbq_sausage') {
+                  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(11.2, -4.6, 1.8, 0.9, -0.2, 0, Math.PI * 2); ctx.fill();
+                } else {
+                  ctx.fillStyle = '#ffffff'; ctx.fillRect(10.6, -5.4, 1.8, 1.6);
+                }
               } else if (tt === 'ski') {
                 var poleSw = Math.sin(santa.timer * 0.35) * 1.5;
                 drawLimb(2.2, -4.2, 4.8, -4.8, 6.0 + poleSw, -5.5, '#d93848', '#ffffff', 1.8);
