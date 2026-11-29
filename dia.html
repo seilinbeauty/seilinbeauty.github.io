@@ -2965,8 +2965,10 @@ window.창고읽기 = function(url){
                 function resize(){
                   var r = cv.parentElement.getBoundingClientRect();
                   if(!r.width || !r.height) return;
-                  dpr = Math.min(window.devicePixelRatio || 1, 2);
-                  W = r.width; H = r.height;
+                  var rw = Math.round(r.width), rh = Math.round(r.height);
+                  dpr = Math.max(window.devicePixelRatio || 1, 2);
+                  if(rw === W && rh === H && cv.width === Math.round(rw * dpr)) return;
+                  W = rw; H = rh;
                   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
                   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                   if(!flakes.length){
@@ -2974,6 +2976,7 @@ window.창고읽기 = function(url){
                   }
                 }
                 resize();
+                if(window.ResizeObserver){ new ResizeObserver(resize).observe(cv.parentElement); }
                 window.addEventListener('resize', resize);
                 cv.addEventListener('click', function(e){
                   var rect = cv.getBoundingClientRect();
@@ -3050,7 +3053,7 @@ window.창고읽기 = function(url){
                   ctx.restore();
                 }
                 function loop(){
-                  if(!W || !H){ resize(); }
+                  resize();
                   if(W && H){
                     ctx.clearRect(0, 0, W, H);
                     var groundY = H - 14;
