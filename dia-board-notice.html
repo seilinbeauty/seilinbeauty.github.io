@@ -2473,5 +2473,28 @@
   header.dia-header .nav-links a.nav-mypumasi.nav-join { padding: 0 !important; }
 }
 </style>
+
+  <style id="hdr-unify-home">
+    /* PC 상단 헤더를 커뮤니티 홈(dia.html) 기준으로 통일 — 높이 45px·로고 15px·좌우 여백·링크 크기 */
+    @media (min-width: 881px) {
+      header.dia-header {
+        height: 45px !important; min-height: 45px !important;
+        padding-left: max(50px, calc((100vw - 1250px) / 2)) !important;
+        padding-right: max(50px, calc((100vw - 1250px) / 2)) !important;
+        align-items: center !important;
+      }
+      header.dia-header .brand-logo { font-size: 15px !important; letter-spacing: -0.02em !important; }
+      header.dia-header .nav-links { display: flex !important; align-items: center !important; gap: 0 !important; }
+      header.dia-header .nav-links a.nav-mypumasi {
+        display: inline-flex !important; align-items: center !important;
+        font-size: 11px !important; font-weight: 700 !important; line-height: 1 !important;
+        padding: 0 18px !important; border: 0 !important; background: none !important;
+        color: #8a7b81 !important; border-radius: 0 !important; height: 45px !important;
+      }
+      header.dia-header .nav-links a.nav-mypumasi.nav-join { padding: 0 !important; }
+      header.dia-header .nav-links a.nav-dia { display: none !important; }
+      body.dia-page { padding-top: 45px !important; }
+    }
+  </style>
 </body>
 </html>
