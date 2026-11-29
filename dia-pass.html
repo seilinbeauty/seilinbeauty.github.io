@@ -2562,15 +2562,17 @@
 <script src="dia-track.js?v=1" defer></script>
 <script src="dia-pv.js?v=1" defer></script>
 <style id="hdr-unify-home">
-    /* PC 상단 헤더를 커뮤니티 홈(dia.html)과 100% 동일 규격으로 통일 */
+    /* PC 상단 헤더를 커뮤니티 홈(dia.html)과 100% 동일 규격(fixed 45px · 동일 여백 · 동일 로고)으로 통일 */
     @media (min-width: 881px) {
       body, body.dia-page { padding-top: 45px !important; }
       header.dia-header {
+        position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 50 !important;
+        width: 100% !important;
         height: 45px !important; min-height: 45px !important;
         padding: 0 max(50px, calc((100vw - 1350px) / 2 + 50px)) !important;
         margin: 0 !important;
         box-sizing: border-box !important;
-        display: flex !important; align-items: center !important;
+        display: flex !important; align-items: center !important; justify-content: flex-start !important;
         line-height: 45px !important;
         background: #f5e5e2 !important;
         border-bottom: 1px solid #eccfc9 !important;
@@ -2590,7 +2592,7 @@
       header.dia-header .brand-sub { display: none !important; }
       header.dia-header .nav-links {
         display: flex !important; align-items: center !important;
-        margin-left: 26px !important; gap: 0 !important;
+        margin-left: auto !important; gap: 0 !important;
       }
       header.dia-header .nav-links a.nav-mypumasi {
         display: inline-flex !important; align-items: center !important;
