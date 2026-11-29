@@ -9845,14 +9845,31 @@ window.창고읽기 = function(url){
               ctx.restore();
             }
 
+            // 인간 팔 4관절 렌더러 (어깨 → 상완 → 팔꿈치 → 전완 → 손목 → 엄지/장갑 손)
             function drawLimb(x0, y0, x1, y1, x2, y2, c1, c2, w){
-              ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = w;
-              ctx.strokeStyle = c1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-              ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x1, y1, w * 0.45, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-              ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x2, y2, w * 0.55, 0, Math.PI * 2); ctx.fill();
+              var wx = x1 + (x2 - x1) * 0.80, wy = y1 + (y2 - y1) * 0.80;
+              var dx = x2 - wx, dy = y2 - wy, len = Math.hypot(dx, dy) || 1;
+              var ux = dx / len, uy = dy / len;
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              // 어깨 관절구
+              ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x0, y0, w * 0.52, 0, Math.PI * 2); ctx.fill();
+              // 상완 (어깨 -> 팔꿈치)
+              ctx.lineWidth = w; ctx.strokeStyle = c1;
+              ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+              // 팔꿈치 관절구
+              ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x1, y1, w * 0.46, 0, Math.PI * 2); ctx.fill();
+              // 전완 (팔꿈치 -> 손목)
+              ctx.lineWidth = w * 0.9; ctx.strokeStyle = c1;
+              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(wx, wy); ctx.stroke();
+              // 손목 소매 커프스 & 관절
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(wx, wy, w * 0.42, 0, Math.PI * 2); ctx.fill();
+              // 장갑 손바닥 + 엄지 손가락
+              ctx.lineWidth = w * 0.82; ctx.strokeStyle = c2;
+              ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(x2, y2); ctx.stroke();
+              ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x2, y2, w * 0.50, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(wx + ux * 0.6 - uy * 0.65, wy + uy * 0.6 + ux * 0.65, w * 0.28, 0, Math.PI * 2); ctx.fill();
             }
-            // 실제 인체 골반-무릎-발목-발끝 3관절 다리 렌더러
+            // 실제 인체 고관절-허벅지-무릎-정강이-발목-발뒤꿈치-발끝 4관절 다리 렌더러
             function drawHumanLeg(hipX, hipY, hipAng, kneeBend, footTilt, colThigh, colShin){
               var L1 = 2.3, L2 = 2.2;
               var kx = hipX + Math.sin(hipAng) * L1;
@@ -9860,14 +9877,28 @@ window.창고읽기 = function(url){
               var shinAng = hipAng - kneeBend;
               var ax = kx + Math.sin(shinAng) * L2;
               var ay = ky + Math.cos(shinAng) * L2;
-              var fx = ax + Math.cos(footTilt) * (santa.dir >= 0 ? 1.5 : -1.5);
-              var fy = ay + Math.sin(footTilt) * 1.2;
-              ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.0;
-              ctx.strokeStyle = colThigh; ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kx, ky); ctx.stroke();
+              var fDir = (santa.dir >= 0 ? 1 : -1);
+              var midFx = ax + Math.cos(footTilt) * (0.95 * fDir);
+              var midFy = ay + Math.sin(footTilt) * 0.75;
+              var toeBend = footTilt + Math.max(0, -footTilt * 0.6) * fDir;
+              var fx = midFx + Math.cos(toeBend) * (0.65 * fDir);
+              var fy = midFy + Math.sin(toeBend) * 0.55;
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              // 고관절구
+              ctx.fillStyle = colThigh; ctx.beginPath(); ctx.arc(hipX, hipY, 0.95, 0, Math.PI * 2); ctx.fill();
+              // 허벅지
+              ctx.lineWidth = 2.05; ctx.strokeStyle = colThigh;
+              ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kx, ky); ctx.stroke();
+              // 무릎 관절구
               ctx.fillStyle = colThigh; ctx.beginPath(); ctx.arc(kx, ky, 0.95, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = colShin; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(ax, ay); ctx.stroke();
-              ctx.lineWidth = 1.9;
-              ctx.strokeStyle = '#1e1b18'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(fx, fy); ctx.stroke();
+              // 정강이
+              ctx.strokeStyle = colShin;
+              ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(ax, ay); ctx.stroke();
+              // 발목 관절구
+              ctx.fillStyle = '#1e1b18'; ctx.beginPath(); ctx.arc(ax, ay, 0.78, 0, Math.PI * 2); ctx.fill();
+              // 발뒤꿈치 + 발등 + 발끝 관절
+              ctx.lineWidth = 1.9; ctx.strokeStyle = '#1e1b18';
+              ctx.beginPath(); ctx.moveTo(ax - 0.35 * fDir, ay); ctx.lineTo(midFx, midFy); ctx.lineTo(fx, fy); ctx.stroke();
             }
 
             // 점프 높이에 따라 축소되는 3D 바닥 그림자
@@ -9902,7 +9933,8 @@ window.창고읽기 = function(url){
               drawHumanLeg(hipOff, -4.4, 0.08 - brth, 0.08 * santa.dir, 0, '#d93848', '#2d2226');
             }
 
-            var lean = isSnowAngel ? (-Math.PI / 2) : ((santa.state === 'knockback') ? (-santa.vx * 0.12) : (santa.state === 'hurt' ? -0.18 : (isSitting ? -0.14 : (santa.state === 'walk_to' && santa.targetMode === 'shovel' ? 0.24 : (isBagAction ? 0.25 : (isCrouch ? 0.28 : (isWalking ? 0.1 * santa.dir : 0)))))));
+            var spineSway = isWalking ? Math.sin(santa.walk) * 0.045 : (Math.sin(Date.now() * 0.003) * 0.015);
+            var lean = isSnowAngel ? (-Math.PI / 2) : ((santa.state === 'knockback') ? (-santa.vx * 0.12) : (santa.state === 'hurt' ? -0.18 : (isSitting ? -0.14 : (santa.state === 'walk_to' && santa.targetMode === 'shovel' ? 0.24 : (isBagAction ? 0.25 : (isCrouch ? 0.28 : (isWalking ? 0.1 * santa.dir : 0))))))) + spineSway;
             ctx.save();
             ctx.translate(0, -4.4);
             ctx.rotate(lean);
@@ -9935,9 +9967,10 @@ window.창고읽기 = function(url){
               ctx.beginPath(); ctx.arc(fxShift, -1.6, 2.1, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
             }
 
+            var headNod = isWalking ? Math.sin(santa.walk * 2) * 0.055 : (santa.state === 'sky_watch' ? -0.22 * santa.dir : Math.sin(Date.now() * 0.0032) * 0.025);
             ctx.save();
             ctx.translate(0, -5.8);
-            ctx.rotate((santa.state === 'idle' || santa.state === 'wipe') ? santa.headLook * 0.65 : 0);
+            ctx.rotate(((santa.state === 'idle' || santa.state === 'wipe') ? santa.headLook * 0.65 : 0) + headNod);
             if (isBackView) {
               var hatBackGrd = ctx.createLinearGradient(-3, -9, 3, -4);
               if (santa.gear && santa.gear.hatGold || isXmasEvent) {
