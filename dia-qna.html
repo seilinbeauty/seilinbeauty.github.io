@@ -2392,7 +2392,7 @@
                 btn.type = "button";
                 btn.className = "bd-row";
                 btn.style.gridTemplateColumns = window.innerWidth <= 560 ? "1fr auto" : "52px 1fr 88px 82px";
-                var showTitle = esc(it.title || "문의합니다");
+                var showTitle = (it.reply ? "🔒 " : "") + esc(it.title || "문의합니다");
                 var showAuthor = openOk ? esc(it.author) : esc(maskName(it.author));
                 btn.innerHTML =
                   "<span class=\"bd-no\">" + (items.length - idx) + "</span>" +
@@ -2431,7 +2431,7 @@
                 } else {
                   var html = "<div class=\"bd-body-in\" style=\"margin-bottom:10px;\">" + esc(it.body) + "</div>";
                   if (it.reply){
-                    html += "<div style=\"padding:10px 12px;border-radius:10px;background:#fdf3f6;border:1px solid #f4d8e2;font-size:12.5px;line-height:1.7;color:#3a232b;margin-bottom:8px;white-space:pre-wrap;\"><b>💬 관리자 답변</b>\n" + esc(it.reply) + "</div>";
+                    html += "<div style=\"padding:10px 12px;border-radius:10px;background:#fdf3f6;border:1px solid #f4d8e2;font-size:12.5px;line-height:1.7;color:#3a232b;margin-bottom:8px;white-space:pre-wrap;\"><b>🔒 답장합니다</b>\n" + esc(it.reply) + "</div>";
                   }
                   if (adm){
                     html +=
@@ -2575,6 +2575,12 @@
                 repliedAt: ""
               });
               unlockedIds[newId] = true;
+              try {
+                var myIds = JSON.parse(localStorage.getItem("dia_my_qna_ids") || "[]");
+                if (!Array.isArray(myIds)) myIds = [];
+                if (myIds.indexOf(newId) < 0) myIds.unshift(newId);
+                localStorage.setItem("dia_my_qna_ids", JSON.stringify(myIds.slice(0, 200)));
+              } catch(e){}
               saveItems().then(function(ok){
                 wSubmit.disabled = false;
                 if (ok){

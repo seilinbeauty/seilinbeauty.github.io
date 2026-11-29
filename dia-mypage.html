@@ -146,6 +146,10 @@
       <div class="mp-hd">내가 올린 뷰티샵 직거래 <a href="dia-shop-write.html" class="mp-shop-add">+ 매물 등록</a></div>
       <div id="mpShopList" class="mp-shop-list"><div style="font-size:12.5px;color:#9c9194;">불러오는 중...</div></div>
     </section>
+    <section class="mp-card" id="mpQnaCard">
+      <div class="mp-hd">나의 문의하기 <a href="dia-qna.html" class="mp-shop-add">+ 문의하기</a></div>
+      <div id="mpQnaList" class="mp-shop-list"><div style="font-size:12.5px;color:#9c9194;">불러오는 중...</div></div>
+    </section>
     <section class="mp-card" id="mpCourseCard">
       <div class="mp-hd">내가 올린 수강 <a href="dia-my-course.html" class="mp-shop-add">+ 수강 등록</a></div>
       <div id="mpCourseList" class="mp-shop-list"><div style="font-size:12.5px;color:#9c9194;">불러오는 중...</div></div>
@@ -223,6 +227,52 @@
   document.getElementById('mpBody').style.display = '';
 
   var curMem = (m && (m.n || m.i)) || linkedIg || '';
+
+  // 나의 문의하기 — Q&A 게시판(course_views/dia_qna_inquiries_v1)에서 내가 쓴 글만 모아 보여 줍니다.
+  (function(){
+    var box = document.getElementById('mpQnaList');
+    if (!box) return;
+    var FB = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_qna_inquiries_v1';
+    var KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+    var mine = [];
+    try { mine = JSON.parse(localStorage.getItem('dia_my_qna_ids') || '[]'); } catch(e){ mine = []; }
+    if (!Array.isArray(mine)) mine = [];
+    var meN = norm(curMem);
+    function draw(rows){
+      if (!rows.length){ box.innerHTML = '<div style="font-size:12.5px;color:#9c9194;">아직 남긴 문의가 없습니다.</div>'; return; }
+      box.innerHTML = rows.map(function(it){
+        var stamp = it.reply ? '<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:#eaf8ef;color:#1b7a43;font-size:11px;font-weight:800;">답변완료</span>'
+                              : '<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:#fff2f5;color:#c2456a;font-size:11px;font-weight:800;">답변대기</span>';
+        var rep = it.reply ? '<div style="margin-top:6px;padding:9px 11px;border-radius:9px;background:#fdf3f6;border:1px solid #f4d8e2;font-size:12px;line-height:1.65;color:#3a232b;white-space:pre-wrap;"><b>🔒 답장합니다</b><br>' + esc(it.reply) + '</div>' : '';
+        return '<div style="padding:9px 0;border-top:1px solid #f5eaee;">'
+          + '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">'
+          + '<div style="font-size:12.5px;font-weight:700;color:#33262a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔒 ' + esc(it.title) + '</div>'
+          + '<div style="flex:0 0 auto;">' + stamp + '</div></div>'
+          + '<div style="margin-top:3px;font-size:11.5px;color:#9c9194;">' + esc((it.createdAt || '').slice(0,10)) + '</div>'
+          + rep + '</div>';
+      }).join('');
+    }
+    fetch(FB + '?key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var vals = (d && d.fields && d.fields.items && d.fields.items.arrayValue && d.fields.items.arrayValue.values) || [];
+        var rows = vals.map(function(v){
+          var f = (v && v.mapValue && v.mapValue.fields) || {};
+          return {
+            id: (f.id && f.id.stringValue) || '',
+            author: (f.author && f.author.stringValue) || '',
+            title: (f.title && f.title.stringValue) || '문의합니다',
+            reply: (f.reply && f.reply.stringValue) || '',
+            createdAt: (f.createdAt && f.createdAt.stringValue) || ''
+          };
+        }).filter(function(it){
+          if (mine.indexOf(it.id) >= 0) return true;
+          var a = norm(it.author);
+          return !!meN && !!a && a !== '익명' && a === meN;
+        });
+        rows.sort(function(a, b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
+        draw(rows);
+      }, function(){ draw([]); });
+  })();
   var snsInfo = null;
   try { snsInfo = JSON.parse(localStorage.getItem('dia_sns_auth') || 'null'); } catch (e) {}
   var profKey = 'dia_custom_profile_' + curMem;
