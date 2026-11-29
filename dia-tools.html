@@ -154,7 +154,7 @@
   </div>
 </header>
 
-<div class="suite-bar">
+<div class="suite-bar" id="tlSubbar" style="display:none;">
   <div class="suite-bar-in">
     <div class="sb-l">
       <div class="sb-logo">D</div>
@@ -175,7 +175,7 @@
   <a href="dia.html" style="display:inline-block;margin-top:12px;font-size:12.5px;color:#64748b;text-decoration:none;">홈으로 돌아가기</a>
 </div>
 
-<div class="app-shell" id="tlAppShell">
+<div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
     <button type="button" class="s-btn" data-tab="workspace"><span>다이아 워크스페이스</span></button>
     <div style="height:1px;background:#f3f4f6;margin:6px 4px;"></div>
@@ -833,17 +833,19 @@
     try {
       var mem = (localStorage.getItem("dia_login_member") || "").trim();
       if (mem) return true;
-      var su = JSON.parse(localStorage.getItem("dia_sns_user") || "null");
-      if (su && (su.id || su.email || su.name || su.key)) return true;
     } catch (e) {}
     return false;
   }
   var authed = isLoggedIn();
   var gateEl = document.getElementById("tlAuthGate");
   var shellEl = document.getElementById("tlAppShell");
+  var subEl = document.getElementById("tlSubbar");
   if (!authed) {
-    if (gateEl) gateEl.style.display = "block";
-    if (shellEl) shellEl.style.display = "none";
+    location.replace("dia-preview-login.html?next=dia-tools.html");
+  } else {
+    if (gateEl) gateEl.style.display = "none";
+    if (shellEl) shellEl.style.display = "grid";
+    if (subEl) subEl.style.display = "block";
   }
 
   function getActor(){
