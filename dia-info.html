@@ -3379,7 +3379,6 @@ document.addEventListener('DOMContentLoaded', function(){
             </div>
             <div id="ops-visit-tb"></div>
             <div id="ops-page-stats" style="margin-top:14px;"></div>
-            <div id="ops-tools-stats" style="margin-top:16px;"></div>
             <div class="ops-visit-mem" id="visit-members"></div>
             <div class="ops-visit-note">자체 집계는 같은 기기·회원 기준 30분에 1회를 방문으로 세고, 관리자(본점) 기기는 제외합니다. 조회수는 페이지가 열린 횟수입니다.</div>
             <button type="button" class="ops-ga4-btn" id="ops-ga4-btn" data-open="0" aria-controls="ops-ga4" aria-expanded="false">GA4 애널리틱스 보기</button>
@@ -3413,6 +3412,41 @@ document.addEventListener('DOMContentLoaded', function(){
               </div>
               <div id="ops-ga4-tb"></div>
               <div class="ops-visit-note">GA4는 태그 설치일(11월 19일) 이후 방문부터 집계되고, 당일 수치는 몇 시간 늦게 반영됩니다.</div>
+            </div>
+          </div>
+          <div class="ops-visit" id="ops-pro-game-course" data-ops-sec="progame" data-ops-title="도구 · 게임 · 강의 통계" style="margin-top:14px;">
+            <div class="ops-visit-hd">
+              <span class="ops-visit-t">도구 · 게임 · 강의</span>
+              <span class="ops-visit-s">다이아마케팅 프로 · 미니게임 · 뷰티수강</span>
+            </div>
+            <div class="ops-vgroups">
+              <div class="ops-vg dia">
+                <div class="ops-vg-h"><i></i>다이아마케팅 프로</div>
+                <div class="ops-vg-nums">
+                  <div><div class="ops-visit-l">오늘 사용</div><div class="ops-visit-v" id="pgc-pro-today">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">7일 합계</div><div class="ops-visit-v" id="pgc-pro-7">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">누적 사용</div><div class="ops-visit-v" id="pgc-pro-all">-<small>회</small></div></div>
+                </div>
+                <div id="ops-tools-stats" style="margin-top:10px;font-size:11.5px;color:#7a6a70;"></div>
+              </div>
+              <div class="ops-vg aca">
+                <div class="ops-vg-h"><i></i>미니게임</div>
+                <div class="ops-vg-nums">
+                  <div><div class="ops-visit-l">오늘 플레이</div><div class="ops-visit-v" id="gs-today">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">어제 플레이</div><div class="ops-visit-v" id="gs-yday">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">7일 합계</div><div class="ops-visit-v" id="gs-7">-<small>회</small></div></div>
+                </div>
+                <div id="gs-games" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:#7a6a70;"><span>운세 <b>-</b></span><span>사주 <b>-</b></span><span>타로 <b>-</b></span><span>짝맞추기 <b>-</b></span><span>반응속도 <b>-</b></span><span>로또 <b>-</b></span></div>
+              </div>
+              <div class="ops-vg prk">
+                <div class="ops-vg-h"><i></i>강의별 조회수</div>
+                <div class="ops-vg-nums">
+                  <div><div class="ops-visit-l">오늘 조회</div><div class="ops-visit-v" id="cv-today">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">7일 합계</div><div class="ops-visit-v" id="cv-7">-<small>회</small></div></div>
+                  <div><div class="ops-visit-l">7일 1위</div><div class="ops-visit-v" id="cv-top1" style="font-size:13px;">-</div></div>
+                </div>
+                <div id="cv-top-7" style="margin-top:10px;font-size:11.5px;color:#7a6a70;"></div>
+              </div>
             </div>
           </div>          <div id="ops-charts-wrap" data-ops-sec="charts" data-ops-title="기간별 그래프 · 차트"><div class="ops-tabs"><button class="ops-tab" data-panel="ops-panel-total" data-on="1" type="button">메인</button><button class="ops-tab" data-panel="ops-panel-day" data-on="0" type="button">일별</button><button class="ops-tab" data-panel="ops-panel-week" data-on="0" type="button">주별</button><button class="ops-tab" data-panel="ops-panel-month" data-on="0" type="button">월별</button></div>
           <div class="ops-panel" id="ops-panel-total">
