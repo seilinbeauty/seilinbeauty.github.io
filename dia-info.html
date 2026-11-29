@@ -6710,6 +6710,23 @@ document.addEventListener('DOMContentLoaded', function(){
   var tbl = document.querySelector("table.mem");
   var tbody = document.getElementById("mem-body");
   if (!tbl || !tbody) return;
+
+  // 운영센터 회원 목록 표의 '닉네임' 칸에는 지역/업종 없이 핵심 아이디만 표기 (data-nick 원본은 유지)
+  (function simplifyMemNickCells(){
+    var trs = tbody.querySelectorAll("tr");
+    for (var i = 0; i < trs.length; i++) {
+      var td = trs[i].querySelector("td.c-nick");
+      if (!td) continue;
+      var raw = trs[i].getAttribute("data-nick") || "";
+      if (raw.indexOf("/") < 0) continue;
+      var parts = raw.split("/");
+      var core = (parts[1] || "").trim() || raw;
+      if (td.firstChild && td.firstChild.nodeType === 3) {
+        td.firstChild.nodeValue = core;
+      }
+    }
+  })();
+
   var thead = tbl.querySelector("thead");
   if (!thead) return;
   var sortState = { idx: -1, dir: 1 };
