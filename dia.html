@@ -7683,6 +7683,11 @@ window.창고읽기 = function(url){
           if (santa.worldHour >= 8 && santa.worldHour < 17 && santa.cold < 35) santa.wearingScarf = false;
           var wh = santa.worldHour;
           var isWorldNight = (wh >= 19 || wh < 5.5);
+          if (isWorldNight && !santa.wasNight) {
+            var mPhases = ['crescent', 'half', 'full', 'full', 'blood'];
+            santa.moonPhase = mPhases[Math.floor(Math.random() * mPhases.length)];
+          }
+          santa.wasNight = isWorldNight;
           var isWorldDusk = (wh >= 17 && wh < 19);
           var isWorldDawn = (wh >= 5.5 && wh < 7.5);
           var skyCtx = bgCtx || ctx;
@@ -7698,12 +7703,27 @@ window.창고읽기 = function(url){
             }
             var moonX = (tagRight > tagLeft) ? (tagRight + 14) : (W - 36);
             var moonY = (tagRight > tagLeft) ? Math.max(8, tagTop + 3) : 20;
+            var mp = santa.moonPhase || 'crescent';
             skyCtx.save();
-            skyCtx.globalAlpha = Math.min(0.85, nightA * 0.85);
-            skyCtx.fillStyle = '#f59e0b';
-            skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 5.5, 0, Math.PI * 2); skyCtx.fill();
-            skyCtx.globalCompositeOperation = 'destination-out';
-            skyCtx.beginPath(); skyCtx.arc(moonX + 2.5, moonY - 1.5, 4.9, 0, Math.PI * 2); skyCtx.fill();
+            skyCtx.globalAlpha = Math.min(0.88, nightA * 0.88);
+            if (mp === 'full' || mp === 'blood') {
+              var mCol = (mp === 'blood') ? '#f87171' : '#fde047';
+              var mGrd = skyCtx.createRadialGradient(moonX, moonY, 2, moonX, moonY, 11);
+              mGrd.addColorStop(0, mp === 'blood' ? 'rgba(248,113,113,0.45)' : 'rgba(253,224,71,0.45)');
+              mGrd.addColorStop(1, 'rgba(253,224,71,0)');
+              skyCtx.fillStyle = mGrd;
+              skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 11, 0, Math.PI * 2); skyCtx.fill();
+              skyCtx.fillStyle = mCol;
+              skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 5.8, 0, Math.PI * 2); skyCtx.fill();
+            } else if (mp === 'half') {
+              skyCtx.fillStyle = '#f59e0b';
+              skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 5.5, -Math.PI / 2, Math.PI / 2); skyCtx.closePath(); skyCtx.fill();
+            } else {
+              skyCtx.fillStyle = '#f59e0b';
+              skyCtx.beginPath(); skyCtx.arc(moonX, moonY, 5.5, 0, Math.PI * 2); skyCtx.fill();
+              skyCtx.globalCompositeOperation = 'destination-out';
+              skyCtx.beginPath(); skyCtx.arc(moonX + 2.5, moonY - 1.5, 4.9, 0, Math.PI * 2); skyCtx.fill();
+            }
             skyCtx.restore();
           }
 
@@ -8079,6 +8099,10 @@ window.창고읽기 = function(url){
                 } else {
                   santa.state = 'blow_hands'; santa.timer = 0; setMood('🧣', 75);
                 }
+              } else if (santa.timer > 72 && isWorldNight && (santa.moonPhase === 'full' || santa.moonPhase === 'blood') && Math.random() < 0.28) {
+                santa.dir = (((tagRight > tagLeft ? tagRight + 14 : W - 36)) >= santa.x) ? 1 : -1;
+                santa.state = 'sky_watch'; santa.timer = 0;
+                setMood(santa.moonPhase === 'blood' ? '😮' : '🌕', 85);
               } else if (santa.timer > 72) {
                 // 정면 시야 안에 있는 오래된 눈사람·가로등만 발견
                 var oldItem = null;
