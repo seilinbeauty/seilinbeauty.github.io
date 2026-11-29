@@ -8327,19 +8327,27 @@ window.창고읽기 = function(url){
                         var ma = null;
                         if (isRich && Math.random() < 0.5) {
                           santa.money = Math.max(0, santa.money - 40);
-                          var richPool = ['crown', 'sunglasses', 'trophy', 'sparkler', 'camera'];
-                          var rid = richPool[Math.floor(Math.random() * richPool.length)];
-                          ma = MINI_ACTS.filter(function(x){ return x.id === rid; })[0] || null;
+                          if (Math.random() < 0.35) {
+                            santa.toyType = 'lottery'; santa.miniAct = null;
+                            santa.state = 'pocket_toy'; santa.timer = 0; setMood('🎫', 75);
+                            ma = 'LOTTERY_DONE';
+                          } else {
+                            var richPool = ['crown', 'sunglasses', 'trophy', 'sparkler', 'camera'];
+                            var rid = richPool[Math.floor(Math.random() * richPool.length)];
+                            ma = MINI_ACTS.filter(function(x){ return x.id === rid; })[0] || null;
+                          }
                         } else if (isWorldNight && Math.random() < 0.45) {
                           var nightPool = ['candle', 'lantern', 'blanket', 'pillow', 'handwarmer', 'coffee', 'tea', 'snowglobe'];
                           var nid = nightPool[Math.floor(Math.random() * nightPool.length)];
                           ma = MINI_ACTS.filter(function(x){ return x.id === nid; })[0] || null;
                         }
-                        if (!ma) ma = MINI_ACTS[Math.floor(Math.random() * MINI_ACTS.length)];
-                        santa.toyType = 'mini_' + ma.id;
-                        santa.miniAct = ma;
-                        santa.state = 'pocket_toy'; santa.timer = 0;
-                        setMood(isRich ? '🤑' : ma.m, 85);
+                        if (ma !== 'LOTTERY_DONE') {
+                          if (!ma) ma = MINI_ACTS[Math.floor(Math.random() * MINI_ACTS.length)];
+                          santa.toyType = 'mini_' + ma.id;
+                          santa.miniAct = ma;
+                          santa.state = 'pocket_toy'; santa.timer = 0;
+                          setMood(isRich ? '🤑' : ma.m, 85);
+                        }
                       } else {
                         var toys = ['hot_choco', 'snowboard', 'gift', 'trampoline', 'megaphone', 'drone', 'firework', 'umbrella', 'guitar', 'robot', 'ice_fishing', 'marshmallow', 'ski', 'spyglass'];
                         if (isWorldNight && Math.random() < 0.5) toys = ['marshmallow', 'hot_choco', 'firework', 'spyglass'];
@@ -8455,11 +8463,22 @@ window.창고읽기 = function(url){
                   }
                 }
               }
+              if (santa.toyType === 'lottery' && santa.timer === 140) {
+                if (Math.random() < 0.15) {
+                  santa.money += 120;
+                  setMood('🎉', 100);
+                  for (var lk = 0; lk < 12; lk++) {
+                    var angL = (Math.PI * 2 * lk) / 12;
+                    fworks.push({ x: santa.x, y: santa.y - 24, vx: Math.cos(angL) * 1.4, vy: Math.sin(angL) * 1.4 - 0.4, c: '#facc15', life: 1.0 });
+                  }
+                } else {
+                  setMood('😭', 85);
+                }
+              }
               if (santa.toyType === 'ice_fishing') {
                 if (santa.timer === 240) {
                   var catchMood = (santa.fishCatch === 'boot') ? '🥾' : ((santa.fishCatch === 'gift') ? '🎁' : '🐟');
-                  if (santa.fishCatch === 'gift') santa.money += 40;
-                  else if (santa.fishCatch === 'fish') santa.money += 20;
+                  if (santa.fishCatch === 'fish') santa.hunger = Math.max(0, (santa.hunger || 0) - 45);
                   setMood(catchMood, 85);
                   if (sparkles.length < 20) sparkles.push({ x: santa.x + santa.dir * 10, y: santa.y - 10, life: 0.9 });
                 }
@@ -10045,6 +10064,11 @@ window.창고읽기 = function(url){
                 ctx.beginPath(); ctx.moveTo(6.0 + poleSw, -5.5); ctx.lineTo(4.0 + poleSw, 3.0); ctx.moveTo(-5.5 - poleSw, -5.5); ctx.lineTo(-7.5 - poleSw, 3.0); ctx.stroke();
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(-7.5, 2.8, 16, 1.6);
                 ctx.fillStyle = '#facc15'; ctx.fillRect(7.5, 1.8, 2.0, 1.6);
+              } else if (tt === 'lottery') {
+                var scr = Math.sin(santa.timer * 0.45) * 1.4;
+                drawLimb(2.2, -4.2, 4.4, -5.4, 5.2 + scr, -6.4, '#d93848', '#ffffff', 1.8);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(4.0, -7.2, 3.6, 2.4);
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(4.5, -6.5, 2.2, 0.8);
               } else if (tt === 'spyglass') {
                 drawLimb(2.2, -4.2, 4.5, -7.2, 5.2, -8.8, '#d93848', '#ffffff', 1.8);
                 ctx.fillStyle = '#d97706'; ctx.fillRect(3.8, -9.8, 6.2, 1.8);
