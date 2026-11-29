@@ -8975,6 +8975,20 @@ window.창고읽기 = function(url){
                 santa.state = 'idle'; santa.timer = 0;
               }
             } else if (santa.state === 'walk_to') {
+              var wMinX = sLeft + 14;
+              var wMaxX = Math.max(wMinX + 12, walkMaxX - 2);
+              if (!isFinite(santa.targetX)) santa.targetX = idleX;
+              santa.targetX = Math.max(wMinX, Math.min(wMaxX, santa.targetX));
+              santa.walkTimer = (santa.walkTimer || 0) + 1;
+              if (Math.abs(santa.x - (santa._lastWalkX !== undefined ? santa._lastWalkX : santa.x)) < 0.05) {
+                santa._stuckWalk = (santa._stuckWalk || 0) + 1;
+              } else {
+                santa._stuckWalk = 0;
+              }
+              santa._lastWalkX = santa.x;
+              if (santa._stuckWalk > 24 || santa.walkTimer > 300) {
+                santa.state = 'idle'; santa.timer = 0; santa.walkTimer = 0; santa._stuckWalk = 0;
+              } else {
               if ((santa.targetMode === 'top' || santa.targetMode === 'road') && santa.laziness > 55 && Math.random() < 0.005) {
                 if (Math.random() < 0.55) {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 90);
@@ -9034,7 +9048,7 @@ window.창고읽기 = function(url){
                   } else if (maxTop >= 2.2 && bestTopX >= 0) {
                     santa.targetMode = 'top'; santa.targetX = Math.min(walkMaxX, bestTopX);
                   } else {
-                    santa.state = 'return';
+                    santa.state = 'return'; santa.walkTimer = 0; santa._stuckWalk = 0;
                   }
                 }
               } else if (santa.targetMode === 'backstage') {
@@ -9122,6 +9136,7 @@ window.창고읽기 = function(url){
                     santa.tapCount = 0;
                   }
                 }
+              }
               }
             } else if (santa.state === 'top_ladder') {
               santa.timer++;
@@ -9286,21 +9301,29 @@ window.창고읽기 = function(url){
                 } else if (maxSub >= 2.0 && bestSubX >= 0) {
                   santa.state = 'walk_to'; santa.targetMode = 'road'; santa.targetX = bestSubX;
                 } else {
-                  santa.state = 'return';
-                  santa.targetX = sLeft + 24 + Math.random() * Math.max(20, (sRight - sLeft - 48));
+                  santa.state = 'return'; santa.walkTimer = 0; santa._stuckRet = 0;
+                  santa.targetX = sLeft + 24 + Math.random() * Math.max(20, (Math.max(sLeft + 48, walkMaxX) - sLeft - 48));
                 }
               }
             } else if (santa.state === 'return') {
               santa.broomSwing *= 0.85;
-              var retX = (santa.targetX >= sLeft && santa.targetX <= sRight) ? santa.targetX : idleX;
+              var rMinX = sLeft + 14;
+              var rMaxX = Math.max(rMinX + 12, walkMaxX - 2);
+              var retX = Math.max(rMinX, Math.min(rMaxX, (santa.targetX >= sLeft && santa.targetX <= sRight) ? santa.targetX : idleX));
+              if (Math.abs(santa.x - (santa._lastRetX !== undefined ? santa._lastRetX : santa.x)) < 0.05) {
+                santa._stuckRet = (santa._stuckRet || 0) + 1;
+              } else {
+                santa._stuckRet = 0;
+              }
+              santa._lastRetX = santa.x;
               var dxBack = retX - santa.x;
-              if (Math.abs(dxBack) > 3) {
+              if (Math.abs(dxBack) > 3 && santa._stuckRet <= 24) {
                 santa.dir = dxBack > 0 ? 1 : -1;
                 santa.x += santa.dir * 0.75;
                 santa.walk += 0.2;
               } else {
                 santa.money += 10;
-                santa.state = 'idle'; santa.timer = 0;
+                santa.state = 'idle'; santa.timer = 0; santa._stuckRet = 0; santa.walkTimer = 0;
               }
             }
 
