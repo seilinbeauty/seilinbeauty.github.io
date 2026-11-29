@@ -3380,6 +3380,7 @@ document.addEventListener('DOMContentLoaded', function(){
             <div id="ops-visit-tb"></div>
             <div id="ops-page-stats" style="margin-top:14px;"></div>
             <div class="ops-visit-mem" id="visit-members"></div>
+            <div id="visit-member-pages" style="margin-top:12px;"></div>
             <div class="ops-visit-note">자체 집계는 같은 기기·회원 기준 30분에 1회를 방문으로 세고, 관리자(본점) 기기는 제외합니다. 조회수는 페이지가 열린 횟수입니다.</div>
             <button type="button" class="ops-ga4-btn" id="ops-ga4-btn" data-open="0" aria-controls="ops-ga4" aria-expanded="false">GA4 애널리틱스 보기</button>
             <div class="ops-ga4" id="ops-ga4" hidden>
@@ -3446,6 +3447,28 @@ document.addEventListener('DOMContentLoaded', function(){
                   <div><div class="ops-visit-l">7일 1위</div><div class="ops-visit-v" id="cv-top1" style="font-size:13px;">-</div></div>
                 </div>
                 <div id="cv-top-7" style="margin-top:10px;font-size:11.5px;color:#7a6a70;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ops-visit" id="ops-inactive-new" data-ops-sec="inactivenew" data-ops-title="미참여 · 신규 원장님" style="margin-top:14px;">
+            <div class="ops-visit-hd">
+              <span class="ops-visit-t">미참여 · 최근 60일 신규</span>
+              <span class="ops-visit-s">재실 명부 기준 · 방장 제외</span>
+            </div>
+            <div class="ops-vgroups" style="grid-template-columns:repeat(2,1fr);">
+              <div class="ops-vg dia">
+                <div class="ops-vg-h"><i></i>한 번도 참여 안 한 원장님</div>
+                <div class="ops-vg-nums" style="grid-template-columns:1fr;">
+                  <div><div class="ops-visit-l">누적 0회 · 미참여</div><div class="ops-visit-v" id="ops-never-cnt">-<small>명</small></div></div>
+                </div>
+                <div id="ops-never-list" style="margin-top:10px;max-height:220px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;font-size:11px;"></div>
+              </div>
+              <div class="ops-vg aca">
+                <div class="ops-vg-h"><i></i>최근 60일 이내 신규 원장님</div>
+                <div class="ops-vg-nums" style="grid-template-columns:1fr;">
+                  <div><div class="ops-visit-l">2026-09-30 이후 입장</div><div class="ops-visit-v" id="ops-new60-cnt">-<small>명</small></div></div>
+                </div>
+                <div id="ops-new60-list" style="margin-top:10px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:11.5px;"></div>
               </div>
             </div>
           </div>          <div id="ops-charts-wrap" data-ops-sec="charts" data-ops-title="기간별 그래프 · 차트"><div class="ops-tabs"><button class="ops-tab" data-panel="ops-panel-total" data-on="1" type="button">메인</button><button class="ops-tab" data-panel="ops-panel-day" data-on="0" type="button">일별</button><button class="ops-tab" data-panel="ops-panel-week" data-on="0" type="button">주별</button><button class="ops-tab" data-panel="ops-panel-month" data-on="0" type="button">월별</button></div>
@@ -6594,6 +6617,90 @@ document.addEventListener('DOMContentLoaded', function(){
       tBox.innerHTML = html;
     })
     .catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var mpBox = document.getElementById("visit-member-pages");
+  if (mpBox && window.DiaFB && window.DiaFB.getMemberPages) {
+    var esc1 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+    var fmtPages = function(pm){
+      var ks = Object.keys(pm || {});
+      if (!ks.length) return "-";
+      ks.sort(function(a, b){ return pm[b] - pm[a]; });
+      return ks.map(function(k){ return esc1(k) + " <b>" + pm[k] + "</b>"; }).join(" · ");
+    };
+    window.DiaFB.getMemberPages(7).then(function(list){
+      if (!list || !list.length) {
+        mpBox.innerHTML = "<div style=\"font-size:11.5px;color:#bfa7b1;padding:4px 0;\">로그인 회원별 페이지 방문 기록이 쌓이는 중입니다.</div>";
+        return;
+      }
+      var h = "<div style=\"font-size:12px;font-weight:800;color:#8a7b81;margin-bottom:6px;\">👤 로그인 회원별 방문 페이지 · 조회수 (오늘 / 7일)</div>";
+      h += "<table class=\"ops-visit-tb\"><thead><tr><th>회원</th><th>오늘</th><th>7일</th><th>방문 페이지</th></tr></thead><tbody>";
+      list.slice(0, 30).forEach(function(m){
+        var pObj = m.today > 0 ? m.todayPages : m.weekPages;
+        h += "<tr><td style=\"font-weight:700;color:#4a353c;\">" + esc1(m.nick) + "</td><td>" + m.today + "회</td><td>" + m.week + "회</td><td style=\"text-align:left;font-size:11px;color:#6e5a62;\">" + fmtPages(pObj) + "</td></tr>";
+      });
+      h += "</tbody></table>";
+      mpBox.innerHTML = h;
+    }).catch(function(){});
+  }
+
+  var neverListEl = document.getElementById("ops-never-list");
+  var neverCntEl = document.getElementById("ops-never-cnt");
+  var newListEl = document.getElementById("ops-new60-list");
+  var newCntEl = document.getElementById("ops-new60-cnt");
+  if (!neverListEl || !newListEl) return;
+
+  var esc2 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+  var NEVER_BASE = [
+    "강원/_jihye_kiiara/반영구", "경기/93_nail_", "경기/bonnie_extension/", "경기/hedini_studio_",
+    "경기/leeji_nail/네일", "경기/sio_lashhh/속눈썹", "경기/yoonbrow__/속눈썹", "광명/aesthetic_time_01",
+    "대구/labelbrows/반영구", "대전/ _.b_x_b._ /반영구", "부산/le.belle_lash/속눈럽", "부산/lloveenaill/네일",
+    "부산/n.de_nuel/네일", "서울 / myua.brow/반영구", "서울/@eveof_studio", "서울/5wol_lash/토탈",
+    "서울/beau_onne/속눈썹", "서울/dyeon.seoul/반영구", "서울/lehee.studio/속눈썹", "서울/nudiwaxing/왁싱",
+    "수원/hion_lash_/속눈썹", "수원/la_bu_na/네일", "울산/nailndd/네일", "인천/browchaeum_/반영구",
+    "인천/browe____/반영구", "인천/eye_min/반영구", "인천/onend_lash/속눈썹", "인천/uni.salon/네일",
+    "창원/gangshop/토탈", "춘천/_brow.name/반영구", "호주/pium.au/속눈썹", "💙0813/ddumi_nail/네일"
+  ];
+  var NEW60 = [
+    ["10-11", "경기/yoonbrow__/속눈썹"], ["10-11", "대구/lumi_point_/속눈썹"],
+    ["10-11", "대전/ _.b_x_b._ /반영구"], ["10-11", "부산/le.belle_lash/속눈럽"],
+    ["10-14", "서울/dyeon.seoul/반영구"], ["11-02", "전북/long_bou_tique속눈썹"],
+    ["11-11", "서울/lehee.studio/속눈썹"], ["11-12", "경기/black.city_brow"],
+    ["11-12", "경기/hedini_studio_"], ["11-13", "춘천/_brow.name/반영구"],
+    ["11-15", "서울/mubit_brow/반영구"], ["11-17", "경기/93_nail_"],
+    ["11-17", "부산/_ella_beauty._/토탈"], ["11-19", "수원/hion_lash_/속눈썹"],
+    ["11-26", "서울/noble.wxaing/왁싱"], ["11-26", "서울/nuzzik_beauty /토탈"]
+  ];
+
+  function renderNever(arr){
+    if (neverCntEl) neverCntEl.innerHTML = arr.length + "<small>명</small>";
+    neverListEl.innerHTML = arr.map(function(n){
+      return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(n) + "</span>";
+    }).join("");
+  }
+  renderNever(NEVER_BASE);
+  if (window.DiaFB && window.DiaFB.getWarehouse) {
+    window.DiaFB.getWarehouse().then(function(wh){
+      if (!wh || !wh.days) return;
+      var seen = {};
+      Object.keys(wh.days).forEach(function(dk){
+        var d = wh.days[dk] || {};
+        (d.shops || []).forEach(function(s){ if (s && s.sender) seen[s.sender.trim()] = true; });
+        Object.keys(d.joins || {}).forEach(function(k){ seen[k.trim()] = true; });
+      });
+      var filtered = NEVER_BASE.filter(function(n){ return !seen[n]; });
+      renderNever(filtered);
+    }).catch(function(){});
+  }
+
+  if (newCntEl) newCntEl.innerHTML = NEW60.length + "<small>명</small>";
+  newListEl.innerHTML = NEW60.map(function(it){
+    return "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 7px;border-radius:7px;background:#fff;border:1px solid #f2e8ec;\">" +
+      "<span style=\"color:#4a353c;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc2(it[1]) + "</span>" +
+      "<span style=\"color:#9a8a90;font-size:10.5px;flex:0 0 auto;\">" + esc2(it[0]) + "</span></div>";
+  }).join("");
 })();
 </script>
 

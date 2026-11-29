@@ -1004,6 +1004,92 @@
     });
   }
 
+  // ── 로그인 회원별 페이지 방문 추적 (course_views/mem_{YYYY-MM-DD})
+  function memPageLabel(){
+    var p = (location.pathname || '').split('/').pop() || 'dia.html';
+    var map = {
+      'dia.html': '홈',
+      'dia-link.html': '참여링크',
+      'dia-pass.html': '완료패스',
+      'dia-rest.html': '휴식',
+      'dia-guide.html': '이용가이드',
+      'dia-notice.html': '공지',
+      'dia-board-notice.html': '알림장',
+      'dia-course.html': '뷰티수강',
+      'dia-my-course.html': '내수강',
+      'dia-qna.html': '질문방',
+      'dia-shop.html': '샵매매',
+      'dia-shop-write.html': '샵매매작성',
+      'dia-tools.html': '마케팅프로',
+      'dia-mypage.html': '마이페이지',
+      'dia-santa.html': '산타'
+    };
+    return map[p] || '';
+  }
+  function safeMemKey(s){
+    return String(s || '').trim().replace(/\./g, '．').replace(/\//g, '｜').replace(/[~*\[\]`]/g, '_');
+  }
+  function unSafeMemKey(s){
+    return String(s || '').replace(/．/g, '.').replace(/｜/g, '/');
+  }
+  function hitMemberPage(){
+    try{
+      if(localStorage.getItem('dia_sns_need_ig') === '1') return Promise.resolve();
+      if(localStorage.getItem('dia_no_track') === '1') return Promise.resolve();
+      var raw = localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '';
+      if(!raw) return Promise.resolve();
+      var nick = raw.charAt(0) === '{' ? ((JSON.parse(raw) || {}).n || '') : raw;
+      nick = String(nick || '').trim();
+      if(!nick || nick === 'STAFF' || nick === '세이린뷰티 본점' || /^(카카오회원_|네이버회원|구글회원)/.test(nick)) return Promise.resolve();
+      var pg = memPageLabel();
+      if(!pg) return Promise.resolve();
+      var key = safeMemKey(nick) + '::' + pg;
+      var docName = name('course_views', 'mem_' + kstDay());
+      return commit([{
+        update: { name: docName, fields: { views: { mapValue: { fields: {} } } } },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: [{ fieldPath: 'views.`' + key + '`', increment: { integerValue: '1' } }]
+      }]).catch(function(){});
+    }catch(e){ return Promise.resolve(); }
+  }
+  function getMemberPages(n){
+    var list = [], i, d = new Date(Date.now() + 9 * 3600 * 1000);
+    for(i = 0; i < (n || 7); i++){
+      list.push(new Date(d.getTime() - i * 86400000).toISOString().slice(0, 10));
+    }
+    var q = list.map(function(day){ return name('course_views', 'mem_' + day); });
+    return req('documents:batchGet', { documents: q }, 'POST').then(function(rows){
+      var todayKey = list[0];
+      var byMem = {};
+      (rows || []).forEach(function(r){
+        if(!r.found || !r.found.fields) return;
+        var docId = (r.found.name || '').split('/').pop();
+        var day = docId.replace(/^mem_/, '');
+        var isToday = (day === todayKey);
+        var f = (r.found.fields.views && r.found.fields.views.mapValue && r.found.fields.views.mapValue.fields) || {};
+        Object.keys(f).forEach(function(k){
+          var cnt = Number((f[k] && f[k].integerValue) || 0) || 0;
+          if(!cnt) return;
+          var idx = k.lastIndexOf('::');
+          if(idx < 0) return;
+          var nick = unSafeMemKey(k.slice(0, idx));
+          var pg = k.slice(idx + 2);
+          if(!byMem[nick]) byMem[nick] = { nick: nick, today: 0, week: 0, todayPages: {}, weekPages: {} };
+          byMem[nick].week += cnt;
+          byMem[nick].weekPages[pg] = (byMem[nick].weekPages[pg] || 0) + cnt;
+          if(isToday){
+            byMem[nick].today += cnt;
+            byMem[nick].todayPages[pg] = (byMem[nick].todayPages[pg] || 0) + cnt;
+          }
+        });
+      });
+      var arr = Object.keys(byMem).map(function(k){ return byMem[k]; });
+      arr.sort(function(a, b){ return (b.today - a.today) || (b.week - a.week) || a.nick.localeCompare(b.nick, 'ko'); });
+      return arr;
+    }, function(){ return []; });
+  }
+  setTimeout(hitMemberPage, 400);
+
   window.DiaFB = {
     day: day, add: add, edit: edit, del: del, staffDel: staffDel,
     addBoardPost: addBoardPost, editBoardPost: editBoardPost, delBoardPost: delBoardPost,
@@ -1016,6 +1102,7 @@
     addConsult: addConsult, listConsults: listConsults, doneConsult: doneConsult,
     hitVisit: hitVisit, visitStats: visitStats, getWarehouse: getWarehouse, parseSource: parseSource, hitGame: hitGame, getAnalytics: getAnalytics, dayAnalytics: dayAnalytics,
     hitCourse: hitCourse, getCourseViews: getCourseViews,
+    hitMemberPage: hitMemberPage, getMemberPages: getMemberPages,
     savePumasiLog: savePumasiLog, listPumasiLogs: listPumasiLogs,
     saveDmLead: saveDmLead, listDmLeads: listDmLeads,
     grantInvitePass: grantInvitePass
