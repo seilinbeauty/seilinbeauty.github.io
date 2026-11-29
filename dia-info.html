@@ -6685,6 +6685,74 @@ document.addEventListener('DOMContentLoaded', function(){
   }).join("");
 })();
 </script>
+<style>
+  table.mem thead th{ cursor:pointer; user-select:none; white-space:nowrap; transition:background .15s, color .15s; }
+  table.mem thead th:hover{ background:#fdf1f5; color:#c2456a; }
+  table.mem thead th .sort-arr{ font-size:10px; margin-left:3px; color:#c2456a; }
+</style>
+<script>
+(function(){
+  var tbl = document.querySelector("table.mem");
+  var tbody = document.getElementById("mem-body");
+  if (!tbl || !tbody) return;
+  var thead = tbl.querySelector("thead");
+  if (!thead) return;
+  var sortState = { idx: -1, dir: 1 };
+
+  function cellText(tr, idx){
+    var td = tr.children[idx];
+    return td ? (td.textContent || "").trim() : "";
+  }
+  function parseNum(s){
+    if (!s || s === "-" || s === "없음") return null;
+    var m = s.replace(/,/g, "").match(/^-?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  thead.addEventListener("click", function(e){
+    var th = e.target.closest("th");
+    if (!th || !th.parentNode) return;
+    var idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+    if (idx < 0) return;
+
+    if (sortState.idx === idx) sortState.dir *= -1;
+    else { sortState.idx = idx; sortState.dir = 1; }
+
+    var ths = thead.querySelectorAll("th");
+    for (var i = 0; i < ths.length; i++) {
+      var old = ths[i].querySelector(".sort-arr");
+      if (old) old.remove();
+    }
+    var arr = document.createElement("span");
+    arr.className = "sort-arr";
+    arr.textContent = sortState.dir === 1 ? "▲" : "▼";
+    th.appendChild(arr);
+
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+    var title = th.textContent.replace(/[▲▼]/g, "").trim();
+    var isNumCol = /No|패스|방문/.test(title);
+
+    rows.sort(function(a, b){
+      var va = cellText(a, idx);
+      var vb = cellText(b, idx);
+      var emptyA = (!va || va === "-" || va === "없음");
+      var emptyB = (!vb || vb === "-" || vb === "없음");
+      if (emptyA && emptyB) return 0;
+      if (emptyA) return 1;
+      if (emptyB) return -1;
+      if (isNumCol) {
+        var na = parseNum(va), nb = parseNum(vb);
+        if (na !== null && nb !== null) return (na - nb) * sortState.dir;
+      }
+      return va.localeCompare(vb, "ko") * sortState.dir;
+    });
+
+    var frag = document.createDocumentFragment();
+    rows.forEach(function(r){ frag.appendChild(r); });
+    tbody.appendChild(frag);
+  });
+})();
+</script>
 
 </body>
 </html>
