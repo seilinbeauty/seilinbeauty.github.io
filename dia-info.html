@@ -6691,28 +6691,34 @@ document.addEventListener('DOMContentLoaded', function(){
     var rows = tableRows();
     var inTable = {};
     rows.forEach(function(r){ inTable[norm(r.nick)] = r; });
-
-    // 최근 60일 신규: 표에 있고 · 패스 0장 · 휴식 아님 · 창고 참여 없음 · 퇴장 아님
+    function passOf(nick){
+      var r = inTable[norm(nick)];
+      return r ? r.pass : 0;
+    }
+    function isAdmin(nick){
+      var r = inTable[norm(nick)];
+      return r ? (r.role.indexOf('관리자') > -1 || r.role.indexOf('휴식') > -1) : false;
+    }
+    // 최근 60일 신규: 카톡 전문·창고 전체 스캔 결과 기준 (퇴장·참여 이력자 제외)
     var newArr = NEW60.filter(function(it){
-      var k = norm(it[1]);
-      if (isLeft(it[1]) || seen[k]) return false;
-      var r = inTable[k];
-      if (!r) return false;
-      if (r.pass > 0 || r.role.indexOf('휴식') > -1 || r.role.indexOf('관리자') > -1) return false;
+      var nick = it[1];
+      if (isLeft(nick) || isAdmin(nick)) return false;
+      if (seen[norm(nick)]) return false;
+      if (passOf(nick) > 0) return false;
       return true;
     });
     renderNew60(newArr);
 
-    // 미접속: 표에 정회원으로 있고 · 패스 0장 · 휴식 아님 · 창고 참여 없음 · 60일 신규 아님 · 퇴장 아님
+    // 미접속: 60일 신규가 아니고 · 참여 이력 없고 · 퇴장 아님 · 패스 0장
     var newSet = {};
     newArr.forEach(function(it){ newSet[norm(it[1])] = true; });
-    var list = rows.filter(function(r){
-      if (r.role.indexOf('휴식') > -1 || r.role.indexOf('관리자') > -1) return false;
-      if (r.pass > 0) return false;
-      var k = norm(r.nick);
-      if (isLeft(r.nick) || seen[k] || newSet[k]) return false;
+    var list = NEVER_BASE.filter(function(nick){
+      var k = norm(nick);
+      if (isLeft(nick) || isAdmin(nick) || newSet[k]) return false;
+      if (seen[k]) return false;
+      if (passOf(nick) > 0) return false;
       return true;
-    }).map(function(r){ return r.nick; });
+    });
     renderNever(list);
   }
   draw({});
