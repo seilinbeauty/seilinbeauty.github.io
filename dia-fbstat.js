@@ -58,7 +58,7 @@
       '</div>' +
       '<textarea id="duty-exp-msg" readonly rows="5" style="width:100%;box-sizing:border-box;border:1px solid #f3e2e8;border-radius:8px;background:#fff;padding:7px 9px;font-size:11.5px;line-height:1.5;color:#4a353c;resize:vertical;font-family:inherit;"></textarea>' +
     '</div>' +
-    '<div class="ops-fb-note">오늘 참여를 올린 회원 중 아직 완료하지 않았거나(미완료) 마감 후 완료(지각)한 명단입니다. 밤 24시 기준 미완료·지각 회원이 봉사 대상자로 확정됩니다.</div>' +
+    '<div class="ops-fb-note">이번 주(월~일) 참여한 회원 중 아직 완료하지 않았거나(미완료) 마감 후 완료(지각)한 명단입니다.</div>' +
     '<div id="duty-exp-nopart" style="margin-top:12px;border-top:1px dashed #f0dbe3;padding-top:12px;"></div>';
   anchor.parentNode.insertBefore(dutyBox, box.nextSibling);
 
@@ -112,31 +112,59 @@
     FB.getWarehouse().then(function(wh){
       if(!wh || !wh.days) return;
       var t = wh.today || FB.kstDay();
-      var dayObj = wh.days[t] || {};
-      var shops = Array.isArray(dayObj.shops) ? dayObj.shops : [];
-      var counts = dayObj.counts || wh.todayCounts || {};
-      var expected = shops.filter(function(s){
-        return s && !s.pass && (s.status === '미완료' || s.status === '지각');
+      // 이번 주(월~일, 한국 기준) 범위
+      function kstDate(key){ return new Date(key + 'T00:00:00+09:00'); }
+      function keyOf(d){
+        var k = new Date(d.getTime() + 9*3600*1000);
+        return k.toISOString().slice(0,10);
+      }
+      var today = kstDate(t);
+      var offset = (today.getUTCDay() + 6) % 7;   // 월=0
+      var weekStart = keyOf(new Date(today.getTime() - offset*86400000));
+      var weekEnd = keyOf(new Date(today.getTime() + (6-offset)*86400000));
+      var map = {}, joinN = 0, compN = 0, lateN = 0;
+      Object.keys(wh.days || {}).sort().forEach(function(dk){
+        if(dk < weekStart || dk > t) return;
+        var d = wh.days[dk] || {};
+        var shops = Array.isArray(d.shops) ? d.shops : [];
+        var c = d.counts || {};
+        joinN += (c.join_people || shops.length || 0);
+        compN += (c.comp_people || 0);
+        lateN += (c.late_people || 0);
+        shops.forEach(function(s){
+          if(!s) return;
+          var nm = s.sender || s.shop || '';
+          if(!nm) return;
+          var st = s.status || '';
+          if(!s.pass && (st === '미완료' || st === '지각')){
+            var prev = map[nm];
+            if(!prev || String(dk) >= String(prev.day)){
+              map[nm] = { name: nm, join: s.join || '-', status: st, day: dk };
+            }
+          }
+        });
       });
+      var expected = Object.keys(map).map(function(k){ return map[k]; });
+      expected.sort(function(a,b){ return String(a.day) < String(b.day) ? -1 : 1; });
       var nEl = document.getElementById('duty-exp-n');
       var sumEl = document.getElementById('duty-exp-sum');
       var syncEl = document.getElementById('duty-exp-sync');
       var listEl = document.getElementById('duty-exp-list');
       if(nEl) nEl.innerHTML = comma(expected.length) + '<small>명</small>';
-      if(sumEl) sumEl.textContent = '참여 ' + (counts.join_people || shops.length) + '명 · 완료 ' + (counts.comp_people || 0) + '명 · 지각 ' + (counts.late_people || 0) + '명';
-      if(syncEl && wh.syncedAt) syncEl.textContent = '실시간 창고 · ' + String(wh.syncedAt).slice(11, 16) + ' 기준';
+      if(sumEl) sumEl.textContent = '이번 주(' + String(weekStart).slice(5).replace('-','/') + '~' + String(weekEnd).slice(5).replace('-','/') + ') 참여 ' + joinN + '명 · 완료 ' + compN + '명 · 지각 ' + lateN + '명';
+      if(syncEl && wh.syncedAt) syncEl.textContent = '이번 주 집계 · ' + String(wh.syncedAt).slice(11, 16) + ' 기준';
       if(listEl){
         if(!expected.length){
-          listEl.innerHTML = '<div style="font-size:12px;color:#8a9a8f;padding:6px 0;">현재 예상 봉사자가 없습니다.</div>';
+          listEl.innerHTML = '<div style="font-size:12px;color:#8a9a8f;padding:6px 0;">이번 주 미참 봉사자가 없습니다.</div>';
         } else {
           listEl.innerHTML = expected.map(function(s){
             var isLate = s.status === '지각';
             var bg = isLate ? '#fff3e8' : '#fdf2f6';
             var fg = isLate ? '#c8640a' : '#c2456a';
             return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#fffafc;border:1px solid #f7eaef;font-size:12px;">' +
-              '<span style="color:#4a353c;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(s.sender || s.shop || '') + '</span>' +
+              '<span style="color:#4a353c;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(s.name) + '</span>' +
               '<span style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">' +
-                '<span style="font-size:11px;color:#9a8a90;">참여 ' + esc(s.join || '-') + '</span>' +
+                '<span style="font-size:11px;color:#9a8a90;">' + esc(String(s.day).slice(5).replace('-','/')) + ' 참여</span>' +
                 '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:' + bg + ';color:' + fg + ';">' + esc(s.status) + '</span>' +
               '</span>' +
             '</div>';
@@ -145,21 +173,16 @@
       }
       var msgEl = document.getElementById('duty-exp-msg');
       if(msgEl){
-        var md = String(t).slice(5).replace('-', '/');
+        var md = String(weekStart).slice(5).replace('-', '/') + '~' + String(weekEnd).slice(5).replace('-', '/');
         if(!expected.length){
-          msgEl.value = '[💎 다이아 품앗이 안내]\n' + md + ' 현재 기준 미완료(예상 봉사자) 인원이 없습니다.';
+          msgEl.value = '[💎 다이아 품앗이 안내]\n이번 주(' + md + ') 기준 미참 봉사자가 없습니다.';
         } else {
           var lines = expected.map(function(s, idx){
-            return (idx + 1) + '. ' + (s.sender || s.shop || '') + ' (참여 ' + (s.join || '-') + ')';
+            return (idx + 1) + '. ' + s.name + ' (' + String(s.day).slice(5).replace('-', '/') + ' 참여 · ' + s.status + ')';
           }).join('\n');
-          msgEl.value = '[💎 다이아 품앗이 미완료 안내 (' + md + ')]\n오늘 참여 후 아직 완료 인증이 확인되지 않은 원장님 명단입니다.\n\n' +
-            lines + '\n\n⏰ 밤 12시 전까지 완료 인증을 남겨 주세요.\n미완료·지각 시 봉사 대상자로 전환됩니다.';
+          msgEl.value = '[💎 다이아 품앗이 미참 봉사자 안내 (' + md + ')]\n이번 주 참여 후 아직 완료 인증이 확인되지 않은 원장님 명단입니다.\n\n' +
+            lines + '\n\n⏰ 완료 인증을 남겨 주세요. 미완료·지각 시 봉사 대상자로 전환됩니다.';
         }
       }
     }).catch(function(){});
   }
-
-  paint();
-  paintDuty();
-  setInterval(function(){ if(!document.hidden){ paint(); paintDuty(); } }, 60000);
-})();
