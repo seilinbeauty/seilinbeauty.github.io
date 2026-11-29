@@ -6693,7 +6693,19 @@ document.addEventListener('DOMContentLoaded', function(){
         var rv = (tr.querySelector('.c-role') || {}).textContent || '';
         if (parseInt(pv, 10) > 0 || rv.indexOf('휴식') > -1) hadHistory[pk] = true;
       });
-      var filtered = NEVER_BASE.filter(function(n){ return !seen[n] && !newSet[norm(n)] && !hadHistory[norm(n)]; });
+      // 명단은 회원 목록 표에서 다시 만든다 — 패스 0장 · 휴식 아님 · 창고 참여 없음 · 60일 신규 아님 (2026-11-29 지시)
+      var fromTable = [];
+      document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
+        var nick = (tr.getAttribute('data-nick') || '').trim();
+        if (!nick) return;
+        var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
+        var rv = ((tr.querySelector('.c-role') || {}).textContent || '');
+        if (parseInt(pv || '0', 10) > 0) return;
+        if (rv.indexOf('휴식') > -1) return;
+        fromTable.push(nick);
+      });
+      var base = fromTable.length ? fromTable : NEVER_BASE;
+      var filtered = base.filter(function(n){ return !seen[n] && !newSet[norm(n)] && !hadHistory[norm(n)]; });
       renderNever(filtered);
     }).catch(function(){});
   }
