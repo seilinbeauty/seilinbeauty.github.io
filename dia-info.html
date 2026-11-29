@@ -6679,75 +6679,60 @@ document.addEventListener('DOMContentLoaded', function(){
       return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(n) + "</span>";
     }).join("");
   }
-  renderNever(NEVER_BASE.filter(function(n){ return !isLeft(n); }));
+  // 명단은 회원 목록 표를 기준으로 바로 그린다 (창고 응답을 기다리지 않음)
+  function tableRows(){
+    var out = [];
+    document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
+      var nick = (tr.getAttribute('data-nick') || '').trim();
+      if (!nick) return;
+      var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
+      var rv = ((tr.querySelector('.c-role') || {}).textContent || '');
+      out.push({ nick: nick, pass: parseInt(pv || '0', 10), role: rv });
+    });
+    return out;
+  }
+  function draw(seen){
+    seen = seen || {};
+    var rows = tableRows();
+    var inTable = {};
+    rows.forEach(function(r){ inTable[norm(r.nick)] = r; });
+
+    // 최근 60일 신규: 표에 있고 · 패스 0장 · 휴식 아님 · 창고 참여 없음 · 퇴장 아님
+    var newArr = NEW60.filter(function(it){
+      var k = norm(it[1]);
+      if (isLeft(it[1]) || seen[k]) return false;
+      var r = inTable[k];
+      if (!r) return false;
+      if (r.pass > 0 || r.role.indexOf('휴식') > -1 || r.role.indexOf('관리자') > -1) return false;
+      return true;
+    });
+    renderNew60(newArr);
+
+    // 미접속: 표에 정회원으로 있고 · 패스 0장 · 휴식 아님 · 창고 참여 없음 · 60일 신규 아님 · 퇴장 아님
+    var newSet = {};
+    newArr.forEach(function(it){ newSet[norm(it[1])] = true; });
+    var list = rows.filter(function(r){
+      if (r.role.indexOf('휴식') > -1 || r.role.indexOf('관리자') > -1) return false;
+      if (r.pass > 0) return false;
+      var k = norm(r.nick);
+      if (isLeft(r.nick) || seen[k] || newSet[k]) return false;
+      return true;
+    }).map(function(r){ return r.nick; });
+    renderNever(list);
+  }
+  draw({});
   if (window.DiaFB && window.DiaFB.getWarehouse) {
+    var gaveUp = false;
+    setTimeout(function(){ gaveUp = true; }, 6000);
     window.DiaFB.getWarehouse().then(function(wh){
-      if (!wh || !wh.days) return;
+      if (gaveUp || !wh || !wh.days) return;
       var seen = {};
       Object.keys(wh.days).forEach(function(dk){
         var d = wh.days[dk] || {};
-        (d.shops || []).forEach(function(s){ if (s && s.sender) seen[s.sender.trim()] = true; });
-        Object.keys(d.joins || {}).forEach(function(k){ seen[k.trim()] = true; });
+        (d.shops || []).forEach(function(x){ if (x && x.sender) seen[norm(x.sender)] = true; });
+        Object.keys(d.joins || {}).forEach(function(k){ seen[norm(k)] = true; });
       });
-      // 최근 60일 안에 들어온 신규 원장님은 '한 번도 참여 안 한' 명단에서 뺀다 (2026-11-29 지시)
-      var newSet = {};
-      NEW60.forEach(function(it){ newSet[norm(it[1])] = true; });
-      // 회원 목록 표에서 패스를 받았거나 휴식 중인 분은 참여 이력이 있으므로 뺀다 (2026-11-29 지시)
-      var hadHistory = {};
-      document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
-        var pk = norm(tr.getAttribute('data-nick'));
-        var pv = (tr.querySelector('.c-pass') || {}).textContent || '0';
-        var rv = (tr.querySelector('.c-role') || {}).textContent || '';
-        if (parseInt(pv, 10) > 0 || rv.indexOf('휴식') > -1) hadHistory[pk] = true;
-      });
-      // 명단은 회원 목록 표에서 다시 만든다 — 패스 0장 · 휴식 아님 · 창고 참여 없음 · 60일 신규 아님 (2026-11-29 지시)
-      var fromTable = [];
-      document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
-        var nick = (tr.getAttribute('data-nick') || '').trim();
-        if (!nick) return;
-        var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
-        var rv = ((tr.querySelector('.c-role') || {}).textContent || '');
-        if (parseInt(pv || '0', 10) > 0) return;
-        if (rv.indexOf('휴식') > -1) return;
-        fromTable.push(nick);
-      });
-      var base = fromTable.length ? fromTable : NEVER_BASE;
-      var filtered = base.filter(function(n){ return !seen[n] && !newSet[norm(n)] && !hadHistory[norm(n)] && !isLeft(n); });
-      renderNever(filtered);
-    }).catch(function(){});
-  }
-
-  function renderNew60(arr){
-    if (newCntEl) newCntEl.innerHTML = arr.length + "<small>명</small>";
-    newListEl.innerHTML = arr.map(function(it){
-      return "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 7px;border-radius:7px;background:#fff;border:1px solid #f2e8ec;\">" +
-        "<span style=\"color:#4a353c;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc2(it[1]) + "</span>" +
-        "<span style=\"color:#9a8a90;font-size:10.5px;flex:0 0 auto;\">" + esc2(it[0]) + "</span></div>";
-    }).join("");
-  }
-  renderNew60(NEW60.filter(function(it){ return !isLeft(it[1]); }));
-  if (window.DiaFB && window.DiaFB.getWarehouse) {
-    window.DiaFB.getWarehouse().then(function(wh){
-      if (!wh || !wh.days) return;
-      var seen2 = {};
-      Object.keys(wh.days).forEach(function(dk){
-        var d = wh.days[dk] || {};
-        (d.shops || []).forEach(function(x){ if (x && x.sender) seen2[norm(x.sender)] = true; });
-        Object.keys(d.joins || {}).forEach(function(k){ seen2[norm(k)] = true; });
-      });
-      // 한 번이라도 참여한 신규 원장님은 명단에서 뺀다 (2026-11-29 지시)
-      // 표에 있고 패스가 0장인 분만 남긴다 (참여 이력 있는 분·퇴장자 제외)
-      var tbl = {};
-      document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
-        var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
-        tbl[norm(tr.getAttribute('data-nick'))] = parseInt(pv || '0', 10);
-      });
-      renderNew60(NEW60.filter(function(it){
-        var k = norm(it[1]);
-        if (isLeft(it[1]) || seen2[k]) return false;
-        if (!(k in tbl)) return false;
-        return tbl[k] === 0;
-      }));
+      draw(seen);
     }).catch(function(){});
   }
 })();
