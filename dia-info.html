@@ -6716,7 +6716,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (idx < 0) return;
 
     if (sortState.idx === idx) sortState.dir *= -1;
-    else { sortState.idx = idx; sortState.dir = 1; }
+    else { sortState.idx = idx; sortState.dir = -1; }
 
     var ths = thead.querySelectorAll("th");
     for (var i = 0; i < ths.length; i++) {
@@ -6730,7 +6730,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
     var title = th.textContent.replace(/[▲▼]/g, "").trim();
-    var isNumCol = /No|패스|방문/.test(title);
+    var isNumCol = /No|패스|방문|암호/.test(title);
 
     rows.sort(function(a, b){
       var va = cellText(a, idx);
