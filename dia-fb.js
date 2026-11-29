@@ -1044,10 +1044,23 @@
       var pg = memPageLabel();
       if(!pg) return Promise.resolve();
       var key = safeMemKey(nick) + '::' + pg;
+      var kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+      var hhmmss = kstNow.toISOString().slice(11, 19);
+      var dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? '모바일' : 'PC';
+      var logKey = 'log__' + safeMemKey(nick) + '__' + hhmmss;
       var docName = name('course_views', 'mem_' + kstDay());
       return commit([{
-        update: { name: docName, fields: { views: { mapValue: { fields: {} } } } },
-        updateMask: { fieldPaths: [] },
+        update: {
+          name: docName,
+          fields: {
+            views: {
+              mapValue: {
+                fields: (function(){ var o = {}; o[logKey] = { stringValue: dev + '|' + pg }; return o; })()
+              }
+            }
+          }
+        },
+        updateMask: { fieldPaths: ['views.`' + logKey + '`'] },
         updateTransforms: [{ fieldPath: 'views.`' + key + '`', increment: { integerValue: '1' } }]
       }]).catch(function(){});
     }catch(e){ return Promise.resolve(); }
@@ -1068,13 +1081,26 @@
         var isToday = (day === todayKey);
         var f = (r.found.fields.views && r.found.fields.views.mapValue && r.found.fields.views.mapValue.fields) || {};
         Object.keys(f).forEach(function(k){
+          if(k.indexOf('log__') === 0){
+            var rest = k.slice(5);
+            var sp = rest.lastIndexOf('__');
+            if(sp > 0){
+              var ln = unSafeMemKey(rest.slice(0, sp));
+              var tm = rest.slice(sp + 2);
+              var val = (f[k] && f[k].stringValue) || '';
+              var parts = val.split('|');
+              if(!byMem[ln]) byMem[ln] = { nick: ln, today: 0, week: 0, todayPages: {}, weekPages: {}, logs: [] };
+              byMem[ln].logs.push({ date: day, time: tm, dev: parts[0] || '-', page: parts[1] || '-' });
+            }
+            return;
+          }
           var cnt = Number((f[k] && f[k].integerValue) || 0) || 0;
           if(!cnt) return;
           var idx = k.lastIndexOf('::');
           if(idx < 0) return;
           var nick = unSafeMemKey(k.slice(0, idx));
           var pg = k.slice(idx + 2);
-          if(!byMem[nick]) byMem[nick] = { nick: nick, today: 0, week: 0, todayPages: {}, weekPages: {} };
+          if(!byMem[nick]) byMem[nick] = { nick: nick, today: 0, week: 0, todayPages: {}, weekPages: {}, logs: [] };
           byMem[nick].week += cnt;
           byMem[nick].weekPages[pg] = (byMem[nick].weekPages[pg] || 0) + cnt;
           if(isToday){
@@ -1083,7 +1109,10 @@
           }
         });
       });
-      var arr = Object.keys(byMem).map(function(k){ return byMem[k]; });
+      var arr = Object.keys(byMem).map(function(k){
+        byMem[k].logs.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
+        return byMem[k];
+      });
       arr.sort(function(a, b){ return (b.today - a.today) || (b.week - a.week) || a.nick.localeCompare(b.nick, 'ko'); });
       return arr;
     }, function(){ return []; });

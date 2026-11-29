@@ -6689,7 +6689,22 @@ document.addEventListener('DOMContentLoaded', function(){
   table.mem thead th{ cursor:pointer; user-select:none; white-space:nowrap; transition:background .15s, color .15s; }
   table.mem thead th:hover{ background:#fdf1f5; color:#c2456a; }
   table.mem thead th .sort-arr{ font-size:10px; margin-left:3px; color:#c2456a; }
+  table.mem tbody td.c-visit[data-v="1"]{ cursor:pointer; color:#c2456a; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+  #visitLogModal{ position:fixed; inset:0; z-index:9999; background:rgba(30,20,25,.48); display:none; align-items:center; justify-content:center; padding:16px; }
+  #visitLogModal.open{ display:flex; }
+  .vlm-card{ width:100%; max-width:480px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column; background:#fff; border-radius:16px; border:1px solid #f0dbe3; box-shadow:0 14px 36px rgba(0,0,0,.18); }
+  .vlm-hd{ padding:14px 16px; border-bottom:1px solid #f4e8ed; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .vlm-bd{ padding:14px 16px; overflow-y:auto; font-size:12.5px; color:#4a353c; }
 </style>
+<div id="visitLogModal">
+  <div class="vlm-card">
+    <div class="vlm-hd">
+      <b id="vlmTitle" style="font-size:14px;color:#4a353c;">방문 상세 내역</b>
+      <button type="button" id="vlmClose" style="border:0;background:#f7eef1;color:#8a6a75;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">닫기</button>
+    </div>
+    <div class="vlm-bd" id="vlmBody"></div>
+  </div>
+</div>
 <script>
 (function(){
   var tbl = document.querySelector("table.mem");
@@ -6750,6 +6765,83 @@ document.addEventListener('DOMContentLoaded', function(){
     var frag = document.createDocumentFragment();
     rows.forEach(function(r){ frag.appendChild(r); });
     tbody.appendChild(frag);
+  });
+
+  // 방문 횟수(.c-visit) 클릭 시 상세 방문 이력 모달 열기
+  var modal = document.getElementById("visitLogModal");
+  var mTitle = document.getElementById("vlmTitle");
+  var mBody = document.getElementById("vlmBody");
+  var mClose = document.getElementById("vlmClose");
+  if (mClose && modal) mClose.addEventListener("click", function(){ modal.classList.remove("open"); });
+  if (modal) modal.addEventListener("click", function(e){ if (e.target === modal) modal.classList.remove("open"); });
+
+  tbody.addEventListener("click", function(e){
+    var td = e.target.closest("td.c-visit");
+    if (!td) return;
+    var tr = td.closest("tr");
+    var nick = tr ? (tr.getAttribute("data-nick") || "") : "";
+    if (!nick || !modal || !mTitle || !mBody) return;
+    mTitle.textContent = nick + " · 방문 상세 기록";
+    mBody.innerHTML = "<div style=\"color:#9a8a90;padding:8px 0;\">기록을 불러오는 중입니다...</div>";
+    modal.classList.add("open");
+
+    if (!window.DiaFB || !window.DiaFB.getMemberPages) {
+      mBody.innerHTML = "<div>방문 기록 모듈을 불러오지 못했습니다.</div>";
+      return;
+    }
+    window.DiaFB.getMemberPages(7).then(function(list){
+      var hit = (list || []).find(function(x){ return x.nick === nick; });
+      if (!hit) {
+        mBody.innerHTML = "<div style=\"color:#9a8a90;padding:6px 0;\">최근 7일 로그인 페이지 방문 기록이 아직 없습니다.<br>(기존 총 방문수: " + (td.textContent || "-") + ")</div>";
+        return;
+      }
+      var esc3 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+      var pgHtml = Object.keys(hit.weekPages || {}).sort(function(a, b){ return hit.weekPages[b] - hit.weekPages[a]; }).map(function(pg){
+        return "<span style=\"background:#fdf1f5;color:#b3476a;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;\">" + esc3(pg) + " " + hit.weekPages[pg] + "회</span>";
+      }).join(" ");
+      var logHtml = (hit.logs && hit.logs.length)
+        ? hit.logs.slice(0, 60).map(function(l){
+            return "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #f7eef1;font-size:12px;\">" +
+              "<span style=\"color:#7a6a70;\">" + esc3(l.date.slice(5)) + " " + esc3(l.time) + "</span>" +
+              "<span style=\"background:#f3f5f8;color:#4a5a6e;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;\">" + esc3(l.dev) + "</span>" +
+              "<span style=\"font-weight:700;color:#4a353c;flex:1 1 auto;text-align:right;\">" + esc3(l.page) + "</span></div>";
+          }).join("")
+        : "<div style=\"color:#9a8a90;padding:8px 0;\">상세 시각 기록은 방금 배포 이후 접속분부터 쌓입니다.</div>";
+
+      // 행동 패턴 분석 (주 활동 시간대 · 기기 비율 · 핵심 관심 · 최근 이동 흐름)
+      var patternHtml = "";
+      if (hit.logs && hit.logs.length) {
+        var mob = 0, pc = 0, slots = { "새벽(0~6시)": 0, "오전(6~12시)": 0, "오후(12~18시)": 0, "저녁·밤(18~24시)": 0 };
+        hit.logs.forEach(function(l){
+          if (l.dev === "모바일") mob++; else if (l.dev === "PC") pc++;
+          var hh = parseInt(String(l.time || "0").slice(0, 2), 10) || 0;
+          if (hh < 6) slots["새벽(0~6시)"]++;
+          else if (hh < 12) slots["오전(6~12시)"]++;
+          else if (hh < 18) slots["오후(12~18시)"]++;
+          else slots["저녁·밤(18~24시)"]++;
+        });
+        var topSlot = Object.keys(slots).sort(function(a, b){ return slots[b] - slots[a]; })[0];
+        var devTot = mob + pc || 1;
+        var topPages = Object.keys(hit.weekPages || {}).sort(function(a, b){ return hit.weekPages[b] - hit.weekPages[a]; });
+        var flow = hit.logs.slice(0, 4).reverse().map(function(l){ return esc3(l.page); }).join(" → ");
+        patternHtml =
+          "<div style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:11.5px;line-height:1.6;\">" +
+            "<div style=\"font-weight:800;color:#9e3856;margin-bottom:4px;\">🔍 행동 패턴 분석</div>" +
+            "<div>• <b>주 활동 시간:</b> " + esc3(topSlot) + " · <b>기기:</b> 모바일 " + Math.round(mob * 100 / devTot) + "% / PC " + Math.round(pc * 100 / devTot) + "%</div>" +
+            "<div>• <b>핵심 관심:</b> " + (topPages[0] ? esc3(topPages[0]) + " (" + hit.weekPages[topPages[0]] + "회)" : "-") + "</div>" +
+            "<div>• <b>최근 동선:</b> " + (flow || "-") + "</div>" +
+          "</div>";
+      }
+
+      mBody.innerHTML =
+        "<div style=\"margin-bottom:10px;font-size:12px;color:#7a6a70;\">오늘 <b>" + hit.today + "회</b> · 최근 7일 <b>" + hit.week + "회</b> (표시 방문수: " + esc3(td.textContent || "-") + ")</div>" +
+        patternHtml +
+        "<div style=\"display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;\">" + (pgHtml || "-") + "</div>" +
+        "<div style=\"font-size:11.5px;font-weight:800;color:#8a7b81;margin-bottom:4px;\">최근 방문 타임라인</div>" +
+        logHtml;
+    }).catch(function(){
+      mBody.innerHTML = "<div style=\"color:#c2456a;\">방문 기록 조회 중 오류가 발생했습니다.</div>";
+    });
   });
 })();
 </script>
