@@ -3114,11 +3114,11 @@ window.창고읽기 = function(url){
                 function esc(x){ return String(x === undefined || x === null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
                 function draw(src){
                   lastSrc = src || [];
-                  var items = lastSrc.slice(0, 2);
+                  var items = lastSrc.slice(0, 4);
                   var rows = items.map(function(n){
                     return '<a class="mc-np-row" href="dia-board-notice.html"><b>' + esc(n.title) + '</b><span>' + esc(n.date) + '</span></a>';
                   }).join('');
-                  for(var p = items.length; p < 2; p++){
+                  for(var p = items.length; p < 4; p++){
                     rows += '<div class="mc-np-row is-blank"><b>&nbsp;</b><span>&nbsp;</span></div>';
                   }
                   ['mcNpList', 'moNpList'].forEach(function(id){
