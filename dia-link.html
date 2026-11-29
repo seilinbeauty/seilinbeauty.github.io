@@ -2309,6 +2309,7 @@
 </div>
 
 <script src="dia-tag.js?v=2"></script>
+<script src="dia-members.js"></script>
 <script src="dia-fb.js?v=15"></script>
 <script>
 (function(){
@@ -2405,6 +2406,26 @@
     }catch(e){ return ''; }
   }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function displayShop(raw){
+    var s = String(raw || '').trim();
+    if(!s || s === 'STAFF' || s === '세이린뷰티 본점') return s;
+    var list = window.DIA_MEMBERS;
+    if(!list || !list.length) return s;
+    var low = s.toLowerCase();
+    var m = list.find(function(x){
+      if(!x || !x.n) return false;
+      if(x.n === s || x.n.toLowerCase() === low) return true;
+      if(x.i && x.i.toLowerCase() === low.replace(/^@+/, '')) return true;
+      return false;
+    });
+    if(!m || !m.i) return s;
+    var reg = String(m.r || '').trim();
+    var ig = String(m.i || '').trim();
+    var cat = String(m.c || '').trim();
+    if(reg && ig && cat) return reg + '/' + ig + '/' + cat;
+    if(reg && ig) return reg + '/' + ig;
+    return s;
+  }
   function kcls(k){ return k.indexOf('벤') > -1 ? 'ban' : (k === '릴스' ? 'reels' : ''); }
 
   if(STAFF){
@@ -2445,7 +2466,7 @@
     var mine = nick && it.shop === nick, ok = done.indexOf(it.url) > -1;
     var del = STAFF ? '<button type="button" class="lk-del" data-row="' + esc(String(it.row)) + '" title="이 링크 지우기">✕</button>' : '';
     return '<div class="lk-item' + (mine ? ' mine' : '') + (ok ? ' done' : '') + (STAFF ? ' staff' : '') + '">' +
-      '<div><div class="lk-shop">' + esc(it.shop) + '<span class="lk-k ' + kcls(it.kind) + '">' + esc(it.kind) + '</span></div>' +
+      '<div><div class="lk-shop">' + esc(displayShop(it.shop)) + '<span class="lk-k ' + kcls(it.kind) + '">' + esc(it.kind) + '</span></div>' +
       '<div class="lk-time">' + esc(it.t) + (mine ? ' · 내 게시물' : '') + '</div></div>' +
       '<a class="lk-open" href="' + esc(it.url) + '" target="_blank" rel="noopener" data-u="' + esc(it.url) + '">' + (ok ? '✔ 다녀옴' : '열기') + '</a>' + del +
     '</div>';
