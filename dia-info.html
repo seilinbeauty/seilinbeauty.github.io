@@ -6674,6 +6674,12 @@ document.addEventListener('DOMContentLoaded', function(){
       return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(n) + "</span>";
     }).join("");
   }
+  function renderNew60(arr){
+    if (newCntEl) newCntEl.innerHTML = arr.length + "<small>명</small>";
+    newListEl.innerHTML = arr.map(function(it){
+      return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(it[0] + " " + it[1]) + "</span>";
+    }).join("");
+  }
   // 명단은 회원 목록 표를 기준으로 바로 그린다 (창고 응답을 기다리지 않음)
   function tableRows(){
     var out = [];

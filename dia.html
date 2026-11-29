@@ -7237,11 +7237,11 @@ window.창고읽기 = function(url){
   function place(){
     var pc = !!(mq && mq.matches);
     if(pc){
-      if(box.parentNode !== main){ main.insertBefore(box, fortune); box.classList.add('in-main'); }
+      if(box.parentNode !== main){ main.insertBefore(box, (fortune && fortune.parentNode === main) ? fortune : null); box.classList.add('in-main'); }
       if(inner && bContent && bContent.parentNode !== inner){ inner.appendChild(bContent); }
     } else {
-      if(box.parentNode !== home){ home.insertBefore(box, next); box.classList.remove('in-main'); }
-      if(bParent && bContent && bContent.parentNode !== bParent){ bParent.insertBefore(bContent, bNext); }
+      if(box.parentNode !== home){ home.insertBefore(box, (next && next.parentNode === home) ? next : null); box.classList.remove('in-main'); }
+      if(bParent && bContent && bContent.parentNode !== bParent){ bParent.insertBefore(bContent, (bNext && bNext.parentNode === bParent) ? bNext : null); }
     }
   }
   place();
