@@ -8155,14 +8155,14 @@ window.창고읽기 = function(url){
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
                 }
-              } else if (santa.timer > 72 && ((santa.money >= 110 && !santa.gear.carOwned) || (santa.money >= 65 && (!santa.gear.hatGold || !santa.gear.gloveGold || !santa.gear.sledGold))) && Math.random() < 0.015) {
-                // 알바·쇼핑 순환: 돈 모아서 차(100) 또는 모자·장갑·썰매(55) 직접 구매!
+              } else if (santa.timer > 72 && ((santa.money >= 110 && !santa.gear.carOwned) || (santa.money >= 75 && (!santa.gear.hatGold || !santa.gear.gloveGold || !santa.gear.sledGold))) && Math.random() < 0.015) {
+                // 알바·쇼핑 순환: 돈 모아서 차(100) 또는 모자·장갑·썰매(40) 직접 구매!
                 if (santa.money >= 110 && !santa.gear.carOwned) {
                   santa.money = Math.max(0, santa.money - 100);
                   santa.gear.carOwned = true;
                   setMood('🚗', 110);
                 } else {
-                  santa.money = Math.max(0, santa.money - 55);
+                  santa.money = Math.max(0, santa.money - 40);
                   if (!santa.gear.hatGold) santa.gear.hatGold = true;
                   else if (!santa.gear.gloveGold) santa.gear.gloveGold = true;
                   else santa.gear.sledGold = true;
@@ -8172,9 +8172,9 @@ window.창고읽기 = function(url){
                   if (sparkles.length < 28) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 18, y: santa.y - 14, life: 1.0 });
                 }
                 santa.state = 'greet'; santa.timer = 0; santa.vy = -1.6;
-              } else if (santa.timer > 72 && (santa.hunger || 0) >= 75 && santa.money >= 15) {
+              } else if (santa.timer > 72 && (santa.hunger || 0) >= 75 && santa.money >= 8) {
                 // 식(먹기): 돈 내고 간식 사 먹기 또는 모닥불 고기/소세지 구워 먹기
-                santa.money = Math.max(0, santa.money - 15);
+                santa.money = Math.max(0, santa.money - 8);
                 santa.hunger = 0;
                 santa.energy = Math.min(100, santa.energy + 22);
                 if (Math.random() < 0.45) {
@@ -8189,9 +8189,9 @@ window.창고읽기 = function(url){
                   santa.toyType = 'mini_' + fAct.id; santa.miniAct = fAct;
                   santa.state = 'pocket_toy'; santa.timer = 0; setMood('😋', 90);
                 }
-              } else if (santa.timer > 72 && (santa.cold || 0) >= 70 && santa.money >= 20) {
+              } else if (santa.timer > 72 && (santa.cold || 0) >= 70 && santa.money >= 10) {
                 // 의(체온): 돈 내고 목도리·난방 해결
-                santa.money = Math.max(0, santa.money - 20);
+                santa.money = Math.max(0, santa.money - 10);
                 santa.cold = Math.max(0, santa.cold - 55);
                 santa.wearingScarf = true;
                 if (Math.random() < 0.5) {
@@ -8401,8 +8401,8 @@ window.창고읽기 = function(url){
                       ];
                       if (Math.random() < (isWorldNight ? 0.68 : 0.72)) {
                         var ma = null;
-                        if (isRich && Math.random() < 0.5) {
-                          santa.money = Math.max(0, santa.money - 40);
+                        if (isRich && Math.random() < 0.35) {
+                          santa.money = Math.max(0, santa.money - 15);
                           if (Math.random() < 0.35) {
                             santa.toyType = 'lottery'; santa.miniAct = null;
                             santa.state = 'pocket_toy'; santa.timer = 0; setMood('🎫', 75);
@@ -9260,7 +9260,7 @@ window.창고읽기 = function(url){
                 }
               } else {
                 santa.y = roadY;
-                santa.money += 25;
+                santa.money += 30;
                 setMood('🪙', 70);
                 santa.state = 'return';
                 santa.timer = 0;
@@ -9399,7 +9399,7 @@ window.창고읽기 = function(url){
                 santa.x += santa.dir * 0.75;
                 santa.walk += 0.2;
               } else {
-                santa.money += 10;
+                santa.money += 20;
                 santa.state = 'idle'; santa.timer = 0; santa._stuckRet = 0; santa.walkTimer = 0;
               }
             }

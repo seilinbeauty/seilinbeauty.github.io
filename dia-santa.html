@@ -388,9 +388,9 @@
     var g = d.gear || {};
     document.getElementById('slCar').textContent = g.carOwned ? '보유 완료 🚗' : '미보유 (목표 100원)';
     var gl = [];
-    if (g.goldHat) gl.push('황금 모자');
-    if (g.goldGloves) gl.push('황금 장갑');
-    if (g.goldSleigh) gl.push('황금 썰매');
+    if (g.hatGold || g.goldHat) gl.push('황금 모자');
+    if (g.gloveGold || g.goldGloves) gl.push('황금 장갑');
+    if (g.sledGold || g.goldSleigh) gl.push('황금 썰매');
     document.getElementById('slGear').textContent = gl.length ? gl.join(' · ') : '기본 장비';
     var moodMap = { excited: '신남 🤩', grumpy: '투덜 😤' };
     document.getElementById('slMood').textContent = moodMap[d.moodTag] || '평온 😊';
