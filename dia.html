@@ -11428,6 +11428,16 @@ window.창고읽기 = function(url){
       if (checkedId !== v){ alert('먼저 프로필 확인 버튼을 눌러 본인 계정이 맞는지 확인해 주세요.'); return; }
       var nick = v;
       try {
+        if (window.DIA_MEMBERS) {
+          var vLow = v.toLowerCase();
+          var hitM = window.DIA_MEMBERS.find(function(m){
+            var p = String(m.n || '').split('/');
+            return p[1] && p[1].toLowerCase() === vLow;
+          });
+          if (hitM) nick = hitM.n;
+        }
+      } catch(_e){}
+      try {
         var u = JSON.parse(localStorage.getItem('dia_sns_user') || 'null');
         if (u && u.key){
           var mp = JSON.parse(localStorage.getItem('dia_sns_ig_map') || '{}') || {};

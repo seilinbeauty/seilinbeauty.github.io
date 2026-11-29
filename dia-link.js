@@ -25,11 +25,33 @@
   }
   function me(){
     try{
+      if(localStorage.getItem('dia_sns_need_ig') === '1') return '';
       var raw = localStorage.getItem(LG_KEY) || localStorage.getItem(LG_KEY + '_bak') || '';
       if(!raw) return '';
-      if(raw.charAt(0) === '{'){ var o = JSON.parse(raw); return (o && o.n) ? String(o.n) : ''; }
-      return String(raw);
+      var nick = '';
+      if(raw.charAt(0) === '{'){ var o = JSON.parse(raw); nick = (o && o.n) ? String(o.n) : ''; }
+      else nick = String(raw);
+      nick = nick.trim();
+      if(!nick || /^(카카오회원_|네이버회원|구글회원)/.test(nick)) return '';
+      if(nick !== 'STAFF' && nick.indexOf('/') < 0 && window.DIA_MEMBERS){
+        var low = nick.toLowerCase().replace(/^@+/, '');
+        var hit = window.DIA_MEMBERS.find(function(m){
+          var p = String(m.n || '').split('/');
+          return p[1] && p[1].toLowerCase() === low;
+        });
+        if(hit) return hit.n;
+      }
+      return nick;
     }catch(e){ return ''; }
+  }
+  function isPendingSns(){
+    try{
+      if(localStorage.getItem('dia_sns_need_ig') === '1') return true;
+      var raw = localStorage.getItem(LG_KEY) || localStorage.getItem(LG_KEY + '_bak') || '';
+      if(!raw) return false;
+      var nick = raw.charAt(0) === '{' ? ((JSON.parse(raw) || {}).n || '') : raw;
+      return /^(카카오회원_|네이버회원|구글회원)/.test(String(nick).trim());
+    }catch(e){ return false; }
   }
   function pinOf(nick){ return window.DiaPin && nick ? window.DiaPin.remembered(nick) : ''; }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -188,7 +210,21 @@
   var kind = '', shownFor = null, busy = false;
   function paint(){
     var nick = me();
-    if(!nick){ box.hidden = true; box.innerHTML = ''; shownFor = null; items = []; return; }
+    if(!nick){
+      if(isPendingSns()){
+        box.hidden = false;
+        dock();
+        shownFor = '__pending__';
+        box.innerHTML =
+          '<div class="dl">' +
+            '<div class="dl-h"><span class="dl-t">📎 오늘 내 링크 남기기</span></div>' +
+            '<div class="dl-msg err" style="margin:6px 0 10px;">간편 로그인 후 인스타그램 아이디 연동이 완료되지 않아 링크를 등록할 수 없어요.</div>' +
+            '<div class="dl-foot"><a class="dl-list" href="dia.html">홈에서 인스타 연동하기</a></div>' +
+          '</div>';
+        return;
+      }
+      box.hidden = true; box.innerHTML = ''; shownFor = null; items = []; return;
+    }
     box.hidden = false;
     dock();
     if(shownFor === nick){ refresh(); return; }
