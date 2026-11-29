@@ -6068,6 +6068,11 @@ document.addEventListener('DOMContentLoaded', function(){
         if(id && !seen[id]){ seen[id] = 1; out.push(id); }
       });
     }
+    // 방문자 카드는 항상 KPI 바로 밑 (2026-11-29 지시)
+    var vi = out.indexOf('visit');
+    if(vi > -1) out.splice(vi, 1);
+    var ki = out.indexOf('kpi');
+    out.splice(ki > -1 ? ki + 1 : 0, 0, 'visit');
     cfg.order = out;
     return cfg;
   }
