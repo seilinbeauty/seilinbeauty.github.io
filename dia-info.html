@@ -6686,12 +6686,29 @@ document.addEventListener('DOMContentLoaded', function(){
     }).catch(function(){});
   }
 
-  if (newCntEl) newCntEl.innerHTML = NEW60.length + "<small>명</small>";
-  newListEl.innerHTML = NEW60.map(function(it){
-    return "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 7px;border-radius:7px;background:#fff;border:1px solid #f2e8ec;\">" +
-      "<span style=\"color:#4a353c;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc2(it[1]) + "</span>" +
-      "<span style=\"color:#9a8a90;font-size:10.5px;flex:0 0 auto;\">" + esc2(it[0]) + "</span></div>";
-  }).join("");
+  function renderNew60(arr){
+    if (newCntEl) newCntEl.innerHTML = arr.length + "<small>명</small>";
+    newListEl.innerHTML = arr.map(function(it){
+      return "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 7px;border-radius:7px;background:#fff;border:1px solid #f2e8ec;\">" +
+        "<span style=\"color:#4a353c;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc2(it[1]) + "</span>" +
+        "<span style=\"color:#9a8a90;font-size:10.5px;flex:0 0 auto;\">" + esc2(it[0]) + "</span></div>";
+    }).join("");
+  }
+  renderNew60(NEW60);
+  function norm(s){ return String(s || "").replace(/\s+/g, "").toLowerCase(); }
+  if (window.DiaFB && window.DiaFB.getWarehouse) {
+    window.DiaFB.getWarehouse().then(function(wh){
+      if (!wh || !wh.days) return;
+      var seen2 = {};
+      Object.keys(wh.days).forEach(function(dk){
+        var d = wh.days[dk] || {};
+        (d.shops || []).forEach(function(x){ if (x && x.sender) seen2[norm(x.sender)] = true; });
+        Object.keys(d.joins || {}).forEach(function(k){ seen2[norm(k)] = true; });
+      });
+      // 한 번이라도 참여한 신규 원장님은 명단에서 뺀다 (2026-11-29 지시)
+      renderNew60(NEW60.filter(function(it){ return !seen2[norm(it[1])]; }));
+    }).catch(function(){});
+  }
 })();
 </script>
 <style>
