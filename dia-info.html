@@ -6037,7 +6037,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="dia-tag.js?v=2" defer></script><script src="dia-tag-admin.js?v=4" defer></script><script src="dia-board.js?v=6" defer></script><script src="dia-fb.js?v=16" defer></script><script src="dia-pin.js?v=2" defer></script><script src="dia-pin-admin.js?v=3" defer></script><script src="dia-fbstat.js?v=3" defer></script><script src="dia-gamestat.js?v=4" defer></script><script src="dia-cat-admin.js?v=1" defer></script><script src="dia-pages-admin.js?v=1" defer></script><script src="dia-santa-admin.js?v=16" defer></script><!-- 운영 센터 '#️⃣ 해시태그', '🎅 산타 설정' 탭, 회원 목록 '암호' 칸 -->
 <script>
 (function(){
-  var DEFAULT_ORDER = ['fb', 'kpi', 'visit', 'game', 'course', 'charts'];
+  var DEFAULT_ORDER = ['fb', 'visit', 'expectedduty', 'kpi', 'progame', 'inactivenew', 'charts'];
   function isMob(){ return window.innerWidth <= 880; }
   function storeKey(){ return isMob() ? 'dia_ops_layout_mo_v1' : 'dia_ops_layout_pc_v1'; }
   function loadCfg(){
@@ -6064,12 +6064,11 @@ document.addEventListener('DOMContentLoaded', function(){
         if(id && !seen[id]){ seen[id] = 1; out.push(id); }
       });
     }
-    // 방문자 카드는 항상 파이어베이스 카드 바로 밑 (2026-11-29 지시)
-    var vi = out.indexOf('visit');
-    if(vi > -1) out.splice(vi, 1);
-    var fi = out.indexOf('fb');
-    out.splice(fi > -1 ? fi + 1 : 0, 0, 'visit');
-    cfg.order = out;
+    // 섹션 순서 고정 — 파이어베이스 → 방문자 → 저번 주 미참·예상 봉사자 → 지표 → 도구·게임·강의 → 미접속·신규 → 통계 (2026-11-29 지시)
+    var FIXED = ['fb', 'visit', 'expectedduty', 'kpi', 'progame', 'inactivenew', 'charts'];
+    var rest = out.filter(function(id){ return FIXED.indexOf(id) < 0; });
+    var heads = FIXED.filter(function(id){ return out.indexOf(id) > -1; });
+    cfg.order = heads.concat(rest);
     return cfg;
   }
 
