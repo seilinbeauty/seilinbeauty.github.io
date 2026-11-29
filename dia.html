@@ -7237,7 +7237,7 @@ window.창고읽기 = function(url){
   function place(){
     var pc = !!(mq && mq.matches);
     if(pc){
-      if(box.parentNode !== main){ main.insertBefore(box, (fortune && fortune.parentNode === main) ? fortune : null); box.classList.add('in-main'); }
+      if(box.parentNode !== main){ main.insertBefore(box, main.firstElementChild || null); box.classList.add('in-main'); }
       if(inner && bContent && bContent.parentNode !== inner){ inner.appendChild(bContent); }
     } else {
       if(box.parentNode !== home){ home.insertBefore(box, (next && next.parentNode === home) ? next : null); box.classList.remove('in-main'); }
