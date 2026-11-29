@@ -9448,8 +9448,23 @@ window.창고읽기 = function(url){
               }
               ctx.restore();
             }
+            // 3D 아바타 360도 회전 각도(yaw: 0=정면, ±PI/2=측면, PI=뒷모습)
+            if (typeof santa.yaw !== 'number') santa.yaw = 0.85;
+            var tgtYaw = (santa.state === 'greet' || santa.state === 'wake_user') ? 0
+                       : ((santa.state === 'decorate_text' && santa.timer > 40) ? Math.PI
+                       : (santa.state === 'dance_egg' ? santa.yaw + 0.14
+                       : ((santa.miniAct && (santa.miniAct.mo === 'spin' || santa.miniAct.mo === 'dance')) ? santa.yaw + 0.12
+                       : (santa.state === 'idle' ? Math.sin(santa.timer * 0.03) * 0.65
+                       : (santa.dir >= 0 ? 1.15 : -1.15)))));
+            if (santa.state === 'dance_egg' || (santa.miniAct && (santa.miniAct.mo === 'spin' || santa.miniAct.mo === 'dance'))) {
+              santa.yaw = tgtYaw % (Math.PI * 2);
+            } else {
+              var dYaw = ((tgtYaw - santa.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              santa.yaw += dYaw * 0.14;
+            }
+            var sinY = Math.sin(santa.yaw), cosY = Math.cos(santa.yaw);
             ctx.translate(santa.x, santa.y - bob + seatDrop + zY);
-            ctx.scale(santa.turn * zScale, zScale);
+            ctx.scale(zScale, zScale);
 
             if (isHouseOut) {
               var hp = (santa.timer <= 40) ? ((santa.timer - 22) / 18) : (santa.timer > 505 ? Math.max(0, 1 - (santa.timer - 505) / 25) : 1);
@@ -9650,81 +9665,105 @@ window.창고읽기 = function(url){
             function drawLimb(x0, y0, x1, y1, x2, y2, c1, c2, w){
               ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = w;
               ctx.strokeStyle = c1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+              ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x1, y1, w * 0.45, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+              ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x2, y2, w * 0.55, 0, Math.PI * 2); ctx.fill();
+            }
+            // 실제 인체 골반-무릎-발목-발끝 3관절 다리 렌더러
+            function drawHumanLeg(hipX, hipY, hipAng, kneeBend, footTilt, colThigh, colShin){
+              var L1 = 2.3, L2 = 2.2;
+              var kx = hipX + Math.sin(hipAng) * L1;
+              var ky = hipY + Math.cos(hipAng) * L1;
+              var shinAng = hipAng - kneeBend;
+              var ax = kx + Math.sin(shinAng) * L2;
+              var ay = ky + Math.cos(shinAng) * L2;
+              var fx = ax + Math.cos(footTilt) * (santa.dir >= 0 ? 1.5 : -1.5);
+              var fy = ay + Math.sin(footTilt) * 1.2;
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.0;
+              ctx.strokeStyle = colThigh; ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kx, ky); ctx.stroke();
+              ctx.fillStyle = colThigh; ctx.beginPath(); ctx.arc(kx, ky, 0.95, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = colShin; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(ax, ay); ctx.stroke();
+              ctx.lineWidth = 1.9;
+              ctx.strokeStyle = '#1e1b18'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(fx, fy); ctx.stroke();
             }
 
+            // 점프 높이에 따라 축소되는 3D 바닥 그림자
+            var shScale = Math.max(0.45, 1 - (bob + trampJump) * 0.035);
+            ctx.fillStyle = 'rgba(15, 23, 42, ' + (0.18 * shScale).toFixed(2) + ')';
+            ctx.beginPath(); ctx.ellipse(0, 0.8 + bob, 5.2 * shScale, 1.4 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+            var hipOff = Math.abs(cosY) * 1.5 + 0.5;
             if (santa.state === 'knockback') {
-              var fl = Math.sin(santa.timer * 0.65) * 3.0;
-              drawLimb(-1.8, -4.4, -3.5, -2.5 + fl * 0.4, -4.5, -0.5 + fl * 0.6, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.8, -4.4, 3.5, -2.5 - fl * 0.4, 4.5, -0.5 - fl * 0.6, '#d93848', '#2d2226', 2.0);
+              var fl = Math.sin(santa.timer * 0.65) * 0.7;
+              drawHumanLeg(-hipOff, -4.4, -0.5 + fl, 0.7, 0.2, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.4, 0.5 - fl, 0.7, -0.2, '#d93848', '#2d2226');
             } else if (santa.state === 'hurt') {
-              drawLimb(-1.5, -4, 2.5, -3.5, 4.8, -0.4, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.5, -4, 4.0, -3.8, 6.2, -0.4, '#d93848', '#2d2226', 2.0);
+              drawHumanLeg(-hipOff, -4.0, 0.9, 0.6, 0.1, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.0, 1.2, 0.4, -0.1, '#d93848', '#2d2226');
             } else if (isSitting) {
-              // 의자에 앉아 다리 내린 자연스러운 착석 관절
-              drawLimb(-1.5, -4, 3.0, -3.8, 3.6, -0.2, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.5, -4, 4.6, -3.8, 5.4, -0.2, '#d93848', '#2d2226', 2.0);
+              drawHumanLeg(-hipOff, -4.0, 1.35 * santa.dir, 1.25 * santa.dir, 0, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.0, 1.45 * santa.dir, 1.25 * santa.dir, 0, '#d93848', '#2d2226');
             } else if (isCrouch) {
-              drawLimb(-1.8, -4.5, -3.8, -2.5, -2.2, -0.3, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.8, -4.5, 3.5, -2.5, 2.2, -0.3, '#d93848', '#2d2226', 2.0);
+              drawHumanLeg(-hipOff, -4.5, -0.75 * santa.dir, 1.35 * santa.dir, 0, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.5, 0.55 * santa.dir, 1.25 * santa.dir, 0, '#d93848', '#2d2226');
             } else if (isWalking) {
-              var wA = Math.sin(santa.walk);
-              var k1x = -1.5 + wA * 1.8, f1x = -1.5 + wA * 2.6, k1y = -2.2, f1y = -0.3 - Math.max(0, wA) * 0.8;
-              var k2x = 1.5 - wA * 1.8, f2x = 1.5 - wA * 2.6, k2y = -2.2, f2y = -0.3 - Math.max(0, -wA) * 0.8;
-              drawLimb(-1.5, -4.4, k1x, k1y, f1x, f1y, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.5, -4.4, k2x, k2y, f2x, f2y, '#d93848', '#2d2226', 2.0);
+              var ph = santa.walk;
+              var s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
+              var kb1 = Math.max(0, -Math.cos(ph)) * 0.85 * santa.dir;
+              var kb2 = Math.max(0, -Math.cos(ph + Math.PI)) * 0.85 * santa.dir;
+              drawHumanLeg(-hipOff, -4.4, s1 * 0.62, kb1, s1 * 0.25, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.4, s2 * 0.62, kb2, s2 * 0.25, '#d93848', '#2d2226');
             } else {
-              drawLimb(-1.8, -4.4, -2.0, -2.3, -2.0, -0.3, '#c12737', '#2d2226', 2.0);
-              drawLimb(1.8, -4.4, 2.0, -2.3, 2.0, -0.3, '#d93848', '#2d2226', 2.0);
+              var brth = Math.sin(Date.now() * 0.004) * 0.04;
+              drawHumanLeg(-hipOff, -4.4, -0.08 + brth, 0.08 * santa.dir, 0, '#c12737', '#2d2226');
+              drawHumanLeg(hipOff, -4.4, 0.08 - brth, 0.08 * santa.dir, 0, '#d93848', '#2d2226');
             }
 
-            // 3D 바닥 그림자
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-            ctx.beginPath(); ctx.ellipse(0, 0.8, 5.2, 1.4, 0, 0, Math.PI * 2); ctx.fill();
-
-            var lean = isSnowAngel ? (-Math.PI / 2) : ((santa.state === 'knockback') ? (-santa.vx * 0.12) : (santa.state === 'hurt' ? -0.18 : (isSitting ? -0.14 : (santa.state === 'walk_to' && santa.targetMode === 'shovel' ? 0.24 : (isBagAction ? 0.25 : (isCrouch ? 0.28 : (isWalking ? 0.08 : 0)))))));
+            var lean = isSnowAngel ? (-Math.PI / 2) : ((santa.state === 'knockback') ? (-santa.vx * 0.12) : (santa.state === 'hurt' ? -0.18 : (isSitting ? -0.14 : (santa.state === 'walk_to' && santa.targetMode === 'shovel' ? 0.24 : (isBagAction ? 0.25 : (isCrouch ? 0.28 : (isWalking ? 0.1 * santa.dir : 0)))))));
             ctx.save();
             ctx.translate(0, -4.4);
             ctx.rotate(lean);
 
-            // 3D 입체 몸통 그라데이션
-            var bodyGrd = ctx.createRadialGradient(-1.5, -4.2, 0.8, 0, -2.5, 6.5);
+            var torsoW = 6.6 + Math.abs(cosY) * 1.8;
+            var bodyGrd = ctx.createRadialGradient(-1.5 + sinY * 1.2, -4.2, 0.8, 0, -2.5, 6.5);
             bodyGrd.addColorStop(0, '#ff6b7a');
             bodyGrd.addColorStop(0.55, '#d93848');
             bodyGrd.addColorStop(1, '#8f1622');
             ctx.fillStyle = bodyGrd;
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(-4.2, -5.6, 8.4, 5.8, 2.2) : ctx.fillRect(-4.2, -5.6, 8.4, 5.8);
+            ctx.roundRect ? ctx.roundRect(-torsoW / 2, -5.6, torsoW, 5.8, 2.2) : ctx.fillRect(-torsoW / 2, -5.6, torsoW, 5.8);
             ctx.fill();
-            var faceOx = (santa.targetZ - santa.depthZ > 0.25) ? 0 : (santa.targetZ - santa.depthZ < -0.25 ? 2 : 1.1);
-            var isBackView = (santa.depthZ < -0.35 && santa.state !== 'wipe' && santa.state !== 'greet');
-            var isFrontView = (!isBackView && santa.depthZ > 0.28 && santa.state !== 'walk_to' && santa.state !== 'blower');
-            ctx.fillStyle = '#2d2226'; ctx.fillRect(-4.2, -2.2, 8.4, 1.3);
-            if (!isBackView) {
-              ctx.fillStyle = '#facc15'; ctx.fillRect(isFrontView ? -1.0 : -0.4, -2.4, 2, 1.7);
-              // 배 앞 도라에몽식 4차원 빨간 미니 주머니 (3D 명암)
-              var pokGrd = ctx.createRadialGradient(0.8, -1.3, 0.2, 1.2, -1.6, 2.5);
+            var isBackView = (cosY < -0.18 && santa.state !== 'wipe' && santa.state !== 'greet');
+            var isFrontView = (!isBackView && Math.abs(sinY) < 0.45 && santa.state !== 'walk_to' && santa.state !== 'blower');
+            var fxShift = sinY * 2.1;
+            ctx.fillStyle = '#2d2226'; ctx.fillRect(-torsoW / 2, -2.2, torsoW, 1.3);
+            if (isBackView) {
+              // 3D 뒷모습: 등에 멘 빨간 선물 보따리
+              ctx.fillStyle = '#b91c2c';
+              ctx.beginPath(); ctx.ellipse(-fxShift * 0.4, -3.2, 3.0, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#facc15'; ctx.fillRect(-0.8 - fxShift * 0.4, -5.2, 1.6, 0.8);
+            } else {
+              ctx.fillStyle = '#facc15'; ctx.fillRect(fxShift - 1.0, -2.4, 2, 1.7);
+              var pokGrd = ctx.createRadialGradient(fxShift + 0.4, -1.3, 0.2, fxShift + 0.6, -1.6, 2.5);
               pokGrd.addColorStop(0, '#ef4444');
               pokGrd.addColorStop(1, '#991b1b');
               ctx.fillStyle = pokGrd;
               ctx.strokeStyle = '#fecdd3'; ctx.lineWidth = 0.6;
-              ctx.beginPath(); ctx.arc(isFrontView ? 0 : 1.2, -1.6, 2.2, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.arc(fxShift, -1.6, 2.1, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
             }
 
             ctx.save();
             ctx.translate(0, -5.8);
             ctx.rotate((santa.state === 'idle' || santa.state === 'wipe') ? santa.headLook * 0.65 : 0);
             if (isBackView) {
-              // 4방향 뒷모습: 머리카락/모자 뒤 + 뒤로 넘긴 흰 방울
               var hatBackGrd = ctx.createLinearGradient(-3, -9, 3, -4);
               hatBackGrd.addColorStop(0, '#ff6b7a'); hatBackGrd.addColorStop(0.6, '#d93848'); hatBackGrd.addColorStop(1, '#8f1622');
               ctx.fillStyle = hatBackGrd;
               ctx.beginPath(); ctx.arc(0, -2.4, 3.15, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#ffffff'; ctx.fillRect(-3.6, -4.4, 7.2, 1.7);
-              ctx.beginPath(); ctx.arc(0, -5.5, 1.6, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(-fxShift * 0.5, -5.5, 1.6, 0, Math.PI * 2); ctx.fill();
             } else {
-              // 3D 입체 얼굴 그라데이션 + 볼터치 (정면일 땐 두 눈, 측면일 땐 한 눈!)
-              var faceGrd = ctx.createRadialGradient(-1.0, -3.0, 0.5, 0, -2.1, 3.6);
+              var faceGrd = ctx.createRadialGradient(-1.0 + fxShift * 0.5, -3.0, 0.5, 0, -2.1, 3.6);
               faceGrd.addColorStop(0, '#ffeadc');
               faceGrd.addColorStop(0.65, '#ffd4ba');
               faceGrd.addColorStop(1, '#e8a888');
@@ -9732,14 +9771,14 @@ window.창고읽기 = function(url){
               ctx.beginPath(); ctx.arc(0, -2.1, 3.1, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = 'rgba(244, 114, 182, 0.38)';
               if (isFrontView) {
-                ctx.beginPath(); ctx.arc(-1.6, -1.8, 0.7, 0, Math.PI * 2); ctx.arc(1.6, -1.8, 0.7, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(-1.6 + fxShift * 0.5, -1.8, 0.7, 0, Math.PI * 2); ctx.arc(1.6 + fxShift * 0.5, -1.8, 0.7, 0, Math.PI * 2); ctx.fill();
               } else {
-                ctx.beginPath(); ctx.arc(1.6, -1.8, 0.8, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(fxShift * 0.85, -1.8, 0.8, 0, Math.PI * 2); ctx.fill();
               }
               var brdGrd = ctx.createRadialGradient(-0.5, -0.5, 0.4, 0, -0.2, 3.0);
               brdGrd.addColorStop(0, '#ffffff'); brdGrd.addColorStop(1, '#e2e8f0');
               ctx.fillStyle = brdGrd;
-              ctx.beginPath(); ctx.arc(0, -0.7, 2.7, 0, Math.PI); ctx.fill();
+              ctx.beginPath(); ctx.arc(fxShift * 0.5, -0.7, 2.7, 0, Math.PI); ctx.fill();
               if (santa.wearingScarf) {
                 ctx.fillStyle = '#facc15';
                 ctx.fillRect(-2.8, 0.2, 5.6, 1.4);
@@ -9750,28 +9789,29 @@ window.창고읽기 = function(url){
               if (santa.state === 'dance_egg' && santa.timer > 18) {
                 ctx.fillStyle = '#0f172a';
                 if (isFrontView) {
-                  ctx.fillRect(-2.5, -3.3, 2.2, 1.5); ctx.fillRect(0.3, -3.3, 2.2, 1.5);
-                  ctx.fillRect(-0.4, -2.9, 0.8, 0.5);
+                  ctx.fillRect(-2.5 + fxShift * 0.5, -3.3, 2.2, 1.5); ctx.fillRect(0.3 + fxShift * 0.5, -3.3, 2.2, 1.5);
+                  ctx.fillRect(-0.4 + fxShift * 0.5, -2.9, 0.8, 0.5);
                   ctx.fillStyle = 'rgba(255,255,255,0.65)';
-                  ctx.fillRect(-2.1, -3.1, 0.6, 0.5); ctx.fillRect(0.7, -3.1, 0.6, 0.5);
+                  ctx.fillRect(-2.1 + fxShift * 0.5, -3.1, 0.6, 0.5); ctx.fillRect(0.7 + fxShift * 0.5, -3.1, 0.6, 0.5);
                 } else {
-                  ctx.fillRect(-0.2, -3.3, 2.5, 1.5);
-                  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(0.4, -3.1, 0.7, 0.5);
+                  ctx.fillRect(fxShift * 0.7 - 1.1, -3.3, 2.4, 1.5);
+                  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(fxShift * 0.7 - 0.5, -3.1, 0.7, 0.5);
                 }
               } else {
                 ctx.fillStyle = '#2d2226';
                 if (isFrontView) {
-                  ctx.beginPath(); ctx.arc(-1.05, -2.6, 0.52, 0, Math.PI * 2); ctx.arc(1.05, -2.6, 0.52, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(-1.05 + fxShift * 0.5, -2.6, 0.52, 0, Math.PI * 2); ctx.arc(1.05 + fxShift * 0.5, -2.6, 0.52, 0, Math.PI * 2); ctx.fill();
                 } else {
-                  ctx.beginPath(); ctx.arc(1.1, -2.6, 0.55, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(fxShift * 0.85, -2.6, 0.55, 0, Math.PI * 2); ctx.fill();
                 }
               }
+              var pomLag = (isWalking ? -Math.sin(santa.walk) * 0.9 : 0) - fxShift * 1.1;
               var hatGrd = ctx.createLinearGradient(-3, -9, 3, -4);
               hatGrd.addColorStop(0, '#ff6b7a'); hatGrd.addColorStop(0.6, '#d93848'); hatGrd.addColorStop(1, '#8f1622');
               ctx.fillStyle = hatGrd;
-              ctx.beginPath(); ctx.moveTo(-3.4, -3.9); ctx.quadraticCurveTo(0, -9.8, isFrontView ? 1.5 : 3.5, -6.3); ctx.lineTo(2.8, -3.9); ctx.closePath(); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(-3.4, -3.9); ctx.quadraticCurveTo(0, -9.8, pomLag, -6.3); ctx.lineTo(2.8, -3.9); ctx.closePath(); ctx.fill();
               ctx.fillStyle = brdGrd; ctx.fillRect(-3.8, -4.5, 7.2, 1.8);
-              ctx.beginPath(); ctx.arc(isFrontView ? 1.8 : 3.8, -6.3, 1.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(pomLag, -6.3, 1.5, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
 
