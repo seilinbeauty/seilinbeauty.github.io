@@ -7675,9 +7675,9 @@ window.창고읽기 = function(url){
           var isLoggedIn = !!(localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak'));
           if (isLoggedIn) return;
 
-          // 월드 자체 시간 (현실 40초 = 산타 월드 하루 24시간)
+          // 월드 자체 시간 (현실 1분(60초) = 산타 월드 하루 24시간)
           if (typeof santa.worldHour !== 'number') santa.worldHour = 10.5;
-          santa.worldHour = (santa.worldHour + (24 / (40 * 60))) % 24;
+          santa.worldHour = (santa.worldHour + (24 / (60 * 60))) % 24;
           var wh = santa.worldHour;
           var isWorldNight = (wh >= 19 || wh < 5.5);
           var isWorldDusk = (wh >= 17 && wh < 19);
