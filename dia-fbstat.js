@@ -40,6 +40,38 @@
     '<div class="ops-fb-sub" id="fb-sub"></div>' +
     '<div class="ops-fb-note">무료 한도는 하루 단위로 매일 0시(한국)에 새로 주어집니다. 오늘 0시부터 지금까지 참여 링크 화면이 파이어스토어에서 읽은 문서 수입니다. 사이트가 직접 세는 값이라 암호 확인용 읽기는 빠져 있어 실제보다 조금 적게 나옵니다.</div>';
   anchor.parentNode.insertBefore(box, anchor);
+
+  var dutyBox = document.createElement('div');
+  dutyBox.className = 'ops-fb';
+  dutyBox.id = 'ops-expected-duty';
+  dutyBox.setAttribute('data-ops-sec', 'expectedduty');
+  dutyBox.setAttribute('data-ops-title', '오늘 예상 봉사자');
+  dutyBox.innerHTML =
+    '<div class="ops-fb-hd"><span class="ops-fb-t">오늘 예상 봉사자</span>' +
+    '<span class="ops-fb-s" id="duty-exp-sync">참여 후 미완료 · 지각 (실시간 창고 기준)</span></div>' +
+    '<div class="ops-fb-row"><div class="ops-fb-n" id="duty-exp-n">-<small>명</small></div><div class="ops-fb-p" id="duty-exp-sum"></div></div>' +
+    '<div id="duty-exp-list" style="margin-top:10px;display:flex;flex-direction:column;gap:5px;"></div>' +
+    '<div id="duty-exp-msg-wrap" style="margin-top:10px;border:1px solid #f0dbe3;border-radius:12px;background:#fff8fa;padding:10px 11px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+        '<span style="font-size:11.5px;font-weight:800;color:#8c425a;">💬 카톡 발송용 봉사 안내 멘트 (자동 생성)</span>' +
+        '<button type="button" id="duty-exp-copy" style="border:0;border-radius:8px;background:#ff5d8f;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;cursor:pointer;">멘트 복사</button>' +
+      '</div>' +
+      '<textarea id="duty-exp-msg" readonly rows="5" style="width:100%;box-sizing:border-box;border:1px solid #f3e2e8;border-radius:8px;background:#fff;padding:7px 9px;font-size:11.5px;line-height:1.5;color:#4a353c;resize:vertical;font-family:inherit;"></textarea>' +
+    '</div>' +
+    '<div class="ops-fb-note">오늘 참여를 올린 회원 중 아직 완료하지 않았거나(미완료) 마감 후 완료(지각)한 명단입니다. 밤 24시 기준 미완료·지각 회원이 봉사 대상자로 확정됩니다.</div>';
+  anchor.parentNode.insertBefore(dutyBox, box.nextSibling);
+  var copyBtn = document.getElementById('duty-exp-copy');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var ta = document.getElementById('duty-exp-msg');
+      if(!ta || !ta.value) return;
+      var done = function(){ copyBtn.textContent = '복사됨 ✓'; setTimeout(function(){ copyBtn.textContent = '멘트 복사'; }, 1400); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); document.execCommand('copy'); done(); });
+      } else { ta.select(); document.execCommand('copy'); done(); }
+    });
+  }
+  if(window.__OPS_LAYOUT_REFRESH__) window.__OPS_LAYOUT_REFRESH__();
   if(window.__OPS_LAYOUT_REFRESH__) window.__OPS_LAYOUT_REFRESH__();
 
   function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -61,6 +93,61 @@
         '<span>한도 <b>매일 0시에 새로</b></span>';
     });
   }
+  function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function paintDuty(){
+    if(!FB.getWarehouse) return;
+    FB.getWarehouse().then(function(wh){
+      if(!wh || !wh.days) return;
+      var t = wh.today || FB.kstDay();
+      var dayObj = wh.days[t] || {};
+      var shops = Array.isArray(dayObj.shops) ? dayObj.shops : [];
+      var counts = dayObj.counts || wh.todayCounts || {};
+      var expected = shops.filter(function(s){
+        return s && !s.pass && (s.status === '미완료' || s.status === '지각');
+      });
+      var nEl = document.getElementById('duty-exp-n');
+      var sumEl = document.getElementById('duty-exp-sum');
+      var syncEl = document.getElementById('duty-exp-sync');
+      var listEl = document.getElementById('duty-exp-list');
+      if(nEl) nEl.innerHTML = comma(expected.length) + '<small>명</small>';
+      if(sumEl) sumEl.textContent = '참여 ' + (counts.join_people || shops.length) + '명 · 완료 ' + (counts.comp_people || 0) + '명 · 지각 ' + (counts.late_people || 0) + '명';
+      if(syncEl && wh.syncedAt) syncEl.textContent = '실시간 창고 · ' + String(wh.syncedAt).slice(11, 16) + ' 기준';
+      if(listEl){
+        if(!expected.length){
+          listEl.innerHTML = '<div style="font-size:12px;color:#8a9a8f;padding:6px 0;">현재 예상 봉사자가 없습니다.</div>';
+        } else {
+          listEl.innerHTML = expected.map(function(s){
+            var isLate = s.status === '지각';
+            var bg = isLate ? '#fff3e8' : '#fdf2f6';
+            var fg = isLate ? '#c8640a' : '#c2456a';
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#fffafc;border:1px solid #f7eaef;font-size:12px;">' +
+              '<span style="color:#4a353c;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(s.sender || s.shop || '') + '</span>' +
+              '<span style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">' +
+                '<span style="font-size:11px;color:#9a8a90;">참여 ' + esc(s.join || '-') + '</span>' +
+                '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:' + bg + ';color:' + fg + ';">' + esc(s.status) + '</span>' +
+              '</span>' +
+            '</div>';
+          }).join('');
+        }
+      }
+      var msgEl = document.getElementById('duty-exp-msg');
+      if(msgEl){
+        var md = String(t).slice(5).replace('-', '/');
+        if(!expected.length){
+          msgEl.value = '[💎 다이아 품앗이 안내]\n' + md + ' 현재 기준 미완료(예상 봉사자) 인원이 없습니다.';
+        } else {
+          var lines = expected.map(function(s, idx){
+            return (idx + 1) + '. ' + (s.sender || s.shop || '') + ' (참여 ' + (s.join || '-') + ')';
+          }).join('\n');
+          msgEl.value = '[💎 다이아 품앗이 미완료 안내 (' + md + ')]\n오늘 참여 후 아직 완료 인증이 확인되지 않은 원장님 명단입니다.\n\n' +
+            lines + '\n\n⏰ 밤 12시 전까지 완료 인증을 남겨 주세요.\n미완료·지각 시 봉사 대상자로 전환됩니다.';
+        }
+      }
+    }).catch(function(){});
+  }
+
   paint();
-  setInterval(function(){ if(!document.hidden) paint(); }, 60000);
+  paintDuty();
+  setInterval(function(){ if(!document.hidden){ paint(); paintDuty(); } }, 60000);
 })();
