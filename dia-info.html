@@ -6068,11 +6068,11 @@ document.addEventListener('DOMContentLoaded', function(){
         if(id && !seen[id]){ seen[id] = 1; out.push(id); }
       });
     }
-    // 방문자 카드는 항상 KPI 바로 밑 (2026-11-29 지시)
+    // 방문자 카드는 항상 파이어베이스 카드 바로 밑 (2026-11-29 지시)
     var vi = out.indexOf('visit');
     if(vi > -1) out.splice(vi, 1);
-    var ki = out.indexOf('kpi');
-    out.splice(ki > -1 ? ki + 1 : 0, 0, 'visit');
+    var fi = out.indexOf('fb');
+    out.splice(fi > -1 ? fi + 1 : 0, 0, 'visit');
     cfg.order = out;
     return cfg;
   }
@@ -6889,7 +6889,7 @@ document.addEventListener('DOMContentLoaded', function(){
         return out;
       });
   }
-  var box = document.getElementById('ops-visit-tb');
+  var box = document.getElementById('ops-page-stats');
   if(!box) return;
   var days = []; for(var i = 0; i < 7; i++) days.push(day(i));
   Promise.all(days.map(get)).then(function(rows){
@@ -6897,7 +6897,7 @@ document.addEventListener('DOMContentLoaded', function(){
     rows.forEach(function(r){ for(var k in r){ total[k] = (total[k] || 0) + r[k]; keys[k] = 1; } });
     var list = Object.keys(keys).sort(function(a,b){ return (total[b]||0) - (total[a]||0); });
     if(!list.length){ box.innerHTML = '<div class="ops-visit-note" style="margin-top:12px;">아직 쌓인 기록이 없습니다. 오늘부터 페이지별로 집계됩니다.</div>'; return; }
-    var h = '<table class="ops-visit-tb"><thead><tr><th style="text-align:left;">페이지</th><th>오늘</th><th>7일</th></tr></thead><tbody>';
+    var h = '<div class="ops-cap" style="margin:0 0 8px;">페이지별 방문</div><table class="ops-visit-tb"><thead><tr><th style="text-align:left;">페이지</th><th>오늘</th><th>7일</th></tr></thead><tbody>';
     list.forEach(function(k){
       h += '<tr><td>' + (NAMES[k] || k) + '</td><td>' + (today[k] || 0) + '</td><td>' + (total[k] || 0) + '</td></tr>';
     });
