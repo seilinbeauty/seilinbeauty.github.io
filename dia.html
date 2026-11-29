@@ -7458,6 +7458,29 @@ window.창고읽기 = function(url){
           catch(e){ return santaCfgDef; }
         }
         var santa = { x: 40, dir: 1, turn: 1, depthZ: 0, targetZ: 0, walk: 0, y: 58, vx: 0, vy: 0, state: 'idle', timer: 0, subTick: 0, targetX: 40, targetMode: 'top', tapCount: 0, broomSwing: 0, wipeWait: 0, flyFromX: 40, flyFromY: 58, flyToX: 40, flyToY: 58, flyT: 0, bridgeX1: 0, bridgeX2: 0, bridgeY: 0, energy: 100, boredom: 0, headLook: 0, lastJob: '', playful: 65, laziness: 45, playStreak: 0, moodIcon: '', moodTimer: 0, callOk: true, hitCount: 0, grudge: 0, bsMode: 'clock', bsDoorX: 180, gear: { hatGold: false, gloveGold: false, sledGold: false }, dayMood: 'normal', dayMoodTimer: 0 };
+        try {
+          var savedLife = JSON.parse(localStorage.getItem('dia_santa_life_v1') || 'null');
+          if (savedLife && typeof savedLife === 'object') {
+            if (typeof savedLife.money === 'number' && isFinite(savedLife.money)) santa.money = savedLife.money;
+            if (savedLife.gear && typeof savedLife.gear === 'object') santa.gear = Object.assign({ hatGold: false, gloveGold: false, sledGold: false }, savedLife.gear);
+            if (typeof savedLife.dayMood === 'string') santa.dayMood = savedLife.dayMood;
+            if (typeof savedLife.dayMoodTimer === 'number') santa.dayMoodTimer = savedLife.dayMoodTimer;
+            if (typeof savedLife.energy === 'number' && isFinite(savedLife.energy)) santa.energy = Math.max(15, Math.min(100, savedLife.energy));
+            if (typeof savedLife.hunger === 'number' && isFinite(savedLife.hunger)) santa.hunger = Math.max(0, Math.min(100, savedLife.hunger));
+          }
+        } catch(e){}
+        function saveSantaLife(){
+          try {
+            localStorage.setItem('dia_santa_life_v1', JSON.stringify({
+              money: Math.round(santa.money || 50),
+              gear: santa.gear || { hatGold: false, gloveGold: false, sledGold: false },
+              dayMood: santa.dayMood || 'normal',
+              dayMoodTimer: santa.dayMoodTimer || 0,
+              energy: Math.round(santa.energy || 100),
+              hunger: Math.round(santa.hunger || 0)
+            }));
+          } catch(e){}
+        }
         var friend = { active: false, x: 40, y: -12, dir: -1, walk: 0, state: 'drop_in', timer: 0, mode: 'work', targetX: 40, broomSwing: 0, moodIcon: '', moodTimer: 0 };
         function setMood(ic, dur){ santa.moodIcon = ic; santa.moodTimer = dur || 65; }
         var colors = ['rgba(255,255,255,0.96)','rgba(240,246,252,0.95)','rgba(225,235,245,0.92)'];
@@ -7702,6 +7725,7 @@ window.창고읽기 = function(url){
           if (isXmasEvent && Math.random() < 0.035 && sparkles.length < 30) {
             sparkles.push({ x: santa.x + (Math.random() - 0.5) * 24, y: santa.y - 18 - Math.random() * 10, life: 1.0 });
           }
+          if (santa.subTick % 180 === 179) saveSantaLife();
           santa.worldHour = (santa.worldHour + (24 / (60 * 60))) % 24;
           santa.hunger = Math.min(100, (santa.hunger || 0) + 0.025);
           santa.cold = Math.min(100, Math.max(0, (santa.cold || 0) + (santa.worldHour >= 19 || santa.worldHour < 5.5 ? 0.045 : 0.015)));
