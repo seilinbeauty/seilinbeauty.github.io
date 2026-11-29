@@ -45,10 +45,10 @@
   dutyBox.className = 'ops-fb';
   dutyBox.id = 'ops-expected-duty';
   dutyBox.setAttribute('data-ops-sec', 'expectedduty');
-  dutyBox.setAttribute('data-ops-title', '오늘 예상 봉사자');
+  dutyBox.setAttribute('data-ops-title', '저번 주 미참 · 예상 봉사자');
   dutyBox.innerHTML =
-    '<div class="ops-fb-hd"><span class="ops-fb-t">오늘 예상 봉사자</span>' +
-    '<span class="ops-fb-s" id="duty-exp-sync">참여 후 미완료 · 지각 (실시간 창고 기준)</span></div>' +
+    '<div class="ops-fb-hd"><span class="ops-fb-t">저번 주 미참 · 예상 봉사자</span>' +
+    '<span class="ops-fb-s" id="duty-exp-sync">미완료 · 지각 · 한 번도 참여 안 함 (실시간 창고 기준)</span></div>' +
     '<div class="ops-fb-row"><div class="ops-fb-n" id="duty-exp-n">-<small>명</small></div><div class="ops-fb-p" id="duty-exp-sum"></div></div>' +
     '<div id="duty-exp-list" style="margin-top:10px;display:flex;flex-direction:column;gap:5px;"></div>' +
     '<div id="duty-exp-msg-wrap" style="margin-top:10px;border:1px solid #f0dbe3;border-radius:12px;background:#fff8fa;padding:10px 11px;">' +
@@ -58,8 +58,20 @@
       '</div>' +
       '<textarea id="duty-exp-msg" readonly rows="5" style="width:100%;box-sizing:border-box;border:1px solid #f3e2e8;border-radius:8px;background:#fff;padding:7px 9px;font-size:11.5px;line-height:1.5;color:#4a353c;resize:vertical;font-family:inherit;"></textarea>' +
     '</div>' +
-    '<div class="ops-fb-note">오늘 참여를 올린 회원 중 아직 완료하지 않았거나(미완료) 마감 후 완료(지각)한 명단입니다. 밤 24시 기준 미완료·지각 회원이 봉사 대상자로 확정됩니다.</div>';
+    '<div class="ops-fb-note">오늘 참여를 올린 회원 중 아직 완료하지 않았거나(미완료) 마감 후 완료(지각)한 명단입니다. 밤 24시 기준 미완료·지각 회원이 봉사 대상자로 확정됩니다.</div>' +
+    '<div id="duty-exp-nopart" style="margin-top:12px;border-top:1px dashed #f0dbe3;padding-top:12px;"></div>';
   anchor.parentNode.insertBefore(dutyBox, box.nextSibling);
+
+  // 미참여 · 최근 60일 신규 섹션을 이 박스 안으로 합침
+  (function(){
+    var inc = document.getElementById('ops-inactive-new');
+    var slot = document.getElementById('duty-exp-nopart');
+    if(inc && slot){
+      var groups = inc.querySelector('.ops-vgroups');
+      if(groups) slot.appendChild(groups);
+      if(inc.parentNode) inc.parentNode.removeChild(inc);
+    }
+  })();
   var copyBtn = document.getElementById('duty-exp-copy');
   if(copyBtn){
     copyBtn.addEventListener('click', function(){
