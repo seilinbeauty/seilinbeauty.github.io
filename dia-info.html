@@ -3470,7 +3470,7 @@ document.addEventListener('DOMContentLoaded', function(){
               <div class="ops-vg aca">
                 <div class="ops-vg-h"><i></i>최근 60일 이내 신규 원장님</div>
                 <div class="ops-vg-nums" style="grid-template-columns:1fr;">
-                  <div><div class="ops-visit-l">2026-09-30 이후 입장</div><div class="ops-visit-v" id="ops-new60-cnt">-<small>명</small></div></div>
+                  <div><div class="ops-visit-l">최근 60일 입장 · 참여 0회</div><div class="ops-visit-v" id="ops-new60-cnt">-<small>명</small></div></div>
                 </div>
                 <div id="ops-new60-list" style="margin-top:10px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:11.5px;"></div>
               </div>
@@ -6736,7 +6736,18 @@ document.addEventListener('DOMContentLoaded', function(){
         Object.keys(d.joins || {}).forEach(function(k){ seen2[norm(k)] = true; });
       });
       // 한 번이라도 참여한 신규 원장님은 명단에서 뺀다 (2026-11-29 지시)
-      renderNew60(NEW60.filter(function(it){ return !seen2[norm(it[1])] && !isLeft(it[1]); }));
+      // 표에 있고 패스가 0장인 분만 남긴다 (참여 이력 있는 분·퇴장자 제외)
+      var tbl = {};
+      document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
+        var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
+        tbl[norm(tr.getAttribute('data-nick'))] = parseInt(pv || '0', 10);
+      });
+      renderNew60(NEW60.filter(function(it){
+        var k = norm(it[1]);
+        if (isLeft(it[1]) || seen2[k]) return false;
+        if (!(k in tbl)) return false;
+        return tbl[k] === 0;
+      }));
     }).catch(function(){});
   }
 })();
