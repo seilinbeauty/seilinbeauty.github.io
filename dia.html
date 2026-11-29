@@ -8088,11 +8088,13 @@ window.창고읽기 = function(url){
                 santa.dir *= -1;
               }
 
-              if (santa.energy < 28 || santa.laziness > 88 || (isWorldNight && santa.energy < 55 && Math.random() < 0.02)) {
+              if (santa.energy < 28 || santa.laziness > 88 || (isWorldNight && santa.energy < 85 && Math.random() < 0.035)) {
                 santa.laziness = Math.max(20, santa.laziness - 35);
-                if (Math.random() < (isWorldNight ? 0.65 : (getSantaCfg().housePct / 100)) && bLeft > Math.max(tRight, dtRight) + 54) {
+                var hasBtnHouse = (bLeft > Math.max(tRight, dtRight) + 54);
+                var canHouse = hasBtnHouse || (walkMaxX > sLeft + 44);
+                if (Math.random() < (isWorldNight ? 0.72 : (getSantaCfg().housePct / 100)) && canHouse) {
                   santa.state = 'walk_to'; santa.targetMode = 'house';
-                  santa.targetX = Math.min(bLeft - 32, (Math.max(tRight, dtRight) + bLeft) / 2 - 10);
+                  santa.targetX = hasBtnHouse ? Math.min(bLeft - 32, (Math.max(tRight, dtRight) + bLeft) / 2 - 10) : Math.max(sLeft + 24, walkMaxX - 24);
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
                 }
