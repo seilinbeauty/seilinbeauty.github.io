@@ -11,7 +11,8 @@
   function kstDay(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
   function slug(){
     var p = String(location.pathname || '').split('/').pop().toLowerCase();
-    if(!p || p.indexOf('dia') !== 0) return 'etc';
+    if(!p || p === 'index.html') return 'academy';
+    if(p.indexOf('dia') !== 0) return 'etc';
     return p.replace(/\.html$/, '');
   }
   function skip(){
