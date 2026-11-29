@@ -7424,14 +7424,22 @@ window.창고읽기 = function(url){
           var cx = e.clientX - hr.left, cy = e.clientY - hr.top;
           if (Math.hypot(cx - santa.x, cy - (santa.y - 10)) < 26) {
             santa.dir = (cx >= santa.x) ? 1 : -1;
-            for (var spk = 0; spk < 5; spk++) {
-              if (sparkles.length < 22) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 14, y: santa.y - 14 - Math.random() * 8, life: 0.95 });
+            var tapGifts = ['🎁', '🍬', '🍪', '⭐'];
+            var giveGift = (Math.random() < 0.5);
+            var spCount = giveGift ? 10 : 5;
+            for (var spk = 0; spk < spCount; spk++) {
+              if (sparkles.length < 28) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 18, y: santa.y - 14 - Math.random() * 10, life: 1.0 });
             }
+            if (giveGift) setMood(tapGifts[Math.floor(Math.random() * tapGifts.length)], 110);
             // 버튼 위나 사다리/비행 중일 땐 떨어지지 않고 반짝이만 반응
             if (santa.state === 'sweep_btn' || santa.state === 'btn_bridge' || santa.state === 'btn_jump' || santa.state === 'fly_to_btn' || santa.state === 'fly_back' || santa.state === 'sleigh_ride' || santa.y < roadY - 6) {
               return;
             }
-            santa.state = 'dance_egg'; santa.timer = 0; santa.targetZ = 0.55; setMood('🕶️', 190);
+            if (giveGift) {
+              santa.state = 'greet'; santa.timer = 0; santa.vy = -1.8;
+            } else {
+              santa.state = 'dance_egg'; santa.timer = 0; santa.targetZ = 0.55; setMood('🕶️', 190);
+            }
           } else if (cy > 18 && cy < H - 4) {
             santa.boredom = 0;
             var maxWalkX = (bLeft > sLeft + 40) ? Math.min(sRight - 15, bLeft - 14) : (sRight - 15);
@@ -7449,7 +7457,7 @@ window.창고읽기 = function(url){
           try { var raw = localStorage.getItem('dia_santa_cfg_v1'); return raw ? Object.assign({}, santaCfgDef, JSON.parse(raw)) : santaCfgDef; }
           catch(e){ return santaCfgDef; }
         }
-        var santa = { x: 40, dir: 1, turn: 1, depthZ: 0, targetZ: 0, walk: 0, y: 58, vx: 0, vy: 0, state: 'idle', timer: 0, subTick: 0, targetX: 40, targetMode: 'top', tapCount: 0, broomSwing: 0, wipeWait: 0, flyFromX: 40, flyFromY: 58, flyToX: 40, flyToY: 58, flyT: 0, bridgeX1: 0, bridgeX2: 0, bridgeY: 0, energy: 100, boredom: 0, headLook: 0, lastJob: '', playful: 65, laziness: 45, playStreak: 0, moodIcon: '', moodTimer: 0, callOk: true, hitCount: 0, grudge: 0, bsMode: 'clock', bsDoorX: 180 };
+        var santa = { x: 40, dir: 1, turn: 1, depthZ: 0, targetZ: 0, walk: 0, y: 58, vx: 0, vy: 0, state: 'idle', timer: 0, subTick: 0, targetX: 40, targetMode: 'top', tapCount: 0, broomSwing: 0, wipeWait: 0, flyFromX: 40, flyFromY: 58, flyToX: 40, flyToY: 58, flyT: 0, bridgeX1: 0, bridgeX2: 0, bridgeY: 0, energy: 100, boredom: 0, headLook: 0, lastJob: '', playful: 65, laziness: 45, playStreak: 0, moodIcon: '', moodTimer: 0, callOk: true, hitCount: 0, grudge: 0, bsMode: 'clock', bsDoorX: 180, gear: { hatGold: false, gloveGold: false, sledGold: false }, dayMood: 'normal', dayMoodTimer: 0 };
         var friend = { active: false, x: 40, y: -12, dir: -1, walk: 0, state: 'drop_in', timer: 0, mode: 'work', targetX: 40, broomSwing: 0, moodIcon: '', moodTimer: 0 };
         function setMood(ic, dur){ santa.moodIcon = ic; santa.moodTimer = dur || 65; }
         var colors = ['rgba(255,255,255,0.96)','rgba(240,246,252,0.95)','rgba(225,235,245,0.92)'];
@@ -7678,6 +7686,22 @@ window.창고읽기 = function(url){
           // 월드 자체 시간 (현실 1분(60초) = 산타 월드 하루 24시간)
           if (typeof santa.worldHour !== 'number') santa.worldHour = 10.5;
           if (typeof santa.money !== 'number') santa.money = 50;
+          if (!santa.gear) santa.gear = { hatGold: false, gloveGold: false, sledGold: false };
+          var nowKstEv = new Date(Date.now() + 9 * 3600 * 1000);
+          var isXmasEvent = ((nowKstEv.getUTCMonth() === 11 && (nowKstEv.getUTCDate() === 24 || nowKstEv.getUTCDate() === 25)) || (typeof maxSub !== 'undefined' && maxSub >= 5));
+          if (santa.dayMoodTimer > 0) {
+            santa.dayMoodTimer--;
+            if (santa.dayMood === 'excited') {
+              santa.laziness = Math.max(15, santa.laziness - 0.08);
+              if (Math.random() < 0.025 && sparkles.length < 28) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 14, y: santa.y - 16, life: 0.9 });
+            } else if (santa.dayMood === 'grumpy') {
+              santa.laziness = Math.min(85, santa.laziness + 0.05);
+            }
+            if (santa.dayMoodTimer <= 0) santa.dayMood = 'normal';
+          }
+          if (isXmasEvent && Math.random() < 0.035 && sparkles.length < 30) {
+            sparkles.push({ x: santa.x + (Math.random() - 0.5) * 24, y: santa.y - 18 - Math.random() * 10, life: 1.0 });
+          }
           santa.worldHour = (santa.worldHour + (24 / (60 * 60))) % 24;
           santa.hunger = Math.min(100, (santa.hunger || 0) + 0.025);
           santa.cold = Math.min(100, Math.max(0, (santa.cold || 0) + (santa.worldHour >= 19 || santa.worldHour < 5.5 ? 0.045 : 0.015)));
@@ -8098,6 +8122,17 @@ window.창고읽기 = function(url){
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
                 }
+              } else if (santa.timer > 72 && santa.money >= 65 && (!santa.gear.hatGold || !santa.gear.gloveGold || !santa.gear.sledGold) && Math.random() < 0.015) {
+                // 알바·쇼핑 순환: 번 돈으로 모자·장갑·썰매 업그레이드 구매!
+                santa.money = Math.max(0, santa.money - 55);
+                if (!santa.gear.hatGold) santa.gear.hatGold = true;
+                else if (!santa.gear.gloveGold) santa.gear.gloveGold = true;
+                else santa.gear.sledGold = true;
+                setMood('🛍️', 105);
+                for (var sg = 0; sg < 8; sg++) {
+                  if (sparkles.length < 28) sparkles.push({ x: santa.x + (Math.random() - 0.5) * 18, y: santa.y - 14, life: 1.0 });
+                }
+                santa.state = 'greet'; santa.timer = 0; santa.vy = -1.6;
               } else if (santa.timer > 72 && (santa.hunger || 0) >= 75 && santa.money >= 15) {
                 // 식(먹기): 돈 내고 간식 사 먹기 또는 모닥불 고기/소세지 구워 먹기
                 santa.money = Math.max(0, santa.money - 15);
@@ -8468,6 +8503,7 @@ window.창고읽기 = function(url){
               if (santa.toyType === 'lottery' && santa.timer === 140) {
                 if (Math.random() < 0.05) {
                   santa.money += 120;
+                  santa.dayMood = 'excited'; santa.dayMoodTimer = 1800;
                   setMood('🎉', 100);
                   for (var lk = 0; lk < 12; lk++) {
                     var angL = (Math.PI * 2 * lk) / 12;
@@ -9865,7 +9901,11 @@ window.창고읽기 = function(url){
             ctx.rotate((santa.state === 'idle' || santa.state === 'wipe') ? santa.headLook * 0.65 : 0);
             if (isBackView) {
               var hatBackGrd = ctx.createLinearGradient(-3, -9, 3, -4);
-              hatBackGrd.addColorStop(0, '#ff6b7a'); hatBackGrd.addColorStop(0.6, '#d93848'); hatBackGrd.addColorStop(1, '#8f1622');
+              if (santa.gear && santa.gear.hatGold || isXmasEvent) {
+                hatBackGrd.addColorStop(0, '#fde047'); hatBackGrd.addColorStop(0.6, '#f59e0b'); hatBackGrd.addColorStop(1, '#b45309');
+              } else {
+                hatBackGrd.addColorStop(0, '#ff6b7a'); hatBackGrd.addColorStop(0.6, '#d93848'); hatBackGrd.addColorStop(1, '#8f1622');
+              }
               ctx.fillStyle = hatBackGrd;
               ctx.beginPath(); ctx.arc(0, -2.4, 3.15, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#ffffff'; ctx.fillRect(-3.6, -4.4, 7.2, 1.7);
@@ -9915,7 +9955,11 @@ window.창고읽기 = function(url){
               }
               var pomLag = (isWalking ? -Math.sin(santa.walk) * 0.9 : 0) - fxShift * 1.1;
               var hatGrd = ctx.createLinearGradient(-3, -9, 3, -4);
-              hatGrd.addColorStop(0, '#ff6b7a'); hatGrd.addColorStop(0.6, '#d93848'); hatGrd.addColorStop(1, '#8f1622');
+              if (santa.gear && santa.gear.hatGold || isXmasEvent) {
+                hatGrd.addColorStop(0, '#fde047'); hatGrd.addColorStop(0.6, '#f59e0b'); hatGrd.addColorStop(1, '#b45309');
+              } else {
+                hatGrd.addColorStop(0, '#ff6b7a'); hatGrd.addColorStop(0.6, '#d93848'); hatGrd.addColorStop(1, '#8f1622');
+              }
               ctx.fillStyle = hatGrd;
               ctx.beginPath(); ctx.moveTo(-3.4, -3.9); ctx.quadraticCurveTo(0, -9.8, pomLag, -6.3); ctx.lineTo(2.8, -3.9); ctx.closePath(); ctx.fill();
               ctx.fillStyle = brdGrd; ctx.fillRect(-3.8, -4.5, 7.2, 1.8);
