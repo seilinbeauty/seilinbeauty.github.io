@@ -7678,6 +7678,9 @@ window.창고읽기 = function(url){
           // 월드 자체 시간 (현실 1분(60초) = 산타 월드 하루 24시간)
           if (typeof santa.worldHour !== 'number') santa.worldHour = 10.5;
           santa.worldHour = (santa.worldHour + (24 / (60 * 60))) % 24;
+          santa.hunger = Math.min(100, (santa.hunger || 0) + 0.025);
+          santa.cold = Math.min(100, Math.max(0, (santa.cold || 0) + (santa.worldHour >= 19 || santa.worldHour < 5.5 ? 0.045 : 0.015)));
+          if (santa.worldHour >= 8 && santa.worldHour < 17 && santa.cold < 35) santa.wearingScarf = false;
           var wh = santa.worldHour;
           var isWorldNight = (wh >= 19 || wh < 5.5);
           var isWorldDusk = (wh >= 17 && wh < 19);
@@ -8063,13 +8066,32 @@ window.창고읽기 = function(url){
                 santa.dir *= -1;
               }
 
-              if (santa.energy < 28 || santa.laziness > 88) {
+              if (santa.energy < 28 || santa.laziness > 88 || (isWorldNight && santa.energy < 55 && Math.random() < 0.02)) {
                 santa.laziness = Math.max(20, santa.laziness - 35);
-                if (Math.random() < (getSantaCfg().housePct / 100) && bLeft > Math.max(tRight, dtRight) + 54) {
+                if (Math.random() < (isWorldNight ? 0.65 : (getSantaCfg().housePct / 100)) && bLeft > Math.max(tRight, dtRight) + 54) {
                   santa.state = 'walk_to'; santa.targetMode = 'house';
                   santa.targetX = Math.min(bLeft - 32, (Math.max(tRight, dtRight) + bLeft) / 2 - 10);
                 } else {
                   santa.state = 'sit_rest'; santa.timer = 0; setMood('💤', 75);
+                }
+              } else if (santa.timer > 72 && (santa.hunger || 0) >= 75) {
+                // 식(먹기): 배고프면 간식/식사 꺼내 먹기
+                santa.hunger = 0;
+                santa.energy = Math.min(100, santa.energy + 22);
+                var foods = ['bungeoppang', 'sweet_potato', 'odeng', 'ramen', 'tangerine', 'cupcake', 'donut'];
+                var fPick = foods[Math.floor(Math.random() * foods.length)];
+                var fAct = (typeof MINI_ACTS !== 'undefined' && MINI_ACTS.filter(function(x){ return x.id === fPick; })[0]) || {id:fPick,m:'😋',mo:'eat',p:'dot',c:'#f97316',fx:'puff'};
+                santa.toyType = 'mini_' + fAct.id; santa.miniAct = fAct;
+                santa.state = 'pocket_toy'; santa.timer = 0; setMood('😋', 90);
+              } else if (santa.timer > 72 && (santa.cold || 0) >= 70) {
+                // 의(체온): 추우면 목도리 두르고 따뜻하게 데우기
+                santa.cold = Math.max(0, santa.cold - 55);
+                santa.wearingScarf = true;
+                if (Math.random() < 0.5) {
+                  santa.toyType = 'marshmallow'; santa.miniAct = null;
+                  santa.state = 'pocket_toy'; santa.timer = 0; setMood('🧣', 90);
+                } else {
+                  santa.state = 'blow_hands'; santa.timer = 0; setMood('🧣', 75);
                 }
               } else if (santa.timer > 72) {
                 // 정면 시야 안에 있는 오래된 눈사람·가로등만 발견
@@ -9734,6 +9756,13 @@ window.창고읽기 = function(url){
               brdGrd.addColorStop(0, '#ffffff'); brdGrd.addColorStop(1, '#e2e8f0');
               ctx.fillStyle = brdGrd;
               ctx.beginPath(); ctx.arc(0, -0.7, 2.7, 0, Math.PI); ctx.fill();
+              if (santa.wearingScarf) {
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-2.8, 0.2, 5.6, 1.4);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-1.5, 0.2, 1.0, 1.4);
+                ctx.fillRect(1.2, 0.4, 1.1, 2.6);
+              }
               if (santa.state === 'dance_egg' && santa.timer > 18) {
                 ctx.fillStyle = '#0f172a';
                 if (isFrontView) {
