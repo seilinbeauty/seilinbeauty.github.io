@@ -2824,8 +2824,13 @@ window.창고읽기 = function(url){
               .mc-np-empty{font-size:11px;color:#b9a9af;padding:2px 0;}
               .mc-np-more{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:#c2456a;text-decoration:none;}
               @media (min-width:881px){
-                .mc-pc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;}
+                .mc-pc-row{display:grid;grid-template-columns:1fr 0.95fr 1fr;gap:10px;align-items:stretch;}
                 .mc-pc-row .mc-fortune-btns{grid-template-columns:repeat(2,minmax(0,1fr));}
+                .mc-santa-panel{display:flex;flex-direction:column;position:relative;border:1px solid #f0d7e0;border-radius:12px;background:linear-gradient(180deg,#fff6f9 0%,#fffdfd 75%,#f7eff3 100%);
+                  min-width:0;box-sizing:border-box;height:100%;overflow:hidden;}
+                .mc-santa-hd{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:7px 10px 0;font-size:11px;font-weight:800;color:#b35172;pointer-events:none;}
+                .mc-santa-hd a{pointer-events:auto;font-size:10.5px;font-weight:800;color:#c2456a;text-decoration:none;}
+                #mcMiniSantaCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;}
                 .mc-notice-panel{display:flex;flex-direction:column;border:1px solid #f0d7e0;border-radius:12px;background:#fffafc;
                   padding:9px 11px 8px;min-width:0;box-sizing:border-box;height:100%;overflow:hidden;}
                 .mc-pc-row .mc-np-list{flex:1 1 auto;overflow:hidden;}
@@ -2946,6 +2951,154 @@ window.창고읽기 = function(url){
                 <button type="button" class="mc-fortune-btn" id="mcReactBtn">⚡ 반응속도</button>
                 <button type="button" class="mc-fortune-btn" id="mcLottoBtn">🎱 로또 추첨</button>
               </div>
+              <div class="mc-santa-panel only-pc" id="mcSantaPanel">
+                <div class="mc-santa-hd"><span>🎅 산타 월드</span><a href="dia-santa.html">도감 →</a></div>
+                <canvas id="mcMiniSantaCanvas" aria-label="산타 월드"></canvas>
+              </div>
+              <script>
+              (function(){
+                var cv = document.getElementById('mcMiniSantaCanvas');
+                if(!cv) return;
+                var ctx = cv.getContext('2d');
+                var W = 0, H = 0, dpr = 1;
+                var flakes = [], sx = 60, svx = 0.65, sdir = 1, syOff = 0, svy = 0, mood = '', moodT = 0;
+                function resize(){
+                  var r = cv.parentElement.getBoundingClientRect();
+                  if(!r.width || !r.height) return;
+                  dpr = Math.min(window.devicePixelRatio || 1, 2);
+                  W = r.width; H = r.height;
+                  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+                  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                  if(!flakes.length){
+                    for(var i=0;i<26;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*1.8,vy:0.35+Math.random()*0.55,vx:(Math.random()-0.5)*0.3});
+                  }
+                }
+                resize();
+                window.addEventListener('resize', resize);
+                cv.addEventListener('click', function(e){
+                  var rect = cv.getBoundingClientRect();
+                  var cx = e.clientX - rect.left;
+                  svy = -3.8;
+                  sdir = cx >= sx ? 1 : -1;
+                  mood = ['메리 크리스마스!','화이팅!','선물 배달 중!','눈 온다~'][Math.floor(Math.random()*4)];
+                  moodT = 90;
+                });
+                function drawTree(tx, groundY){
+                  ctx.fillStyle = '#7c4a2d';
+                  ctx.fillRect(tx - 3, groundY - 12, 6, 12);
+                  var cols = ['#2f7d4c', '#388e58', '#43a065'];
+                  for(var i=0;i<3;i++){
+                    var w = 24 - i*5, y0 = groundY - 10 - i*11;
+                    ctx.fillStyle = cols[i];
+                    ctx.beginPath();
+                    ctx.moveTo(tx, y0 - 16);
+                    ctx.lineTo(tx - w/2, y0);
+                    ctx.lineTo(tx + w/2, y0);
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                  ctx.fillStyle = '#fbbf24';
+                  ctx.beginPath();
+                  ctx.arc(tx, groundY - 49, 3, 0, Math.PI*2);
+                  ctx.fill();
+                }
+                function drawSanta(x, groundY){
+                  var y = groundY + syOff;
+                  ctx.save();
+                  ctx.translate(x, y);
+                  ctx.scale(sdir, 1);
+                  // 다리
+                  var step = syOff === 0 ? Math.sin(Date.now()/140)*2.2 : 0;
+                  ctx.fillStyle = '#2b2124';
+                  ctx.fillRect(-5 + step, -4, 4, 4);
+                  ctx.fillRect(1 - step, -4, 4, 4);
+                  // 몸통
+                  ctx.fillStyle = '#d93848';
+                  ctx.beginPath();
+                  ctx.roundRect(-8, -19, 16, 15, 5);
+                  ctx.fill();
+                  // 벨트
+                  ctx.fillStyle = '#2b2124';
+                  ctx.fillRect(-8, -10, 16, 2.5);
+                  ctx.fillStyle = '#fbbf24';
+                  ctx.fillRect(-2, -10.5, 4, 3.5);
+                  // 머리 & 수염
+                  ctx.fillStyle = '#fde2c8';
+                  ctx.beginPath();
+                  ctx.arc(0, -24, 6, 0, Math.PI*2);
+                  ctx.fill();
+                  ctx.fillStyle = '#ffffff';
+                  ctx.beginPath();
+                  ctx.arc(0, -21, 5.5, 0, Math.PI);
+                  ctx.fill();
+                  // 모자
+                  ctx.fillStyle = '#d93848';
+                  ctx.beginPath();
+                  ctx.moveTo(-6, -26);
+                  ctx.lineTo(0, -35);
+                  ctx.lineTo(6, -26);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(-6.5, -27.5, 13, 2.5);
+                  ctx.beginPath();
+                  ctx.arc(0, -35.5, 2.2, 0, Math.PI*2);
+                  ctx.fill();
+                  // 눈
+                  ctx.fillStyle = '#2b2124';
+                  ctx.fillRect(2, -25.5, 1.5, 1.5);
+                  ctx.restore();
+                }
+                function loop(){
+                  if(!W || !H){ resize(); }
+                  if(W && H){
+                    ctx.clearRect(0, 0, W, H);
+                    var groundY = H - 14;
+                    // 눈 바닥
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(0, groundY);
+                    ctx.quadraticCurveTo(W*0.5, groundY - 5, W, groundY);
+                    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+                    ctx.fill();
+                    // 트리
+                    drawTree(W - 34, groundY + 1);
+                    // 눈송이
+                    ctx.fillStyle = 'rgba(225, 120, 154, 0.55)';
+                    for(var i=0;i<flakes.length;i++){
+                      var f = flakes[i];
+                      f.y += f.vy; f.x += f.vx;
+                      if(f.y > groundY){ f.y = -4; f.x = Math.random()*W; }
+                      if(f.x < 0) f.x = W; if(f.x > W) f.x = 0;
+                      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+                    }
+                    // 산타 이동
+                    sx += svx * sdir;
+                    if(sx < 24){ sx = 24; sdir = 1; }
+                    if(sx > W - 56){ sx = W - 56; sdir = -1; }
+                    if(syOff < 0 || svy < 0){
+                      syOff += svy; svy += 0.28;
+                      if(syOff > 0){ syOff = 0; svy = 0; }
+                    }
+                    drawSanta(sx, groundY);
+                    if(moodT > 0){
+                      moodT--;
+                      ctx.font = '700 10.5px Pretendard, sans-serif';
+                      var tw = ctx.measureText(mood).width + 12;
+                      var bx = Math.max(6, Math.min(W - tw - 6, sx - tw/2));
+                      var by = groundY + syOff - 54;
+                      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+                      ctx.strokeStyle = '#f0c6d4';
+                      ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 7); ctx.fill(); ctx.stroke();
+                      ctx.fillStyle = '#b3476a';
+                      ctx.fillText(mood, bx + 6, by + 12.5);
+                    }
+                  }
+                  requestAnimationFrame(loop);
+                }
+                requestAnimationFrame(loop);
+              })();
+              </script>
               <div class="mc-notice-panel" id="mcNoticePanel">
                 <div class="mc-np-hd">📣 NOTICE<span class="mc-np-new" id="mcNpNew" hidden>●</span></div>
                 <div class="mc-np-list" id="mcNpList"><div class="mc-np-empty">새 소식이 없습니다</div></div>
@@ -4661,7 +4814,7 @@ window.창고읽기 = function(url){
               </div>
               <div class="reg-pane is-on" data-reg="전체">
               <div class="reg-scroll">
-              <a target="_blank" rel="noopener" href="https://fanfandaero.kr/" class="panel-item">
+              <a target="_blank" rel="noopener" href="https://fanfandaero.kr/download.do?fileName=%2Fgfsdata%2Fimstars%2Fupload%2Fpbanc%2F519D9A39-FF4B-7DED-ADE2-AFC7F45DC53E.pdf&wonFileName=2026%EB%85%84+%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8+%EC%98%A8%EB%9D%BC%EC%9D%B8+%ED%99%8D%EB%B3%B4+%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85+%EC%B0%B8%EC%97%AC%EA%B8%B0%EC%97%85+4%EC%B0%A8+%EB%AA%A8%EC%A7%91+%EA%B3%B5%EA%B3%A0.pdf" class="panel-item">
                 <div class="panel-item-title">2026 소상공인 온라인 홍보 지원사업 (12월 10일 마감)</div>
                 <div class="panel-item-desc">온라인 홍보물 제작·SNS 광고·검색 노출 등 홍보비를 지원합니다. 11월 26일부터 12월 10일까지 소상공인24에서 접수하며 예산 소진 시 조기 마감됩니다.</div>
                 <div class="panel-item-date">2026-11-26</div>
@@ -4691,7 +4844,7 @@ window.창고읽기 = function(url){
                 <div class="panel-item-desc">2025년 연매출 1억 400만원 미만 사업장(공과금·4대보험·차량연료비 사용). 바우처는 12월 31일까지 써야 하며 예산 소진 시 조기 마감됩니다.</div>
                 <div class="panel-item-date">2026-11-17</div>
               </a>
-              <a target="_blank" rel="noopener" href="https://www.4insure.or.kr/" class="panel-item">
+              <a target="_blank" rel="noopener" href="https://www.4insure.or.kr/ptl/totalinfo/tab02/page01.html" class="panel-item">
                 <div class="panel-item-title">두루누리 사회보험료 80% 지원</div>
                 <div class="panel-item-desc">직원 10명 미만 사업장에서 월보수 270만원 미만 신규 직원을 채용하면 고용·국민연금 보험료 80%를 최대 36개월 지원합니다.</div>
                 <div class="panel-item-date">2026-11-17</div>
@@ -4701,7 +4854,7 @@ window.창고읽기 = function(url){
                 <div class="panel-item-desc">지자체별로 연매출 3억원 이하 신규 가입자에게 월 2만원씩 최대 24만원을 더 적립해 줍니다. 서울은 연중 수시 접수입니다.</div>
                 <div class="panel-item-date">2026-11-17</div>
               </a>
-              <a target="_blank" rel="noopener" href="https://www.nts.go.kr/" class="panel-item">
+              <a target="_blank" rel="noopener" href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239070" class="panel-item">
                 <div class="panel-item-title">미용업 창업 세액감면</div>
                 <div class="panel-item-desc">2027년 12월 31일까지 창업하면 5년간 소득세를 감면받습니다. 수도권 밖이면 전액, 수도권이면 50~75%입니다.</div>
                 <div class="panel-item-date">2026-11-17</div>
@@ -7050,6 +7203,7 @@ window.창고읽기 = function(url){
     <div class="panel-item-desc">12월 23일까지 상품권 추가 10% 할인 사업자 프로모션이 진행됩니다.</div>
     <div class="panel-item-date">2026-11-24</div>
   </a>
+</div>
 </div>
 <div class="home-panel">
               <div class="panel-head"><span class="panel-name">인스타</span><span class="panel-sub">공식 업데이트</span></div>
