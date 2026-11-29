@@ -249,6 +249,8 @@
       <button type="button" class="s-btn is-locked" data-tab="trend_lock"><span>🔒 다음 달 급상승 키워드 · 수요 예측기</span></button>
       <button type="button" class="s-btn is-locked" data-tab="bench1_lock"><span>🔒 지역 1등 샵 역추적 벤치마킹</span></button>
       <button type="button" class="s-btn is-locked" data-tab="geo_lock"><span>🔒 AI 검색(GEO) 매장 추천 세팅</span></button>
+      <button type="button" class="s-btn is-locked" data-tab="fakereview_lock"><span>🔒 경쟁샵 가짜 리뷰 · 작업장 감별기</span></button>
+      <button type="button" class="s-btn is-locked" data-tab="viral_lock"><span>🔒 10만 뷰 떡상 릴스 · 쇼츠 복제기</span></button>
     </nav>
   </aside>
 
@@ -1223,6 +1225,24 @@
         <span class="lock-pill">ACCESS LOCKED</span>
       </div>
     </section>
+
+    <section class="tl-panel" id="tab-fakereview_lock">
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h2>경쟁샵 가짜 리뷰 · 작업장 감별기</h2>
+        <p>경쟁샵 리뷰의 작성 시간대·반복 패턴을 분석해 실제 손님 리뷰인지 대행사 작업인지 판별하는 기능입니다. 현재 관리자 승인 후 이용 가능합니다.</p>
+        <span class="lock-pill">ACCESS LOCKED</span>
+      </div>
+    </section>
+
+    <section class="tl-panel" id="tab-viral_lock">
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h2>10만 뷰 떡상 릴스 · 쇼츠 복제기</h2>
+        <p>요즘 조회수가 터진 뷰티 릴스·쇼츠 구조를 분해해 내 매장 버전 촬영 대본으로 즉시 변환해 주는 기능입니다. 현재 관리자 승인 후 이용 가능합니다.</p>
+        <span class="lock-pill">ACCESS LOCKED</span>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -1330,7 +1350,7 @@
     b.classList.add("is-on");
     var p = document.getElementById("tab-" + tabId);
     if (p) p.classList.add("is-on");
-    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock");
+    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock" || tabId === "fakereview_lock" || tabId === "viral_lock");
     logTool(tabId, isLocked ? "locked_click" : "tab_open");
     if (tabId === "workspace" && typeof window.__diaWsAuto === "function") window.__diaWsAuto();
     if (tabId === "place_opt" && typeof window.__diaPoSync === "function") window.__diaPoSync();
