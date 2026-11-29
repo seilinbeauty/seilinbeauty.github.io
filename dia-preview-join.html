@@ -149,6 +149,17 @@
       <input type="password" id="pin" placeholder="숫자 4자리" inputmode="numeric" maxlength="4" autocomplete="new-password" style="letter-spacing:.45em;">
       <p class="hint">로그인할 때 쓰는 숫자 4자리입니다.</p>
     </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field">
+        <label>지역 (예: 서울, 경기, 부산)</label>
+        <input type="text" id="region" placeholder="서울" maxlength="12">
+      </div>
+      <div class="field">
+        <label>업종 (예: 속눈썹, 네일, 반영구)</label>
+        <input type="text" id="cat" placeholder="속눈썹" maxlength="16">
+      </div>
+    </div>
+    <p class="hint" style="margin:-10px 0 14px;">품앗이 닉네임이 <b>지역/인스타ID/업종</b> 규칙으로 자동 등록됩니다.</p>
 
     <div class="rule" style="margin:26px 0 22px;"></div>
     <p style="margin:0 0 16px;font-size:11px;color:var(--ink-mute);letter-spacing:1.2px;text-transform:uppercase;">선택 입력</p>
@@ -243,6 +254,8 @@ document.addEventListener('DOMContentLoaded', function(){
       showJoinErr('');
       var rawIg = (document.getElementById('insta').value || '').trim().replace(/^@+/, '');
       var pinVal = (document.getElementById('pin').value || '').trim();
+      var regVal = ((document.getElementById('region') && document.getElementById('region').value) || '').trim().replace(/\//g, '');
+      var catVal = ((document.getElementById('cat') && document.getElementById('cat').value) || '').trim().replace(/\//g, '');
       var nameVal = ((document.getElementById('name') && document.getElementById('name').value) || '').trim();
       var emailVal = ((document.getElementById('email') && document.getElementById('email').value) || '').trim();
       var phoneVal = ((document.getElementById('phone') && document.getElementById('phone').value) || '').trim();
@@ -258,6 +271,16 @@ document.addEventListener('DOMContentLoaded', function(){
         document.getElementById('pin').focus();
         return;
       }
+      if (!regVal) {
+        showJoinErr('지역을 입력해 주세요. (예: 서울, 경기, 부산)');
+        if (document.getElementById('region')) document.getElementById('region').focus();
+        return;
+      }
+      if (!catVal) {
+        showJoinErr('업종을 입력해 주세요. (예: 속눈썹, 네일, 반영구)');
+        if (document.getElementById('cat')) document.getElementById('cat').focus();
+        return;
+      }
       if (ags.length >= 2 && (!ags[0].checked || !ags[1].checked)) {
         showJoinErr('필수 약관에 동의해 주세요.');
         return;
@@ -266,7 +289,15 @@ document.addEventListener('DOMContentLoaded', function(){
       joinBtn.disabled = true;
       joinBtn.textContent = '가입 처리 중...';
       var sk = 'direct_' + rawIg.toLowerCase().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 50);
-      var nick = nameVal || rawIg;
+      var nick = regVal + '/' + rawIg + '/' + catVal;
+      if (window.DIA_MEMBERS) {
+        var lowIg = rawIg.toLowerCase();
+        var hitM = window.DIA_MEMBERS.find(function(m){
+          var p = String(m.n || '').split('/');
+          return (m.i && m.i.toLowerCase() === lowIg) || (p[1] && p[1].toLowerCase() === lowIg);
+        });
+        if (hitM) nick = hitM.n;
+      }
       var FB_BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/sns_members_v1';
       var FB_KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
       var body = { fields: { views: { mapValue: { fields: {} } } } };
@@ -321,6 +352,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
 <script src="https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js"></script>
+<script src="dia-members.js"></script>
 <script src="dia-auth.js?v=6"></script>
 <script src="preview-cursor.js?v=2"></script>
 <script src="preview-live.js?v=1"></script>
