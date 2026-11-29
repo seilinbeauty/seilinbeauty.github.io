@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko" data-dia-pc="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미니 산타 스토리북 & 도감 · 다이아 커뮤니티</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="dia-sub-header.css?v=2">
+<style>
+  :root {
+    --bg: #faf7f8;
+    --card: #ffffff;
+    --line: #eee4e7;
+    --ink: #2b2124;
+    --muted: #7a6a6f;
+    --pink: #c96a88;
+    --pink-deep: #9e4764;
+    --pink-soft: #fdf2f6;
+    --gold: #c78b1e;
+    --gold-soft: #fff8e6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.65;
+  }
+  .santa-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+  .santa-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .santa-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .santa-back:hover { border-color: var(--pink); color: var(--pink-deep); }
+  .santa-hero {
+    background: linear-gradient(135deg, #fff5f8 0%, #ffffff 55%, #fff9ec 100%);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 26px 22px;
+    margin-bottom: 18px;
+  }
+  .santa-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--pink-deep);
+    background: var(--pink-soft);
+    border: 1px solid #f2ced9;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .santa-hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .santa-hero p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .santa-card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+  }
+  .santa-card h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .santa-card h3 {
+    margin: 18px 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--pink-deep);
+  }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .st-box {
+    background: var(--pink-soft);
+    border: 1px solid #f3d7e0;
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+  .st-box.gold {
+    background: var(--gold-soft);
+    border-color: #f3dfb0;
+  }
+  .st-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .st-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .chapter {
+    border-left: 3.5px solid var(--pink);
+    padding: 4px 0 4px 14px;
+    margin-bottom: 16px;
+  }
+  .chapter:last-child { margin-bottom: 0; }
+  .chapter-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .chapter p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #4f4246;
+  }
+  .sys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .sys-table th, .sys-table td {
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .sys-table th {
+    width: 28%;
+    font-weight: 800;
+    color: var(--pink-deep);
+    background: #fcf8f9;
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #faf6f7;
+    border: 1px solid #eadce0;
+    color: #3a2e32;
+  }
+  .chip code {
+    font-size: 11px;
+    color: var(--pink-deep);
+    background: #fff;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .tip-box {
+    background: #f8f5ff;
+    border: 1px solid #e2d9f7;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #3d3357;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .santa-hero h1 { font-size: 20px; }
+    .sys-table th { width: 34%; font-size: 12px; }
+    .sys-table td { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body class="dia-page">
+<header class="dia-header">
+  <div class="dia-header-inner">
+    <a href="dia.html" class="dia-brand"><span class="dia-brand-gem">💎</span>다이아 커뮤니티</a>
+    <nav class="dia-nav">
+      <a href="dia.html">홈</a>
+      <a href="dia-link.html">참여 링크</a>
+      <a href="dia-guide.html">이용 가이드</a>
+      <a href="dia-notice.html">공지사항</a>
+      <a href="dia-pass.html">완료패스</a>
+      <a href="dia-rest.html">휴식</a>
+      <a href="dia-mypage.html">마이페이지</a>
+    </nav>
+  </div>
+</header>
+
+<main class="santa-wrap">
+  <div class="santa-top-bar">
+    <a href="dia.html" class="santa-back">← 다이아 홈 배너로 돌아가기</a>
+    <span style="font-size:12px;color:#8a7b80;">💡 홈 배너의 산타를 5번 연속 누르면 언제든 이 페이지로 올 수 있어요</span>
+  </div>
+
+  <section class="santa-hero">
+    <span class="santa-badge">SECRET · MINI SANTA SIMS</span>
+    <h1>🎅 다이아 미니 산타 스토리북 &amp; 전체 도감</h1>
+    <p>다이아 커뮤니티 상단 배너 위에서 <b>3분(180초)을 하루(24시간)</b>로 살아가는 ENFP 작은 산타의 세계관, 의식주·경제 시스템, 그리고 100가지가 넘는 전체 행동 도감을 한곳에 담았습니다.</p>
+  </section>
+
+  <section class="santa-card">
+    <h2>📊 지금 내 브라우저의 산타 상태</h2>
+    <p style="margin:0;font-size:13px;color:var(--muted);">산타는 서버가 아닌 방문자 각자의 브라우저에 개인 기록을 저장합니다. 지금 내 화면 산타가 모은 돈과 장비를 바로 확인해 보세요.</p>
+    <div class="status-grid" id="santaLiveGrid">
+      <div class="st-box gold"><div class="st-lbl">보유 코인</div><div class="st-val" id="slMoney">0원</div></div>
+      <div class="st-box"><div class="st-lbl">루돌프 오픈카</div><div class="st-val" id="slCar">미보유 (목표 100원)</div></div>
+      <div class="st-box"><div class="st-lbl">황금 장비</div><div class="st-val" id="slGear">기본 장비</div></div>
+      <div class="st-box"><div class="st-lbl">현재 기분</div><div class="st-val" id="slMood">평온 😊</div></div>
+      <div class="st-box"><div class="st-lbl">체력 · 배고픔</div><div class="st-val" id="slBody">체력 100 · 배고픔 0</div></div>
+    </div>
+    <div class="tip-box">
+      <b>🎁 숨겨진 상호작용 팁</b> · 배너에서 산타를 1번 누르면 선물 폭죽 또는 선글라스 댄스를 추고, 빈 눈밭을 누르면 눈덩이를 던지거나 걸어옵니다. <b>5번 연속 누르면 바로 이 스토리북으로 이동</b>합니다!
+    </div>
+  </section>
+
+  <section class="santa-card">
+    <h2>📖 산타 스토리북: 배너 위 겨울 마을의 하루</h2>
+
+    <div class="chapter">
+      <div class="chapter-title">Chapter 1. 어느 겨울, 다이아 배너 위에 이사 온 ENFP 산타</div>
+      <p>원장님들이 매일 링크를 올리고 소통하는 다이아 커뮤니티 상단 배너. 어느 날 도라에몽 주머니를 맨 작은 산타가 이곳에 자리를 잡았습니다. 누구의 조작도 없이 스스로 심심함·배고픔·추위·피로를 느끼고, 지금 당장 하고 싶은 일을 스스로 고르는 자유의지 산타입니다.</p>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-title">Chapter 2. 3분마다 흐르는 낮과 밤, 그리고 보름달</div>
+      <p>이 세계의 하루(24시간)는 현실의 <b>3분(180초)</b>입니다. 밤이 시작되는 순간과 아침이 밝는 순간에만 <code>DIA COMMUNITY</code> 핑크 글자 옆에 달(초승달·반달·보름달·붉은 달 랜덤) 또는 아침 해가 잠깐 떠올랐다 사라집니다. 특히 <b>보름달이 뜬 밤</b>이면 산타가 하던 일을 멈추고 하늘을 올려다보며 감탄(🌕)하고, 밤이 깊어지면 오른쪽 빈터에 작은 집을 펴고 불을 켠 채 잠(💤)을 잡니다.</p>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-title">Chapter 3. 알바 → 쇼핑 → 황금 장비 → 100원 오픈카 드림</div>
+      <p>산타는 화면에 숫자를 띄우지 않지만 나름의 지갑을 가지고 있습니다. <code>DIA COMMUNITY</code> 글자 위 눈을 사다리로 올라가 치우거나, 시계와 버튼 위 눈을 쓸고, 무대 뒤편을 수리하는 <b>일을 해야만 돈을 법니다.</b> (취미인 얼음낚시는 배고픔만 채워 줍니다!) 가끔 5% 확률의 대박 복권(+120원)을 긁기도 하죠. 돈이 65원 이상 모이면 쇼핑(🛍️)으로 <b>황금 모자·황금 장갑·황금 썰매</b>를 장만하고, 110원 이상 모아 <b>100원을 내면 꿈의 루돌프 오픈카</b>를 뽑아 타고 다닐 수 있습니다.</p>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-title">Chapter 4. 배고프면 모닥불 고기, 추우면 목도리</div>
+      <p>열심히 일하다 배가 고파지면(<code>hunger ≥ 75</code>) 모은 돈으로 모닥불을 피워 고기(🥩)나 소세지(🌭), 마시멜로, 핫초코를 먹습니다. 너무 추워지면 손을 호호 불고 따뜻한 목도리를 두릅니다. 복권에 당첨되면 한동안 들뜬 기분(<code>excited</code>)으로 반짝이고, 넘어지거나 눈덩이에 맞으면 잠시 투덜(<code>grumpy</code>)거리기도 합니다.</p>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-title">Chapter 5. 무대 뒤 비밀 문과 파란 모자 친구 산타</div>
+      <p>가끔 산타는 글자 뒤쪽의 비밀 뒷문(<code>backstage_fix</code>)을 열고 들어가 계단을 오르내리며 제목과 시계를 몰래 손보고 나옵니다. 혼자 심심하거나 치울 눈이 많을 땐 파란 모자를 쓴 <b>친구 산타</b>를 호출해 함께 눈싸움을 하고 제설 작업을 벌입니다.</p>
+    </div>
+  </section>
+
+  <section class="santa-card">
+    <h2>⚙️ 핵심 시스템 7가지</h2>
+    <table class="sys-table">
+      <tr><th>1. 3D 입체 &amp; 3관절 모션</th><td><code>santa.yaw</code> 360도 회전으로 앞·옆·뒷모습(보따리 포함)을 표현하고, 허벅지·무릎·발목 3관절로 자연스럽게 걷고 점프합니다.</td></tr>
+      <tr><th>2. 물리적 제설 &amp; 지형</th><td><code>DIA COMMUNITY</code>, 제목, 날짜 시계, 우측 버튼 위까지 실제로 눈이 쌓이고, 사다리·송풍기·삽·빗자루·줄자로 직접 치웁니다.</td></tr>
+      <tr><th>3. 3분 밤낮 월드 시계</th><td>180초 = 월드 24시간 주기. 밤/아침 전환 시점에만 달(4종 랜덤)과 해가 잠깐 나타났다가 사라집니다.</td></tr>
+      <tr><th>4. 의식주 생존 루프</th><td>추우면 손 녹이기·목도리, 배고프면 돈 내고 모닥불 고기/소세지/간식, 피곤하거나 밤에는 작은 집에서 수면합니다.</td></tr>
+      <tr><th>5. 내부 경제 &amp; 쇼핑</th><td>일해서만 수익(취미 낚시 제외), 5% 복권 대박(+120). 65원 이상 황금 장비 쇼핑, 100원 지불 시 루돌프 오픈카 해금.</td></tr>
+      <tr><th>6. 감정 &amp; 성격 기억</th><td>복권 당첨 시 활발(<code>excited</code>), 넘어짐·피격 시 투덜(<code>grumpy</code>) 상태가 이어져 행동 선택 확률이 달라집니다.</td></tr>
+      <tr><th>7. 특별 이벤트 &amp; 저장</th><td>12월 24~25일 및 폭설 시 황금/축하 이벤트 자동 발동. 모든 성장 기록은 각자 브라우저 <code>localStorage</code>에 안전하게 저장됩니다.</td></tr>
+    </table>
+  </section>
+
+  <section class="santa-card">
+    <h2>📚 산타 전체 행동 도감 (100종 이상)</h2>
+
+    <h3>① 메인 상태 행동 (39종)</h3>
+    <div class="chip-wrap">
+      <span class="chip">대기 <code>idle</code></span>
+      <span class="chip">산책·이동 <code>walk_to</code></span>
+      <span class="chip">복귀 <code>return</code></span>
+      <span class="chip">보름달 감탄 <code>sky_watch</code></span>
+      <span class="chip">사용자 깨우기 <code>wake_user</code></span>
+      <span class="chip">글자 톡톡 <code>tap</code></span>
+      <span class="chip">손으로 닦기 <code>wipe</code></span>
+      <span class="chip">제설 삽질 <code>shovel_toss</code></span>
+      <span class="chip">눈 송풍기 <code>blower</code></span>
+      <span class="chip">사다리 글자 제설 <code>top_ladder</code></span>
+      <span class="chip">버튼 위 청소 <code>sweep_btn</code></span>
+      <span class="chip">줄자·다리 건너기 <code>btn_bridge</code></span>
+      <span class="chip">버튼 점프 <code>btn_jump</code></span>
+      <span class="chip">버튼 비행 <code>fly_to_btn</code></span>
+      <span class="chip">비행 복귀 <code>fly_back</code></span>
+      <span class="chip">무대 뒤 수리 <code>backstage_fix</code></span>
+      <span class="chip">시계 톡톡 <code>clock_poke</code></span>
+      <span class="chip">앉아서 휴식 <code>sit_rest</code></span>
+      <span class="chip">밤 집 수면 <code>house_rest</code></span>
+      <span class="chip">손 녹이기 <code>blow_hands</code></span>
+      <span class="chip">눈 천사 눕기 <code>snow_angel</code></span>
+      <span class="chip">주머니 장난감 <code>pocket_toy</code></span>
+      <span class="chip">썰매 소환 <code>summon_sleigh</code></span>
+      <span class="chip">하늘 썰매 비행 <code>sleigh_ride</code></span>
+      <span class="chip">루돌프 쓰다듬기 <code>pet_rudolph</code></span>
+      <span class="chip">루돌프 오픈카 <code>magic_car</code></span>
+      <span class="chip">눈사람 만들기 <code>snowman</code></span>
+      <span class="chip">눈싸움 <code>snowball</code></span>
+      <span class="chip">눈덩이 굴리기 <code>snow_roll</code></span>
+      <span class="chip">가로등 설치 <code>place_lamp</code></span>
+      <span class="chip">짐 싸기 <code>pack_item</code></span>
+      <span class="chip">글자 장식 <code>decorate_text</code></span>
+      <span class="chip">선물 폭죽 <code>gift_toss</code></span>
+      <span class="chip">친구 산타 호출 <code>call_friend</code></span>
+      <span class="chip">선글라스 댄스 <code>dance_egg</code></span>
+      <span class="chip">반가움 점프 <code>greet</code></span>
+      <span class="chip">들킴 반응 <code>busted</code></span>
+      <span class="chip">피격 <code>hurt</code></span>
+      <span class="chip">넉백 <code>knockback</code></span>
+    </div>
+
+    <h3>② 전용 소품 연출 (15종)</h3>
+    <div class="chip-wrap">
+      <span class="chip">🥩 모닥불 고기구이 <code>bbq_meat</code></span>
+      <span class="chip">🌭 모닥불 소세지 <code>bbq_sausage</code></span>
+      <span class="chip">🍡 마시멜로 굽기 <code>marshmallow</code></span>
+      <span class="chip">☕ 핫초코 <code>hot_choco</code></span>
+      <span class="chip">🎣 얼음구멍 낚시 <code>ice_fishing</code></span>
+      <span class="chip">🎫 복권 긁기 <code>lottery</code></span>
+      <span class="chip">🔭 망원경 커서 보기 <code>spyglass</code></span>
+      <span class="chip">🤸 트램펄린 <code>trampoline</code></span>
+      <span class="chip">⛷️ 미니 스키 <code>ski</code></span>
+      <span class="chip">🏂 스노보드 <code>snowboard</code></span>
+      <span class="chip">🤖 장난감 로봇 <code>robot</code></span>
+      <span class="chip">🎆 폭죽 <code>firework</code></span>
+      <span class="chip">☂️ 우산 <code>umbrella</code></span>
+      <span class="chip">🎁 선물 상자 <code>gift</code></span>
+      <span class="chip">🖌️ 글자 페인트 <code>paint_text</code></span>
+    </div>
+
+    <h3>③ 도라에몽 주머니 자유 행동 (75종)</h3>
+    <div class="chip-wrap">
+      <span class="chip">🐟 붕어빵</span><span class="chip">🍠 군고구마</span><span class="chip">🍢 어묵꼬치</span><span class="chip">🍜 컵라면</span><span class="chip">🍊 귤 까먹기</span>
+      <span class="chip">🧁 컵케이크</span><span class="chip">🍩 도넛</span><span class="chip">🍦 아이스크림</span><span class="chip">☕ 아메리카노</span><span class="chip">🫖 따뜻한 차</span>
+      <span class="chip">🥐 크루아상</span><span class="chip">🍕 피자 한 조각</span><span class="chip">🍔 미니버거</span><span class="chip">🍗 치킨다리</span><span class="chip">🥟 호빵</span>
+      <span class="chip">🍡 당고</span><span class="chip">🧇 와플</span><span class="chip">🥨 프레첼</span><span class="chip">🍿 팝콘</span><span class="chip">🍪 쿠키</span>
+      <span class="chip">🎸 기타 연주</span><span class="chip">🎺 트럼펫</span><span class="chip">🎻 바이올린</span><span class="chip">🥁 드럼</span><span class="chip">🎹 미니 피아노</span>
+      <span class="chip">🎤 노래 부르기</span><span class="chip">🪄 마술 모자 토끼</span><span class="chip">🎧 디제잉</span><span class="chip">🎷 색소폰</span><span class="chip">🪗 아코디언</span>
+      <span class="chip">🧘 요가 스트레칭</span><span class="chip">🪢 줄넘기</span><span class="chip">⛸️ 피겨 스케이트</span><span class="chip">🥌 컬링 스톤</span><span class="chip">🛷 눈썰매</span>
+      <span class="chip">🪀 요요</span><span class="chip">🪁 연날리기</span><span class="chip">🏀 농구 드리블</span><span class="chip">⚽ 축구 리프팅</span><span class="chip">🏸 배드민턴</span>
+      <span class="chip">🥊 쉐도우 복싱</span><span class="chip">🏋️ 아령 들기</span><span class="chip">🤸 물구나무</span><span class="chip">🚴 미니 자전거</span><span class="chip">🛹 스케이트보드</span>
+      <span class="chip">🔥 손난로 흔들기</span><span class="chip">🔦 손전등 비추기</span><span class="chip">📷 사진 찍기</span><span class="chip">✉️ 편지 쓰기</span><span class="chip">📖 동화책 읽기</span>
+      <span class="chip">🧭 나침반 보기</span><span class="chip">🕰️ 회중시계 확인</span><span class="chip">🎨 스케치하기</span><span class="chip">🧶 목도리 뜨개질</span><span class="chip">🪴 미니 화분 돌보기</span>
+      <span class="chip">🎈 풍선 날리기</span><span class="chip">🫧 비눗방울</span><span class="chip">🎲 주사위 굴리기</span><span class="chip">🧩 루빅스 큐브</span><span class="chip">🪁 종이비행기</span>
+      <span class="chip">🕯️ 촛불 켜기</span><span class="chip">🔔 징글벨 흔들기</span><span class="chip">🎄 미니 트리 꾸미기</span><span class="chip">🧦 양말 걸기</span><span class="chip">🌟 별 붙이기</span>
+      <span class="chip">🔍 돋보기 관찰</span><span class="chip">📐 도면 보기</span><span class="chip">📱 셀카 찍기</span><span class="chip">🪙 동전 튕기기</span><span class="chip">🎀 리본 묶기</span>
+      <span class="chip">🧊 얼음 조각하기</span><span class="chip">🍂 낙엽 줍기</span><span class="chip">🦋 나비 쫓기</span><span class="chip">🕊️ 눈새 인사</span><span class="chip">💤 서서 졸기</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem('dia_santa_life_v1');
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    document.getElementById('slMoney').textContent = (d.money || 0) + '원';
+    var g = d.gear || {};
+    document.getElementById('slCar').textContent = g.carOwned ? '보유 완료 🚗' : '미보유 (목표 100원)';
+    var gl = [];
+    if (g.goldHat) gl.push('황금 모자');
+    if (g.goldGloves) gl.push('황금 장갑');
+    if (g.goldSleigh) gl.push('황금 썰매');
+    document.getElementById('slGear').textContent = gl.length ? gl.join(' · ') : '기본 장비';
+    var moodMap = { excited: '신남 🤩', grumpy: '투덜 😤' };
+    document.getElementById('slMood').textContent = moodMap[d.moodTag] || '평온 😊';
+    document.getElementById('slBody').textContent = '체력 ' + Math.round(d.energy !== undefined ? d.energy : 100) + ' · 배고픔 ' + Math.round(d.hunger || 0);
+  } catch (e) {}
+})();
+</script>
+<script src="dia-sub-header.js?v=2"></script>
+</body>
+</html>

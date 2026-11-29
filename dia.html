@@ -7418,11 +7418,20 @@ window.창고읽기 = function(url){
           mouse.idle = 0;
         });
         hero.addEventListener('mouseleave', function(){ mouse.inside = false; mouse.vx = 0; mouse.vy = 0; });
+        var santaTapTimes = [];
         hero.addEventListener('click', function(e){
           if (e.target && e.target.closest('a, button, input')) return;
           var hr = hero.getBoundingClientRect();
           var cx = e.clientX - hr.left, cy = e.clientY - hr.top;
-          if (Math.hypot(cx - santa.x, cy - (santa.y - 10)) < 26) {
+          if (Math.hypot(cx - santa.x, cy - (santa.y - 10)) < 34) {
+            var nowTap = Date.now();
+            santaTapTimes = santaTapTimes.filter(function(t){ return nowTap - t < 2200; });
+            santaTapTimes.push(nowTap);
+            if (santaTapTimes.length >= 5) {
+              setMood('📖✨', 120);
+              setTimeout(function(){ window.location.href = 'dia-santa.html'; }, 120);
+              return;
+            }
             santa.dir = (cx >= santa.x) ? 1 : -1;
             var tapGifts = ['🎁', '🍬', '🍪', '⭐'];
             var giveGift = (Math.random() < 0.5);
