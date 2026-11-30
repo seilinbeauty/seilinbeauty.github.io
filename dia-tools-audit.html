@@ -6325,5 +6325,16 @@ C샵, 155, Y, 30</textarea>
   })();
 })();
 </script>
+<div id="__selftest" style="position:fixed;left:0;bottom:0;background:#000;color:#0f0;z-index:999999;font-size:14px;padding:4px 8px;">-</div>
+<script>
+(function(){
+  var box=document.getElementById('__selftest');
+  var u='https://r.jina.ai/https://m.search.naver.com/search.naver?where=m_blog&query='+encodeURIComponent('까치산 속눈썹펌');
+  box.textContent='start';
+  fetch(u,{headers:{'x-respond-with':'html'}}).then(function(r){ box.textContent='status '+r.status; return r.text(); })
+    .then(function(t){ box.textContent += ' len '+t.length+' hits '+((t.match(/blog\.naver\.com/g)||[]).length); })
+    .catch(function(e){ box.textContent='ERR '+String(e).slice(0,160); });
+})();
+</script>
 </body>
 </html>
