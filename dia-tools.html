@@ -1563,7 +1563,7 @@ C샵, 155, Y, 30</textarea>
                 <button type="button" class="btn-ghost" id="btnRdrMyRead" style="display:none;">리뷰 수 새로 읽기</button>
               </div>
               <div class="rdr-state" id="rdrMyShopState">매장 링크를 등록하면 우리 매장 리뷰 수가 자동으로 채워집니다.</div>
-              <div class="rdr-state">경쟁샵 줄에도 링크를 넣으면 그 리뷰 수로 분석합니다. 예: A샵, https://m.place.naver.com/place/1234567890/home, Y, 7 — 리뷰 수를 직접 적어도 됩니다.</div>
+              <div class="rdr-state">경쟁샵 줄에도 플레이스 링크를 넣으면 그 리뷰 수로 분석합니다. (예: A샵, [플레이스 링크], Y, 7) 리뷰 수를 직접 적어도 됩니다.</div>
             </div>
           </section>
           <section class="card">
@@ -4270,9 +4270,9 @@ C샵, 155, Y, 30</textarea>
     }
     function rankPush(a){
       var w = rankWho(); if (!w) { return; }
-      var body = { fields: { lists: { mapValue: { fields: {} } } } };
-      body.fields.lists.mapValue.fields[w] = rankArr(a);
-      fetch(RANK_DOC + "?updateMask.fieldPaths=" + encodeURIComponent("lists.`" + w + "`") + "&key=" + RANK_FKEY, {
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[w] = rankArr(a);
+      fetch(RANK_DOC + "?updateMask.fieldPaths=" + encodeURIComponent("views.`" + w + "`") + "&key=" + RANK_FKEY, {
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
       }).catch(function(){});
     }
@@ -4281,7 +4281,7 @@ C샵, 155, Y, 30</textarea>
       fetch(RANK_DOC + "?key=" + RANK_FKEY, { cache: "no-store" })
         .then(function(r){ return r.json(); })
         .then(function(d){
-          var f = d && d.fields && d.fields.lists && d.fields.lists.mapValue && d.fields.lists.mapValue.fields;
+          var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
           var e = f && f[w] && f[w].arrayValue && f[w].arrayValue.values;
           var remote = (e || []).map(function(v){
             var m = (v.mapValue && v.mapValue.fields) || {};
@@ -4869,6 +4869,10 @@ C샵, 155, Y, 30</textarea>
       var CKEY = "dia_radar_place_cache_v1";
       var MYSHOP = null;
 
+      function cleanShop(v){
+        var t = String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+        return t.replace(/\s*:\s*네이버\s*$/, "").trim();
+      }
       function esc2(v){ return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
       function who(){
         var a = "";
@@ -4926,7 +4930,7 @@ C샵, 155, Y, 30</textarea>
               d.list.forEach(function(x){
                 var k = placeKey(x.input || x.id || "") || String(x.input || "");
                 if (x.ok) {
-                  out[k] = { shop: x.shop || "", rev: Number(x.rev) || 0, visitor: (x.visitor === undefined ? -1 : Number(x.visitor)), blog: (x.blog === undefined ? -1 : Number(x.blog)), at: x.at || "" };
+                  out[k] = { shop: cleanShop(x.shop), rev: Number(x.rev) || 0, visitor: (x.visitor === undefined ? -1 : Number(x.visitor)), blog: (x.blog === undefined ? -1 : Number(x.blog)), at: x.at || "" };
                   cachePut(k, out[k]);
                 } else { err[k] = x.error || "fail"; }
               });
@@ -4950,9 +4954,9 @@ C샵, 155, Y, 30</textarea>
         var rd = g("btnRdrMyRead"); if (rd) { rd.style.display = ""; }
         if (r.rev > 0) {
           var mm = g("rdrMine"); if (mm) { mm.value = r.rev; }
-          state((r.shop || "내 매장") + " · 리뷰 " + fmt(r.rev) + "건" + (r.visitor >= 0 ? " (방문자 " + fmt(r.visitor) + (r.blog >= 0 ? " · 블로그 " + fmt(r.blog) : "") + ")" : "") + (r.at ? " · " + fmtAt(r.at) + " 기준" : ""));
+          state((cleanShop(r.shop) || "내 매장") + " · 리뷰 " + fmt(r.rev) + "건" + (r.visitor >= 0 ? " (방문자 " + fmt(r.visitor) + (r.blog >= 0 ? " · 블로그 " + fmt(r.blog) : "") + ")" : "") + (r.at ? " · " + fmtAt(r.at) + " 기준" : ""));
         } else {
-          state((r.shop || "내 매장") + " 링크를 저장했습니다. 리뷰 수는 아직 읽지 못했습니다.");
+          state((cleanShop(r.shop) || "내 매장") + " 링크를 저장했습니다. 리뷰 수는 아직 읽지 못했습니다.");
         }
       }
       function localGet(){ try { return JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) { return null; } }
@@ -4962,7 +4966,7 @@ C샵, 155, Y, 30</textarea>
         fetch(DOC + "?key=" + FKEY, { cache: "no-store" })
           .then(function(r){ return r.json(); })
           .then(function(d){
-            var f = d && d.fields && d.fields.shops && d.fields.shops.mapValue && d.fields.shops.mapValue.fields;
+            var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
             var e = f && f[w];
             var v = e && e.mapValue && e.mapValue.fields;
             if (!v) { cb(null); return; }
@@ -4979,8 +4983,8 @@ C샵, 155, Y, 30</textarea>
       }
       function fbWrite(r){
         var w = who(); if (!w) { return; }
-        var body = { fields: { shops: { mapValue: { fields: {} } } } };
-        body.fields.shops.mapValue.fields[w] = { mapValue: { fields: {
+        var body = { fields: { views: { mapValue: { fields: {} } } } };
+        body.fields.views.mapValue.fields[w] = { mapValue: { fields: {
           url: { stringValue: r.url || "" },
           shop: { stringValue: r.shop || "" },
           rev: { integerValue: String(Math.round(r.rev || 0)) },
@@ -4988,7 +4992,7 @@ C샵, 155, Y, 30</textarea>
           blog: { integerValue: String(Math.round(r.blog == null ? -1 : r.blog)) },
           at: { stringValue: r.at || "" }
         } } };
-        fetch(DOC + "?updateMask.fieldPaths=" + encodeURIComponent("shops.`" + w + "`") + "&key=" + FKEY, {
+        fetch(DOC + "?updateMask.fieldPaths=" + encodeURIComponent("views.`" + w + "`") + "&key=" + FKEY, {
           method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
         }).catch(function(){});
       }
@@ -5060,7 +5064,7 @@ C샵, 155, Y, 30</textarea>
             var g1 = got[k];
             if (g1 && g1.rev > 0) {
               o.rev = g1.rev;
-              if (!o.name && g1.shop) { o.name = g1.shop; }
+              if (!o.name && g1.shop) { o.name = cleanShop(g1.shop); }
             } else {
               o.rev = o.revIn > 0 ? o.revIn : 0;
               miss++;
