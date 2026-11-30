@@ -15,6 +15,20 @@
     if(p.indexOf('dia') !== 0) return 'etc';
     return p.replace(/\.html$/, '');
   }
+  function vid(){
+    try{
+      var v = localStorage.getItem('dia_vid');
+      if(v && /^[a-z0-9]{8,32}$/i.test(v)) return v;
+      var r = '';
+      try{ r = (crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') : ''; }catch(e){}
+      if(!r){
+        var c = 'abcdef0123456789';
+        for(var i=0;i<16;i++) r += c.charAt(Math.floor(Math.random()*c.length));
+      }
+      localStorage.setItem('dia_vid', r);
+      return r;
+    }catch(e){ return ''; }
+  }
   function skip(){
     if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return true;
     if(navigator.webdriver === true) return true;
@@ -30,17 +44,32 @@
       if(last && (Date.now() - last) < 1800000) return;
       sessionStorage.setItem(ck, String(Date.now()));
     }catch(e){}
-    var body = { writes: [{
-      update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/pv_' + kstDay(), fields: {} },
-      updateMask: { fieldPaths: [] },
-      updateTransforms: [{ fieldPath: 'views.`' + k.replace(/`/g, '') + '`', increment: { integerValue: '1' } }]
-    }] };
-    try{
-      fetch(BASE + 'documents:commit?key=' + KEY, {
+    function commit(fields){
+      var body = { writes: [{
+        update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/pv_' + kstDay(), fields: {} },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: fields
+      }] };
+      return fetch(BASE + 'documents:commit?key=' + KEY, {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
-      }).catch(function(){});
+      });
+    }
+    var pageKey = k.replace(/[`~*\[\]\/]/g, '');
+    try{
+      commit([{ fieldPath: 'views.`' + pageKey + '`', increment: { integerValue: '1' } }]).catch(function(){});
+      /* 익명 방문자(uv) — 기기당 하루 1회만 기록. 보안 규칙에서 uv 맵을 허용하기 전에는 403으로 조용히 무시됩니다. */
+      var id = vid();
+      var uvk = 'dia_uv_' + kstDay() + '_' + k;
+      var isNew = false;
+      try{
+        if(id && !localStorage.getItem(uvk)){ localStorage.setItem(uvk, '1'); isNew = true; }
+      }catch(e){}
+      if(isNew){
+        var vkey = 'v' + id.slice(0, 12).toLowerCase();
+        commit([{ fieldPath: 'uv.`' + pageKey + '`.`' + vkey + '`', increment: { integerValue: '1' } }]).catch(function(){});
+      }
     }catch(e){}
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hit);
