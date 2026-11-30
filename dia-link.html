@@ -2224,6 +2224,9 @@
   .lk-tools { display: flex; gap: 6px; }
   .lk-tool { height: 34px; padding: 0 12px; border-radius: 17px; border: 1.5px solid #f3cad6; background: #fff; font-size: 13px; font-weight: 800; color: #c2476a; cursor: pointer; }
   .lk-tool.on { background: #c2476a; border-color: #c2476a; color: #fff; }
+  .lk-tool.lk-hot { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 15px; border-color: #ff2e73; background: linear-gradient(135deg,#ff5d8f,#ff8fb3); color: #fff; box-shadow: 0 0 12px rgba(255,93,143,.42), 0 0 24px rgba(255,143,179,.32); animation: lkHotGlow 2.2s ease-in-out infinite; }
+  .lk-tool.lk-hot:hover, .lk-tool.lk-hot:active { color: #fff; background: linear-gradient(135deg,#ff4a80,#ff86ae); }
+  @keyframes lkHotGlow { 0%,100% { box-shadow: 0 0 10px rgba(255,93,143,.32), 0 0 20px rgba(255,143,179,.24); } 50% { box-shadow: 0 0 16px rgba(255,46,115,.62), 0 0 30px rgba(255,93,143,.48); } }
   .lk-list { margin-top: 10px; border: 2px solid #f2e5ea; border-radius: 18px; background: #fff; overflow: hidden; }
   .lk-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border-top: 1px solid #f8eef1; }
   .lk-item:first-child { border-top: 0; }
@@ -2296,7 +2299,7 @@
   </div>
 
   <div class="lk-tools-row">
-    <a href="dia-tools.html" class="lk-tool" style="display:inline-flex;align-items:center;text-decoration:none;">💬 댓글 생성기 열기</a>
+    <a href="dia-tools.html#sns_agent" class="lk-tool lk-hot" style="text-decoration:none;">💬 댓글 생성기 열기</a>
     <button type="button" class="lk-tool" id="lkCopyAll">링크 전체 복사</button>
     <button type="button" class="lk-tool" id="lkReset">✔ 표시 지우기</button>
   </div>

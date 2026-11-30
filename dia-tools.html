@@ -377,6 +377,7 @@
         <button type="button" class="allin-tab is-on" data-sec="seo" role="tab" aria-selected="true">원고·SEO 검수</button>
         <button type="button" class="allin-tab" data-sec="ana" role="tab" aria-selected="false">상위노출 분석</button>
         <button type="button" class="allin-tab" data-sec="pkg" role="tab" aria-selected="false">5종 패키지</button>
+        <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지기</button>
       </div>
       <div class="allin-sec is-on" data-sec="seo">
       <div class="kpi-row">
@@ -458,6 +459,56 @@
             <div class="card-hd"><div><h2 class="card-t">5종 채널 결과</h2><p class="card-sub">블로그 · 플레이스 · 릴스 · 당근 · 해시태그</p></div></div>
             <div id="pkgOut" class="out-box" style="min-height:330px;">생성 버튼을 누르면 5종 문구가 나옵니다.</div>
             <div class="btn-row"><button type="button" class="btn-ghost" id="btnPkgCopy" style="width:100%;">전체 복사</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="quality">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">저품질 감지기</h2><p class="card-sub">블로그 글 링크를 넣으면 제목·본문 글자 수·이미지 수·외부 링크 수·해시태그를 서버가 직접 읽어 자동으로 채웁니다.</p></div></div>
+            <label class="lbl">블로그 글 링크 (blog.naver.com/…)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="qlUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://blog.naver.com/sei_lin/224487180392">
+              <button type="button" class="btn-primary" id="btnQlAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">링크로 자동 불러오기</button>
+            </div>
+            <div id="qlAutoState" class="mini-note">링크를 넣으면 발행 제목·본문·이미지 수·링크 수·해시태그를 자동으로 읽어 옵니다.</div>
+            <label class="lbl">글 제목</label>
+            <input id="qlTitle" class="inp" value="까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
+            <label class="lbl">본문 (자동으로 채워집니다 · 직접 고쳐도 됩니다)</label>
+            <textarea id="qlBody" class="ta" style="min-height:190px;" placeholder="본문을 붙여넣으세요."></textarea>
+            <div class="g2">
+              <div><label class="lbl">본문 이미지 수</label><input id="qlImg" type="number" class="inp" value="6"></div>
+              <div><label class="lbl">외부 링크 수</label><input id="qlLink" type="number" class="inp" value="2"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnQlRun">품질 점검</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">항목별 점검 결과</h2><p class="card-sub">통과 / 보완 권장 / 누락</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="qlTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">점검 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="qlOut" class="out-box" style="min-height:100px;"></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">블로그 링크 SEO 자동 분석</h2><p class="card-sub">글 링크 하나로 제목·글자 수·이미지·동영상·지도·소제목·해시태그·반복 키워드·링크·발행일을 읽어 통과/보완 표로 보여줍니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">분석할 글 링크</label><input id="blsUrl" class="inp" placeholder="https://blog.naver.com/…"></div>
+              <div><label class="lbl">목표 키워드 (노출 순위 확인)</label><input id="blsKw" class="inp" value="까치산 속눈썹펌"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btnBlsRun">SEO 자동 분석</button>
+              <button type="button" class="btn-ghost" id="btnBlsNaver">네이버에서 직접 검색 ↗</button>
+            </div>
+            <div id="blsState" class="mini-note">링크를 넣고 분석을 누르면 서버가 글을 직접 읽어 점수를 계산합니다.</div>
+            <div class="kw-tbl-wrap" style="max-height:360px;overflow-y:auto;"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="blsTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">분석 전입니다.</td></tr></tbody></table></div>
+            <div id="blsOut" class="out-box" style="min-height:110px;"></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">반복 키워드 · 해시태그 · 노출 순위</h2><p class="card-sub">본문에서 가장 많이 쓴 단어 상위 10개, 등록된 해시태그, 목표 키워드 검색 순위입니다.</p></div></div>
+            <label class="lbl">반복 키워드 TOP 10</label>
+            <div id="blsTop" class="out-box" style="min-height:90px;">분석 전입니다.</div>
+            <label class="lbl">해시태그</label>
+            <div id="blsTags" class="out-box" style="min-height:70px;">분석 전입니다.</div>
+            <label class="lbl">목표 키워드 노출 순위</label>
+            <div id="blsRank" class="out-box" style="min-height:80px;">분석 전입니다.</div>
           </section>
         </div>
       </div>
@@ -605,6 +656,12 @@
             <option value="mine">내 매장 리뷰 분석</option>
             <option value="comp">경쟁샵 리뷰 분석</option>
           </select>
+          <label class="lbl">내 매장 플레이스 링크 (리뷰 자동 불러오기)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="rkwUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
+            <button type="button" class="btn-ghost" id="btnRkwAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">리뷰 자동 불러오기</button>
+          </div>
+          <div id="rkwAutoState" class="mini-note">플레이스 링크를 넣으면 최근 리뷰 원문을 서버에서 읽어 아래 칸에 채웁니다. 막히면 직접 붙여넣으면 됩니다.</div>
           <label class="lbl">리뷰 텍스트 (여러 개 · 줄바꿈으로 구분)</label>
           <textarea id="rkwBody" class="ta" style="min-height:230px;" placeholder="예: 유지력 좋고 자연스러워요&#10;원장님이 친절하시고 꼼꼼하게 해주세요"></textarea>
           <div class="btn-row">
@@ -763,6 +820,12 @@
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">타인 인스타 인사이트 · 팔로워 분석</h2><p class="card-sub">공개 프로필에 보이는 수치로 참여율과 팔로우백 의심도를 계산합니다.</p></div></div>
+          <label class="lbl">인스타 프로필 / 게시물 링크</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="iglUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://www.instagram.com/seilin_beauty/">
+            <button type="button" class="btn-ghost" id="btnIglAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">링크로 자동 불러오기</button>
+          </div>
+          <div id="iglAutoState" class="mini-note">서버가 공개 수치를 읽어 옵니다. 인스타가 막으면 ‘차단됨’으로 알려 주고 아래 칸에 보이는 숫자를 넣으면 나머지 계산은 자동으로 됩니다.</div>
           <div class="g2">
             <div><label class="lbl">팔로워 수</label><input id="iglFollowers" type="number" class="inp" value="8200"></div>
             <div><label class="lbl">팔로잉 수</label><input id="iglFollowing" type="number" class="inp" value="3400"></div>
@@ -1209,7 +1272,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       <div class="allin-bar" role="tablist" aria-label="플레이스 진단 올인원 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="set" role="tab" aria-selected="true">세팅·진단</button>
         <button type="button" class="allin-tab" data-sec="geo" role="tab" aria-selected="false">AI 검색 GEO</button>
-        <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지</button>
+        <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지기</button>
       </div>
       <div class="allin-sec is-on" data-sec="set">
       <div class="kpi-row">
@@ -1333,25 +1396,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       <div class="allin-sec" data-sec="quality">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">블로그·플레이스 저품질 누락 감지기</h2><p class="card-sub">글 제목·본문을 넣으면 검색 누락·저품질 위험 요소를 점검합니다.</p></div></div>
-            <label class="lbl">글 제목</label>
-            <input id="qlTitle" class="inp" value="까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
-            <label class="lbl">본문 (붙여넣기)</label>
-            <textarea id="qlBody" class="ta" style="min-height:190px;" placeholder="본문을 붙여넣으세요."></textarea>
-            <div class="g2">
-              <div><label class="lbl">본문 이미지 수</label><input id="qlImg" type="number" class="inp" value="6"></div>
-              <div><label class="lbl">외부 링크 수</label><input id="qlLink" type="number" class="inp" value="2"></div>
+            <div class="card-hd"><div><h2 class="card-t">저품질 감지기 (플레이스)</h2><p class="card-sub">플레이스 링크를 넣으면 상호·소개글·찾아오는 길·영업시간·메뉴·예약·리뷰 수를 서버가 직접 읽어 점검합니다. 확인할 수 없는 항목은 감점 없이 ‘확인 필요’로 표시합니다.</p></div></div>
+            <label class="lbl">내 네이버 플레이스 링크</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="qlpUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
+              <button type="button" class="btn-primary" id="btnQlpRun" style="flex:0 0 auto;min-width:0;padding:10px 14px;">플레이스 자동 점검</button>
             </div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnQlRun">품질 점검</button></div>
+            <div id="qlpState" class="mini-note">링크를 넣으면 상호명·소개 키워드·사진 수·새소식·쿠폰·영업시간·예약 연동·리뷰 수를 점검합니다.</div>
+            <div id="qlpOut" class="out-box" style="min-height:90px;"></div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">항목별 점검 결과</h2><p class="card-sub">통과 / 보완 권장 / 누락</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="qlTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">점검 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="qlOut" class="out-box" style="min-height:100px;"></div>
+            <div class="card-hd"><div><h2 class="card-t">플레이스 항목별 점검 결과</h2><p class="card-sub">통과 / 보완 필요 / 확인 필요(감점 없음)</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="qlpTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">점검 버튼을 눌러 주세요.</td></tr></tbody></table></div>
           </section>
         </div>
       </div>
-
     </section>
 
 
@@ -1623,6 +1682,12 @@ C샵, 155, Y, 30</textarea>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 가짜 리뷰 · 작업장 감별기</h2><p class="card-sub">리뷰 작성 시각과 문구 패턴으로 대행사 작업 의심도를 계산합니다.</p></div></div>
+            <label class="lbl">경쟁샵 플레이스 링크 (리뷰 자동 불러오기)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="fkrUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
+              <button type="button" class="btn-ghost" id="btnFkrAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">리뷰 자동 불러오기</button>
+            </div>
+            <div id="fkrAutoState" class="mini-note">경쟁샵 플레이스 링크를 넣으면 최근 리뷰의 작성일·내용을 읽어 아래 칸에 채웁니다.</div>
             <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
             <textarea id="fkrRows" class="ta ta-sm" placeholder="2026-11-20 14:03|친절하고 깔끔해요">2026-11-20 14:03|친절하고 깔끔해요
 2026-11-20 14:11|친절하고 깔끔해요
@@ -1674,7 +1739,17 @@ C샵, 155, Y, 30</textarea>
               <tbody id="rkTblBody"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:18px;">기록이 없습니다. 예시 데이터를 불러와 확인해 보세요.</td></tr></tbody>
             </table>
           </div>
+        
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">자동 순위 조회 · 오늘 기록</h2><p class="card-sub">내 매장 플레이스 링크와 키워드를 넣으면 서버가 네이버 플레이스 검색 결과에서 순위를 찾아 오늘 날짜로 바로 기록합니다.</p></div></div>
+          <label class="lbl">내 매장 플레이스 링크</label>
+          <input id="rkUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
+          <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 8개)</label>
+          <input id="rkKwList" class="inp" value="까치산 속눈썹펌, 화곡동 속눈썹펌" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button></div>
+          <div id="rkAutoState" class="mini-note">순위를 확정할 수 없으면 ‘확인 필요’, 네이버가 막으면 ‘차단됨’으로 남기고 숫자를 지어내지 않습니다. 수동 입력칸은 그대로 쓸 수 있습니다.</div>
         </section>
+</section>
       </div>
       </div>
 
@@ -1744,6 +1819,7 @@ C샵, 155, Y, 30</textarea>
   var shellEl = document.getElementById("tlAppShell");
   var subEl = document.getElementById("tlSubbar");
   if (!authed) {
+    try { if (location.hash && location.hash.length > 1) sessionStorage.setItem("dia_tools_next_sec", location.hash.slice(1)); } catch (e) {}
     location.replace("dia-preview-login.html?next=dia-tools.html");
   } else {
     if (gateEl) gateEl.style.display = "none";
@@ -1891,7 +1967,7 @@ C샵, 155, Y, 30</textarea>
 
   // 통합 탭 서브섹션 전환 · 옛 탭 id 연결
   var SEC_ALIAS = {
-    geo_lock:["place_opt","geo"], quality_lock:["place_opt","quality"], fakereview_lock:["comp_rank","fkr"],
+    geo_lock:["place_opt","geo"], quality_lock:["seo","quality"], quality:["seo","quality"], linkseo:["seo","quality"], fakereview_lock:["comp_rank","fkr"],
     radar_lock:["comp_rank","radar"], bench1_lock:["comp_rank","radar"], plc:["comp_rank","radar"],
     place_rank:["comp_rank","rank"], top_boost_lock:["comp_rank","boost"],
     review_kw:["rev","review_kw"],
@@ -2006,7 +2082,14 @@ C샵, 155, Y, 30</textarea>
   if (location.hash && location.hash.length > 1) {
     openTabByName(location.hash.slice(1));
   } else {
-    openTabByName("diag");
+    var _nextSec = "";
+    try { _nextSec = sessionStorage.getItem("dia_tools_next_sec") || ""; } catch (e) {}
+    if (_nextSec) {
+      try { sessionStorage.removeItem("dia_tools_next_sec"); } catch (e) {}
+      openTabByName(_nextSec);
+    } else {
+      openTabByName("diag");
+    }
   }
   if (authed) logTool("diag", "tab_open");
 
@@ -4276,6 +4359,22 @@ C샵, 155, Y, 30</textarea>
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
       }).catch(function(){});
     }
+    /* 자동 순위 조회 결과를 기록장에 넣는 통로 (2026-11-30) */
+    window.__rkAdd = function(recs){
+      if (!recs || !recs.length) { return; }
+      var a = load();
+      recs.forEach(function(r){ a.push(r); });
+      save(a);
+      try { render(); } catch (e) {}
+    };
+    /* 자동 순위 조회 결과를 기록장에 넣는 통로 (2026-11-30) */
+    window.__rkAdd = function(recs){
+      if (!recs || !recs.length) { return; }
+      var a = load();
+      recs.forEach(function(r){ a.push(r); });
+      save(a);
+      try { render(); } catch (e) {}
+    };
     function rankSync(){
       var w = rankWho(); if (!w) { return; }
       fetch(RANK_DOC + "?key=" + RANK_FKEY, { cache: "no-store" })
@@ -5566,5 +5665,1031 @@ C샵, 155, Y, 30</textarea>
       header.dia-header .nav-links a.nav-dia { display: none !important; }
     }
   </style>
+<script>
+/* 다이아 마케팅 프로 자동화 (2026-11-30 · 커비)
+   - 회원 프로필(course_views/dia_radar_shops_v1, dia_place_rank_v1) 기준값 자동 채움
+   - 블로그 링크 저품질·SEO 자동 분석, 플레이스 저품질 자동 점검
+   - 순위 기록장 자동 순위 조회, 리뷰 원문 자동 불러오기, 인스타 링크 분석
+   서버는 창고 Apps Script(mode=mkt_*)를 쓴다. 읽지 못한 값은 지어내지 않고 그대로 알린다. */
+(function(){
+  var GAS = "https://script.google.com/macros/s/AKfycbxLu7nD0RH1FkCKdmgQkP7AybLKit34KN9ISnuW_pHwYrLW7EaqsWddNWBSGWfJ0S-V5A/exec";
+  var FBK = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e = $(id); return e ? String(e.value || "") : ""; }
+  function setVal(id, v){ var e = $(id); if (e) { e.value = (v == null ? "" : v); } }
+  function setPh(id, v){ var e = $(id); if (e) { e.placeholder = v; } }
+  function txt(id, v){ var e = $(id); if (e) { e.textContent = v; } }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function num(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function todayKst(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function api(qs){
+    return fetch(GAS + "?" + qs + "&_=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.json(); });
+  }
+  function actor(){
+    try {
+      var a = String(localStorage.getItem("dia_login_member") || "").trim();
+      return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
+    } catch (e) { return ""; }
+  }
+  function blockedText(what){
+    return "차단됨 — " + what + "가 외부 서버의 자동 수집을 막고 있습니다. 숫자를 지어내지 않았습니다.";
+  }
+
+  /* ---------- 1. 블로그 링크 저품질 + SEO 자동 분석 ---------- */
+  var lastBlog = null;
+  function blogRows(i){
+    var rows = [];
+    function push(n, v, st, fix){ rows.push({ n: n, v: v, st: st, fix: fix }); }
+    var title = String(i.title || "");
+    push("제목 길이", title.length + "자", title.length >= 15 ? "통과" : (title.length ? "보완" : "누락"),
+         title.length >= 15 ? "-" : "지역·시술 키워드가 들어간 20~40자 제목 권장");
+    var c = Number(i.chars || 0);
+    push("본문 글자 수(공백 제외)", num(c) + "자", c >= 1500 ? "통과" : (c >= 1000 ? "보완" : "누락"),
+         c >= 1500 ? "-" : "상위 노출 평균은 1,600자 안팎입니다. " + num(Math.max(0, 1600 - c)) + "자 더 채우세요.");
+    push("문단 수", num(i.paragraphs) + "개", (i.paragraphs || 0) >= 20 ? "통과" : "보완", (i.paragraphs || 0) >= 20 ? "-" : "한 줄 한 문장으로 문단을 나누면 가독성이 올라갑니다.");
+    var im = Number(i.images || 0);
+    push("이미지", im + "장", im >= 5 ? "통과" : (im >= 3 ? "보완" : "누락"), im >= 5 ? "-" : "사물·시술 사진 10장 안팎 권장");
+    push("동영상·지도", (i.movies ? "동영상 " + i.movies + "개 " : "") + (i.maps ? "지도 " + i.maps + "개" : "") || "없음",
+         (i.maps || i.movies) ? "통과" : "보완", (i.maps || i.movies) ? "-" : "본점 지도(장소) 삽입 권장");
+    var q = (i.quotes || []).length;
+    push("소제목(인용구)", q + "개", q >= 2 ? "통과" : "보완", q >= 2 ? "-" : "인용구 소제목으로 구간을 나누면 체류시간이 늘어납니다.");
+    var tg = (i.tags || []).length;
+    push("해시태그", tg + "개", tg >= 10 ? "통과" : "보완", tg >= 10 ? "-" : "10~15개 권장");
+    var lk = (i.links || []).length + Number(i.oglinks || 0);
+    push("외부·내부 링크", lk + "개", (lk >= 1 && lk <= 5) ? "통과" : (lk ? "보완" : "보완"), (lk >= 1 && lk <= 5) ? "-" : (lk ? "링크가 많으면 이탈·저품질 위험이 있습니다." : "관련 글 링크 1~3개 권장"));
+    push("발행일", i.published || "확인 필요", i.published ? "통과" : "확인 필요", "-");
+    var top = (i.top || [])[0];
+    push("최다 반복 단어", top ? (top.w + " " + top.n + "회") : "확인 필요", top ? (top.n >= 8 ? "보완" : "통과") : "확인 필요",
+         top && top.n >= 8 ? "같은 단어 반복이 많으면 어색해 보입니다." : "-");
+    return rows;
+  }
+  function drawRows(tbId, rows, scoreId, outId){
+    var tb = $(tbId); if (!tb) return 0;
+    var hit = 0, scored = 0, html = "";
+    rows.forEach(function(r){
+      var col = r.st === "통과" ? "#059669" : (r.st === "누락" || r.st === "보완" ? "#e11d48" : "#6b7280");
+      if (r.st === "통과") hit++;
+      if (r.st !== "확인 필요") scored++;
+      html += "<tr><td>" + esc(r.n) + "</td><td>" + esc(r.v) + "</td><td style='font-weight:800;color:" + col + ";'>" + esc(r.st) + "</td><td style='white-space:normal;font-size:11.5px;color:#6b7280;'>" + esc(r.fix) + "</td></tr>";
+    });
+    tb.innerHTML = html;
+    var score = scored ? Math.round(hit / scored * 100) : 0;
+    if (outId) {
+      var bad = rows.filter(function(r){ return r.st === "누락" || r.st === "보완"; });
+      var msg = bad.length ? bad.slice(0, 4).map(function(r){ return "· " + r.n + " → " + r.fix; }).join("\n")
+                           : "· 점검 항목이 모두 기준을 넘었습니다.";
+      txt(outId, "통과 " + hit + " / 점수 " + score + "점 (" + (score >= 80 ? "양호" : (score >= 50 ? "보완 권장" : "누락 위험")) + ")\n" + msg);
+    }
+    return score;
+  }
+  function applyBlog(d, showRows){
+    var i = d.info || {};
+    lastBlog = i;
+    setVal("qlTitle", i.title || "");
+    setVal("qlBody", i.text || "");
+    setVal("qlImg", i.images || 0);
+    setVal("qlLink", (i.links || []).length + Number(i.oglinks || 0));
+    setVal("blsUrl", i.url || val("blsUrl"));
+    var via = i.via === "proxy" ? " · 프록시 경유" : "";
+    txt("qlAutoState", "자동으로 읽었습니다 · 제목·본문 " + num(i.chars) + "자(공백 제외) · 이미지 " + (i.images || 0) + "장 · 해시태그 " + (i.tags || []).length + "개 · 발행 " + (i.published || "확인 필요") + via);
+    txt("blsState", "블로그 글을 직접 읽었습니다 · " + (i.published || "") + " 발행" + via);
+    var rows = blogRows(i);
+    var sc = drawRows("blsTbl", rows, null, "blsOut");
+    txt("blsOut", "통과 " + rows.filter(function(r){ return r.st === "통과"; }).length + " / SEO 점수 " + sc + "점\n" +
+        (rows.filter(function(r){ return r.st === "누락" || r.st === "보완"; }).slice(0, 4).map(function(r){ return "· " + r.n + " → " + r.fix; }).join("\n") || "· 점검 항목이 모두 기준을 넘었습니다."));
+    txt("blsTop", (i.top || []).map(function(t, n){ return (n + 1) + ". " + t.w + " — " + t.n + "회"; }).join("\n") || "확인 필요");
+    txt("blsTags", (i.tags || []).length ? i.tags.map(function(t){ return "#" + t; }).join(" ") : "확인 필요");
+    var rk = d.rank;
+    if (rk) {
+      if (rk.status === "노출") txt("blsRank", "‘" + val("blsKw") + "’ 검색에서 " + rk.rank + "위 (블로그 탭 기준 · " + rk.checked + "건 안에서 확인)");
+      else if (rk.status === "차단됨") txt("blsRank", "차단됨 — 네이버가 검색 결과 조회를 막았습니다. 아래 ‘네이버에서 직접 검색’으로 확인해 주세요.");
+      else txt("blsRank", "확인 필요 — 검색 결과 " + (rk.checked || 0) + "건 안에서 이 글을 찾지 못했습니다. 검색 결과가 광고·다른 글로 채워졌을 수 있습니다.");
+    } else {
+      txt("blsRank", "목표 키워드를 넣고 SEO 자동 분석을 누르면 노출 순위를 확인합니다.");
+    }
+    if (showRows !== false) {
+      var b = $("btnQlRun"); if (b) { try { b.click(); } catch (e) {} }
+    }
+  }
+  function blogUrlGuess(){
+    var u = val("qlUrl") || val("blsUrl");
+    return u;
+  }
+  if ($("btnQlAuto")) $("btnQlAuto").addEventListener("click", function(){
+    var u = blogUrlGuess();
+    if (!u) { txt("qlAutoState", "블로그 글 링크를 먼저 넣어 주세요."); return; }
+    txt("qlAutoState", "서버에서 글을 읽는 중입니다…");
+    api("mode=mkt_blog&url=" + encodeURIComponent(u) + "&kw=" + encodeURIComponent(val("blsKw")))
+      .then(function(d){
+        if (!d || !d.ok) {
+          txt("qlAutoState", d && d.status === "차단됨" ? blockedText("네이버 블로그") : "글을 읽지 못했습니다. 링크를 확인해 주세요.");
+          return;
+        }
+        applyBlog(d, true);
+      })
+      .catch(function(){ txt("qlAutoState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+  if ($("btnBlsRun")) $("btnBlsRun").addEventListener("click", function(){
+    var u = val("blsUrl") || val("qlUrl");
+    if (!u) { txt("blsState", "분석할 블로그 글 링크를 먼저 넣어 주세요."); return; }
+    txt("blsState", "서버에서 글을 읽는 중입니다…");
+    api("mode=mkt_blog&url=" + encodeURIComponent(u) + "&kw=" + encodeURIComponent(val("blsKw")))
+      .then(function(d){
+        if (!d || !d.ok) {
+          txt("blsState", d && d.status === "차단됨" ? blockedText("네이버 블로그") : "글을 읽지 못했습니다. 링크를 확인해 주세요.");
+          return;
+        }
+        applyBlog(d, false);
+        var rowset = blogRows(d.info || {});
+        drawRows("blsTbl", rowset, null, "blsOut");
+      })
+      .catch(function(){ txt("blsState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+  if ($("btnBlsNaver")) $("btnBlsNaver").addEventListener("click", function(){
+    var kw = val("blsKw");
+    window.open("https://search.naver.com/search.naver?where=blog&query=" + encodeURIComponent(kw), "_blank", "noopener");
+  });
+
+  /* ---------- 2. 플레이스 저품질 자동 점검 ---------- */
+  function placeRows(i, kw){
+    var rows = [];
+    function push(n, v, st, fix){ rows.push({ n: n, v: v, st: st, fix: fix }); }
+    push("상호명", i.shop || "확인 필요", i.shop ? "통과" : "확인 필요", i.shop ? "-" : "플레이스 링크를 다시 확인하세요.");
+    push("업종", i.category || "확인 필요", i.category ? "통과" : "확인 필요", "-");
+    var t = String(kw || "").trim();
+    if (t) {
+      var hay = (i.shop || "") + " " + (i.road || "") + " " + (i.category || "");
+      push("소개 키워드(‘" + t + "’)", hay.indexOf(t) >= 0 ? "찾음" : "못 찾음", hay.indexOf(t) >= 0 ? "통과" : "보완",
+           hay.indexOf(t) >= 0 ? "-" : "상호·업종·찾아오는 길에 대표 시술 키워드를 넣으세요.");
+    }
+    push("소개글", i.missingDesc === false ? "등록됨" : (i.missingDesc === true ? "미등록" : "확인 필요"),
+         i.missingDesc === false ? "통과" : (i.missingDesc === true ? "누락" : "확인 필요"),
+         i.missingDesc === true ? "매장 소개글을 2,000자 이내로 등록하세요." : "-");
+    push("찾아오는 길", (i.road || "").length ? (i.road.slice(0, 24) + "…") : "확인 필요",
+         (i.road || "").length >= 15 ? "통과" : ((i.road || "").length ? "보완" : "확인 필요"),
+         (i.road || "").length >= 15 ? "-" : "도보·주차 기준 안내를 채우면 방문 전환율이 올라갑니다.");
+    push("영업시간", i.missingHours === false ? "등록됨" : (i.missingHours === true ? "미등록" : "확인 필요"),
+         i.missingHours === false ? "통과" : (i.missingHours === true ? "누락" : "확인 필요"),
+         i.missingHours === true ? "영업시간을 등록하면 ‘영업 중’ 표시로 검색 노출에 유리합니다." : "-");
+    push("메뉴·가격표", i.missingMenu === false ? "등록됨" : (i.missingMenu === true ? "미등록" : "확인 필요"),
+         i.missingMenu === false ? "통과" : (i.missingMenu === true ? "누락" : "확인 필요"),
+         i.missingMenu === true ? "시술별 가격·소요시간 메뉴를 등록하세요." : "-");
+    push("편의시설", i.missingConv === false ? ((i.conv || []).join(" · ") || "등록됨") : (i.missingConv === true ? "미등록" : "확인 필요"),
+         i.missingConv === false ? "통과" : (i.missingConv === true ? "보완" : "확인 필요"), "-");
+    push("예약 연동", i.booking ? "연동됨" : "미연동", i.booking ? "통과" : "보완", i.booking ? "-" : "네이버 예약 또는 톡톡 상담을 연결하세요.");
+    push("톡톡 상담", i.talktalk ? "연결됨" : "미연결", i.talktalk ? "통과" : "보완", i.talktalk ? "-" : "톡톡 상담을 열면 문의 전환이 늘어납니다.");
+    var rv = Number(i.reviewVisitor);
+    push("방문자 리뷰", rv >= 0 ? num(rv) + "건" : "확인 필요", rv >= 100 ? "통과" : (rv >= 30 ? "보완" : (rv >= 0 ? "누락" : "확인 필요")),
+         rv >= 100 ? "-" : "리뷰 100건 이상이면 상위 노출에 유리합니다." + (Number(i.reviewBlog) >= 0 ? " (블로그 리뷰 " + num(i.reviewBlog) + "건)" : ""));
+    push("사진 수", "확인 필요", "확인 필요", "플레이스 앱의 ‘사진’ 탭에서 확인해 주세요.");
+    push("새소식·쿠폰", i.hasNews || i.hasCoupon ? "있음" : "확인 필요", i.hasNews || i.hasCoupon ? "통과" : "확인 필요", "최근 7일 새소식 1건 발행을 권장합니다.");
+    return rows;
+  }
+  if ($("btnQlpRun")) $("btnQlpRun").addEventListener("click", function(){
+    var u = val("qlpUrl");
+    if (!u) { txt("qlpState", "플레이스 링크를 먼저 넣어 주세요."); return; }
+    txt("qlpState", "서버에서 플레이스를 읽는 중입니다…");
+    api("mode=mkt_pquality&url=" + encodeURIComponent(u))
+      .then(function(d){
+        if (!d || !d.ok) {
+          txt("qlpState", d && d.status === "차단됨" ? blockedText("네이버 플레이스") : "플레이스를 읽지 못했습니다. 링크를 확인해 주세요.");
+          return;
+        }
+        var i = d.info || {};
+        var kw = (val("plcKw").split(" ").pop() || "").trim();
+        var rows = placeRows(i, kw);
+        var pass = rows.filter(function(r){ return r.st === "통과"; }).length;
+        var scored = rows.filter(function(r){ return r.st !== "확인 필요"; }).length;
+        var score = scored ? Math.round(pass / scored * 100) : 0;
+        var tb = $("qlpTbl"), html = "";
+        rows.forEach(function(r){
+          var col = r.st === "통과" ? "#059669" : (r.st === "확인 필요" ? "#6b7280" : "#e11d48");
+          html += "<tr><td>" + esc(r.n) + "</td><td>" + esc(r.v) + "</td><td style='font-weight:800;color:" + col + ";'>" + esc(r.st) + "</td><td style='white-space:normal;font-size:11.5px;color:#6b7280;'>" + esc(r.fix) + "</td></tr>";
+        });
+        if (tb) tb.innerHTML = html;
+        var via = i.via === "proxy" ? " · 프록시 경유" : "";
+        txt("qlpState", (i.shop || "내 매장") + " 자동 점검 완료 · " + score + "점 (" + (score >= 80 ? "양호" : (score >= 50 ? "보완 권장" : "누락 위험")) + ") · 확인 필요 " + (rows.length - scored) + "개는 감점에서 뺐습니다" + via);
+        txt("qlpOut", "상호 " + (i.shop || "-") + (i.address ? " · " + i.address : "") + "\n" +
+          "통과 " + pass + " / 점수 " + score + "점\n" +
+          (rows.filter(function(r){ return r.st !== "통과" && r.st !== "확인 필요"; }).map(function(r){ return "· " + r.n + " → " + r.fix; }).join("\n") || "· 보완할 항목이 없습니다."));
+      })
+      .catch(function(){ txt("qlpState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+
+  /* ---------- 3. 순위 기록장 자동 조회 ---------- */
+  if ($("btnRkAuto")) $("btnRkAuto").addEventListener("click", function(){
+    var u = val("rkUrl"), kw = val("rkKwList");
+    if (!u) { txt("rkAutoState", "내 매장 플레이스 링크를 넣어 주세요."); return; }
+    if (!kw) { txt("rkAutoState", "키워드를 하나 이상 넣어 주세요."); return; }
+    txt("rkAutoState", "네이버 플레이스 검색 결과에서 순위를 찾는 중입니다…");
+    api("mode=mkt_rank&url=" + encodeURIComponent(u) + "&kw=" + encodeURIComponent(kw))
+      .then(function(d){
+        if (!d || !d.ok) { txt("rkAutoState", "순위를 조회하지 못했습니다. 링크와 키워드를 확인해 주세요."); return; }
+        var day = todayKst(), recs = [], lines = [];
+        (d.list || []).forEach(function(x){
+          if (x.rank > 0) {
+            recs.push({ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kw: x.kw, date: day, rank: x.rank, memo: "자동 조회" });
+            lines.push("· " + x.kw + " → " + x.rank + "위 (기록 완료)");
+          } else if (x.status === "차단됨") {
+            lines.push("· " + x.kw + " → 차단됨 (네이버가 조회를 막았습니다. 직접 검색해 수동 입력해 주세요)");
+          } else {
+            lines.push("· " + x.kw + " → 확인 필요 (검색 결과에서 내 매장을 찾지 못했습니다)");
+          }
+        });
+        txt("rkAutoState", "오늘(" + day.replace(/-/g, ".") + ") 자동 조회 결과\n" + (lines.join("\n") || "· 결과가 없습니다."));
+        if (recs.length) {
+          if (typeof window.__rkAdd === "function") window.__rkAdd(recs);
+        }
+      })
+      .catch(function(){ txt("rkAutoState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+
+  /* ---------- 4. 리뷰 원문 자동 불러오기 ---------- */
+  function loadReviews(url, limit){
+    return api("mode=mkt_reviews&url=" + encodeURIComponent(url) + "&limit=" + (limit || 20));
+  }
+  function reviewStateText(d){
+    var tail = "";
+    if (d.totals && d.totals.visitor >= 0) tail = " · 전체 방문자 리뷰 " + num(d.totals.visitor) + "건";
+    if (d.totals && d.totals.blog >= 0) tail += " / 블로그 리뷰 " + num(d.totals.blog) + "건";
+    return "리뷰 " + d.count + "개 불러옴 · 기간 " + String(d.from || "").replace(/-/g, ".") + " ~ " + String(d.to || "").replace(/-/g, ".") + tail + " (네이버가 작성 시각은 공개하지 않아 날짜만 확인됩니다)";
+  }
+  if ($("btnRkwAuto")) $("btnRkwAuto").addEventListener("click", function(){
+    var u = val("rkwUrl");
+    if (!u) { txt("rkwAutoState", "플레이스 링크를 먼저 넣어 주세요."); return; }
+    txt("rkwAutoState", "리뷰를 읽는 중입니다…");
+    loadReviews(u, 20).then(function(d){
+      if (!d || !d.ok) { txt("rkwAutoState", d && d.status === "차단됨" ? blockedText("네이버 플레이스") : "리뷰를 읽지 못했습니다. 아래 칸에 직접 붙여넣어 주세요."); return; }
+      setVal("rkwBody", (d.list || []).map(function(x){ return x.text; }).join("\n"));
+      txt("rkwAutoState", reviewStateText(d));
+      var b = $("btnRkwRun"); if (b) { try { b.click(); } catch (e) {} }
+    }).catch(function(){ txt("rkwAutoState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+  if ($("btnFkrAuto")) $("btnFkrAuto").addEventListener("click", function(){
+    var u = val("fkrUrl");
+    if (!u) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
+    txt("fkrAutoState", "리뷰를 읽는 중입니다…");
+    loadReviews(u, 20).then(function(d){
+      if (!d || !d.ok) { txt("fkrAutoState", d && d.status === "차단됨" ? blockedText("네이버 플레이스") : "리뷰를 읽지 못했습니다. 아래 칸에 직접 붙여넣어 주세요."); return; }
+      setVal("fkrRows", (d.list || []).map(function(x){ return x.date + "|" + x.text; }).join("\n"));
+      txt("fkrAutoState", reviewStateText(d));
+      var b = $("btnFkrRun"); if (b) { try { b.click(); } catch (e) {} }
+    }).catch(function(){ txt("fkrAutoState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+
+  /* ---------- 5. 인스타 링크 분석 ---------- */
+  if ($("btnIglAuto")) $("btnIglAuto").addEventListener("click", function(){
+    var u = val("iglUrl");
+    if (!u) { txt("iglAutoState", "인스타 프로필이나 게시물 링크를 먼저 넣어 주세요."); return; }
+    txt("iglAutoState", "인스타 공개 정보를 확인하는 중입니다…");
+    api("mode=mkt_ig&url=" + encodeURIComponent(u)).then(function(d){
+      if (!d) { txt("iglAutoState", "응답이 없습니다. 잠시 뒤 다시 시도해 주세요."); return; }
+      if (d.profile) {
+        setVal("iglFollowers", d.profile.followers || 0);
+        setVal("iglFollowing", d.profile.following || 0);
+        setVal("iglPosts", d.profile.posts || 0);
+        var rec = d.recent || [];
+        var likes = 0, cmt = 0, n = 0;
+        rec.forEach(function(x){ if (x.likes) { likes += x.likes; cmt += x.comments || 0; n++; } });
+        if (n) { setVal("iglLikes", Math.round(likes / n)); setVal("iglComments", Math.round(cmt / n)); }
+        txt("iglAutoState", "@" + d.profile.username + " 자동으로 읽었습니다 · 팔로워 " + num(d.profile.followers) + " · 최근 글 " + n + "개 평균 좋아요 " + (n ? Math.round(likes / n) : "-") + (d.engagement >= 0 ? " · 참여율 " + d.engagement.toFixed(2) + "%" : ""));
+        var b = $("btnIglRun"); if (b) { try { b.click(); } catch (e) {} }
+      } else {
+        var msg = d.status === "차단됨"
+          ? "차단됨 — 인스타그램이 외부 서버의 공개 수집을 막고 있습니다. 아래 팔로워·팔로잉·게시물·좋아요·댓글 칸에 보이는 숫자를 넣으면 나머지 계산·진단은 자동으로 끝납니다."
+          : "확인 필요 — 프로필 정보를 읽지 못했습니다. 아래 칸에 숫자를 넣어 주세요.";
+        if (d.post && (d.post.tags || []).length) {
+          msg += "\n게시물에서 해시태그 " + d.post.tags.length + "개를 확인했습니다: " + d.post.tags.slice(0, 12).map(function(t){ return "#" + t; }).join(" ");
+        }
+        txt("iglAutoState", msg);
+      }
+    }).catch(function(){ txt("iglAutoState", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); });
+  });
+
+  /* ---------- 6. 회원 프로필 기준값 자동 채움 ---------- */
+  (function(){
+    var who = actor();
+    if (!who) return;
+    var D1 = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_radar_shops_v1?key=" + FBK;
+    var D2 = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_place_rank_v1?key=" + FBK;
+    function pick(js){
+      var f = js && js.fields && js.fields.views && js.fields.views.mapValue && js.fields.views.mapValue.fields;
+      return (f && f[who]) || null;
+    }
+    Promise.all([
+      fetch(D1, { cache: "no-store" }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(D2, { cache: "no-store" }).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      var shopEl = pick(res[0]), rankEl = pick(res[1]);
+      var prof = null;
+      if (shopEl && shopEl.mapValue && shopEl.mapValue.fields) {
+        var v = shopEl.mapValue.fields;
+        prof = {
+          url: (v.url && v.url.stringValue) || "",
+          shop: (v.shop && v.shop.stringValue) || "",
+          rev: Number((v.rev && v.rev.integerValue) || 0),
+          visitor: Number((v.visitor && v.visitor.integerValue) || -1),
+          blog: Number((v.blog && v.blog.integerValue) || -1),
+          area: (v.area && v.area.stringValue) || "",
+          svc: (v.svc && v.svc.stringValue) || ""
+        };
+      }
+      var kws = [];
+      if (rankEl && rankEl.arrayValue && rankEl.arrayValue.values) {
+        rankEl.arrayValue.values.forEach(function(x){
+          var m = (x.mapValue && x.mapValue.fields) || {};
+          var k = (m.kw && m.kw.stringValue) || "";
+          if (k && kws.indexOf(k) < 0) kws.push(k);
+        });
+      }
+      if (!prof && !kws.length) return;   // 저장된 프로필이 없으면 지금 예시값을 그대로 둔다
+      if (!prof) prof = { url: "", shop: "", rev: 0, visitor: -1, blog: -1, area: "", svc: "" };
+      if (!kws.length && prof.area && prof.svc) kws.push(prof.area + " " + prof.svc);
+      var lastKw = kws.length ? kws[kws.length - 1] : "";
+      var area = prof.area, svc = prof.svc;
+      if ((!area || !svc) && lastKw) {
+        var parts = lastKw.split(/\s+/);
+        if (parts.length > 1) { area = area || parts[0]; svc = svc || parts.slice(1).join(" "); }
+      }
+      var miss = "확인 필요";
+      function fill(id, v, blankWhenMissing){
+        if (v) { setVal(id, v); return; }
+        if (blankWhenMissing) { setVal(id, ""); setPh(id, miss); }
+        else { setPh(id, miss); }
+      }
+      fill("plcMyName", prof.shop, true);
+      fill("poShop", prof.shop, true);
+      fill("geoShop", prof.shop, true);
+      fill("qlpUrl", prof.url, true);
+      fill("poUrl", prof.url, false);
+      fill("plcKw", lastKw, true);
+      fill("rkKw", kws.length ? kws[kws.length - 1] : "", true);
+      fill("rkUrl", prof.url, false);
+      fill("kwLiveQuery", svc, true);
+      fill("kwBiz", svc, true);
+      fill("trdLoc", area, true);
+      fill("kwLoc", area, true);
+      fill("seoTitle", "", true);
+      fill("plcMyVis", prof.visitor >= 0 ? String(prof.visitor) : "", false);
+      fill("plcMyBlog", prof.blog >= 0 ? String(prof.blog) : "", false);
+      if (prof.rev > 0) { setVal("rdrMine", String(prof.rev)); }
+      if (kws.length) { setVal("rkKwList", kws.slice(-5).join(", ")); }
+    }).catch(function(){});
+  })();
+})();
+</script>
+<script>
+/* 다이아 마케팅 프로 자동화 (2026-11-30 · 커비)
+   - 회원 프로필(course_views/dia_radar_shops_v1, dia_place_rank_v1) 기준값 자동 채움
+   - 블로그 링크 저품질·SEO 자동 분석, 플레이스 저품질 자동 점검
+   - 순위 기록장 자동 순위 조회, 리뷰 원문 자동 불러오기, 인스타 링크 분석
+   서버는 창고 Apps Script를 쓸 수 없어(코드 편집 불가) 공개 열람 프록시(r.jina.ai)로 페이지 원문을 받아
+   브라우저에서 직접 파싱한다. 읽지 못한 값은 지어내지 않고 '차단됨 / 확인 필요'로 남긴다. */
+(function(){
+  var JINA = "https://r.jina.ai/";
+  var FBK = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+  var UA_OK = "https://m.blog.naver.com/";
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e = $(id); return e ? String(e.value || "") : ""; }
+  function setVal(id, v){ var e = $(id); if (e) { e.value = (v == null ? "" : v); } }
+  function setPh(id, v){ var e = $(id); if (e) { e.placeholder = v; } }
+  function txt(id, v){ var e = $(id); if (e) { e.textContent = v; } }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function num(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function fmtKst(ms){ try { return new Date(Number(ms) + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ""; } }
+  function todayKst(){ return fmtKst(Date.now()); }
+  function isoKst(s){ var t = new Date(s); return isNaN(t.getTime()) ? "" : fmtKst(t.getTime()); }
+  function actor(){
+    try {
+      var a = String(localStorage.getItem("dia_login_member") || "").trim();
+      return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
+    } catch (e) { return ""; }
+  }
+  function blockedText(what){
+    return "차단됨 — " + what + "가 외부 서버의 자동 수집을 막고 있습니다. 숫자를 지어내지 않았습니다.";
+  }
+
+  /* ---------- 공개 열람 프록시로 원문 받기 ---------- */
+  var MEM = {};
+  function cacheGet(k){
+    try {
+      var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
+      var e = all[k];
+      if (e && (Date.now() - e.ts) < 30 * 60 * 1000) return e.text;
+    } catch (e) {}
+    return null;
+  }
+  function cachePut(k, text){
+    try {
+      var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
+      all[k] = { ts: Date.now(), text: String(text).slice(0, 400000) };
+      var ks = Object.keys(all);
+      if (ks.length > 12) { delete all[ks[0]]; }
+      sessionStorage.setItem("mkt_page_cache_v1", JSON.stringify(all));
+    } catch (e) {}
+  }
+  function fetchPage(url){
+    var hit = cacheGet(url);
+    if (hit) return Promise.resolve(hit);
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function(){ try { ctl && ctl.abort(); } catch (e) {} }, 60000);
+    return fetch(JINA + url, { headers: { "x-respond-with": "html" }, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(t){ clearTimeout(timer); if (t && t.length > 500) { cachePut(url, t); return t; } return ""; })
+      .catch(function(){ clearTimeout(timer); return ""; });
+  }
+
+  /* ---------- HTML 파서 ---------- */
+  function ent(s){
+    return String(s == null ? "" : s)
+      .replace(/&#(\d+);/g, function(m, n){ return String.fromCharCode(Number(n)); })
+      .replace(/&#x([0-9a-fA-F]+);/g, function(m, n){ return String.fromCharCode(parseInt(n, 16)); })
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+  }
+  function strip(s){ return String(s == null ? "" : s).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " "); }
+  function norm(s){ return ent(strip(s)).replace(/\s+/g, " ").trim(); }
+  function unesc(s){
+    return String(s == null ? "" : s).replace(/\\u([0-9a-fA-F]{4})/g, function(m, h){ return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\\//g, "/").replace(/\\\\/g, "\\");
+  }
+  function toNum(s){ return Number(String(s == null ? "" : s).replace(/[^\d]/g, "")) || 0; }
+
+  var STOP = { "그리고":1,"하지만":1,"그래서":1,"때문에":1,"있습니다":1,"있어요":1,"합니다":1,"해요":1,"하는":1,"하면":1,"해서":1,"것은":1,"것이":1,"수가":1,"이런":1,"저런":1,"정말":1,"너무":1,"많이":1,"조금":1,"그냥":1,"다시":1,"지금":1,"오늘":1,"우리":1,"제가":1,"저는":1,"저도":1,"그게":1,"이게":1,"그건":1,"이건":1,"보다":1,"처럼":1,"부터":1,"까지":1,"에서":1,"에게":1,"으로":1,"라고":1,"라는":1,"서는":1,"하는데":1,"한번":1 };
+
+  function blogIds(url){
+    var s = String(url || "").trim().replace(/^https?:\/\//i, "");
+    var id = "", no = "";
+    var m = s.match(/(?:m\.)?blog\.naver\.com\/([A-Za-z0-9_.-]+)(?:\/(\d{6,}))?/);
+    if (m) { id = m[1]; no = m[2] || ""; }
+    if (!id || id === "PostView.naver") {
+      var b = s.match(/[?&]blogId=([A-Za-z0-9_.-]+)/);
+      if (b) id = b[1];
+    }
+    if (!no) {
+      var n = s.match(/[?&]logNo=(\d{6,})/);
+      if (n) no = n[1];
+      else {
+        var p = s.split(/[?#]/)[0].split("/").filter(function(x){ return x; });
+        for (var i = p.length - 1; i >= 0; i--) { if (/^\d{6,}$/.test(p[i])) { no = p[i]; break; } }
+      }
+    }
+    return { id: id, no: no };
+  }
+
+  function blogParse(h, bid, bno){
+    var out = { id: bid, no: bno, url: (bid && bno) ? ("https://m.blog.naver.com/" + bid + "/" + bno) : "" };
+    var mt = h.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["']/i) ||
+             h.match(/<meta[^>]+content=["']([^"']*)["'][^>]+property=["']og:title["']/i);
+    out.title = mt ? norm(mt[1]) : "";
+    if (!out.title) {
+      var t2 = h.match(/class="se-module se-module-text se-title-text"[\s\S]*?<p[\s\S]*?<\/p>/i);
+      if (t2) out.title = norm(t2[0]);
+    }
+    var pd = h.match(/postWriteDate\s*=\s*'(\d+)'/) || h.match(/addDate="(\d+)"/);
+    out.published = pd ? fmtKst(pd[1]) : "";
+
+    var ps = [], re = /<p[^>]+class="[^"]*se-text-paragraph[^"]*"[^>]*>([\s\S]*?)<\/p>/gi, m;
+    while ((m = re.exec(h))) { var t = norm(m[1]); if (t) ps.push(t); }
+    if (out.title && ps.length && ps[0] === out.title) ps.shift();
+
+    var quotes = [], qre = /<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, qm;
+    while ((qm = qre.exec(h))) { var qt = norm(qm[1]); if (qt && qt !== out.title) quotes.push(qt.slice(0, 80)); }
+
+    var att = { image: 0, movie: 0, map: 0 };
+    var am = h.match(/attachmentSetCount\s*=\s*'(\{[\s\S]*?\})'/);
+    if (am) {
+      try {
+        var aj = JSON.parse(am[1]);
+        att.image = toNum(aj.image) + toNum(aj.image_count);
+        att.movie = toNum(aj.movie_count) + toNum(aj.tv_count);
+        att.map = toNum(aj.korea_map) + toNum(aj.foreign_map);
+      } catch (e) {}
+    }
+    if (!att.image) { var im = h.match(/se-component se-image/g); att.image = im ? im.length : 0; }
+    if (!att.movie && /se-component se-video|se-component se-movie/.test(h)) att.movie = 1;
+    if (!att.map && /se-component se-places/.test(h)) att.map = 1;
+
+    var tags = [];
+    var ti = h.indexOf("tagNames");
+    if (ti >= 0) {
+      var seg = h.substr(ti, 900);
+      var tm = seg.match(/tagNames(?:\\")*:(?:\\")*((?:\\u[0-9a-fA-F]{4}|[^"\\])*)/);
+      if (tm) {
+        unesc(tm[1]).split(",").forEach(function(x){ x = x.trim(); if (x) tags.push(x); });
+      }
+    }
+    var bodyText = ps.join("\n");
+    var bre = /#([0-9A-Za-z가-힣_]{2,20})/g, bm;
+    while ((bm = bre.exec(bodyText))) { if (tags.indexOf(bm[1]) < 0) tags.push(bm[1]); }
+
+    var links = [], lre = /(https?:\/\/[^\s<>"']+)/g, lm;
+    while ((lm = lre.exec(bodyText))) {
+      var u = lm[1].replace(/[),.]+$/, "");
+      if (links.indexOf(u) < 0) links.push(u);
+    }
+    var og = h.match(/se-component se-oglink/g);
+
+    var freq = {}, words = bodyText.replace(/[^0-9A-Za-z가-힣\s]/g, " ").split(/\s+/);
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (w.length < 2 || /^\d+$/.test(w) || STOP[w]) continue;
+      freq[w] = (freq[w] || 0) + 1;
+    }
+    var top = Object.keys(freq).map(function(k){ return { w: k, n: freq[k] }; })
+      .sort(function(a, b){ return b.n - a.n; }).slice(0, 10);
+
+    out.chars = bodyText.replace(/\s/g, "").length;
+    out.paragraphs = ps.length;
+    out.images = att.image;
+    out.movies = att.movie;
+    out.maps = att.map;
+    out.quotes = quotes;
+    out.tags = tags;
+    out.links = links;
+    out.oglinks = og ? og.length : 0;
+    out.top = top;
+    out.text = ps.join("\n");
+    return out;
+  }
+
+  function placeId(v){
+    var s = String(v || "").trim();
+    if (!s) return "";
+    if (/^\d{6,}$/.test(s)) return s;
+    var m = s.match(/\/(?:place|restaurant|hairshop|beautyshop|salon)\/(\d{6,})/);
+    if (m) return m[1];
+    m = s.match(/[?&](?:id|placeId)=(\d{6,})/);
+    if (m) return m[1];
+    m = s.match(/(?:^|[^\d])(\d{9,12})(?:[^\d]|$)/);
+    return m ? m[1] : "";
+  }
+
+  function placeParse(h, id){
+    var out = { id: id, url: "https://m.place.naver.com/place/" + id + "/home" };
+    var idx = h.indexOf('"PlaceDetailBase:' + id + '"');
+    var seg = idx >= 0 ? h.substr(idx, 14000) : h;
+    var nm = seg.match(/"name":"((?:[^"\\]|\\.)*)"/);
+    out.shop = nm ? unesc(ent(nm[1])) : "";
+    var cat = seg.match(/"category":"([^"]*)"/);
+    out.category = cat ? cat[1] : "";
+    var vr = h.match(/visitorReviewsTotal\\?":(\d+)/) || h.match(/"visitorReviewsTotal":(\d+)/);
+    out.reviewVisitor = vr ? Number(vr[1]) : -1;
+    var cb = h.match(/cafeBlogReviewsTotal\\?":(\d+)/);
+    out.reviewBlog = cb ? Number(cb[1]) : -1;
+    var tt = seg.match(/"talktalkUrl":"([^"]*)"/);
+    out.talktalk = tt ? unesc(tt[1]) : "";
+    var conv = seg.match(/"conveniences":\[((?:[^\]]|\\.)*)\]/);
+    out.conv = [];
+    if (conv) {
+      var cm = conv[1].match(/"((?:[^"\\]|\\.)*)"/g) || [];
+      for (var i = 0; i < cm.length; i++) { out.conv.push(unesc(cm[i].replace(/^"|"$/g, ""))); }
+    }
+    out.booking = out.conv.indexOf("예약") >= 0 || /"bookingUrl":"[^"]+"/.test(seg) || /네이버\s*예약/.test(seg);
+    var mi = seg.match(/"missingInfo":\{([\s\S]{0,500}?)\}/);
+    var mis = mi ? mi[1] : "";
+    function flag(k){
+      var mm = mis.match(new RegExp('"' + k + '":(true|false)'));
+      return mm ? (mm[1] === "true") : null;
+    }
+    out.missingDesc = flag("isDescriptionMissing");
+    out.missingHours = flag("isBizHourMissing");
+    out.missingMenu = flag("isMenuImageMissing");
+    out.missingConv = flag("isConveniencesMissing");
+    var road = seg.match(/"road":"((?:[^"\\]|\\.)*)"/);
+    out.road = road ? unesc(road[1]).replace(/\\n/g, " ").replace(/\s+/g, " ").trim() : "";
+    var addr = seg.match(/"roadAddress":"((?:[^"\\]|\\.)*)"/);
+    out.address = addr ? unesc(addr[1]) : "";
+    out.hasCoupon = /"couponCount":[1-9]/.test(h) || /"hasCoupon":true/.test(h);
+    out.hasNews = /"newsCount":[1-9]/.test(h) || /"hasNews":true/.test(h);
+    return out;
+  }
+
+  function revState(html){
+    var i = html.indexOf("__APOLLO_STATE__");
+    if (i < 0) return null;
+    var s = html.indexOf("{", i);
+    if (s < 0) return null;
+    var depth = 0, end = -1, inStr = false, esc2 = false;
+    for (var k = s; k < html.length; k++) {
+      var ch = html.charAt(k);
+      if (inStr) {
+        if (esc2) { esc2 = false; }
+        else if (ch === "\\") { esc2 = true; }
+        else if (ch === '"') { inStr = false; }
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === "{") { depth++; }
+      else if (ch === "}") { depth--; if (depth === 0) { end = k + 1; break; } }
+    }
+    if (end < 0) return null;
+    try { return JSON.parse(html.slice(s, end)); } catch (e) { return null; }
+  }
+
+  function revParse(html){
+    var st = revState(html);
+    if (!st) return null;
+    var authors = {}, list = [];
+    for (var k in st) {
+      var v = st[k];
+      if (v && typeof v === "object" && v.__typename === "VisitorReviewAuthor" && v.nickname) authors[k] = v.nickname;
+    }
+    for (var k2 in st) {
+      var r = st[k2];
+      if (!r || typeof r !== "object" || r.__typename !== "VisitorReview" || !r.reviewId || !r.body) continue;
+      if (list.some(function(x){ return x.id === r.reviewId; })) continue;
+      var nick = (r.author && r.author.__ref && authors[r.author.__ref]) || r.nickname || "";
+      var date = r.representativeVisitDateTime ? isoKst(r.representativeVisitDateTime) : "";
+      if (!date && r.created) {
+        var cm = String(r.created).match(/(\d{1,2})\.(\d{1,2})/);
+        if (cm) date = "2026-" + ("0" + cm[1]).slice(-2) + "-" + ("0" + cm[2]).slice(-2);
+      }
+      var chips = [];
+      (r.votedKeywords || []).forEach(function(c){ if (c && (c.name || c.label)) chips.push(c.name || c.label); });
+      list.push({
+        id: r.reviewId, date: date, rating: Number(r.rating) || 0, nick: nick,
+        text: String(r.body).replace(/\s+/g, " ").trim(),
+        item: typeof r.bookingItemName === "string" ? r.bookingItemName : "",
+        chips: chips
+      });
+    }
+    list.sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+    var totals = { visitor: -1, blog: -1 };
+    var vr = html.match(/"visitorReviewsTotal":(\d+)/); if (vr) totals.visitor = Number(vr[1]);
+    var cb = html.match(/"cafeBlogReviewsTotal":(\d+)/); if (cb) totals.blog = Number(cb[1]);
+    return { list: list, totals: totals };
+  }
+
+  /* ---------- 1. 블로그 링크 저품질 + SEO 자동 분석 ---------- */
+  function blogRows(i){
+    var rows = [];
+    function push(n, v, st, fix){ rows.push({ n: n, v: v, st: st, fix: fix }); }
+    var title = String(i.title || "");
+    push("제목 길이", title.length + "자", title.length >= 15 ? "통과" : (title.length ? "보완" : "누락"),
+         title.length >= 15 ? "-" : "지역·시술 키워드가 들어간 20~40자 제목 권장");
+    var c = Number(i.chars || 0);
+    push("본문 글자 수(공백 제외)", num(c) + "자", c >= 1500 ? "통과" : (c >= 1000 ? "보완" : "누락"),
+         c >= 1500 ? "-" : "상위 노출 평균은 1,600자 안팎입니다. " + num(Math.max(0, 1600 - c)) + "자를 더 채우세요.");
+    push("문단 수", num(i.paragraphs) + "개", (i.paragraphs || 0) >= 20 ? "통과" : "보완", (i.paragraphs || 0) >= 20 ? "-" : "한 줄 한 문장으로 문단을 나누면 가독성이 올라갑니다.");
+    var im = Number(i.images || 0);
+    push("이미지", im + "장", im >= 5 ? "통과" : (im >= 3 ? "보완" : "누락"), im >= 5 ? "-" : "사물·시술 사진 10장 안팎 권장");
+    var mm = (i.movies ? "동영상 " + i.movies + "개 " : "") + (i.maps ? "지도 " + i.maps + "개" : "");
+    push("동영상·지도", mm || "없음", (i.maps || i.movies) ? "통과" : "보완", (i.maps || i.movies) ? "-" : "본점 지도(장소) 삽입 권장");
+    var q = (i.quotes || []).length;
+    push("소제목(인용구)", q + "개", q >= 2 ? "통과" : "보완", q >= 2 ? "-" : "인용구 소제목으로 구간을 나누면 체류시간이 늘어납니다.");
+    var tg = (i.tags || []).length;
+    push("해시태그", tg + "개", tg >= 10 ? "통과" : "보완", tg >= 10 ? "-" : "10~15개 권장");
+    var lk = (i.links || []).length + Number(i.oglinks || 0);
+    push("외부·내부 링크", lk + "개", (lk >= 1 && lk <= 5) ? "통과" : "보완", (lk >= 1 && lk <= 5) ? "-" : (lk ? "링크가 많으면 이탈·저품질 위험이 있습니다." : "관련 글 링크 1~3개 권장"));
+    push("발행일", i.published || "확인 필요", i.published ? "통과" : "확인 필요", "-");
+    var top = (i.top || [])[0];
+    push("최다 반복 단어", top ? (top.w + " " + top.n + "회") : "확인 필요", top ? (top.n >= 8 ? "보완" : "통과") : "확인 필요",
+         (top && top.n >= 8) ? "같은 단어 반복이 많으면 어색해 보입니다." : "-");
+    return rows;
+  }
+  function drawRows(tbId, rows, outId){
+    var tb = $(tbId); if (!tb) return 0;
+    var hit = 0, scored = 0, html = "";
+    rows.forEach(function(r){
+      var col = r.st === "통과" ? "#059669" : (r.st === "확인 필요" ? "#6b7280" : "#e11d48");
+      if (r.st === "통과") hit++;
+      if (r.st !== "확인 필요") scored++;
+      html += "<tr><td>" + esc(r.n) + "</td><td>" + esc(r.v) + "</td><td style='font-weight:800;color:" + col + ";'>" + esc(r.st) + "</td><td style='white-space:normal;font-size:11.5px;color:#6b7280;'>" + esc(r.fix) + "</td></tr>";
+    });
+    tb.innerHTML = html;
+    return scored ? Math.round(hit / scored * 100) : 0;
+  }
+
+  function renderBlog(i, rank){
+    setVal("qlTitle", i.title || "");
+    setVal("qlBody", i.text || "");
+    setVal("qlImg", i.images || 0);
+    setVal("qlLink", (i.links || []).length + Number(i.oglinks || 0));
+    if (i.url) setVal("blsUrl", i.url);
+    txt("qlAutoState", "자동으로 읽었습니다 · 본문 " + num(i.chars) + "자(공백 제외) · 이미지 " + (i.images || 0) + "장 · 해시태그 " + (i.tags || []).length + "개 · 발행 " + (i.published || "확인 필요"));
+    txt("blsState", "블로그 글을 직접 읽었습니다 · " + (i.published || "") + " 발행");
+    var rows = blogRows(i);
+    var sc = drawRows("blsTbl", rows);
+    var bad = rows.filter(function(r){ return r.st === "누락" || r.st === "보완"; });
+    txt("blsOut", "통과 " + rows.filter(function(r){ return r.st === "통과"; }).length + " · SEO 점수 " + sc + "점 (" + (sc >= 80 ? "양호" : (sc >= 50 ? "보완 권장" : "누락 위험")) + ")\n" +
+        (bad.slice(0, 4).map(function(r){ return "· " + r.n + " → " + r.fix; }).join("\n") || "· 점검 항목이 모두 기준을 넘었습니다."));
+    txt("blsTop", (i.top || []).map(function(t, n){ return (n + 1) + ". " + t.w + " — " + t.n + "회"; }).join("\n") || "확인 필요");
+    txt("blsTags", (i.tags || []).length ? i.tags.map(function(t){ return "#" + t; }).join(" ") : "확인 필요");
+    if (rank) {
+      if (rank.status === "노출") txt("blsRank", "‘" + val("blsKw") + "’ 검색 블로그 탭에서 " + rank.rank + "위 (검색 결과 " + rank.checked + "건 안에서 확인)");
+      else if (rank.status === "차단됨") txt("blsRank", "차단됨 — 네이버 검색 결과를 읽지 못했습니다. ‘네이버에서 직접 검색’으로 확인해 주세요.");
+      else txt("blsRank", "확인 필요 — 검색 결과 " + (rank.checked || 0) + "건 안에서 이 글을 찾지 못했습니다.");
+    } else {
+      txt("blsRank", "목표 키워드를 넣고 SEO 자동 분석을 누르면 노출 순위를 확인합니다.");
+    }
+    var b = $("btnQlRun"); if (b) { try { b.click(); } catch (e) {} }
+  }
+
+  function runBlog(showBoth){
+    var u = val("qlUrl") || val("blsUrl");
+    if (!u) { txt("qlAutoState", "블로그 글 링크를 먼저 넣어 주세요."); txt("blsState", "블로그 글 링크를 먼저 넣어 주세요."); return; }
+    var ids = blogIds(u);
+    if (!ids.id || !ids.no) { txt("qlAutoState", "블로그 글 주소 형식을 확인해 주세요. (예: https://blog.naver.com/아이디/글번호)"); txt("blsState", "블로그 글 주소 형식을 확인해 주세요."); return; }
+    txt("qlAutoState", "글을 읽는 중입니다…"); txt("blsState", "글을 읽는 중입니다…");
+    var kw = val("blsKw");
+    fetchPage("https://m.blog.naver.com/" + ids.id + "/" + ids.no).then(function(h){
+      if (!h || h.indexOf("se-text-paragraph") < 0) {
+        txt("qlAutoState", blockedText("네이버 블로그"));
+        txt("blsState", blockedText("네이버 블로그"));
+        return;
+      }
+      var info = blogParse(h, ids.id, ids.no);
+      if (!kw) { renderBlog(info, null); return; }
+      var q = "https://m.search.naver.com/search.naver?where=m_blog&query=" + encodeURIComponent(kw);
+      fetchPage(q).then(function(sh){
+        var rank = { status: "차단됨", rank: 0, checked: 0 };
+        if (sh && sh.indexOf("blog.naver.com") >= 0) {
+          var re = /blog\.naver\.com\/([A-Za-z0-9_.-]+)\/(\d{6,})/g, m, seen = [], found = 0;
+          while ((m = re.exec(sh))) {
+            var k = m[1] + "/" + m[2];
+            if (seen.indexOf(k) >= 0) continue;
+            seen.push(k);
+            if (m[1] === ids.id && m[2] === ids.no) { found = seen.length; break; }
+            if (seen.length > 60) break;
+          }
+          rank = found ? { status: "노출", rank: found, checked: seen.length } : { status: "확인 필요", rank: 0, checked: seen.length };
+        }
+        renderBlog(info, rank);
+      });
+    });
+  }
+  if ($("btnQlAuto")) $("btnQlAuto").addEventListener("click", function(){ if (!val("qlUrl")) setVal("qlUrl", val("blsUrl")); runBlog(true); });
+  if ($("btnBlsRun")) $("btnBlsRun").addEventListener("click", function(){ if (!val("blsUrl")) setVal("blsUrl", val("qlUrl")); runBlog(false); });
+  if ($("btnBlsNaver")) $("btnBlsNaver").addEventListener("click", function(){
+    window.open("https://search.naver.com/search.naver?where=blog&query=" + encodeURIComponent(val("blsKw")), "_blank", "noopener");
+  });
+
+  /* ---------- 2. 플레이스 저품질 자동 점검 ---------- */
+  function placeRows(i, kw){
+    var rows = [];
+    function push(n, v, st, fix){ rows.push({ n: n, v: v, st: st, fix: fix }); }
+    push("상호명", i.shop || "확인 필요", i.shop ? "통과" : "확인 필요", i.shop ? "-" : "플레이스 링크를 다시 확인하세요.");
+    push("업종", i.category || "확인 필요", i.category ? "통과" : "확인 필요", "-");
+    var t = String(kw || "").trim();
+    if (t) {
+      var hay = (i.shop || "") + " " + (i.road || "") + " " + (i.category || "");
+      push("소개 키워드(‘" + t + "’)", hay.indexOf(t) >= 0 ? "찾음" : "못 찾음", hay.indexOf(t) >= 0 ? "통과" : "보완",
+           hay.indexOf(t) >= 0 ? "-" : "상호·업종·찾아오는 길에 대표 시술 키워드를 넣으세요.");
+    }
+    push("소개글", i.missingDesc === false ? "등록됨" : (i.missingDesc === true ? "미등록" : "확인 필요"),
+         i.missingDesc === false ? "통과" : (i.missingDesc === true ? "누락" : "확인 필요"),
+         i.missingDesc === true ? "매장 소개글을 2,000자 이내로 등록하세요." : "-");
+    push("찾아오는 길", (i.road || "").length ? (i.road.slice(0, 24) + "…") : "확인 필요",
+         (i.road || "").length >= 15 ? "통과" : ((i.road || "").length ? "보완" : "확인 필요"),
+         (i.road || "").length >= 15 ? "-" : "도보·주차 기준 안내를 채우면 방문 전환율이 올라갑니다.");
+    push("영업시간", i.missingHours === false ? "등록됨" : (i.missingHours === true ? "미등록" : "확인 필요"),
+         i.missingHours === false ? "통과" : (i.missingHours === true ? "누락" : "확인 필요"),
+         i.missingHours === true ? "영업시간을 등록하면 ‘영업 중’ 표시로 검색 노출에 유리합니다." : "-");
+    push("메뉴·가격표", i.missingMenu === false ? "등록됨" : (i.missingMenu === true ? "미등록" : "확인 필요"),
+         i.missingMenu === false ? "통과" : (i.missingMenu === true ? "누락" : "확인 필요"),
+         i.missingMenu === true ? "시술별 가격·소요시간 메뉴를 등록하세요." : "-");
+    push("편의시설", i.missingConv === false ? ((i.conv || []).join(" · ") || "등록됨") : (i.missingConv === true ? "미등록" : "확인 필요"),
+         i.missingConv === false ? "통과" : (i.missingConv === true ? "보완" : "확인 필요"), "-");
+    push("예약 연동", i.booking ? "연동됨" : "미연동", i.booking ? "통과" : "보완", i.booking ? "-" : "네이버 예약 또는 톡톡 상담을 연결하세요.");
+    push("톡톡 상담", i.talktalk ? "연결됨" : "미연결", i.talktalk ? "통과" : "보완", i.talktalk ? "-" : "톡톡 상담을 열면 문의 전환이 늘어납니다.");
+    var rv = Number(i.reviewVisitor);
+    push("방문자 리뷰", rv >= 0 ? num(rv) + "건" : "확인 필요", rv >= 100 ? "통과" : (rv >= 30 ? "보완" : (rv >= 0 ? "누락" : "확인 필요")),
+         rv >= 100 ? "-" : "리뷰 100건 이상이면 상위 노출에 유리합니다." + (Number(i.reviewBlog) >= 0 ? " (블로그 리뷰 " + num(i.reviewBlog) + "건)" : ""));
+    push("사진 수", "확인 필요", "확인 필요", "플레이스 앱의 ‘사진’ 탭에서 확인해 주세요.");
+    push("새소식·쿠폰", (i.hasNews || i.hasCoupon) ? "있음" : "확인 필요", (i.hasNews || i.hasCoupon) ? "통과" : "확인 필요", "최근 7일 새소식 1건 발행을 권장합니다.");
+    return rows;
+  }
+  if ($("btnQlpRun")) $("btnQlpRun").addEventListener("click", function(){
+    var u = val("qlpUrl");
+    if (!u) { txt("qlpState", "플레이스 링크를 먼저 넣어 주세요."); return; }
+    var id = placeId(u);
+    if (!id) { txt("qlpState", "플레이스 링크에서 매장 번호를 찾지 못했습니다. 주소를 확인해 주세요."); return; }
+    txt("qlpState", "플레이스를 읽는 중입니다…");
+    fetchPage("https://m.place.naver.com/place/" + id + "/home").then(function(h){
+      if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) { txt("qlpState", blockedText("네이버 플레이스")); return; }
+      var i = placeParse(h, id);
+      var kw = (val("plcKw").split(" ").pop() || "").trim();
+      var rows = placeRows(i, kw);
+      var pass = rows.filter(function(r){ return r.st === "통과"; }).length;
+      var scored = rows.filter(function(r){ return r.st !== "확인 필요"; }).length;
+      var score = scored ? Math.round(pass / scored * 100) : 0;
+      drawRows("qlpTbl", rows);
+      txt("qlpState", (i.shop || "내 매장") + " 자동 점검 완료 · " + score + "점 (" + (score >= 80 ? "양호" : (score >= 50 ? "보완 권장" : "누락 위험")) + ") · 확인 필요 " + (rows.length - scored) + "개는 감점에서 뺐습니다");
+      txt("qlpOut", "상호 " + (i.shop || "-") + (i.address ? " · " + i.address : "") + "\n" +
+        "통과 " + pass + " / 점수 " + score + "점\n" +
+        (rows.filter(function(r){ return r.st !== "통과" && r.st !== "확인 필요"; }).map(function(r){ return "· " + r.n + " → " + r.fix; }).join("\n") || "· 보완할 항목이 없습니다."));
+    });
+  });
+
+  /* ---------- 3. 순위 기록장 자동 조회 ---------- */
+  function placeRankSearch(id, kw){
+    var q = "https://m.search.naver.com/search.naver?where=m_place&query=" + encodeURIComponent(kw);
+    return fetchPage(q).then(function(h){
+      if (!h || h.indexOf("PlaceListBusinessesItem:") < 0) return { kw: kw, rank: 0, status: "차단됨" };
+      var re = /PlaceListBusinessesItem:(\d{6,})/g, m, seen = [], found = 0;
+      while ((m = re.exec(h))) {
+        if (seen.indexOf(m[1]) >= 0) continue;
+        seen.push(m[1]);
+        if (m[1] === id) { found = seen.length; break; }
+        if (seen.length > 30) break;
+      }
+      return found ? { kw: kw, rank: found, status: "확인" } : { kw: kw, rank: 0, status: "확인 필요" };
+    });
+  }
+  if ($("btnRkAuto")) $("btnRkAuto").addEventListener("click", function(){
+    var u = val("rkUrl"), kwRaw = val("rkKwList");
+    if (!u) { txt("rkAutoState", "내 매장 플레이스 링크를 넣어 주세요."); return; }
+    if (!kwRaw) { txt("rkAutoState", "키워드를 하나 이상 넣어 주세요."); return; }
+    var id = placeId(u);
+    if (!id) { txt("rkAutoState", "플레이스 링크에서 매장 번호를 찾지 못했습니다."); return; }
+    var kws = kwRaw.split(/[,\n|]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s; }).slice(0, 8);
+    txt("rkAutoState", "네이버 플레이스 검색 결과에서 순위를 찾는 중입니다… (" + kws.length + "개 키워드)");
+    var out = [], i = 0;
+    function next(){
+      if (i >= kws.length) {
+        var day = todayKst(), recs = [], lines = [];
+        out.forEach(function(x){
+          if (x.rank > 0) {
+            recs.push({ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kw: x.kw, date: day, rank: x.rank, memo: "자동 조회" });
+            lines.push("· " + x.kw + " → " + x.rank + "위 (기록 완료)");
+          } else if (x.status === "차단됨") {
+            lines.push("· " + x.kw + " → 차단됨 (네이버가 조회를 막았습니다. 직접 검색해 수동 입력해 주세요)");
+          } else {
+            lines.push("· " + x.kw + " → 확인 필요 (검색 결과에서 내 매장을 찾지 못했습니다)");
+          }
+        });
+        txt("rkAutoState", "오늘(" + day.replace(/-/g, ".") + ") 자동 조회 결과\n" + (lines.join("\n") || "· 결과가 없습니다."));
+        if (recs.length && typeof window.__rkAdd === "function") window.__rkAdd(recs);
+        return;
+      }
+      placeRankSearch(id, kws[i]).then(function(r){ out.push(r); i++; next(); });
+    }
+    next();
+  });
+
+  /* ---------- 4. 리뷰 원문 자동 불러오기 ---------- */
+  function reviewStateText(d){
+    var tail = "";
+    if (d.totals && d.totals.visitor >= 0) tail = " · 전체 방문자 리뷰 " + num(d.totals.visitor) + "건";
+    if (d.totals && d.totals.blog >= 0) tail += " / 블로그 리뷰 " + num(d.totals.blog) + "건";
+    return "리뷰 " + d.list.length + "개 불러옴 · 기간 " + String(d.list[d.list.length - 1].date).replace(/-/g, ".") + " ~ " + String(d.list[0].date).replace(/-/g, ".") + tail + " (네이버가 작성 시각은 공개하지 않아 날짜만 확인됩니다)";
+  }
+  function loadReviews(url, limit, stateId){
+    var id = placeId(url);
+    if (!id) { txt(stateId, "플레이스 링크에서 매장 번호를 찾지 못했습니다."); return; }
+    txt(stateId, "리뷰를 읽는 중입니다…");
+    fetchPage("https://m.place.naver.com/place/" + id + "/review/visitor").then(function(h){
+      if (!h || h.indexOf("__APOLLO_STATE__") < 0) { txt(stateId, blockedText("네이버 플레이스")); return null; }
+      var p = revParse(h);
+      if (!p || !p.list.length) { txt(stateId, "확인 필요 — 이 매장의 리뷰 원문을 읽지 못했습니다. 아래 칸에 직접 붙여넣어 주세요."); return null; }
+      return { list: p.list.slice(0, limit || 20), totals: p.totals };
+    }).then(function(p){
+      if (!p) return;
+      if (stateId === "rkwAutoState") {
+        setVal("rkwBody", p.list.map(function(x){ return x.text; }).join("\n"));
+        txt(stateId, reviewStateText(p));
+        var b = $("btnRkwRun"); if (b) { try { b.click(); } catch (e) {} }
+      } else {
+        setVal("fkrRows", p.list.map(function(x){ return x.date + "|" + x.text; }).join("\n"));
+        txt(stateId, reviewStateText(p));
+        var b2 = $("btnFkrRun"); if (b2) { try { b2.click(); } catch (e) {} }
+      }
+    });
+  }
+  if ($("btnRkwAuto")) $("btnRkwAuto").addEventListener("click", function(){
+    if (!val("rkwUrl")) { txt("rkwAutoState", "플레이스 링크를 먼저 넣어 주세요."); return; }
+    loadReviews(val("rkwUrl"), 20, "rkwAutoState");
+  });
+  if ($("btnFkrAuto")) $("btnFkrAuto").addEventListener("click", function(){
+    if (!val("fkrUrl")) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
+    loadReviews(val("fkrUrl"), 20, "fkrAutoState");
+  });
+
+  /* ---------- 5. 인스타 링크 분석 ---------- */
+  function igUser(url){
+    var s = String(url || "").trim();
+    var m = s.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+    if (m && ["p", "reel", "reels", "tv", "explore", "stories"].indexOf(m[1]) < 0) return m[1];
+    var u = s.replace(/^@/, "").match(/^[A-Za-z0-9_.]+$/);
+    return u ? u[0] : "";
+  }
+  function igEmbedTags(url){
+    var m = String(url || "").match(/instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+    if (!m) return Promise.resolve([]);
+    var short = m[2];
+    return fetchPage("https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + short + "/embed/captioned/").then(function(h){
+      if (!h) return [];
+      var tags = [], re = /#([0-9A-Za-z가-힣_]{2,30})/g, mm;
+      while ((mm = re.exec(h))) { if (tags.indexOf(mm[1]) < 0) tags.push(mm[1]); }
+      return tags.slice(0, 30);
+    });
+  }
+  if ($("btnIglAuto")) $("btnIglAuto").addEventListener("click", function(){
+    var u = val("iglUrl");
+    if (!u) { txt("iglAutoState", "인스타 프로필이나 게시물 링크를 먼저 넣어 주세요."); return; }
+    var user = igUser(u);
+    txt("iglAutoState", "인스타 공개 정보를 확인하는 중입니다…");
+    if (!user) { txt("iglAutoState", "프로필 주소 형식을 확인해 주세요. (예: https://www.instagram.com/아이디/)"); return; }
+    fetchPage("https://www.instagram.com/" + user + "/").then(function(h){
+      var ok = !!h && h.indexOf("edge_followed_by") >= 0;
+      if (!ok) {
+        return igEmbedTags(u).then(function(tags){
+          var msg = "차단됨 — 인스타그램이 외부에서의 프로필 수집을 막고 있습니다(로그인 요구). 아래 팔로워·팔로잉·게시물·좋아요·댓글 칸에 보이는 숫자를 넣으면 나머지 계산·진단은 자동으로 끝납니다.";
+          if (tags.length) msg += "\n게시물에서 해시태그 " + tags.length + "개를 확인했습니다: " + tags.slice(0, 12).map(function(t){ return "#" + t; }).join(" ");
+          txt("iglAutoState", msg);
+        });
+      }
+      var fo = h.match(/"edge_followed_by":\{"count":(\d+)\}/) || h.match(/"follower_count":(\d+)/);
+      var fg = h.match(/"edge_follow":\{"count":(\d+)\}/);
+      var po = h.match(/"edge_owner_to_timeline_media":\{"count":(\d+)/);
+      if (!fo) { txt("iglAutoState", "차단됨 — 인스타그램이 프로필 수집을 막고 있습니다. 아래 칸에 숫자를 넣어 주세요."); return; }
+      setVal("iglFollowers", fo[1]);
+      if (fg) setVal("iglFollowing", fg[1]);
+      if (po) setVal("iglPosts", po[1]);
+      var likes = [], lre = /"edge_liked_by":\{"count":(\d+)\}/g, lm;
+      while ((lm = lre.exec(h))) likes.push(Number(lm[1]));
+      if (likes.length) setVal("iglLikes", Math.round(likes.slice(0, 5).reduce(function(a, b){ return a + b; }, 0) / Math.min(5, likes.length)));
+      var cmts = [], cre = /"edge_media_to_comment":\{"count":(\d+)\}/g, cm;
+      while ((cm = cre.exec(h))) cmts.push(Number(cm[1]));
+      if (cmts.length) setVal("iglComments", Math.round(cmts.slice(0, 5).reduce(function(a, b){ return a + b; }, 0) / Math.min(5, cmts.length)));
+      txt("iglAutoState", "@" + user + " 자동으로 읽었습니다 · 팔로워 " + num(fo[1]) + (likes.length ? " · 최근 글 평균 좋아요 " + num(Math.round(likes.slice(0,5).reduce(function(a,b){return a+b;},0)/Math.min(5,likes.length))) : ""));
+      var b = $("btnIglRun"); if (b) { try { b.click(); } catch (e) {} }
+    });
+  });
+
+  /* ---------- 6. 회원 프로필 기준값 자동 채움 ---------- */
+  (function(){
+    var who = actor();
+    if (!who) return;
+    var D1 = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_radar_shops_v1?key=" + FBK;
+    var D2 = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_place_rank_v1?key=" + FBK;
+    function pick(js){
+      var f = js && js.fields && js.fields.views && js.fields.views.mapValue && js.fields.views.mapValue.fields;
+      return (f && f[who]) || null;
+    }
+    Promise.all([
+      fetch(D1, { cache: "no-store" }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(D2, { cache: "no-store" }).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      var shopEl = pick(res[0]), rankEl = pick(res[1]);
+      var prof = null;
+      if (shopEl && shopEl.mapValue && shopEl.mapValue.fields) {
+        var v = shopEl.mapValue.fields;
+        prof = {
+          url: (v.url && v.url.stringValue) || "",
+          shop: (v.shop && v.shop.stringValue) || "",
+          rev: Number((v.rev && v.rev.integerValue) || 0),
+          visitor: Number((v.visitor && v.visitor.integerValue) || -1),
+          blog: Number((v.blog && v.blog.integerValue) || -1),
+          area: (v.area && v.area.stringValue) || "",
+          svc: (v.svc && v.svc.stringValue) || ""
+        };
+      }
+      var kws = [];
+      if (rankEl && rankEl.arrayValue && rankEl.arrayValue.values) {
+        rankEl.arrayValue.values.forEach(function(x){
+          var mf = (x.mapValue && x.mapValue.fields) || {};
+          var k = (mf.kw && mf.kw.stringValue) || "";
+          if (k && kws.indexOf(k) < 0) kws.push(k);
+        });
+      }
+      if (!prof && !kws.length) return;   /* 저장된 프로필이 없으면 지금 예시값을 그대로 둔다 */
+      if (!prof) prof = { url: "", shop: "", rev: 0, visitor: -1, blog: -1, area: "", svc: "" };
+      if (!kws.length && prof.area && prof.svc) kws.push(prof.area + " " + prof.svc);
+      var lastKw = kws.length ? kws[kws.length - 1] : "";
+      var area = prof.area, svc = prof.svc;
+      if ((!area || !svc) && lastKw) {
+        var parts = lastKw.split(/\s+/);
+        if (parts.length > 1) { area = area || parts[0]; svc = svc || parts.slice(1).join(" "); }
+      }
+      var miss = "확인 필요";
+      function fill(id, v, blankWhenMissing){
+        if (v) { setVal(id, v); return; }
+        if (blankWhenMissing) { setVal(id, ""); setPh(id, miss); }
+        else { setPh(id, miss); }
+      }
+      fill("plcMyName", prof.shop, true);
+      fill("poShop", prof.shop, true);
+      fill("geoShop", prof.shop, true);
+      fill("qlpUrl", prof.url, true);
+      fill("poUrl", prof.url, false);
+      fill("plcKw", lastKw, true);
+      fill("rkKw", lastKw, true);
+      fill("rkUrl", prof.url, false);
+      fill("kwLiveQuery", svc, true);
+      fill("kwBiz", svc, true);
+      fill("trdLoc", area, true);
+      fill("kwLoc", area, true);
+      fill("seoTitle", "", true);
+      fill("plcMyVis", prof.visitor >= 0 ? String(prof.visitor) : "", false);
+      fill("plcMyBlog", prof.blog >= 0 ? String(prof.blog) : "", false);
+      if (prof.rev > 0) setVal("rdrMine", String(prof.rev));
+      if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
+    }).catch(function(){});
+  })();
+})();
+</script>
 </body>
 </html>
