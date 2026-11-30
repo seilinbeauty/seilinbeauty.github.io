@@ -2934,7 +2934,16 @@ window.창고읽기 = function(url){
                 .dia-hero .mc-hero-clock{position:static;margin:0;align-self:center;}
                 .dia-hero-in:has(#mcHeroClock:not([hidden])) .pr-card{padding-right:0 !important;}
               }
+              .mc-q3-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;}
+              .mc-q3{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:46px;padding:8px 5px;border-radius:11px;border:1px solid #f0d7e0;background:#fff8fa;color:#9e3856;font-size:11.5px;font-weight:800;line-height:1.28;letter-spacing:-.03em;text-decoration:none;word-break:keep-all;}
+              .mc-q3:active{background:#fdeef3;border-color:#e49db3;}
+              @media (max-width:360px){.mc-q3{font-size:10.5px;padding:7px 4px;}}
             </style>
+            <div class="mc-q3-row">
+              <a href="dia-shop.html" class="mc-q3">뷰티샵 직거래</a>
+              <a href="dia-course.html" class="mc-q3">전국 뷰티수강 비교</a>
+              <a href="dia-tools.html" class="mc-q3">다이아 마케팅 프로</a>
+            </div>
             <div class="mc-fortune-wrap" style="margin-top:0;padding-top:0;border-top:0;">
               <button type="button" class="mc-game-toggle" id="mcGameToggle">😘 원장님들 화이팅! <span id="mcGameArrow">▴</span></button>
               <div class="mc-game-body" id="mcGameBody">
