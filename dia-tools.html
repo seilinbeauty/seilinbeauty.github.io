@@ -3246,7 +3246,9 @@ C샵, 155, Y, 30</textarea>
     }
     var TAILS = ["", " 오늘도 응원합니다!", " 좋은 하루 보내세요 :)", " 다음 작업도 기대할게요!", " 피드 잘 보고 갑니다!"];
     function pmFill(t, ind, region){
-      return pmClean(String(t).split("{ind}").join(ind || "시술").split("{region}").join(region || ""));
+      var reg = String(region || "").replace(/[0-9]/g, "").trim();
+      if (!reg) return "";
+      return pmClean(String(t).split("{ind}").join(String(ind || "시술").replace(/[0-9]/g, "")).split("{region}").join(reg));
     }
     function makeSet(ind, tone, seed, region, used){
       var pack = TPL[tone] || TPL["원장님 공감형"];
@@ -3272,23 +3274,33 @@ C샵, 155, Y, 30</textarea>
     function indOf(it){
       return it.ind || guessInd((it.user || "") + " " + (it.kw || "")) || "속눈썹펌";
     }
+    function validRegion(r){
+      r = String(r || "").replace(/[0-9]/g, "").trim();
+      if (!r) return "";
+      for (var i = 0; i < REGIONS.length; i++) { if (r.indexOf(REGIONS[i]) >= 0) return REGIONS[i]; }
+      return "";
+    }
     function regionOfItem(it){
-      var r = String(it.region || "").trim();
-      if (r) {
-        for (var i = 0; i < REGIONS.length; i++) { if (r.indexOf(REGIONS[i]) >= 0) return REGIONS[i]; }
-      }
+      var r = validRegion(it.region);
+      if (r) return r;
       return regionOf((it.user || "") + " " + (it.kw || ""));
     }
     function ensureComments(arr){
       var used = {};
-      arr.forEach(function(it){ if (it.comment) used[it.comment] = 1; });
+      arr.forEach(function(it){ if (it.comment && !/[0-9]/.test(it.comment)) used[it.comment] = 1; });
       arr.forEach(function(it, i){
         var ind = indOf(it), reg = regionOfItem(it), tone = it.tone || "원장님 공감형";
         it.ind = ind; it.tone = tone; if (reg) it.region = reg;
-        if (it.comment) return;
+        if (it.comment && !/[0-9]/.test(it.comment)) return;
         var set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i, reg, used);
         it.set = set;
         it.comment = (set.long && !pmBanned(set.long)) ? set.long : set.short;
+        var guard = 0;
+        while (/[0-9]/.test(it.comment) && guard < 6) {
+          set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i + (guard + 1) * 17, "", used);
+          it.comment = set.short;
+          guard++;
+        }
         used[it.comment] = 1;
       });
       return arr;
@@ -3297,7 +3309,7 @@ C샵, 155, Y, 30</textarea>
     var lastSet = null;
     var lastUser = "";
     var lastSrc = "";
-    function pmBanned(t){ return /맞팔|좋반|구경\s*오세요|팔로우|서이추|디엠|\bDM\b|\d{3,}|\d{1,2}\s*[\/.\-]\s*\d{1,2}|휴식|완료\s*패스|휴무/i.test(String(t || "")); }
+    function pmBanned(t){ return /맞팔|좋반|구경\s*오세요|팔로우|서이추|디엠|\bDM\b|\d{2,}|\d{1,2}\s*[\/.\-]\s*\d{1,2}|휴식|완료\s*패스|휴무/i.test(String(t || "")); }
     function pmSanitize(t, src){
       var srcS = String(src || "");
       var s = String(t || "").replace(/([가-힣]{2,5})(구|동|시|군)(?=\s|,|\.|!|\?|$)/g, function(m0, p1, p2){
@@ -3502,7 +3514,7 @@ C샵, 155, Y, 30</textarea>
             user: nick,
             url: url,
             kw: kind,
-            region: seg.length > 2 ? seg[0] : "",
+            region: seg.length > 2 ? validRegion(seg[0]) : "",
             ind: guessInd(shop + " " + kind) || (elInd ? elInd.value : "속눈썹펌"),
             tone: elTone ? elTone.value : "원장님 공감형",
             day: date,
