@@ -5708,6 +5708,13 @@ C샵, 155, Y, 30</textarea>
     } catch (e) {}
     return null;
   }
+  function cacheDel(k){
+    try {
+      var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
+      delete all[k];
+      sessionStorage.setItem("mkt_page_cache_v1", JSON.stringify(all));
+    } catch (e) {}
+  }
   function cachePut(k, text){
     try {
       var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
@@ -5726,13 +5733,12 @@ C샵, 155, Y, 30</textarea>
       .catch(function(){ clearTimeout(timer); return ""; });
   }
   /* 같은 주소를 짧은 시간에 두 번 부르면 열람 서버가 잠깐 막는 경우가 있어 한 번 더 시도한다 */
-  function fetchPage(url){
-    var hit = cacheGet(url);
-    if (hit) return Promise.resolve(hit);
+  function fetchPage(url, force){
+    if (!force) { var hit = cacheGet(url); if (hit) return Promise.resolve(hit); }
     return fetchOnce(url).then(function(t){
       if (t) return t;
       return new Promise(function(res){ setTimeout(res, 2600); }).then(function(){ return fetchOnce(url); });
-    }).then(function(t){ if (t) cachePut(url, t); return t || ""; });
+    }).then(function(t){ if (t && /<html|<body|<!doctype/i.test(t.slice(0, 4000))) cachePut(url, t); return t || ""; });
   }
 
   /* ---------- HTML 파서 ---------- */
@@ -6039,6 +6045,9 @@ C샵, 155, Y, 30</textarea>
       if (!kw) { renderBlog(info, null); return; }
       var q = "https://m.search.naver.com/search.naver?where=m_blog&query=" + encodeURIComponent(kw);
       new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return fetchPage(q); }).then(function(sh){
+        if (!sh || sh.indexOf("blog.naver.com") < 0) { cacheDel(q); return fetchPage(q, true); }
+        return sh;
+      }).then(function(sh){
         var rank = { status: "차단됨", rank: 0, checked: 0 };
         if (sh && sh.indexOf("blog.naver.com") >= 0) {
           var re = /blog\.naver\.com\/([A-Za-z0-9_.-]+)\/(\d{6,})/g, m, seen = [], found = 0;

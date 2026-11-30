@@ -5706,6 +5706,13 @@ C샵, 155, Y, 30</textarea>
     } catch (e) {}
     return null;
   }
+  function cacheDel(k){
+    try {
+      var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
+      delete all[k];
+      sessionStorage.setItem("mkt_page_cache_v1", JSON.stringify(all));
+    } catch (e) {}
+  }
   function cachePut(k, text){
     try {
       var all = JSON.parse(sessionStorage.getItem("mkt_page_cache_v1") || "{}");
@@ -5719,18 +5726,17 @@ C샵, 155, Y, 30</textarea>
     var ctl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function(){ try { ctl && ctl.abort(); } catch (e) {} }, 60000);
     return fetch(JINA + url, { headers: { "x-respond-with": "html" }, signal: ctl ? ctl.signal : undefined })
-      .then(function(r){ window.__mktDbg = window.__mktDbg || {}; window.__mktDbg[url] = { status: r.status, ok: r.ok }; return r.ok ? r.text() : ""; })
-      .then(function(t){ clearTimeout(timer); if (window.__mktDbg && window.__mktDbg[url]) window.__mktDbg[url].len = t ? t.length : 0; return (t && t.length > 500) ? t : ""; })
-      .catch(function(e){ clearTimeout(timer); window.__mktDbg = window.__mktDbg || {}; window.__mktDbg[url] = { err: String(e).slice(0, 120) }; return ""; });
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(t){ clearTimeout(timer); return (t && t.length > 500) ? t : ""; })
+      .catch(function(){ clearTimeout(timer); return ""; });
   }
   /* 같은 주소를 짧은 시간에 두 번 부르면 열람 서버가 잠깐 막는 경우가 있어 한 번 더 시도한다 */
-  function fetchPage(url){
-    var hit = cacheGet(url);
-    if (hit) return Promise.resolve(hit);
+  function fetchPage(url, force){
+    if (!force) { var hit = cacheGet(url); if (hit) return Promise.resolve(hit); }
     return fetchOnce(url).then(function(t){
       if (t) return t;
       return new Promise(function(res){ setTimeout(res, 2600); }).then(function(){ return fetchOnce(url); });
-    }).then(function(t){ if (t) cachePut(url, t); return t || ""; });
+    }).then(function(t){ if (t && /<html|<body|<!doctype/i.test(t.slice(0, 4000))) cachePut(url, t); return t || ""; });
   }
 
   /* ---------- HTML 파서 ---------- */
@@ -6037,8 +6043,10 @@ C샵, 155, Y, 30</textarea>
       if (!kw) { renderBlog(info, null); return; }
       var q = "https://m.search.naver.com/search.naver?where=m_blog&query=" + encodeURIComponent(kw);
       new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return fetchPage(q); }).then(function(sh){
+        if (!sh || sh.indexOf("blog.naver.com") < 0) { cacheDel(q); return fetchPage(q, true); }
+        return sh;
+      }).then(function(sh){
         var rank = { status: "차단됨", rank: 0, checked: 0 };
-        txt("blsRank", "DEBUG len=" + (sh ? sh.length : "none"));
         if (sh && sh.indexOf("blog.naver.com") >= 0) {
           var re = /blog\.naver\.com\/([A-Za-z0-9_.-]+)\/(\d{6,})/g, m, seen = [], found = 0;
           while ((m = re.exec(sh))) {
@@ -6323,17 +6331,6 @@ C샵, 155, Y, 30</textarea>
       if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
     }).catch(function(){});
   })();
-})();
-</script>
-<div id="__selftest" style="position:fixed;left:0;bottom:0;background:#000;color:#0f0;z-index:999999;font-size:14px;padding:4px 8px;">-</div>
-<script>
-(function(){
-  var box=document.getElementById('__selftest');
-  var u='https://r.jina.ai/https://m.search.naver.com/search.naver?where=m_blog&query='+encodeURIComponent('까치산 속눈썹펌');
-  box.textContent='start';
-  fetch(u,{headers:{'x-respond-with':'html'}}).then(function(r){ box.textContent='status '+r.status; return r.text(); })
-    .then(function(t){ box.textContent += ' len '+t.length+' hits '+((t.match(/blog\.naver\.com/g)||[]).length); })
-    .catch(function(e){ box.textContent='ERR '+String(e).slice(0,160); });
 })();
 </script>
 </body>
