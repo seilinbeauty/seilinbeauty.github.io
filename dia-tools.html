@@ -2891,9 +2891,10 @@ C샵, 155, Y, 30</textarea>
     }
     function guessInd(txt){
       var s = String(txt || "").toLowerCase();
+      if (/반영구|잉크|ink|문신|아이라인|입술|pmu|타투|tattoo|눈썹문신/.test(s)) return "반영구";
+      if (/붙임머리|헤어|hair/.test(s)) return "기타";
       if (/연장|extension|ext_|ext\b/.test(s)) return "속눈썹 연장";
-      if (/속눈썹|lash|lashlift|래쉬|펌|lifting/.test(s)) return "속눈썹펌";
-      if (/반영구|문신|눈썹|입술|아이라인|tattoo|pmu/.test(s)) return "반영구";
+      if (/속눈썹|lash|lashlift|래쉬|lifting/.test(s)) return "속눈썹펌";
       if (/네일|nail|젤|gel/.test(s)) return "네일";
       if (/왁싱|wax/.test(s)) return "왁싱";
       if (/피부|에스테|esthe|skin/.test(s)) return "피부";
@@ -3396,6 +3397,9 @@ C샵, 155, Y, 30</textarea>
           + '<div class="pm-cmt">' + esc(it.comment || "댓글을 준비 중입니다.") + '</div>'
           + '<div class="sa-tone-row"><span class="sa-tone-l">톤</span>'
           + '<select class="sa-tone" data-i="' + idx + '" aria-label="댓글 톤">' + toneOpts + '</select></div>'
+          + '<details class="sa-post-row"' + (it.kw ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
+          + '<textarea class="sa-post" data-i="' + idx + '" rows="3" placeholder="인스타 게시물 내용을 붙여넣으면 업종을 알아서 인식합니다">' + esc(it.kw || "") + '</textarea>'
+          + '<button type="button" class="pm-btn is-main sa-post-go" data-i="' + idx + '">이 내용으로 다시 쓰기</button></details>'
           + '<div class="pm-btns">'
           + (link ? '<a class="pm-btn" href="' + esc(link) + '" target="_blank" rel="noopener">인스타 열기 ↗</a>' : '')
           + '<button type="button" class="pm-btn sa-copy" data-i="' + idx + '">복사</button>'
@@ -3422,7 +3426,25 @@ C샵, 155, Y, 30</textarea>
       var dl = e.target.closest(".sa-del");
       var yd = e.target.closest(".sa-yday");
       var dm = e.target.closest(".sa-demo");
+      var pg = e.target.closest(".sa-post-go");
       var arr = loadQ();
+      if (pg) {
+        var pi = Number(pg.getAttribute("data-i"));
+        var pit = arr[pi];
+        var tx = document.querySelector('.sa-post[data-i="' + pi + '"]');
+        var body = tx ? String(tx.value || "").trim() : "";
+        if (!pit) return;
+        if (!body) { toast("게시물 내용을 먼저 붙여넣어 주세요"); return; }
+        var gind = guessInd(body);
+        pit.kw = body.slice(0, 400);
+        if (gind) pit.ind = gind;
+        delete pit.comment; delete pit.set;
+        SA_BOOT = false;
+        ensureComments(arr);
+        saveQ(arr); renderQ();
+        toast(gind ? (gind + " 게시물로 인식해 다시 썼습니다") : "업종을 못 알아봐 기본 문장으로 다시 썼습니다");
+        return;
+      }
       if (cp) {
         var it = arr[Number(cp.getAttribute("data-i"))];
         if (it && it.comment) cpTxt(it.comment);
