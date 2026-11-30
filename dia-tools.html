@@ -253,7 +253,6 @@
       <button type="button" class="s-btn is-locked" data-tab="fakereview_lock"><span>🔒 경쟁샵 가짜 리뷰 · 작업장 감별기</span></button>
       <button type="button" class="s-btn is-locked" data-tab="viral_lock"><span>🔒 10만 뷰 떡상 릴스 · 쇼츠 복제기</span></button>
       <button type="button" class="s-btn is-locked" data-tab="face_lock"><span>🔒 AI 눈매·얼굴형 맞춤 시술 처방 리포트</span></button>
-      <button type="button" class="s-btn is-locked" data-tab="local_sales_lock"><span>🔒 반경 3km 신규 고객 자동 영업기</span></button>
       <button type="button" class="s-btn is-locked" data-tab="place_auto_lock"><span>🔒 플레이스 TOP 5 풀오토 관리 비서</span></button>
       <button type="button" class="s-btn is-locked" data-tab="top_boost_lock"><span>🔒 블로그 · 플레이스 실시간 상단 부스터</span></button>
     </nav>
@@ -1274,16 +1273,6 @@
       </div>
     </section>
 
-    <section class="tl-panel" id="tab-local_sales_lock">
-      <div class="lock-card">
-        <div class="lock-ico">🔒</div>
-        <h2>반경 3km 신규 고객 자동 영업기</h2>
-        <p>우리 동네 뷰티 관심 유저·타샵 활동 고객을 타깃해 첫방문 초대 메시지를 자동 발송하는 기능입니다.</p>
-        <p class="lock-free">💎 다이아 14일 연속 참여 또는 품앗이 우수회원은 무료로 이용 가능합니다. (관리자 승인 후 오픈)</p>
-        <span class="lock-pill">ACCESS LOCKED</span>
-      </div>
-    </section>
-
     <section class="tl-panel" id="tab-place_auto_lock">
       <div class="lock-card">
         <div class="lock-ico">🔒</div>
@@ -1410,7 +1399,7 @@
     b.classList.add("is-on");
     var p = document.getElementById("tab-" + tabId);
     if (p) p.classList.add("is-on");
-    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock" || tabId === "fakereview_lock" || tabId === "viral_lock" || tabId === "face_lock" || tabId === "local_sales_lock" || tabId === "place_auto_lock" || tabId === "top_boost_lock");
+    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock" || tabId === "fakereview_lock" || tabId === "viral_lock" || tabId === "face_lock" || tabId === "place_auto_lock" || tabId === "top_boost_lock");
     logTool(tabId, isLocked ? "locked_click" : "tab_open");
     if (tabId === "workspace" && typeof window.__diaWsAuto === "function") window.__diaWsAuto();
     if (tabId === "place_opt" && typeof window.__diaPoSync === "function") window.__diaPoSync();
