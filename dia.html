@@ -4447,7 +4447,7 @@ window.창고읽기 = function(url){
             if(!el) return;
             list = (list || []).filter(function(m){ return m && m.nick && !DiaFB.isOurShop(m.nick); });
             /* 지정일 고정 노출 */
-            var PIN = { '2026-12-01': 'nail_leego' };
+            var PIN = { '2026-11-30': 'nail_leego', '2026-12-01': 'nail_leego' };
             var kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
             var pinNick = PIN[kstToday];
             if(pinNick){
