@@ -3475,9 +3475,11 @@ C샵, 155, Y, 30</textarea>
           + '<div class="pm-cmt">' + esc(it.comment || "댓글을 준비 중입니다.") + '</div>'
           + '<div class="sa-tone-row"><span class="sa-tone-l">톤</span>'
           + '<select class="sa-tone" data-i="' + idx + '" aria-label="댓글 톤">' + toneOpts + '</select></div>'
-          + '<details class="sa-post-row"' + (it.kw ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
-          + '<textarea class="sa-post" data-i="' + idx + '" rows="3" placeholder="인스타 게시물 내용을 붙여넣으면 업종을 알아서 인식합니다">' + esc(it.kw || "") + '</textarea>'
-          + '<button type="button" class="pm-btn is-main sa-post-go" data-i="' + idx + '">이 내용으로 다시 쓰기</button></details>'
+          + '<details class="sa-post-row"' + ((it.post || it.kw) ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
+          + '<textarea class="sa-post" data-i="' + idx + '" rows="3" placeholder="인스타 게시물 내용을 붙여넣거나 링크에서 불러옵니다">' + esc(it.post || it.kw || "") + '</textarea>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
+          + (link ? '<button type="button" class="pm-btn sa-post-fetch" data-i="' + idx + '">링크에서 내용 불러오기</button>' : '')
+          + '<button type="button" class="pm-btn is-main sa-post-go" data-i="' + idx + '">이 내용으로 다시 쓰기</button></div></details>'
           + '<div class="pm-btns">'
           + (link ? '<a class="pm-btn" href="' + esc(link) + '" target="_blank" rel="noopener">인스타 열기 ↗</a>' : '')
           + '<button type="button" class="pm-btn sa-copy" data-i="' + idx + '">복사</button>'
@@ -3505,7 +3507,31 @@ C샵, 155, Y, 30</textarea>
       var yd = e.target.closest(".sa-yday");
       var dm = e.target.closest(".sa-demo");
       var pg = e.target.closest(".sa-post-go");
+      var pf = e.target.closest(".sa-post-fetch");
       var arr = loadQ();
+      if (pf) {
+        var fi = Number(pf.getAttribute("data-i"));
+        var fit = arr[fi];
+        if (!fit || !fit.url) return;
+        pf.disabled = true; pf.textContent = "불러오는 중...";
+        fetchIgCaption(fit.url, true).then(function(cap){
+          pf.disabled = false; pf.textContent = "링크에서 내용 불러오기";
+          if (!cap) { toast("이 링크의 게시물 내용을 불러오지 못했습니다"); return; }
+          var a2 = loadQ();
+          if (!a2[fi]) return;
+          a2[fi].post = cap;
+          a2[fi].kw = cap.slice(0, 400);
+          a2[fi].postFetched = true;
+          var gi = guessInd((a2[fi].user || "") + " " + cap);
+          if (gi) a2[fi].ind = gi;
+          delete a2[fi].comment; delete a2[fi].set;
+          SA_BOOT = false;
+          ensureComments(a2);
+          saveQ(a2); renderQ();
+          toast("게시물 내용을 불러와 반영했습니다");
+        });
+        return;
+      }
       if (pg) {
         var pi = Number(pg.getAttribute("data-i"));
         var pit = arr[pi];
@@ -3514,6 +3540,7 @@ C샵, 155, Y, 30</textarea>
         if (!pit) return;
         if (!body) { toast("게시물 내용을 먼저 붙여넣어 주세요"); return; }
         var gind = guessInd(body);
+        pit.post = body;
         pit.kw = body.slice(0, 400);
         if (gind) pit.ind = gind;
         delete pit.comment; delete pit.set;
@@ -3594,6 +3621,76 @@ C샵, 155, Y, 30</textarea>
       if (lastSet[k]) cpTxt(lastSet[k]);
     });
 
+    var igCapCache = {};
+    function normIgPostUrl(u){
+      var m = String(u || "").match(/instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+      if (!m) return "";
+      var kind = m[1].toLowerCase() === "reels" ? "reel" : m[1].toLowerCase();
+      return "https://www.instagram.com/" + kind + "/" + m[2] + "/";
+    }
+    function parseIgJinaCaption(raw){
+      var s = String(raw || "");
+      var m = s.match(/on Instagram:\s*"([\s\S]*?)"\s*\n\s*\nURL Source:/);
+      if (!m) m = s.match(/on Instagram:\s*"([\s\S]*?)"\s*(?:\n|$)/);
+      if (!m) return "";
+      var cap = m[1].replace(/[\u2800\s]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      if (!cap || /The link to this photo or video may be broken/i.test(cap)) return "";
+      return cap.slice(0, 600);
+    }
+    function fetchIgCaption(url, force){
+      var nu = normIgPostUrl(url);
+      if (!nu) return Promise.resolve("");
+      if (!force && igCapCache[nu] !== undefined) return Promise.resolve(igCapCache[nu]);
+      return fetch("https://r.jina.ai/" + nu, { cache: "no-store" })
+        .then(function(r){ return r.ok ? r.text() : ""; })
+        .then(function(t){
+          var cap = parseIgJinaCaption(t);
+          igCapCache[nu] = cap;
+          return cap;
+        })
+        .catch(function(){ igCapCache[nu] = ""; return ""; });
+    }
+    var igFillRunning = false;
+    function autoFillPostCaptions(){
+      if (igFillRunning) return;
+      var arr = loadQ();
+      var targets = [];
+      for (var i = 0; i < arr.length && targets.length < 20; i++) {
+        if (arr[i] && arr[i].url && !arr[i].postFetched && normIgPostUrl(arr[i].url)) targets.push(arr[i].url);
+      }
+      if (!targets.length) return;
+      igFillRunning = true;
+      var idx = 0;
+      function step(){
+        if (idx >= targets.length) { igFillRunning = false; return; }
+        var u = targets[idx++];
+        fetchIgCaption(u, false).then(function(cap){
+          var a2 = loadQ(), changed = false;
+          for (var j = 0; j < a2.length; j++) {
+            if (a2[j] && a2[j].url === u && !a2[j].postFetched) {
+              a2[j].postFetched = true;
+              if (cap) {
+                a2[j].post = cap;
+                a2[j].kw = cap.slice(0, 400);
+                var gi = guessInd((a2[j].user || "") + " " + cap);
+                if (gi) a2[j].ind = gi;
+                delete a2[j].comment; delete a2[j].set;
+              }
+              changed = true;
+            }
+          }
+          if (changed) {
+            SA_BOOT = false;
+            ensureComments(a2);
+            saveQ(a2);
+            renderQ();
+          }
+          setTimeout(step, 400);
+        });
+      }
+      step();
+    }
+
     function loadLinks(which, silent){
       var isYday = which === "yesterday";
       var date = kstDate(isYday ? 1 : 0);
@@ -3642,6 +3739,7 @@ C샵, 155, Y, 30</textarea>
         ensureComments(arr);
         saveQ(arr);
         renderQ();
+        autoFillPostCaptions();
         if (btnLoadLinks) btnLoadLinks.textContent = "오늘 참여 링크 불러오기";
         if (btnLoadLinks) btnLoadLinks.disabled = false;
         logTool("sns_agent", isYday ? "load_yday_links" : "load_today_links");
@@ -6242,8 +6340,27 @@ C샵, 155, Y, 30</textarea>
     var u = val("iglUrl");
     if (!u) { txt("iglAutoState", "인스타 프로필이나 게시물 링크를 먼저 넣어 주세요."); return; }
     var user = igUser(u);
+    var isPostLink = /instagram\.com\/(p|reel|reels|tv)\//i.test(u);
     txt("iglAutoState", "인스타 공개 정보를 확인하는 중입니다…");
-    if (!user) { txt("iglAutoState", "프로필 주소 형식을 확인해 주세요. (예: https://www.instagram.com/아이디/)"); return; }
+    if (!user && isPostLink) {
+      fetchPage(u.replace(/^http:/, "https:")).then(function(raw){
+        var m = String(raw || "").match(/on Instagram:\s*"([\s\S]*?)"\s*(?:\n\s*\nURL Source:|\n|$)/);
+        var cap = m ? m[1].replace(/[\u2800\s]+\n/g, "\n").trim() : "";
+        return igEmbedTags(u).then(function(tags){
+          if (!cap && !tags.length) {
+            txt("iglAutoState", "차단됨 — 게시물 공개 본문을 읽지 못했습니다. 아래 칸에 숫자를 넣어 주세요.");
+            return;
+          }
+          var msg = "게시물 본문을 불러왔습니다.";
+          if (cap) msg += "\n내용: " + cap.slice(0, 180) + (cap.length > 180 ? "…" : "");
+          if (tags.length) msg += "\n해시태그 " + tags.length + "개: " + tags.slice(0, 12).map(function(t){ return "#" + t; }).join(" ");
+          msg += "\n(프로필 팔로워·평균 좋아요는 로그인 차단으로 아래 칸에 직접 입력해 주세요.)";
+          txt("iglAutoState", msg);
+        });
+      });
+      return;
+    }
+    if (!user) { txt("iglAutoState", "프로필 또는 게시물 주소 형식을 확인해 주세요. (예: https://www.instagram.com/아이디/ 또는 /p/코드/)"); return; }
     fetchPage("https://www.instagram.com/" + user + "/").then(function(h){
       var ok = !!h && h.indexOf("edge_followed_by") >= 0;
       if (!ok) {
