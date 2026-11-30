@@ -4441,19 +4441,17 @@ window.창고읽기 = function(url){
 
         /* 🎓 인기 뷰티 수강 — 전체 누적 1위 */
         function paintCourse(){
-          if(!window.DiaFB || !DiaFB.getCourseViewsAll){ return; }
-          DiaFB.getCourseViewsAll().then(function(r){
-            var total = (r && r.total) || {};
-            var keys = Object.keys(total).filter(function(k){ return total[k] > 0; });
+          if(!window.DiaFB || !DiaFB.getMemberRank){ return; }
+          DiaFB.getMemberRank(30).then(function(list){
             var el = document.getElementById('fbCourse');
             if(!el) return;
-            if(!keys.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
-            keys.sort(function(a, b){ return (total[b] - total[a]) || String(a).localeCompare(String(b), 'ko'); });
-            var top = keys[0];
+            list = (list || []).filter(function(m){ return m && m.nick && !DiaFB.isOurShop(m.nick); });
+            if(!list.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
+            var top = list[0];
             el.parentNode.className = 'fb-box';
             el.parentNode.innerHTML = '<div class="fb-k">🎓 인기 뷰티 수강</div>'
-              + '<div class="fb-nm">' + esc(top) + '</div>'
-              + '<div class="fb-tm">' + total[top] + '회</div>';
+              + '<div class="fb-nm">' + esc(top.nick) + '</div>'
+              + '<div class="fb-tm">조회 ' + top.views + ' · 반응 ' + top.reacts + '</div>';
           }, function(){});
         }
         paintCourse();

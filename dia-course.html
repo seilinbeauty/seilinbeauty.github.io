@@ -3978,5 +3978,25 @@ header{background:#f5e5e2 !important;border-bottom:1px solid #eccfc9 !important;
       header.dia-header .nav-links a.nav-dia { display: none !important; }
     }
   </style>
+<script>
+/* 수강 카드 반응 집계 — 사진·인스타·지도·홈·채팅 클릭을 인기 순위에 반영 */
+document.addEventListener('click', function(e){
+  try{
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var card = t.closest('.crs-card');
+    if(!card) return;
+    var nick = card.getAttribute('data-nick');
+    if(!nick) return;
+    var act = t.closest('.crs-ph') ? 'photo'
+      : (t.closest('.crs-act-ig') || t.closest('.crs-ig')) ? 'insta'
+      : t.closest('.crs-act-map') ? 'map'
+      : t.closest('.crs-act-home') ? 'home'
+      : t.closest('[data-chat]') ? 'chat' : '';
+    if(!act) return;
+    if(window.DiaFB && DiaFB.hitMemberReact) DiaFB.hitMemberReact(nick, act);
+  }catch(err){}
+}, true);
+</script>
 </body>
 </html>

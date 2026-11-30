@@ -1087,6 +1087,65 @@
       }]).catch(function(){});
     }catch(e){ return Promise.resolve(); }
   }
+  // 우리 가게(본점·지점)는 인기 순위에서 제외
+  function isOurShop(nick){
+    var n = String(nick || '').replace(/\s+/g, '').toLowerCase();
+    if(!n) return true;
+    if(n === 'staff' || n === '세이린뷰티본점') return true;
+    return n.indexOf('seilin_beauty') > -1 || n.indexOf('seilinbeauty') > -1 || n.indexOf('세이린') > -1;
+  }
+  // 수강 카드 반응(사진·인스타·지도·홈·채팅) 기록
+  function hitMemberReact(nick, act){
+    try{
+      nick = String(nick || '').trim();
+      if(!nick || isOurShop(nick)) return Promise.resolve(false);
+      if(localStorage.getItem('dia_no_track') === '1') return Promise.resolve(false);
+      act = String(act || 'etc').slice(0, 12);
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      var key = 'react__' + safeMemKey(nick) + '__' + act;
+      return commit([{
+        update: { name: name('course_views', 'mem_' + kst), fields: { views: { mapValue: { fields: {} } } } },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: [{ fieldPath: 'views.`' + key + '`', increment: { integerValue: '1' } }]
+      }]).then(function(){ return true; }, function(){ return false; });
+    }catch(e){ return Promise.resolve(false); }
+  }
+  // 원장 인기 순위 — 방문 1점 + 반응 1점, 최근 n일 (본점 제외)
+  function getMemberRank(n){
+    n = Math.max(1, Math.min(30, Number(n) || 30));
+    var list = [], d = new Date(Date.now() + 9 * 3600 * 1000), i;
+    for(i = 0; i < n; i++){ list.push(new Date(d.getTime() - i * 86400000).toISOString().slice(0, 10)); }
+    return req('documents:batchGet', { documents: list.map(function(dd){ return name('course_views', 'mem_' + dd); }) }, 'POST').then(function(rows){
+      var byMem = {};
+      function slot(nk){
+        if(!byMem[nk]) byMem[nk] = { nick: nk, views: 0, reacts: 0, items: {} };
+        return byMem[nk];
+      }
+      (rows || []).forEach(function(r){
+        if(!r.found || !r.found.fields) return;
+        var f = (r.found.fields.views && r.found.fields.views.mapValue && r.found.fields.views.mapValue.fields) || {};
+        Object.keys(f).forEach(function(k){
+          var cnt = Number((f[k] && f[k].integerValue) || 0) || 0;
+          if(k.indexOf('log__') === 0){
+            var rest = k.slice(5), sp = rest.lastIndexOf('__');
+            if(sp < 0) return;
+            slot(unSafeMemKey(rest.slice(0, sp))).views += 1;
+          } else if(k.indexOf('react__') === 0){
+            var r2 = k.slice(7), sp2 = r2.lastIndexOf('__');
+            if(sp2 < 0 || !cnt) return;
+            var m = slot(unSafeMemKey(r2.slice(0, sp2)));
+            var a = r2.slice(sp2 + 2);
+            m.reacts += cnt; m.items[a] = (m.items[a] || 0) + cnt;
+          }
+        });
+      });
+      return Object.keys(byMem).map(function(k){
+        var m = byMem[k]; m.score = m.views + m.reacts; return m;
+      }).filter(function(m){ return m.score > 0 && !isOurShop(m.nick); })
+        .sort(function(a, b){ return (b.score - a.score) || String(a.nick).localeCompare(String(b.nick), 'ko'); });
+    });
+  }
+
   function getMemberPages(n){
     var list = [], i, d = new Date(Date.now() + 9 * 3600 * 1000);
     for(i = 0; i < (n || 7); i++){
@@ -1153,7 +1212,7 @@
     addConsult: addConsult, listConsults: listConsults, doneConsult: doneConsult,
     hitVisit: hitVisit, visitStats: visitStats, getWarehouse: getWarehouse, parseSource: parseSource, hitGame: hitGame, getAnalytics: getAnalytics, dayAnalytics: dayAnalytics,
     hitCourse: hitCourse, getCourseViews: getCourseViews, getCourseViewsAll: getCourseViewsAll,
-    hitMemberPage: hitMemberPage, getMemberPages: getMemberPages,
+    hitMemberPage: hitMemberPage, getMemberPages: getMemberPages, hitMemberReact: hitMemberReact, getMemberRank: getMemberRank, isOurShop: isOurShop,
     savePumasiLog: savePumasiLog, listPumasiLogs: listPumasiLogs,
     saveDmLead: saveDmLead, listDmLeads: listDmLeads,
     grantInvitePass: grantInvitePass
