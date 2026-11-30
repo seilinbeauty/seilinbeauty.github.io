@@ -149,6 +149,36 @@
   .btn-ghost{padding:10px 14px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .btn-ghost:hover{background:#f9fafb;}
 
+  /* 품앗이 댓글 생성기 */
+  .pm-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:16px;align-items:start;}
+  @media(max-width:900px){.pm-grid{grid-template-columns:minmax(0,1fr);gap:12px;}}
+  .pm-row3{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:560px){.pm-row3{gap:8px;}}
+  .pm-note{font-size:12px;color:#6b7280;line-height:1.55;margin-top:10px;padding:9px 11px;border-radius:10px;background:#f9fafb;border:1px dashed #e5e7eb;word-break:break-word;}
+  .pm-note b{color:#111827;}
+  .pm-ver{border:1px solid #e5e7eb;border-radius:11px;padding:11px 12px;background:#fff;margin-top:8px;}
+  .pm-ver-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+  .pm-ver-h b{font-size:11.5px;font-weight:800;color:#111827;}
+  .pm-ver-b{font-size:12.8px;line-height:1.62;color:#374151;white-space:pre-wrap;word-break:break-word;}
+  .pm-cp{padding:5px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;flex:0 0 auto;}
+  .pm-cp:hover{background:#f3f4f6;}
+  .pm-item{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff;min-width:0;}
+  .pm-item.is-done{background:#f9fafb;}
+  .pm-item-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .pm-shop{font-size:13px;font-weight:800;letter-spacing:-.01em;word-break:break-all;min-width:0;}
+  .pm-tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#374151;font-weight:700;white-space:nowrap;}
+  .pm-cmt{margin-top:8px;font-size:12.6px;line-height:1.6;color:#374151;background:#f9fafb;padding:9px 10px;border-radius:9px;white-space:pre-wrap;word-break:break-word;}
+  .pm-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;}
+  .pm-btn{padding:6px 10px;border:1px solid #d1d5db;border-radius:9px;background:#fff;color:#374151;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px;line-height:1.25;}
+  .pm-btn:hover{background:#f3f4f6;}
+  .pm-btn.is-main{background:#111827;border-color:#111827;color:#fff;}
+  .pm-btn.is-main:hover{background:#1f2937;}
+  .pm-btn.is-done{background:#ecfdf5;border-color:#a7f3d0;color:#065f46;}
+  .pm-btn.is-del{color:#9ca3af;border-color:#e5e7eb;}
+  .pm-empty{padding:22px 14px;text-align:center;border:1px dashed #e5e7eb;border-radius:12px;background:#fcfcfd;}
+  .pm-empty p{margin:0;font-size:12.5px;color:#6b7280;line-height:1.6;}
+  .pm-empty .pm-btns{justify-content:center;}
+
   .chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
   @media(max-width:600px){.chk-grid{grid-template-columns:1fr;}}
   .chk-it{display:flex;align-items:flex-start;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;cursor:pointer;background:#fff;line-height:1.45;}
@@ -305,7 +335,7 @@
       <button type="button" class="sf-head" aria-expanded="false"><span>인스타 · SNS</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="copy"><span>릴스·인스타 카피</span></button>
-        <button type="button" class="s-btn" data-tab="sns_agent"><span>SNS 소통 · 타깃 비서</span></button>
+        <button type="button" class="s-btn" data-tab="sns_agent"><span>품앗이 댓글 생성기</span></button>
         <button type="button" class="s-btn" data-tab="ba"><span>비포·애프터 이미지</span></button>
         <button type="button" class="s-btn" data-tab="exp"><span>체험단 · 협찬 가이드</span></button>
       </nav>
@@ -815,49 +845,60 @@
     </section>
 
     <!-- 14. 인스타 · 블로그 자동 좋아요 (잠금 탭) -->
-    <!-- 15. SNS 소통 · 타깃 비서 -->
+    <!-- 15. 품앗이 댓글 생성기 -->
     <section class="tl-panel" id="tab-sns_agent">
-      <div class="work-grid">
+      <div class="pm-grid">
         <div class="card">
-          <h3>SNS 타깃 분류 · 맞춤 댓글 생성</h3>
-          <p class="card-sub">상대 계정이나 게시물 내용을 넣으면 AI가 잠재 고객 여부를 분류하고 맞춤 소통 댓글 3종을 작성합니다.</p>
-          <div class="row2">
+          <div class="card-hd"><div><h2 class="card-t">품앗이 맞춤 댓글 생성기</h2><p class="card-sub">시술 업종과 어조를 고르고 상대 게시물 내용을 넣으면, 매크로·홍보성 표현 없이 자연스러운 품앗이 댓글 3가지 버전을 만들어 드립니다.</p></div></div>
+          <div class="pm-row3">
             <div>
-              <label class="lbl">플랫폼</label>
-              <select id="saPlat" class="sel">
-                <option value="인스타그램" selected>인스타그램</option>
-                <option value="네이버 블로그">네이버 블로그</option>
+              <label class="lbl">시술 업종</label>
+              <select id="saInd" class="sel">
+                <option value="속눈썹펌" selected>속눈썹펌</option>
+                <option value="속눈썹 연장">속눈썹 연장</option>
+                <option value="반영구">반영구</option>
+                <option value="네일">네일</option>
+                <option value="왁싱">왁싱</option>
+                <option value="피부">피부</option>
+                <option value="기타">기타</option>
               </select>
             </div>
             <div>
-              <label class="lbl">상대 아이디 / 닉네임</label>
-              <input id="saUser" class="inp" placeholder="예: minji_hwagok">
+              <label class="lbl">댓글 어조</label>
+              <select id="saTone" class="sel">
+                <option value="원장님 공감형" selected>원장님 공감형</option>
+                <option value="꼼꼼 칭찬형">꼼꼼 칭찬형</option>
+                <option value="질문·소통 유도형">질문·소통 유도형</option>
+              </select>
             </div>
           </div>
-          <label class="lbl">상대 프로필 / 게시물 URL (선택)</label>
-          <input id="saUrl" class="inp" placeholder="미입력 시 인스타 아이디 주소로 자동 연결">
-          <label class="lbl">상대 소개글 또는 게시물 내용</label>
-          <textarea id="saBody" class="ta" rows="4" placeholder="예: 화곡동 사는 직장인! 눈 시림 없는 자연스러운 속눈썹펌 잘하는 곳 찾고 있어요"></textarea>
+          <label class="lbl">상대 원장님 닉네임 (선택)</label>
+          <input id="saUser" class="inp" placeholder="예: minji_lash_hwagok">
+          <label class="lbl">상대 게시물 URL (선택)</label>
+          <input id="saUrl" class="inp" placeholder="비우면 닉네임으로 인스타 주소를 연결합니다">
+          <label class="lbl">상대 게시물 내용 / 키워드</label>
+          <textarea id="saBody" class="ta ta-sm" rows="3" placeholder="예: 화곡동 속눈썹펌 · 자연스러운 컬 · 6주 유지 후기"></textarea>
           <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnSaGen">AI 타깃 분류 · 댓글 생성</button>
-            <button type="button" class="btn-ghost" id="btnSaAdd">소통 큐에 저장</button>
+            <button type="button" class="btn-primary" id="btnSaGen">품앗이 댓글 3가지 생성</button>
+            <button type="button" class="btn-ghost" id="btnSaAdd">댓글 목록에 추가</button>
           </div>
-          <div id="saOut" class="out-box" style="min-height:130px;">상대 계정 정보나 글 내용을 입력하고 'AI 타깃 분류 · 댓글 생성'을 눌러 보세요.</div>
+          <div id="saOut" class="out-box" style="min-height:130px;">업종·어조를 고르고 게시물 내용을 넣은 뒤 '품앗이 댓글 3가지 생성'을 눌러 보세요.</div>
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <h3 style="margin:0;">오늘의 소통 큐 · 활동 이력</h3>
-              <p class="card-sub" style="margin-bottom:0;">선별된 대상을 원문에서 바로 확인하고 댓글 복사 후 완료 체크하세요.</p>
+              <h2 class="card-t" style="margin:0;">오늘의 품앗이 댓글 목록</h2>
+              <p class="card-sub" style="margin-bottom:0;">원장님별 맞춤 댓글을 한 번에 채워 드립니다. 인스타 열기 → 댓글 복사 → 완료.</p>
             </div>
             <button type="button" class="btn-primary" id="btnSaLoadLinks" style="flex:0 0 auto;min-width:0;padding:8px 12px;font-size:12px;">오늘 참여 링크 불러오기</button>
           </div>
           <div class="kpi-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;">
             <div class="kpi"><div class="kpi-l">대기 중</div><div class="kpi-v" id="kSaWait">0건</div></div>
-            <div class="kpi"><div class="kpi-l">소통 완료</div><div class="kpi-v" id="kSaDone">0건</div></div>
-            <div class="kpi"><div class="kpi-l">잠재 고객</div><div class="kpi-v" id="kSaCust">0명</div></div>
+            <div class="kpi"><div class="kpi-l">완료</div><div class="kpi-v" id="kSaDone">0건</div></div>
+            <div class="kpi"><div class="kpi-l">오늘 누적</div><div class="kpi-v" id="kSaTotal">0건</div></div>
           </div>
-          <div id="saList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
+          <div id="saNote" class="pm-note" style="display:none;"></div>
+          <div id="saList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:480px;overflow-y:auto;"></div>
         </div>
       </div>
     </section>
@@ -2547,91 +2588,286 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (location.hash === "#workspace" && authed) runWs();
   })();
 
-  // 15. SNS 소통 · 타깃 비서
+  // 15. 품앗이 댓글 생성기
   (function(){
-    var elPlat = document.getElementById("saPlat");
-    var elUser = document.getElementById("saUser");
-    var elUrl = document.getElementById("saUrl");
-    var elBody = document.getElementById("saBody");
-    var elOut = document.getElementById("saOut");
-    var elList = document.getElementById("saList");
+    var g = function(id){ return document.getElementById(id); };
+    var elInd = g("saInd");
+    var elTone = g("saTone");
+    var elUser = g("saUser");
+    var elUrl = g("saUrl");
+    var elBody = g("saBody");
+    var elOut = g("saOut");
+    var elList = g("saList");
+    var elNote = g("saNote");
+    var btnLoadLinks = g("btnSaLoadLinks");
     if (!elOut || !elList) return;
 
     var key = "dia_sns_agent_q_" + getActor();
     function loadQ(){ try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; } }
     function saveQ(arr){ try { localStorage.setItem(key, JSON.stringify(arr)); } catch(e){} }
+    function kstDate(offsetDays){
+      var d = new Date(Date.now() + 9 * 3600000 - (offsetDays || 0) * 86400000);
+      return d.toISOString().slice(0, 10);
+    }
 
-    var lastAnalysis = { cat: "잠재 고객", score: 85, comment: "" };
+    var REGIONS = ["까치산","화곡","강서","마포","목동","신촌","홍대","잠실","일산","분당","수원","부천","서울","경기","인천","대전","대구","광주","울산","세종","충북","충남","전북","전남","경북","경남","강원","제주","부산"];
+
+    function hash(s){
+      var h = 0, str = String(s || "");
+      for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; }
+      return Math.abs(h);
+    }
+    function guessInd(txt){
+      var s = String(txt || "").toLowerCase();
+      if (/연장|extension|ext_|ext\b/.test(s)) return "속눈썹 연장";
+      if (/속눈썹|lash|lashlift|래쉬|펌|lifting/.test(s)) return "속눈썹펌";
+      if (/반영구|문신|눈썹|입술|아이라인|tattoo|pmu/.test(s)) return "반영구";
+      if (/네일|nail|젤|gel/.test(s)) return "네일";
+      if (/왁싱|wax/.test(s)) return "왁싱";
+      if (/피부|에스테|esthe|skin/.test(s)) return "피부";
+      return "";
+    }
+    function regionOf(txt){
+      var s = String(txt || "");
+      for (var i = 0; i < REGIONS.length; i++) { if (s.indexOf(REGIONS[i]) >= 0) return REGIONS[i]; }
+      return "";
+    }
+
+    /* 매크로·홍보성 표현을 뺀 품앗이 댓글 문장 묶음 (업종·지역·어조에 맞춰 조합) */
+    var TPL = {
+      "원장님 공감형": {
+        short: [
+          "저도 같은 마음으로 보고 갑니다. 오늘도 수고 많으셨어요!",
+          "{region}에서 이 정도 감각이면 단골이 생길 만하네요.",
+          "이런 글 보면 저도 힘이 납니다. 좋은 하루 보내세요!",
+          "시술 마치고 고객님 표정이 떠오르는 사진이에요.",
+          "한 컷 한 컷 정성이 느껴져서 저도 미소 지으면서 봤습니다.",
+          "바쁜 하루에 이런 글 하나가 위로가 되네요. 저도 힘내겠습니다."
+        ],
+        long: [
+          "사진 보면서 저도 비슷한 고민을 했던 때가 떠올랐어요.\n{ind}은 결국 손끝 정성이 그대로 드러나는 일이라, 이런 결과물을 보면 반갑습니다.\n오늘도 좋은 시술 많이 하셨네요!",
+          "{region} 쪽에서 이렇게 차분하게 작업하시는 원장님 글은 오래 봐도 기분이 좋습니다.\n저는 마감 시간대엔 늘 서두르게 되는데, 이 사진 보면서 마음을 다잡고 갑니다.",
+          "저도 {ind} 하면서 비슷한 순간을 자주 겪어요.\n설명은 짧게, 대신 손끝으로 보여 주시는 게 사진에서 그대로 느껴집니다.\n서로 좋은 하루 보내요!"
+        ],
+        quest: [
+          "이런 라인 유지가 오래 가는 비결이 따로 있으실까요? 저희 고객님들도 자주 여쭤보셔서요.",
+          "{ind} 하실 때 어느 시간대가 제일 편하세요? 예약 잡을 때 참고하려고요.",
+          "이번 시술은 어떤 고객님께 특히 잘 맞았는지 궁금합니다!",
+          "{region} 쪽은 요즘 어떤 시술이 가장 많이 들어오시나요?",
+          "사진에 쓰신 조명 세팅도 궁금해요. 손으로 들고 찍으신 건가요?"
+        ]
+      },
+      "꼼꼼 칭찬형": {
+        short: [
+          "라인 정리가 정말 깔끔하네요. 손끝이 세심하신 게 보여요.",
+          "{ind} 마무리 톤이 딱 자연스러워서 사진이 참 편안합니다.",
+          "잔머리 한 올까지 신경 쓰신 게 느껴져요.",
+          "각도 잡는 감각이 좋으셔서 결과물이 단정합니다.",
+          "컬 흐름이 부드러워서 눈이 편하게 봤습니다.",
+          "색감 잡는 센스가 좋으세요. 보기 좋은 사진이에요."
+        ],
+        long: [
+          "고객님 눈 모양에 맞춰 강도를 다르게 잡으신 게 사진에서 보입니다.\n{ind}은 세기 하나로 인상이 달라지는데, 이건 정말 꼼꼼하게 하신 결과물이에요.\n배울 점이 많네요!",
+          "마무리 손질까지 사진에 남겨 두시는 습관이 좋으신 것 같아요.\n{region} 쪽 원장님들 작업 사진을 자주 보는데, 이번 컷은 특히 단정합니다.",
+          "포즈랑 배경까지 고객님 눈높이에 맞춰 잡으신 게 느껴져요.\n디테일 챙기시는 게 결과물에서 그대로 드러납니다. 오늘도 수고하셨어요!"
+        ],
+        quest: [
+          "이 라인 잡을 때 롯드 사이즈는 어떻게 나누시나요? 늘 고민되는 부분이라 여쭤봅니다.",
+          "{ind} 작업 시간은 보통 어느 정도 잡으세요? 상담할 때 참고하려고요.",
+          "사진 보정은 어디까지 하시는 편인가요? 색감이 참 좋아서 궁금합니다.",
+          "이번 시술에서 가장 중점 둔 부분이 어디였는지 궁금해요!",
+          "고객님 모질별로 다르게 잡으실 때 기준이 있으실까요?"
+        ]
+      },
+      "질문·소통 유도형": {
+        short: [
+          "이 라인 유지가 오래 가는 비결이 따로 있으실까요?",
+          "{region} 쪽은 요즘 어떤 시술이 제일 많이 들어오시나요?",
+          "사진 속 조명 세팅도 궁금합니다. 어떻게 잡으셨어요?",
+          "이번 시술에서 포인트로 잡으신 부분이 궁금해요!",
+          "{ind}은 고객님 모질에 따라 달라지던데, 기준이 있으실까요?",
+          "첫 시술이랑 리터치 때 다르게 잡으시는 편인가요?"
+        ],
+        long: [
+          "사진을 보다가 궁금한 게 생겼어요.\n{ind} 진행하실 때 고객님 모질은 어떤 기준으로 나눠서 보시나요?\n저는 늘 거기서 고민이라 여쭤봅니다.",
+          "{region} 쪽 원장님들과는 상담 방식이 또 다를 것 같아서요.\n처음 오신 고객님께는 어떻게 설명해 주시는지 궁금합니다.\n여유 되실 때 한 말씀 부탁드려요!",
+          "결과물이 참 단정해서 여쭤봅니다.\n시술 후에 집에서 관리하는 방법도 따로 안내해 주시나요?\n저희 고객님들께도 알려 주고 싶어서요."
+        ],
+        quest: [
+          "혹시 이번 시술에 쓰신 제품 라인도 궁금해요. 어떤 걸 쓰시는지 여쭤봐도 될까요?",
+          "{ind} 시작 전에 상담은 보통 얼마나 잡으세요?",
+          "다음 시술 예약은 평균 몇 주 간격으로 잡히는 편인가요?",
+          "사진 찍으실 때 위치랑 각도 팁이 있으면 알려 주세요!",
+          "이번 고객님은 어떤 요청이 제일 컸는지 궁금합니다."
+        ]
+      }
+    };
+
+    function pmClean(t){
+      return String(t || "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    function pmFill(t, ind, region){
+      return pmClean(String(t).split("{ind}").join(ind || "시술").split("{region}").join(region || ""));
+    }
+    function makeSet(ind, tone, seed, region, used){
+      var pack = TPL[tone] || TPL["원장님 공감형"];
+      var indName = ind || "시술";
+      function pick(list, off, avoid){
+        var pool = list.filter(function(t){ return region || t.indexOf("{region}") < 0; });
+        if (!pool.length) pool = list;
+        for (var a = 0; a < pool.length; a++) {
+          var txt = pmFill(pool[(seed + off + a) % pool.length], indName, region);
+          if (!avoid || !avoid[txt]) return txt;
+        }
+        return pmFill(pool[(seed + off) % pool.length], indName, region);
+      }
+      return { short: pick(pack.short, 0, used), long: pick(pack.long, 3, null), quest: pick(pack.quest, 5, null) };
+    }
+    function indOf(it){
+      return it.ind || guessInd((it.user || "") + " " + (it.kw || "")) || "속눈썹펌";
+    }
+    function regionOfItem(it){
+      return it.region || regionOf((it.user || "") + " " + (it.kw || ""));
+    }
+    function ensureComments(arr){
+      var used = {};
+      arr.forEach(function(it){ if (it.comment) used[it.comment] = 1; });
+      arr.forEach(function(it, i){
+        var ind = indOf(it), reg = regionOfItem(it), tone = it.tone || "원장님 공감형";
+        it.ind = ind; it.tone = tone; if (reg) it.region = reg;
+        if (it.comment) return;
+        var set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i, reg, used);
+        it.set = set;
+        it.comment = set.short;
+        used[it.comment] = 1;
+      });
+      return arr;
+    }
+
+    var lastSet = null;
+    var lastUser = "";
+    var lastSrc = "";
+    function pmBanned(t){ return /맞팔|좋반|구경\s*오세요|팔로우|서이추|디엠|\bDM\b/i.test(String(t || "")); }
+    function pmSanitize(t, src){
+      var srcS = String(src || "");
+      var s = String(t || "").replace(/([가-힣]{2,5})(구|동|시|군)(?=\s|,|\.|!|\?|$)/g, function(m0, p1, p2){
+        return srcS.indexOf(p1 + p2) >= 0 ? m0 : "";
+      });
+      return s.replace(/ {2,}/g, " ").replace(/^[\s,·]+/, "").trim();
+    }
+
+    function renderOut(set, src){
+      elOut.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#6b7280;margin-bottom:8px;">'
+        + (src === "ai" ? "AI가 만든 3가지 버전" : "기본 문장으로 만든 3가지 버전") + '</div>';
+      [["short", "짧은 1줄형"], ["long", "정성 2~3줄형"], ["quest", "대댓글 유도 질문형"]].forEach(function(r){
+        var d = document.createElement("div");
+        d.className = "pm-ver";
+        d.innerHTML = '<div class="pm-ver-h"><b>' + r[1] + '</b><button type="button" class="pm-cp" data-k="' + r[0] + '">복사</button></div>'
+          + '<div class="pm-ver-b">' + esc(set[r[0]] || "") + '</div>';
+        elOut.appendChild(d);
+      });
+    }
+    function parseAi(txt){
+      var parts = String(txt || "").split(/\s*###\s*/).filter(function(x){ return x && x.trim(); });
+      if (parts.length < 3) return null;
+      var keys = ["short", "long", "quest"], out = {};
+      for (var i = 0; i < 3; i++) {
+        var t = parts[i].replace(/^\s*\[[^\]]*\]\s*/, "").replace(/^\s*[-•]\s*/, "").trim();
+        if (lastUser) t = t.replace(new RegExp("^@" + lastUser.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s,:：]+", "i"), "").trim();
+        t = t.replace(/^@[A-Za-z0-9_.]+[\s,:：]+/, "").replace(/^["'“”]+|["'“”]+$/g, "").trim();
+        if (t.length < 5) return null;
+        out[keys[i]] = t;
+      }
+      return out;
+    }
 
     function renderQ(){
       var arr = loadQ();
-      var wait = 0, done = 0, cust = 0;
-      arr.forEach(function(it){
-        if (it.done) done++; else wait++;
-        if (it.cat === "잠재 고객") cust++;
-      });
-      document.getElementById("kSaWait").textContent = wait + "건";
-      document.getElementById("kSaDone").textContent = done + "건";
-      document.getElementById("kSaCust").textContent = cust + "명";
+      var wait = 0, done = 0;
+      arr.forEach(function(it){ if (it.done) done++; else wait++; });
+      g("kSaWait").textContent = wait + "건";
+      g("kSaDone").textContent = done + "건";
+      g("kSaTotal").textContent = arr.length + "건";
+
       if (!arr.length) {
-        elList.innerHTML = '<div style="padding:22px;text-align:center;color:#6b7280;font-size:12.5px;border:1px dashed #e5e7eb;border-radius:10px;">저장된 소통 대상이 없습니다. 왼쪽에서 생성 후 \'소통 큐에 저장\'을 눌러 보세요.</div>';
+        elList.innerHTML = '<div class="pm-empty">'
+          + '<p>아직 불러온 참여 링크가 없습니다.<br>오늘 참여 링크를 불러오면 원장님별 맞춤 댓글이 한 번에 채워집니다.</p>'
+          + '<div class="pm-btns">'
+          + '<button type="button" class="pm-btn is-main sa-yday">어제 참여 링크 불러오기</button>'
+          + '<button type="button" class="pm-btn sa-demo">샘플 원장님 목록 테스트</button>'
+          + '</div></div>';
         return;
       }
+
       elList.innerHTML = "";
       arr.forEach(function(it, idx){
+        var ind = indOf(it), reg = regionOfItem(it);
+        var link = it.url || (!it.sample && it.user ? ("https://www.instagram.com/" + encodeURIComponent(String(it.user).replace(/^@/, "")) + "/") : "");
+        var tag = ind + (reg ? " · " + reg : "") + (it.sample ? " · 샘플" : "");
         var row = document.createElement("div");
-        row.style.cssText = "border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:" + (it.done ? "#f9fafb" : "#fff") + ";";
-        var link = it.url || (it.plat === "인스타그램" && it.user ? ("https://www.instagram.com/" + encodeURIComponent(it.user.replace(/^@/,"")) + "/") : "");
-        row.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
-          + '<div><b style="font-size:13px;">' + (it.user || "미입력") + '</b> <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#374151;font-weight:700;">' + it.plat + ' · ' + it.cat + ' (' + it.score + '점)</span></div>'
-          + '<div style="display:flex;gap:5px;">'
-          + (link ? '<a href="' + link + '" target="_blank" rel="noopener" class="btn-ghost" style="padding:5px 9px;font-size:11.5px;text-decoration:none;">열기 ↗</a>' : '')
-          + '<button type="button" class="btn-ghost sa-ai" data-i="' + idx + '" style="padding:5px 9px;font-size:11.5px;">AI 댓글</button>'
-          + '<button type="button" class="btn-ghost sa-cp" data-i="' + idx + '" style="padding:5px 9px;font-size:11.5px;">복사</button>'
-          + '<button type="button" class="btn-ghost sa-tg" data-i="' + idx + '" style="padding:5px 9px;font-size:11.5px;' + (it.done ? '' : 'background:#111827;color:#fff;border-color:#111827;') + '">' + (it.done ? '완료됨' : '소통 완료') + '</button>'
-          + '<button type="button" class="btn-ghost sa-dl" data-i="' + idx + '" style="padding:5px 9px;font-size:11.5px;">삭제</button>'
-          + '</div></div>'
-          + (it.comment ? '<div style="margin-top:8px;font-size:12.5px;color:#374151;line-height:1.5;background:#f9fafb;padding:8px 10px;border-radius:8px;">' + it.comment.replace(/</g,"&lt;") + '</div>' : '');
+        row.className = "pm-item" + (it.done ? " is-done" : "");
+        row.innerHTML = '<div class="pm-item-hd"><span class="pm-shop">' + esc(it.user || "참여 원장님") + '</span>'
+          + '<span class="pm-tag">' + esc(tag) + '</span></div>'
+          + '<div class="pm-cmt">' + esc(it.comment || "댓글을 준비 중입니다.") + '</div>'
+          + '<div class="pm-btns">'
+          + (link ? '<a class="pm-btn" href="' + esc(link) + '" target="_blank" rel="noopener">인스타 열기 ↗</a>' : '')
+          + '<button type="button" class="pm-btn sa-copy" data-i="' + idx + '">댓글 복사</button>'
+          + '<button type="button" class="pm-btn ' + (it.done ? "is-done" : "is-main") + ' sa-done" data-i="' + idx + '">' + (it.done ? "완료됨" : "완료") + '</button>'
+          + '<button type="button" class="pm-btn is-del sa-del" data-i="' + idx + '">삭제</button>'
+          + '</div>';
         elList.appendChild(row);
       });
     }
     renderQ();
 
+    function note(msg){
+      if (!elNote) return;
+      if (!msg) { elNote.style.display = "none"; elNote.innerHTML = ""; return; }
+      elNote.style.display = "block";
+      elNote.innerHTML = msg;
+    }
+
     elList.addEventListener("click", function(e){
-      var aiBtn = e.target.closest(".sa-ai");
-      var cp = e.target.closest(".sa-cp");
-      var tg = e.target.closest(".sa-tg");
-      var dl = e.target.closest(".sa-dl");
+      var cp = e.target.closest(".sa-copy");
+      var dn = e.target.closest(".sa-done");
+      var dl = e.target.closest(".sa-del");
+      var yd = e.target.closest(".sa-yday");
+      var dm = e.target.closest(".sa-demo");
       var arr = loadQ();
-      if (aiBtn) {
-        var idx = Number(aiBtn.getAttribute("data-i"));
-        var target = arr[idx];
-        if (!target) return;
-        aiBtn.disabled = true; aiBtn.textContent = "생성중...";
-        var pr = "인스타그램 뷰티 원장님 게시물에 남길 자연스럽고 다정한 품앗이 소통 댓글 1줄(1~2문장)만 써줘. 상대: " + (target.user || "원장님") + " / 유형: " + (target.cat || "게시물") + ".";
-        callAi(pr, function(txt){
-          arr[idx].comment = String(txt || "").replace(/\n+/g, " ").trim();
-          saveQ(arr); renderQ();
-        }, function(){
-          arr[idx].comment = "원장님 피드 분위기가 너무 예뻐요! 오늘도 시술 파이팅하시고 좋아요 누르고 갑니다 :)";
-          saveQ(arr); renderQ();
-        });
-      } else if (cp) {
+      if (cp) {
         var it = arr[Number(cp.getAttribute("data-i"))];
         if (it && it.comment) cpTxt(it.comment);
-      } else if (tg) {
-        var i = Number(tg.getAttribute("data-i"));
+        return;
+      }
+      if (dn) {
+        var i = Number(dn.getAttribute("data-i"));
         if (arr[i]) { arr[i].done = !arr[i].done; saveQ(arr); renderQ(); logTool("sns_agent", "toggle_done"); }
-      } else if (dl) {
+        return;
+      }
+      if (dl) {
         arr.splice(Number(dl.getAttribute("data-i")), 1);
         saveQ(arr); renderQ();
+        return;
       }
+      if (yd) { loadLinks("yesterday"); return; }
+      if (dm) { loadDemo(); return; }
     });
 
-    var btnLoadLinks = document.getElementById("btnSaLoadLinks");
-    if (btnLoadLinks) btnLoadLinks.addEventListener("click", function(){
-      btnLoadLinks.disabled = true; btnLoadLinks.textContent = "불러오는 중...";
-      var today = getTodayKst();
+    elOut.addEventListener("click", function(e){
+      var b = e.target.closest(".pm-cp");
+      if (!b || !lastSet) return;
+      var k = b.getAttribute("data-k");
+      if (lastSet[k]) cpTxt(lastSet[k]);
+    });
+
+    function loadLinks(which){
+      var isYday = which === "yesterday";
+      var date = kstDate(isYday ? 1 : 0);
+      var label = isYday ? "어제" : "오늘";
+      if (btnLoadLinks) {
+        btnLoadLinks.disabled = true;
+        btnLoadLinks.textContent = label + " 링크 불러오는 중...";
+      }
       var qUrl = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents:runQuery?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
       fetch(qUrl, {
         method: "POST",
@@ -2639,101 +2875,148 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         body: JSON.stringify({
           structuredQuery: {
             from: [{ collectionId: "links" }],
-            where: { fieldFilter: { field: { fieldPath: "date" }, op: "EQUAL", value: { stringValue: today } } }
+            where: { fieldFilter: { field: { fieldPath: "date" }, op: "EQUAL", value: { stringValue: date } } }
           }
         })
       }).then(function(r){ return r.json(); }).then(function(rows){
         var arr = loadQ();
-        var added = 0;
+        var fresh = [];
         (rows || []).forEach(function(row){
           var doc = row && row.document;
           if (!doc || !doc.fields) return;
           var f = doc.fields;
           var url = (f.url && f.url.stringValue) || "";
-          var shop = (f.shop && f.shop.stringValue) || "참여 원장님";
-          var kind = (f.kind && f.kind.stringValue) || "일반";
+          var shop = (f.shop && f.shop.stringValue) || (f.name && f.name.stringValue) || "참여 원장님";
+          var kind = (f.kind && f.kind.stringValue) || "";
           if (!url) return;
-          var dup = arr.some(function(x){ return x.url === url; });
-          if (dup) return;
-          arr.unshift({
+          if (arr.some(function(x){ return x.url === url; }) || fresh.some(function(x){ return x.url === url; })) return;
+          var seg = String(shop).split("/").map(function(x){ return x.trim(); }).filter(Boolean);
+          var nick = seg.length > 1 ? seg[1] : shop;
+          fresh.push({
             plat: "인스타그램",
-            user: shop,
+            user: nick,
             url: url,
-            cat: kind === "릴스" ? "품앗이 · 릴스" : "품앗이 · 일반",
-            score: 90,
-            comment: "원장님 게시물 너무 잘 보고 갑니다! 오늘도 응원하고 좋아요 누르고 가요 :)",
+            kw: kind,
+            region: seg.length > 2 ? seg[0] : "",
+            ind: guessInd(shop + " " + kind) || (elInd ? elInd.value : "속눈썹펌"),
+            tone: elTone ? elTone.value : "원장님 공감형",
+            day: date,
             done: false
           });
-          added++;
         });
+        arr = fresh.concat(arr);
+        ensureComments(arr);
         saveQ(arr);
         renderQ();
-        logTool("sns_agent", "load_today_links");
-        btnLoadLinks.disabled = false; btnLoadLinks.textContent = "오늘 참여 링크 불러오기";
-        if (added === 0) alert(today + " 기준 새로 추가할 참여 링크가 없습니다.");
+        if (btnLoadLinks) btnLoadLinks.textContent = "오늘 참여 링크 불러오기";
+        if (btnLoadLinks) btnLoadLinks.disabled = false;
+        logTool("sns_agent", isYday ? "load_yday_links" : "load_today_links");
+        if (fresh.length) {
+          note("<b>" + date + "</b> 참여 링크 " + fresh.length + "건을 불러와 원장님별 맞춤 댓글을 채웠습니다.");
+        } else {
+          note("<b>" + date + "</b> 기준 새로 불러올 참여 링크가 없습니다. 아래에서 어제 링크나 샘플 목록으로 미리 확인해 보세요.");
+        }
       }).catch(function(){
-        btnLoadLinks.disabled = false; btnLoadLinks.textContent = "오늘 참여 링크 불러오기";
-        alert("참여 링크를 불러오는 중 오류가 발생했습니다.");
+        if (btnLoadLinks) { btnLoadLinks.disabled = false; btnLoadLinks.textContent = "오늘 참여 링크 불러오기"; }
+        note("참여 링크를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
       });
-    });
+    }
+    if (btnLoadLinks) btnLoadLinks.addEventListener("click", function(){ loadLinks("today"); });
 
-    document.getElementById("btnSaGen").addEventListener("click", function(){
-      var plat = elPlat.value;
-      var user = elUser.value.trim() || "상대 계정";
-      var body = elBody.value.trim();
-      if (!body) { elOut.textContent = "상대 소개글 또는 게시물 내용을 먼저 입력해 주세요."; return; }
-      logTool("sns_agent", "ai_classify");
-      elOut.textContent = "AI가 타깃 유형을 분석하고 맞춤 댓글 3종을 작성 중입니다...";
-
-      var isShop = /원장|아카데미|수강|시술|샵|salon|lash|brow/i.test(user + " " + body);
-      var fbCat = isShop ? "뷰티샵 원장님" : "잠재 고객";
-      var fbCmt = isShop
-        ? "원장님 시술 퀄리티 정말 깔끔하네요! 같은 뷰티인으로서 응원하고 갑니다 :)"
-        : "글 내용 너무 공감돼요! 요즘 관리 고민 많으실 텐데 오늘도 좋은 하루 보내세요 :)";
-      var fbText = "[타깃 분류] " + fbCat + " (적합도 86점)\n"
-        + "[선별 사유] " + (isShop ? "동종 뷰티샵 계정 · 품앗이/네트워킹 적합" : "뷰티 관심 일반 계정 · 좋아요/댓글 소통 적합") + "\n\n"
-        + "[1안 · 자연스러운 공감]\n" + fbCmt + "\n\n"
-        + "[2안 · 질문형 소통]\n작성하신 글 잘 보고 가요! 평소에도 해당 관리에 관심 많으신가요?\n\n"
-        + "[3안 · 담백한 인사]\n피드 분위기가 정말 좋네요 :) 좋아요 누르고 갑니다!";
-
-      var pr = "SNS 마케팅 비서로서 아래 계정을 분석해 답해줘.\n"
-        + "- 플랫폼: " + plat + " / 계정: " + user + "\n- 내용: " + body + "\n"
-        + "1) [타깃 분류] 잠재 고객 / 뷰티샵 원장님 / 체험단 / 제외 중 하나와 적합도 점수(0~100)\n"
-        + "2) [선별 사유] 1줄\n"
-        + "3) [맞춤 댓글 1안~3안] 진정성 있고 스팸 같지 않은 1~2문장 댓글 3가지";
-
-      callAi(pr, function(txt){
-        elOut.textContent = txt;
-        var cat = /뷰티샵\s*원장/.test(txt) ? "뷰티샵 원장님" : (/체험단/.test(txt) ? "체험단" : (/제외/.test(txt) ? "제외" : "잠재 고객"));
-        var mScore = txt.match(/(\d{2,3})\s*점/);
-        var mCmt = txt.match(/\[?(?:맞춤\s*댓글\s*)?1안[^\n]*\]?\s*\n([^\n]+)/);
-        lastAnalysis = { cat: cat, score: mScore ? Number(mScore[1]) : 85, comment: mCmt ? mCmt[1].trim() : fbCmt };
-      }, function(){
-        elOut.textContent = fbText;
-        lastAnalysis = { cat: fbCat, score: 86, comment: fbCmt };
-      });
-    });
-
-    document.getElementById("btnSaAdd").addEventListener("click", function(){
-      var user = elUser.value.trim();
-      var plat = elPlat.value;
-      var url = elUrl.value.trim();
-      if (!user && !url) { alert("상대 아이디 또는 URL을 입력해 주세요."); return; }
+    function loadDemo(){
+      var demo = [
+        { user: "seilin_lash_hwagok", ind: "속눈썹펌" },
+        { user: "minji_brow_kachisan", ind: "반영구" },
+        { user: "nail_haneul_mapo", ind: "네일" },
+        { user: "waxing_soyeon_gangseo", ind: "왁싱" },
+        { user: "skin_lumi_mokdong", ind: "피부" }
+      ];
       var arr = loadQ();
-      var dup = arr.some(function(x){ return x.plat === plat && ((user && x.user === user) || (url && x.url === url)); });
-      if (dup) { alert("이미 소통 큐에 등록된 대상입니다 (중복 방지)."); return; }
+      var fresh = [];
+      demo.forEach(function(d){
+        var url = "https://www.instagram.com/explore/tags/" + encodeURIComponent(d.ind) + "/";
+        if (arr.some(function(x){ return x.url === url; })) return;
+        fresh.push({
+          plat: "인스타그램",
+          user: d.user,
+          url: url,
+          ind: d.ind,
+          tone: elTone ? elTone.value : "원장님 공감형",
+          sample: 1,
+          day: kstDate(0),
+          done: false
+        });
+      });
+      arr = fresh.concat(arr);
+      ensureComments(arr);
+      saveQ(arr);
+      renderQ();
+      logTool("sns_agent", "demo_list");
+      note(fresh.length ? "샘플 원장님 <b>" + fresh.length + "명</b>으로 화면을 채웠습니다. 실제 참여 링크는 [오늘 참여 링크 불러오기]로 확인하세요." : "샘플 목록이 이미 들어가 있습니다.");
+    }
+
+    g("btnSaGen").addEventListener("click", function(){
+      var ind = elInd.value;
+      var tone = elTone.value;
+      var user = elUser.value.trim();
+      var body = elBody.value.trim();
+      if (!body && !user) { elOut.textContent = "상대 게시물 내용이나 닉네임을 먼저 입력해 주세요."; return; }
+      var reg = regionOf(user + " " + body);
+      var fb = makeSet(ind, tone, hash(user + "|" + body), reg, null);
+      lastSet = fb;
+      lastUser = user.replace(/^@+/, "");
+      lastSrc = user + " " + body;
+      logTool("sns_agent", "ai_comment3");
+      elOut.textContent = "품앗이 댓글 3가지 버전을 작성 중입니다...";
+      var pr = "인스타그램에서 같은 업종 원장님 게시물에 다는 품앗이 댓글을 써 줘.\n"
+        + "- 시술 업종: " + ind + "\n- 댓글 어조: " + tone + "\n- 상대 원장님: " + (user || "미입력") + "\n- 게시물 내용/키워드: " + (body || "미입력") + "\n"
+        + "조건: 맞팔·좋반·구경오세요·팔로우·DM 요청 같은 매크로·홍보성 표현 금지, 과장·보장 표현 금지, 입력과 다른 시술·업종을 섞지 마, 입력에 없는 지역·주소·이름은 지어내지 마, 실제 사람이 쓴 것처럼 자연스럽게.\n"
+        + "아래 형식만 그대로 답해. 설명이나 인사말은 쓰지 마.\n"
+        + "[짧은 1줄형]\n(한 문장)\n###\n[정성 2~3줄형]\n(2~3문장)\n###\n[대댓글 유도 질문형]\n(질문 1~2문장)";
+      callAi(pr, function(txt){
+        var parsed = parseAi(txt);
+        if (parsed) {
+          ["short", "long", "quest"].forEach(function(k){
+            var v = pmSanitize(parsed[k], lastSrc);
+            parsed[k] = (v.length >= 5 && !pmBanned(v)) ? v : fb[k];
+          });
+        }
+        lastSet = parsed || fb;
+        renderOut(lastSet, parsed ? "ai" : "fb");
+      }, function(){
+        renderOut(fb, "fb");
+      });
+    });
+
+    g("btnSaAdd").addEventListener("click", function(){
+      var user = elUser.value.trim();
+      var url = elUrl.value.trim();
+      if (!user && !url) { alert("상대 원장님 닉네임이나 게시물 URL을 입력해 주세요."); return; }
+      var arr = loadQ();
+      if (arr.some(function(x){ return (url && x.url === url) || (user && x.user === user); })) {
+        alert("이미 품앗이 댓글 목록에 있는 원장님입니다.");
+        return;
+      }
+      var ind = elInd.value, tone = elTone.value, kw = elBody.value.trim();
+      var reg = regionOf(user + " " + kw);
+      var set = lastSet || makeSet(ind, tone, hash(user + "|" + url), reg, null);
       arr.unshift({
-        plat: plat,
-        user: user || "링크 대상",
+        plat: "인스타그램",
+        user: user || "참여 원장님",
         url: url,
-        cat: lastAnalysis.cat || "잠재 고객",
-        score: lastAnalysis.score || 85,
-        comment: lastAnalysis.comment || "",
+        kw: kw,
+        ind: ind,
+        tone: tone,
+        region: reg,
+        set: set,
+        comment: set.short,
+        day: kstDate(0),
         done: false
       });
       saveQ(arr);
       renderQ();
       logTool("sns_agent", "enqueue");
+      toast("품앗이 댓글 목록에 추가했습니다");
     });
   })();
 
