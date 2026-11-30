@@ -3998,5 +3998,23 @@ document.addEventListener('click', function(e){
   }catch(err){}
 }, true);
 </script>
+<script>
+/* 인기 카드에서 특정 원장으로 들어오면 그 카드로 이동·강조 */
+(function(){
+  try{
+    var m = /[?&]nick=([^&]+)/.exec(location.search);
+    if(!m) return;
+    var nick = decodeURIComponent(m[1]);
+    var card = document.querySelector('.crs-card[data-nick="' + nick.replace(/"/g, '\\"') + '"]');
+    if(!card) return;
+    setTimeout(function(){
+      card.scrollIntoView({behavior:'smooth', block:'center'});
+      card.style.outline = '2px solid #e88295';
+      card.style.outlineOffset = '3px';
+      setTimeout(function(){ card.style.outline = ''; }, 4000);
+    }, 500);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
