@@ -4198,15 +4198,15 @@ window.창고읽기 = function(url){
             if(el){ el.parentNode.className = 'fb-box is-empty'; el.className = 'fb-wait'; el.textContent = '기록 없음'; }
           });
 
-        /* 🎓 인기 뷰티 수강 — 최근 7일 1위 */
+        /* 🎓 인기 뷰티 수강 — 전체 누적 1위 */
         function paintCourse(){
-          if(!window.DiaFB || !DiaFB.getCourseViews){ return; }
-          DiaFB.getCourseViews(7).then(function(r){
+          if(!window.DiaFB || !DiaFB.getCourseViewsAll){ return; }
+          DiaFB.getCourseViewsAll().then(function(r){
             var total = (r && r.total) || {};
             var keys = Object.keys(total).filter(function(k){ return total[k] > 0; });
             var el = document.getElementById('fbCourse');
             if(!el) return;
-            if(!keys.length){ el.textContent = '집계 준비 중'; return; }
+            if(!keys.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
             keys.sort(function(a, b){ return (total[b] - total[a]) || String(a).localeCompare(String(b), 'ko'); });
             var top = keys[0];
             el.parentNode.className = 'fb-box';

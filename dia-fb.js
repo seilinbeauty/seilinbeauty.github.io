@@ -747,6 +747,28 @@
     });
   }
 
+  // 전체 기간 course_views 누적 합계 — { total: {강의: 횟수} }
+  function getCourseViewsAll(){
+    var total = {}, tok = null, pages = 0;
+    function step(){
+      var q = 'documents/course_views?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '');
+      return req(q, null, 'GET').then(function(r){
+        (r.documents || []).forEach(function(doc){
+          var v = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue;
+          if(v && v.fields){
+            for(var k in v.fields){
+              total[k] = (total[k] || 0) + (parseInt((v.fields[k] && v.fields[k].integerValue) || 0, 10) || 0);
+            }
+          }
+        });
+        tok = r.nextPageToken || null; pages++;
+        if(tok && pages < 20) return step();
+        return { total: total };
+      });
+    }
+    return step();
+  }
+
   // ── 품앗이 일일 이력 (pumasi_logs/{YYYY-MM-DD})
   function savePumasiLog(o){
     var d = String((o && o.day) || kstDay()).slice(0, 10);
@@ -1130,7 +1152,7 @@
     addSuggestion: addSuggestion, listSuggestions: listSuggestions, doneSuggestion: doneSuggestion,
     addConsult: addConsult, listConsults: listConsults, doneConsult: doneConsult,
     hitVisit: hitVisit, visitStats: visitStats, getWarehouse: getWarehouse, parseSource: parseSource, hitGame: hitGame, getAnalytics: getAnalytics, dayAnalytics: dayAnalytics,
-    hitCourse: hitCourse, getCourseViews: getCourseViews,
+    hitCourse: hitCourse, getCourseViews: getCourseViews, getCourseViewsAll: getCourseViewsAll,
     hitMemberPage: hitMemberPage, getMemberPages: getMemberPages,
     savePumasiLog: savePumasiLog, listPumasiLogs: listPumasiLogs,
     saveDmLead: saveDmLead, listDmLeads: listDmLeads,
