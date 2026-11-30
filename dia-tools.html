@@ -143,6 +143,10 @@
 
   .out-box{padding:14px;border-radius:12px;background:#f9fafb;border:1px solid var(--line);font-size:13px;line-height:1.72;white-space:pre-wrap;word-break:break-word;margin-top:10px;}
   .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .rdr-shopbox{margin-top:14px;padding-top:12px;border-top:1px dashed #e5e7eb;}
+  .rdr-inline{display:flex;flex-wrap:wrap;gap:6px;}
+  .rdr-inline .inp{flex:1 1 190px;min-width:0;}
+  .rdr-state{margin-top:8px;font-size:11.5px;line-height:1.55;color:#4b5563;word-break:break-all;}
   .btn-primary{padding:11px 16px;border:0;border-radius:10px;background:#111827;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex:1;min-width:130px;}
   .btn-primary:hover{background:#1f2937;}
   .btn-primary:disabled{opacity:.6;cursor:not-allowed;}
@@ -1206,7 +1210,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         <button type="button" class="allin-tab is-on" data-sec="set" role="tab" aria-selected="true">세팅·진단</button>
         <button type="button" class="allin-tab" data-sec="geo" role="tab" aria-selected="false">AI 검색 GEO</button>
         <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지</button>
-        <button type="button" class="allin-tab" data-sec="fkr" role="tab" aria-selected="false">가짜 리뷰 감별</button>
       </div>
       <div class="allin-sec is-on" data-sec="set">
       <div class="kpi-row">
@@ -1348,25 +1351,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           </section>
         </div>
       </div>
-      <div class="allin-sec" data-sec="fkr">
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">경쟁샵 가짜 리뷰 · 작업장 감별기</h2><p class="card-sub">리뷰 작성 시각과 문구 패턴으로 대행사 작업 의심도를 계산합니다.</p></div></div>
-            <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
-            <textarea id="fkrRows" class="ta ta-sm" placeholder="2026-11-20 14:03|친절하고 깔끔해요">2026-11-20 14:03|친절하고 깔끔해요
-2026-11-20 14:11|친절하고 깔끔해요
-2026-11-20 14:26|친절하고 깔끔해요
-2026-11-21 19:40|유지력 좋아요
-2026-11-23 11:02|자연스럽게 잘 나왔어요</textarea>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">의심 지표</h2><p class="card-sub">점수가 높을수록 실제 손님 리뷰 패턴과 다릅니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>지표</th><th>측정값</th><th>상태</th></tr></thead><tbody id="fkrTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="fkrOut" class="out-box" style="min-height:110px;"></div>
-          </section>
-        </div>
-      </div>
+
     </section>
 
 
@@ -1556,10 +1541,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     <section class="tl-panel" id="tab-comp_rank">
       <div class="allin-bar" role="tablist" aria-label="경쟁샵 분석·순위 관리 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="radar" role="tab" aria-selected="true">경쟁샵 레이더</button>
-        <button type="button" class="allin-tab" data-sec="bench1" role="tab" aria-selected="false">1등 샵 역추적</button>
-        <button type="button" class="allin-tab" data-sec="plc" role="tab" aria-selected="false">경쟁샵 비교</button>
+        <button type="button" class="allin-tab" data-sec="fkr" role="tab" aria-selected="false">가짜 리뷰 감별</button>
         <button type="button" class="allin-tab" data-sec="rank" role="tab" aria-selected="false">순위 기록장</button>
-        <button type="button" class="allin-tab" data-sec="boost" role="tab" aria-selected="false">상단 부스터</button>
       </div>
       <div class="allin-sec is-on" data-sec="radar">
         <div class="bench">
@@ -1572,67 +1555,88 @@ C샵, 155, Y, 30</textarea>
             <label class="lbl">우리 매장 리뷰 수</label>
             <input id="rdrMine" type="number" class="inp" value="120">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
+            <div class="rdr-shopbox">
+              <label class="lbl" for="rdrMyUrl">내 매장 플레이스 링크 (한 번만 등록하면 다음부터 자동)</label>
+              <div class="rdr-inline">
+                <input id="rdrMyUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
+                <button type="button" class="btn-ghost" id="btnRdrMySave">내 매장 저장</button>
+                <button type="button" class="btn-ghost" id="btnRdrMyRead" style="display:none;">리뷰 수 새로 읽기</button>
+              </div>
+              <div class="rdr-state" id="rdrMyShopState">매장 링크를 등록하면 우리 매장 리뷰 수가 자동으로 채워집니다.</div>
+              <div class="rdr-state">경쟁샵 줄에도 링크를 넣으면 그 리뷰 수로 분석합니다. 예: A샵, https://m.place.naver.com/place/1234567890/home, Y, 7 — 리뷰 수를 직접 적어도 됩니다.</div>
+            </div>
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 비교 결과</h2><p class="card-sub">격차가 큰 항목부터 채우는 것이 가장 빠릅니다.</p></div></div>
             <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>샵</th><th>리뷰</th><th>우리 대비</th><th>쿠폰</th><th>새소식</th><th>판정</th></tr></thead><tbody id="rdrTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
             <div id="rdrOut" class="out-box" style="min-height:110px;"></div>
           </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" value="화곡동 속눈썹펌"></div>
+              <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" value="세이린뷰티"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" value="120" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" value="45" placeholder="블로그"></div></div>
+              <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" value="350" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" value="110" placeholder="블로그"></div></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
+              <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
+            </div>
+            <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단되므로, 위 버튼으로 실제 네이버 검색 결과를 바로 확인하고 지표를 비교하세요.</div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
+            <div id="plcOut" class="out-box"></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyPlc" style="width:100%;">처방전 복사</button></div>
+          </section>
+            <section class="card">
+              <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
+              <div class="g2">
+                <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" value="5"></div>
+                <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" value="3"></div>
+              </div>
+              <div class="g2">
+                <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" value="86"></div>
+                <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" value="24"></div>
+              </div>
+              <div class="g2">
+                <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" value="420"></div>
+                <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" value="120"></div>
+              </div>
+              <div class="g2">
+                <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" value="7"></div>
+                <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" value="30"></div>
+              </div>
+              <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
+            </section>
+            <section class="card">
+              <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
+              <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+              <div id="bncOut" class="out-box" style="min-height:120px;"></div>
+            </section>
         </div>
       </div>
-      <div class="allin-sec" data-sec="bench1">
+      <div class="allin-sec" data-sec="fkr">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" value="5"></div>
-              <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" value="3"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" value="86"></div>
-              <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" value="24"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" value="420"></div>
-              <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" value="120"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" value="7"></div>
-              <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" value="30"></div>
-            </div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
+            <div class="card-hd"><div><h2 class="card-t">경쟁샵 가짜 리뷰 · 작업장 감별기</h2><p class="card-sub">리뷰 작성 시각과 문구 패턴으로 대행사 작업 의심도를 계산합니다.</p></div></div>
+            <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
+            <textarea id="fkrRows" class="ta ta-sm" placeholder="2026-11-20 14:03|친절하고 깔끔해요">2026-11-20 14:03|친절하고 깔끔해요
+2026-11-20 14:11|친절하고 깔끔해요
+2026-11-20 14:26|친절하고 깔끔해요
+2026-11-21 19:40|유지력 좋아요
+2026-11-23 11:02|자연스럽게 잘 나왔어요</textarea>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button></div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="bncOut" class="out-box" style="min-height:120px;"></div>
+            <div class="card-hd"><div><h2 class="card-t">의심 지표</h2><p class="card-sub">점수가 높을수록 실제 손님 리뷰 패턴과 다릅니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>지표</th><th>측정값</th><th>상태</th></tr></thead><tbody id="fkrTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="fkrOut" class="out-box" style="min-height:110px;"></div>
           </section>
         </div>
-      </div>
-      <div class="allin-sec" data-sec="plc">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" value="화곡동 속눈썹펌"></div>
-            <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" value="세이린뷰티"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" value="120" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" value="45" placeholder="블로그"></div></div>
-            <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" value="350" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" value="110" placeholder="블로그"></div></div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
-            <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
-          </div>
-          <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단되므로, 위 버튼으로 실제 네이버 검색 결과를 바로 확인하고 지표를 비교하세요.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
-          <div id="plcOut" class="out-box"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyPlc" style="width:100%;">처방전 복사</button></div>
-        </section>
-      </div>
       </div>
       <div class="allin-sec" data-sec="rank">
       <div class="kpi-row">
@@ -1673,24 +1677,7 @@ C샵, 155, Y, 30</textarea>
         </section>
       </div>
       </div>
-      <div class="allin-sec" data-sec="boost">
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">블로그 · 플레이스 실시간 상단 부스터</h2><p class="card-sub">글·플레이스 링크를 등록하면 품앗이 매칭 체크리스트를 만듭니다.</p></div></div>
-            <label class="lbl">부스트할 링크 (블로그 글 또는 플레이스)</label>
-            <input id="tbsUrl" class="inp" placeholder="https://blog.naver.com/... 또는 플레이스 주소">
-            <label class="lbl">목표 키워드</label>
-            <input id="tbsKw" class="inp" value="까치산 속눈썹펌">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnTbsRun">부스터 세팅</button></div>
-            <div class="mini-note">매칭·실유입 집계는 관리자 승인 후 자동 가동됩니다. 지금은 실행 체크리스트와 진행률을 관리합니다.</div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">실행 체크리스트 · 진행률</h2><p class="card-sub">체크 상태는 이 브라우저에 저장됩니다.</p></div></div>
-            <div id="tbsList" class="chk-list"><div class="rank-empty">세팅 버튼을 누르면 체크리스트가 생성됩니다.</div></div>
-            <div id="tbsOut" class="out-box" style="min-height:80px;"></div>
-          </section>
-        </div>
-      </div>
+
     </section>
 
     
@@ -1904,8 +1891,8 @@ C샵, 155, Y, 30</textarea>
 
   // 통합 탭 서브섹션 전환 · 옛 탭 id 연결
   var SEC_ALIAS = {
-    geo_lock:["place_opt","geo"], quality_lock:["place_opt","quality"], fakereview_lock:["place_opt","fkr"],
-    radar_lock:["comp_rank","radar"], bench1_lock:["comp_rank","bench1"], plc:["comp_rank","plc"],
+    geo_lock:["place_opt","geo"], quality_lock:["place_opt","quality"], fakereview_lock:["comp_rank","fkr"],
+    radar_lock:["comp_rank","radar"], bench1_lock:["comp_rank","radar"], plc:["comp_rank","radar"],
     place_rank:["comp_rank","rank"], top_boost_lock:["comp_rank","boost"],
     review_kw:["rev","review_kw"],
     ana:["seo","ana"], pkg_lock:["seo","pkg"],
@@ -4248,8 +4235,78 @@ C샵, 155, Y, 30</textarea>
     var KEY = "dia_place_rank_v1";
     var elDate = g("rkDate"), elRank = g("rkRank"), elMemo = g("rkMemo"), elFilter = g("rkFilter"),
         elTbl = g("rkTblBody"), elChart = g("rkChartWrap");
-    function load(){ try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
-    function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+    /* 서버 저장(원장님별) — dia_place_rank_v1, 로그인 키(getActor) 기준 */
+    var RANK_DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_place_rank_v1";
+    var RANK_FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+    var RANK_CACHE = null, RANK_TIMER = null;
+    function rankWho(){
+      var a = "";
+      try { a = String(getActor() || ""); } catch(e){ a = ""; }
+      return a.replace(/[`."~$*\/\[\]\\]/g, "_").slice(0, 32);
+    }
+    function load(){
+      if (RANK_CACHE) { return RANK_CACHE; }
+      try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); RANK_CACHE = Array.isArray(a) ? a : []; } catch(e){ RANK_CACHE = []; }
+      return RANK_CACHE;
+    }
+    function save(a){
+      RANK_CACHE = a;
+      try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
+      if (!rankWho()) { return; }
+      clearTimeout(RANK_TIMER);
+      RANK_TIMER = setTimeout(function(){ rankPush(RANK_CACHE || a); }, 1200);
+    }
+    function rankArr(a){
+      return { arrayValue: { values: a.slice(-400).map(function(x){
+        return { mapValue: { fields: {
+          id: { stringValue: String(x.id || "") },
+          kw: { stringValue: String(x.kw || "") },
+          date: { stringValue: String(x.date || "") },
+          rank: { integerValue: String(Math.round(x.rank || 0)) },
+          memo: { stringValue: String(x.memo || "") },
+          demo: { booleanValue: !!x.demo }
+        } } };
+      }) } };
+    }
+    function rankPush(a){
+      var w = rankWho(); if (!w) { return; }
+      var body = { fields: { lists: { mapValue: { fields: {} } } } };
+      body.fields.lists.mapValue.fields[w] = rankArr(a);
+      fetch(RANK_DOC + "?updateMask.fieldPaths=" + encodeURIComponent("lists.`" + w + "`") + "&key=" + RANK_FKEY, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      }).catch(function(){});
+    }
+    function rankSync(){
+      var w = rankWho(); if (!w) { return; }
+      fetch(RANK_DOC + "?key=" + RANK_FKEY, { cache: "no-store" })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var f = d && d.fields && d.fields.lists && d.fields.lists.mapValue && d.fields.lists.mapValue.fields;
+          var e = f && f[w] && f[w].arrayValue && f[w].arrayValue.values;
+          var remote = (e || []).map(function(v){
+            var m = (v.mapValue && v.mapValue.fields) || {};
+            return {
+              id: (m.id && m.id.stringValue) || ("s" + Math.random().toString(36).slice(2)),
+              kw: (m.kw && m.kw.stringValue) || "",
+              date: (m.date && m.date.stringValue) || "",
+              rank: Number((m.rank && m.rank.integerValue) || 0),
+              memo: (m.memo && m.memo.stringValue) || "",
+              demo: !!(m.demo && m.demo.booleanValue)
+            };
+          }).filter(function(x){ return x.kw && x.date; });
+          var local = load();
+          if (!remote.length) { if (local.length) { rankPush(local); } return; }
+          var seen = {}, out = [];
+          remote.forEach(function(x){ var k = x.kw + "|" + x.date; if (!seen[k]) { seen[k] = 1; out.push(x); } });
+          local.forEach(function(x){ var k = x.kw + "|" + x.date; if (!seen[k]) { seen[k] = 1; out.push(x); } });
+          out.sort(function(x, y){ return x.date < y.date ? -1 : (x.date > y.date ? 1 : 0); });
+          RANK_CACHE = out;
+          try { localStorage.setItem(KEY, JSON.stringify(out)); } catch(e){}
+          if (out.length !== remote.length) { rankPush(out); }
+          render();
+        })
+        .catch(function(){});
+    }
     function fmtDate(d){ return String(d || "").replace(/-/g, "."); }
     function uniqKw(a){ var r = []; a.forEach(function(x){ if (r.indexOf(x.kw) < 0) r.push(x.kw); }); return r; }
     function buildChart(rows){
@@ -4386,6 +4443,7 @@ C샵, 155, Y, 30</textarea>
     elFilter.addEventListener("change", function(){ render(); logTool("place_rank", "rk_filter"); });
     if (!elDate.value) elDate.value = getTodayKst();
     render();
+    rankSync();
   })();
 
   // ================= 19. 네이버 키워드 광고(파워링크) 문구·입찰 계산기 (powerlink) =================
@@ -4802,27 +4860,260 @@ C샵, 155, Y, 30</textarea>
       });
     })();
 
-    /* ---------- 6. 우리 동네 경쟁샵 레이더 ---------- */
+    /* ---------- 6. 우리 동네 경쟁샵 레이더 (플레이스 링크로 리뷰 수 자동) ---------- */
     (function(){
       var b = g("btnRdrRun"); if (!b) return;
-      b.addEventListener("click", function(){
-        var mine = num("rdrMine");
-        var arr = lines("rdrRows").map(function(l){ var p = l.split(/[,\t|]+/).map(function(s){ return s.trim(); }); return p.length >= 2 ? { name: p[0], rev: parseFloat(String(p[1]).replace(/,/g, "")) || 0, coupon: (p[2] || "").toUpperCase().indexOf("Y") === 0, news: parseFloat(p[3]) || 0 } : null; }).filter(Boolean);
-        arr.sort(function(a, b){ return b.rev - a.rev; });
+      var DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_radar_shops_v1";
+      var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+      var LKEY = "dia_radar_my_shop_v1";
+      var CKEY = "dia_radar_place_cache_v1";
+      var MYSHOP = null;
+
+      function esc2(v){ return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function who(){
+        var a = "";
+        try { a = String(getActor() || ""); } catch (e) { a = ""; }
+        a = a.replace(/[`."~$*\/\[\]\\]/g, "_").slice(0, 32);
+        return a || "";
+      }
+      function kstNow(){ return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace("T", " "); }
+      function fmtAt(at){ return at ? String(at).slice(5).replace("-", "/") : ""; }
+      function isPlaceInput(v){
+        v = String(v || "").trim();
+        if (!v) return false;
+        if (/^\d{6,}$/.test(v)) return true;
+        return /place\.naver\.com|map\.naver\.com|naver\.me|\/place\/\d{5,}|\/entry\/place/i.test(v);
+      }
+      function placeKey(v){
+        v = String(v || "").trim();
+        var m = v.match(/\/place\/(\d{5,})/);
+        if (!m) { m = v.match(/[?&](?:id|placeId)=(\d{5,})/); }
+        var id = m ? m[1] : (/^\d{6,}$/.test(v) ? v : "");
+        return id ? "https://m.place.naver.com/place/" + id + "/home" : "";
+      }
+
+      /* 읽은 결과 캐시(6시간) — 네이버에 같은 매장을 반복 요청하지 않는다 */
+      function cacheAll(){ try { return JSON.parse(localStorage.getItem(CKEY) || "{}"); } catch (e) { return {}; } }
+      function cacheGet(k){
+        var e = cacheAll()[k];
+        return (e && (Date.now() - (e.ts || 0)) < 6 * 3600000) ? e : null;
+      }
+      function cachePut(k, r){
+        try {
+          var all = cacheAll();
+          all[k] = { shop: r.shop || "", rev: r.rev || 0, visitor: r.visitor, blog: r.blog, at: r.at || "", ts: Date.now() };
+          var ks = Object.keys(all);
+          if (ks.length > 40) { ks.sort(function(x, y){ return (all[x].ts || 0) - (all[y].ts || 0); }); delete all[ks[0]]; }
+          localStorage.setItem(CKEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      /* 링크 목록을 서버(GAS mode=place)에서 읽는다. cb(결과맵, 실패맵) */
+      function readPlaces(list, cb){
+        var out = {}, need = [];
+        list.forEach(function(u){
+          var k = placeKey(u) || String(u).trim();
+          if (!k) { return; }
+          var c = cacheGet(k);
+          if (c) { out[k] = c; } else if (need.indexOf(u) < 0) { need.push(u); }
+        });
+        if (!need.length) { cb(out, {}); return; }
+        fetch(GAS + "?mode=place&urls=" + encodeURIComponent(need.join(",")))
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var err = {};
+            if (d && d.ok && d.list) {
+              d.list.forEach(function(x){
+                var k = placeKey(x.input || x.id || "") || String(x.input || "");
+                if (x.ok) {
+                  out[k] = { shop: x.shop || "", rev: Number(x.rev) || 0, visitor: (x.visitor === undefined ? -1 : Number(x.visitor)), blog: (x.blog === undefined ? -1 : Number(x.blog)), at: x.at || "" };
+                  cachePut(k, out[k]);
+                } else { err[k] = x.error || "fail"; }
+              });
+            } else {
+              need.forEach(function(u){ err[placeKey(u) || u] = "fail"; });
+            }
+            cb(out, err);
+          })
+          .catch(function(){
+            var err = {};
+            need.forEach(function(u){ err[placeKey(u) || u] = "net"; });
+            cb(out, err);
+          });
+      }
+
+      function state(t){ var e = g("rdrMyShopState"); if (e) e.textContent = t; }
+      function applyMyShop(r){
+        if (!r || !r.url) { return; }
+        MYSHOP = r;
+        var inp = g("rdrMyUrl"); if (inp && !inp.value) { inp.value = r.url; }
+        var rd = g("btnRdrMyRead"); if (rd) { rd.style.display = ""; }
+        if (r.rev > 0) {
+          var mm = g("rdrMine"); if (mm) { mm.value = r.rev; }
+          state((r.shop || "내 매장") + " · 리뷰 " + fmt(r.rev) + "건" + (r.visitor >= 0 ? " (방문자 " + fmt(r.visitor) + (r.blog >= 0 ? " · 블로그 " + fmt(r.blog) : "") + ")" : "") + (r.at ? " · " + fmtAt(r.at) + " 기준" : ""));
+        } else {
+          state((r.shop || "내 매장") + " 링크를 저장했습니다. 리뷰 수는 아직 읽지 못했습니다.");
+        }
+      }
+      function localGet(){ try { return JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) { return null; } }
+      function localSet(r){ try { localStorage.setItem(LKEY, JSON.stringify(r)); } catch (e) {} }
+      function fbRead(cb){
+        var w = who(); if (!w) { cb(null); return; }
+        fetch(DOC + "?key=" + FKEY, { cache: "no-store" })
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var f = d && d.fields && d.fields.shops && d.fields.shops.mapValue && d.fields.shops.mapValue.fields;
+            var e = f && f[w];
+            var v = e && e.mapValue && e.mapValue.fields;
+            if (!v) { cb(null); return; }
+            cb({
+              url: (v.url && v.url.stringValue) || "",
+              shop: (v.shop && v.shop.stringValue) || "",
+              rev: Number((v.rev && v.rev.integerValue) || 0),
+              visitor: Number((v.visitor && v.visitor.integerValue) || -1),
+              blog: Number((v.blog && v.blog.integerValue) || -1),
+              at: (v.at && v.at.stringValue) || ""
+            });
+          })
+          .catch(function(){ cb(null); });
+      }
+      function fbWrite(r){
+        var w = who(); if (!w) { return; }
+        var body = { fields: { shops: { mapValue: { fields: {} } } } };
+        body.fields.shops.mapValue.fields[w] = { mapValue: { fields: {
+          url: { stringValue: r.url || "" },
+          shop: { stringValue: r.shop || "" },
+          rev: { integerValue: String(Math.round(r.rev || 0)) },
+          visitor: { integerValue: String(Math.round(r.visitor == null ? -1 : r.visitor)) },
+          blog: { integerValue: String(Math.round(r.blog == null ? -1 : r.blog)) },
+          at: { stringValue: r.at || "" }
+        } } };
+        fetch(DOC + "?updateMask.fieldPaths=" + encodeURIComponent("shops.`" + w + "`") + "&key=" + FKEY, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        }).catch(function(){});
+      }
+
+      function parseRows(){
+        return lines("rdrRows").map(function(l){
+          var p = l.split(/[,\t|]+/).map(function(x){ return x.trim(); });
+          if (!p.length || !p[0]) { return null; }
+          var url = "", rest = p.slice();
+          for (var i = 0; i < p.length; i++) {
+            if (isPlaceInput(p[i])) { url = p[i]; rest = p.slice(0, i).concat(p.slice(i + 1)); break; }
+          }
+          var revIn = parseFloat(String(rest[1] || "").replace(/,/g, ""));
+          return {
+            name: rest[0] || "",
+            url: url,
+            revIn: isNaN(revIn) ? -1 : revIn,
+            coupon: (rest[2] || "").toUpperCase().indexOf("Y") === 0,
+            news: parseFloat(rest[3]) || 0
+          };
+        }).filter(function(x){ return x && (x.name || x.url); });
+      }
+
+      function render(mine, arr, note){
+        arr.sort(function(x, y){ return y.rev - x.rev; });
         var html = "";
         arr.forEach(function(o){
           var gap = o.rev - mine;
           var verdict = gap <= 0 ? '<span class="badge-st ok">우리 우위</span>' : (gap <= 100 ? '<span class="badge-st warn">접근 중</span>' : '<span class="badge-st bad">격차 큼</span>');
-          html += "<tr><td>" + o.name + "</td><td>" + fmt(o.rev) + "</td><td>" + (gap > 0 ? "+" + fmt(gap) : fmt(gap)) + "</td><td>" + (o.coupon ? "발행" : "-") + "</td><td>" + (o.news ? o.news + "일" : "-") + "</td><td>" + verdict + "</td></tr>";
+          html += "<tr><td>" + esc2(o.name || "이름 없는 샵") + "</td><td>" + fmt(o.rev) + "</td><td>" + (gap > 0 ? "+" + fmt(gap) : fmt(gap)) + "</td><td>" + (o.coupon ? "발행" : "-") + "</td><td>" + (o.news ? o.news + "일" : "-") + "</td><td>" + verdict + "</td></tr>";
         });
-        setHtml("rdrTbl", html);
+        setHtml("rdrTbl", html || '<tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">경쟁샵 정보를 한 줄 이상 입력해 주세요.</td></tr>');
         var top = arr[0];
         if (!top) { setTxt("rdrOut", "경쟁샵 정보를 한 줄 이상 입력해 주세요."); return; }
         var need = Math.max(0, top.rev - mine);
-        setTxt("rdrOut", "1위 " + top.name + "(" + fmt(top.rev) + "건) 대비 우리 " + fmt(mine) + "건 — 격차 " + fmt(need) + "건\n\n· 주 5건씩 영수증 리뷰를 요청하면 " + Math.ceil(need / 5) + "주면 따라잡습니다.\n· 경쟁샵 쿠폰 발행 여부를 확인해 같은 시기에 맞춰 쿠폰을 내세요.\n· 새소식 주기가 7일 이하인 샵이 있으면 우리도 주 1회 발행을 유지하세요.");
-        logTool("radar_lock", "rdr_run");
-        toast("경쟁샵 비교 완료");
+        setTxt("rdrOut", "1위 " + top.name + "(" + fmt(top.rev) + "건) 대비 우리 " + fmt(mine) + "건 — 격차 " + fmt(need) + "건\n\n· 주 5건씩 영수증 리뷰를 요청하면 " + Math.ceil(need / 5) + "주면 따라잡습니다.\n· 경쟁샵 쿠폰 발행 여부를 확인해 같은 시기에 맞춰 쿠폰을 내세요.\n· 새소식 주기가 7일 이하인 샵이 있으면 우리도 주 1회 발행을 유지하세요." + (note || ""));
+      }
+
+      function run(){
+        var arr = parseRows();
+        var mineKey = (MYSHOP && MYSHOP.url) ? MYSHOP.url : "";
+        if (!arr.length && !mineKey) { setTxt("rdrOut", "경쟁샵 정보를 한 줄 이상 입력해 주세요."); return; }
+        var urls = [];
+        if (mineKey) { urls.push(mineKey); }
+        arr.forEach(function(o){
+          if (!o.url) { return; }
+          var k = placeKey(o.url) || o.url;
+          if (urls.indexOf(k) < 0) { urls.push(k); }
+        });
+        setTxt("rdrOut", "플레이스 리뷰 수를 읽는 중입니다...");
+        readPlaces(urls, function(got, err){
+          var mine = num("rdrMine");
+          var note = "";
+          if (mineKey) {
+            var mg = got[mineKey];
+            if (mg && mg.rev > 0) {
+              mine = mg.rev;
+              var mm = g("rdrMine"); if (mm) { mm.value = mine; }
+              var rec = { url: mineKey, shop: mg.shop || (MYSHOP && MYSHOP.shop) || "", rev: mg.rev, visitor: mg.visitor, blog: mg.blog, at: mg.at || kstNow() };
+              localSet(rec); fbWrite(rec); applyMyShop(rec);
+            } else if (err[mineKey]) {
+              note += "\n· 우리 매장 리뷰 수를 읽지 못해 입력값 " + fmt(mine) + "건으로 계산했습니다.";
+            }
+          }
+          var miss = 0;
+          arr.forEach(function(o){
+            if (!o.url) { o.rev = o.revIn > 0 ? o.revIn : 0; return; }
+            var k = placeKey(o.url) || o.url;
+            var g1 = got[k];
+            if (g1 && g1.rev > 0) {
+              o.rev = g1.rev;
+              if (!o.name && g1.shop) { o.name = g1.shop; }
+            } else {
+              o.rev = o.revIn > 0 ? o.revIn : 0;
+              miss++;
+            }
+          });
+          if (miss) { note += "\n· 경쟁샵 " + miss + "곳의 링크 리뷰 수를 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요."; }
+          render(mine, arr, note);
+          logTool("radar_lock", "rdr_run");
+          toast("경쟁샵 비교 완료");
+        });
+      }
+
+      function saveMine(){
+        var v = val("rdrMyUrl");
+        if (!isPlaceInput(v)) { toast("네이버 플레이스 링크를 넣어 주세요"); return; }
+        var key = placeKey(v);
+        if (!key) { toast("플레이스 주소에서 매장 번호를 찾지 못했습니다"); return; }
+        state("플레이스 정보를 읽는 중입니다...");
+        readPlaces([v], function(got, err){
+          var g1 = got[key];
+          var rec = { url: key, shop: "", rev: 0, visitor: -1, blog: -1, at: kstNow() };
+          if (g1) {
+            rec.shop = g1.shop || ""; rec.rev = g1.rev || 0;
+            rec.visitor = (g1.visitor == null ? -1 : g1.visitor);
+            rec.blog = (g1.blog == null ? -1 : g1.blog);
+            rec.at = g1.at || rec.at;
+          }
+          localSet(rec); fbWrite(rec); applyMyShop(rec);
+          if (g1 && g1.rev > 0) { toast("내 매장 리뷰 " + fmt(g1.rev) + "건을 읽었습니다"); }
+          else {
+            state("매장 링크는 저장했습니다. 리뷰 수는 아직 읽지 못했습니다" + (err[key] ? "(" + err[key] + ")" : "") + ". 잠시 뒤 '리뷰 수 새로 읽기'를 눌러 주세요.");
+            toast("매장 링크를 저장했습니다");
+          }
+        });
+      }
+
+      var loc0 = localGet();
+      if (loc0 && loc0.url) { applyMyShop(loc0); }
+      fbRead(function(r){
+        if (r && r.url) { localSet(r); applyMyShop(r); }
+        else if (loc0 && loc0.url) { fbWrite(loc0); }
       });
+      var s1 = g("btnRdrMySave"); if (s1) { s1.addEventListener("click", saveMine); }
+      var s2 = g("btnRdrMyRead"); if (s2) {
+        s2.addEventListener("click", function(){
+          var v = val("rdrMyUrl") || (MYSHOP && MYSHOP.url) || "";
+          if (!isPlaceInput(v)) { toast("네이버 플레이스 링크를 넣어 주세요"); return; }
+          var k = placeKey(v);
+          if (k) { try { var all = cacheAll(); delete all[k]; localStorage.setItem(CKEY, JSON.stringify(all)); } catch (e) {} }
+          saveMine();
+        });
+      }
+      b.addEventListener("click", run);
     })();
 
     /* ---------- 7. 지역 인플루언서 · 체험단 매칭기 ---------- */
@@ -5137,54 +5428,6 @@ C샵, 155, Y, 30</textarea>
       });
     })();
 
-    /* ---------- 15. 블로그·플레이스 실시간 상단 부스터 ---------- */
-    (function(){
-      var b = g("btnTbsRun"); if (!b) return;
-      var KEY = "dia_top_boost_v1";
-      var items = [
-        "부스트할 글 링크 등록 (블로그 글 주소)",
-        "목표 키워드 1개 확정",
-        "품앗이 방에 링크 공유 (다이아 인증 회원)",
-        "실유입 3분 체류 확인용 문단 1개 배치",
-        "저장·공감 요청 문구 정리",
-        "다음 날 순위 변화 기록 (순위 기록장 탭)"
-      ];
-      function render(checked){
-        var html = "";
-        items.forEach(function(t, i){
-          html += '<label class="chk-it"><input type="checkbox" data-tbs="' + i + '"' + (checked && checked[i] ? " checked" : "") + '><span>' + t + '</span></label>';
-        });
-        setHtml("tbsList", html);
-        var done = 0;
-        document.querySelectorAll("input[data-tbs]").forEach(function(el){
-          if (el.checked) done++;
-          el.addEventListener("change", function(){
-            var st = {};
-            document.querySelectorAll("input[data-tbs]").forEach(function(x){ st[x.getAttribute("data-tbs")] = !!x.checked; });
-            try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
-            update();
-          });
-        });
-        function update(){
-          var all = document.querySelectorAll("input[data-tbs]");
-          var c = 0; all.forEach(function(x){ if (x.checked) c++; });
-          setTxt("tbsOut", "진행률 " + Math.round(c / all.length * 100) + "% (" + c + "/" + all.length + ")\n" + (c === all.length ? "모든 준비가 끝났습니다. 품앗이 매칭이 시작되면 순위 기록장에 변화를 남기세요." : "남은 항목을 마치면 매칭 준비가 완료됩니다."));
-        }
-        update();
-      }
-      b.addEventListener("click", function(){
-        var url = val("tbsUrl"), kw = val("tbsKw") || "목표 키워드";
-        if (!url) { toast("부스트할 링크를 입력해 주세요"); return; }
-        var st = null;
-        try { st = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-        render(st);
-        logTool("top_boost_lock", "tbs_run");
-        toast("부스터 체크리스트를 만들었습니다");
-      });
-      var st0 = null;
-      try { st0 = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-      if (st0) render(st0);
-    })();
 
     /* ---------- 14-2. 다이아 회원 플레이스 주소 공유 (품엣이) ---------- */
     (function(){
