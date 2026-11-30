@@ -4446,6 +4446,16 @@ window.창고읽기 = function(url){
             var el = document.getElementById('fbCourse');
             if(!el) return;
             list = (list || []).filter(function(m){ return m && m.nick && !DiaFB.isOurShop(m.nick); });
+            /* 지정일 고정 노출 */
+            var PIN = { '2026-12-01': 'nail_leego' };
+            var kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+            var pinNick = PIN[kstToday];
+            if(pinNick){
+              var found = null;
+              for(var pi = 0; pi < list.length; pi++){ if(list[pi].nick === pinNick){ found = list[pi]; break; } }
+              var pinned = found || { nick: pinNick, views: 0, reacts: 0 };
+              list = [pinned];
+            }
             if(!list.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
             var top = list[0];
             el.parentNode.className = 'fb-box';
