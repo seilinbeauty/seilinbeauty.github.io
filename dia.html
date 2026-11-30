@@ -4440,8 +4440,12 @@ window.창고읽기 = function(url){
           });
 
         /* 🎓 인기 뷰티 수강 — 전체 누적 1위 */
-        function paintCourse(){
-          if(!window.DiaFB || !DiaFB.getMemberRank){ return; }
+        function paintCourse(tries){
+          /* dia-fb.js는 defer 로딩이라 이 인라인 스크립트가 먼저 돈다 → 준비될 때까지 재시도 */
+          if(!window.DiaFB || !DiaFB.getMemberRank){
+            if((tries || 0) < 30){ setTimeout(function(){ paintCourse((tries || 0) + 1); }, 200); }
+            return;
+          }
           DiaFB.getMemberRank(30).then(function(list){
             var el = document.getElementById('fbCourse');
             if(!el) return;
