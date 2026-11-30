@@ -6,7 +6,7 @@
 <script data-dia-pc="1">(function(){if(!/(?:\?|&)pc=1(?:&|$)/.test(location.search))return;var vp=document.querySelector("meta[name=viewport]");if(vp)vp.setAttribute("content","width=1280, initial-scale=0.3");document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||/^(?:#|javascript:|mailto:|tel:|http)/i.test(h))return;if(/[?&]pc=1(?:&|$)/.test(h))return;a.setAttribute("href",h+(h.indexOf("?")>=0?"&":"?")+"pc=1");},true);})();</script>
 <title>다이아 마케팅 프로 — DIA MARKETING PRO</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="dia-sub-header.css?v=2">
 <style>
   :root{
@@ -15,7 +15,7 @@
     --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.04);
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
 
   /* 서브바 */
   .suite-bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;}
@@ -4167,25 +4167,25 @@ C샵, 155, Y, 30</textarea>
       ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 5; ctx.strokeRect(30, 30, W - 60, H - 60);
       ctx.textAlign = "center";
-      ctx.fillStyle = "#be123c"; ctx.font = "bold 46px 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+      ctx.fillStyle = "#be123c"; ctx.font = "bold 46px 'Cabin', 'Apple SD Gothic Neo', sans-serif";
       ctx.fillText(shop, W / 2, 168);
-      ctx.fillStyle = "#9ca3af"; ctx.font = "bold 26px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#9ca3af"; ctx.font = "bold 26px 'Cabin', sans-serif";
       ctx.fillText("M E M B E R S H I P", W / 2, 214);
-      ctx.fillStyle = "#111827"; ctx.font = "bold 88px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#111827"; ctx.font = "bold 88px 'Cabin', sans-serif";
       ctx.fillText(row.r + "회 회원권", W / 2, 392);
-      ctx.fillStyle = "#e11d48"; ctx.font = "bold 96px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#e11d48"; ctx.font = "bold 96px 'Cabin', sans-serif";
       ctx.fillText(fmt(row.price) + "원", W / 2, 560);
-      ctx.fillStyle = "#6b7280"; ctx.font = "bold 34px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#6b7280"; ctx.font = "bold 34px 'Cabin', sans-serif";
       ctx.fillText("1회당 " + fmt(row.per) + "원 · 총 " + row.r + "회", W / 2, 626);
       ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(150, 700); ctx.lineTo(W - 150, 700); ctx.stroke();
-      ctx.fillStyle = "#374151"; ctx.font = "30px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#374151"; ctx.font = "30px 'Cabin', sans-serif";
       var y = wrapText(ctx, ben, W / 2, 780, W - 320, 46, 3);
-      ctx.fillStyle = "#9ca3af"; ctx.font = "26px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#9ca3af"; ctx.font = "26px 'Cabin', sans-serif";
       ctx.fillText("유효기간 · " + valid, W / 2, Math.max(y + 60, 960));
-      ctx.fillStyle = "#be123c"; ctx.font = "bold 28px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#be123c"; ctx.font = "bold 28px 'Cabin', sans-serif";
       ctx.fillText("예약 문의 · 네이버 플레이스 '" + shop + "'", W / 2, 1210);
-      ctx.fillStyle = "#d1d5db"; ctx.font = "22px 'Pretendard', sans-serif";
+      ctx.fillStyle = "#d1d5db"; ctx.font = "22px 'Cabin', sans-serif";
       ctx.fillText("본 회원권은 매장 사정에 따라 안내가 달라질 수 있습니다.", W / 2, 1256);
     }
     rounds.forEach(function(x){
