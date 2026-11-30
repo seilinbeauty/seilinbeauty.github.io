@@ -1,0 +1,86 @@
+/* place.gs (2026-11-30 · 커비) — 네이버 플레이스 링크에서 상호·리뷰 수를 읽는다.
+   호출: ?mode=place&urls=링크1,링크2   응답: { ok:true, at, list:[{ok,id,url,shop,rev,visitor,blog} | {ok:false,input,error}] }
+   rev = 플레이스 리뷰 탭 숫자(방문자리뷰 + 블로그리뷰). 캐시 15분. */
+var PLACE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
+function place_(e) {
+  var q = params_(e);
+  var raw = String(q.urls || q.url || '').trim();
+  if (!raw) { return json_({ ok: false, error: 'nourl' }); }
+  var us = raw.split(/[\s,]+/).filter(function (s) { return s; }).slice(0, 8);
+  var list = [];
+  for (var i = 0; i < us.length; i++) { list.push(placeOne_(us[i])); }
+  return json_({ ok: true, at: pNow_(), list: list });
+}
+
+function pNow_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+}
+
+function pId_(u) {
+  var s = String(u || '').trim();
+  if (!s) { return ''; }
+  if (/^\d{6,}$/.test(s)) { return s; }
+  var m = s.match(/\/(?:place|restaurant|hairshop|beautyshop)\/(\d{6,})/);
+  if (m) { return m[1]; }
+  m = s.match(/[?&](?:id|placeId)=(\d{6,})/);
+  if (m) { return m[1]; }
+  m = s.match(/(?:^|[^\d])(\d{9,12})(?:[^\d]|$)/);
+  return m ? m[1] : '';
+}
+
+function pNum_(h, re) {
+  var m = String(h).match(re);
+  return m ? Number(String(m[1]).replace(/,/g, '')) : -1;
+}
+
+function placeOne_(u) {
+  var input = String(u || '').trim();
+  var id = pId_(input);
+  if (!id && /^https?:\/\//i.test(input)) {
+    try {
+      var r0 = UrlFetchApp.fetch(input, { muteHttpExceptions: true, followRedirects: false, headers: { 'User-Agent': PLACE_UA } });
+      var h0 = r0.getHeaders() || {};
+      var loc = h0['Location'] || h0['location'] || '';
+      if (loc) { id = pId_(loc); }
+    } catch (err) {}
+  }
+  if (!id) { return { ok: false, input: input, error: 'noplaceid' }; }
+  try {
+    var hit = CacheService.getScriptCache().get('pl3_' + id);
+    if (hit) { return JSON.parse(hit); }
+  } catch (err) {}
+
+  var url = 'https://m.place.naver.com/place/' + id + '/home';
+  var html = '';
+  try {
+    var r = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { 'User-Agent': PLACE_UA, 'Accept-Language': 'ko-KR,ko;q=0.9' }
+    });
+    if (r.getResponseCode() !== 200) { return { ok: false, id: id, input: input, error: 'http' + r.getResponseCode() }; }
+    html = r.getContentText('UTF-8');
+  } catch (err) {
+    return { ok: false, id: id, input: input, error: 'fetcherr' };
+  }
+
+  var shop = '';
+  var mt = html.match(/<meta[^>]*og:title[^>]*content="([^"]*)"/);
+  if (mt) {
+    shop = String(mt[1]).replace(/&amp;/g, '&').replace(/\s*:\s*네이버\s*$/, '').replace(/[\u0000-\u001f]/g, '').trim();
+  }
+  var vis = pNum_(html, /방문자\s*리뷰\s*([0-9,]+)/);
+  var blog = pNum_(html, /블로그\s*리뷰\s*([0-9,]+)/);
+  var rev = pNum_(html, new RegExp('/place/' + id + '/review/visitor"[^>]*>\\s*리뷰\\s*([0-9,]+)'));
+  if (rev < 0 && vis >= 0) { rev = vis + (blog > 0 ? blog : 0); }
+  if (rev < 0) { return { ok: false, id: id, url: url, shop: shop, input: input, error: 'norev' }; }
+
+  var out = { ok: true, id: id, url: url, shop: shop, rev: rev, visitor: vis, blog: blog, at: pNow_() };
+  try { CacheService.getScriptCache().put('pl3_' + id, JSON.stringify(out), 900); } catch (err) {}
+  return out;
+}
+
+function placeTest() {
+  Logger.log(JSON.stringify(place_({ parameter: { mode: 'place', urls: 'https://m.place.naver.com/place/1216460388/home,2067779821' } })));
+}
