@@ -236,6 +236,13 @@
   .rank-badge.down{background:#eff6ff;color:#1d4ed8;}
   /* 잠금 오버레이 (기능은 구현되어 있고 오버레이만 제거하면 오픈) */
   .lock-wrap{position:relative;}
+  .allin-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
+  .allin-tab{padding:7px 13px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:#6b7280;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1.2;}
+  .allin-tab:hover{border-color:#cbd5e1;color:#374151;}
+  .allin-tab.is-on{background:#111827;border-color:#111827;color:#fff;}
+  .allin-sec{display:none;}
+  .allin-sec.is-on{display:block;}
+  @media(max-width:560px){.allin-bar{gap:5px;margin-bottom:12px;}.allin-tab{padding:6px 11px;font-size:12px;}}
   .lock-overlay{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;padding-top:90px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:16px;}
   .lock-ov-in{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;text-align:center;max-width:400px;box-shadow:0 10px 30px rgba(16,24,40,.10);}
   .lock-ov-in b{display:block;margin-top:4px;letter-spacing:.06em;color:#111827;}
@@ -285,91 +292,50 @@
 <div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
     <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
-      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장 진단</button>
-      <button type="button" class="ct-tab" data-group="f_margin" role="tab" aria-selected="false" aria-expanded="false">손익·가격</button>
-      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그</button>
-      <button type="button" class="ct-tab" data-group="f_kw" role="tab" aria-selected="false" aria-expanded="false">키워드·광고</button>
-      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">플레이스</button>
-      <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타·SNS</button>
-      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM·고객</button>
-      <button type="button" class="ct-tab is-locked" data-group="f_lock" role="tab" aria-selected="false" aria-expanded="false">🔒 Locked</button>
-    </div>
-    <div class="side-folder is-closed" data-folder="f_diag">
-      <button type="button" class="sf-head" aria-expanded="false"><span>매장 진단</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="diag"><span>매장 진단 · ROAS</span></button>
-        <button type="button" class="s-btn" data-tab="area"><span>상권 · 입지 수요 분석</span></button>
-      </nav>
-    </div>
-    <div class="side-folder is-closed" data-folder="f_margin">
-      <button type="button" class="sf-head" aria-expanded="false"><span>손익 · 가격</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="margin"><span>시술 손익 · 시간당 마진</span></button>
-        <button type="button" class="s-btn" data-tab="membership"><span>회원권·패키지 설계</span></button>
-      </nav>
-    </div>
-    <div class="side-folder is-mo-on" data-folder="f_blog">
-      <button type="button" class="sf-head" aria-expanded="true"><span>블로그</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn is-on" data-tab="seo"><span>블로그 SEO·광고법</span></button>
-        <button type="button" class="s-btn" data-tab="ana"><span>블로그 상위노출 분석</span></button>
-      </nav>
-    </div>
-    <div class="side-folder is-closed" data-folder="f_kw">
-      <button type="button" class="sf-head" aria-expanded="false"><span>키워드 · 광고</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="kw"><span>황금키워드·검색량</span></button>
-        <button type="button" class="s-btn" data-tab="powerlink"><span>파워링크 문구·입찰</span></button>
-      </nav>
+      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">네이버 플레이스</button>
+      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그·키워드</button>
+      <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타·품앗이</button>
+      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장 손익·진단</button>
+      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM·고객관리</button>
     </div>
     <div class="side-folder is-closed" data-folder="f_place">
       <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 세팅 최적화</span></button>
-        <button type="button" class="s-btn" data-tab="rev"><span>플레이스 리뷰 답글</span></button>
-        <button type="button" class="s-btn" data-tab="plc"><span>플레이스 경쟁샵 비교</span></button>
-        <button type="button" class="s-btn" data-tab="place_rank"><span>플레이스 순위 기록장</span></button>
+        <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 진단 올인원</span></button>
+        <button type="button" class="s-btn" data-tab="comp_rank"><span>경쟁샵 분석·순위 관리</span></button>
+        <button type="button" class="s-btn" data-tab="rev"><span>리뷰 키워드·답글</span></button>
+        <button type="button" class="s-btn is-locked" data-tab="plc_lock"><span>🔒 플레이스 저장·트래픽</span></button>
+        <button type="button" class="s-btn is-locked" data-tab="place_auto_lock"><span>🔒 플레이스 TOP 5 풀오토 관리 비서</span></button>
+      </nav>
+    </div>
+    <div class="side-folder is-mo-on" data-folder="f_blog">
+      <button type="button" class="sf-head" aria-expanded="true"><span>블로그·키워드</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
+        <button type="button" class="s-btn is-on" data-tab="seo"><span>블로그 올인원</span></button>
+        <button type="button" class="s-btn" data-tab="kw"><span>키워드·광고 올인원</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_sns">
-      <button type="button" class="sf-head" aria-expanded="false"><span>인스타 · SNS</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>인스타·품앗이</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="copy"><span>릴스·인스타 카피</span></button>
         <button type="button" class="s-btn" data-tab="sns_agent"><span>품앗이 댓글 생성기</span></button>
-        <button type="button" class="s-btn" data-tab="ba"><span>비포·애프터 이미지</span></button>
-        <button type="button" class="s-btn" data-tab="exp"><span>체험단 · 협찬 가이드</span></button>
+        <button type="button" class="s-btn" data-tab="copy"><span>인스타·릴스 올인원</span></button>
+        <button type="button" class="s-btn" data-tab="exp"><span>체험단·인플루언서 매칭</span></button>
+        <button type="button" class="s-btn is-locked" data-tab="macro"><span>🔒 인스타·블로그 자동 좋아요</span></button>
+      </nav>
+    </div>
+    <div class="side-folder is-closed" data-folder="f_diag">
+      <button type="button" class="sf-head" aria-expanded="false"><span>매장 손익·진단</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
+        <button type="button" class="s-btn" data-tab="diag"><span>매장·퍼널·상권 진단</span></button>
+        <button type="button" class="s-btn" data-tab="margin"><span>가격·회원권·손익 계산기</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_crm">
-      <button type="button" class="sf-head" aria-expanded="false"><span>CRM · 고객관리</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>CRM·고객관리</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="review_kw"><span>고객 리뷰 키워드</span></button>
-        <button type="button" class="s-btn" data-tab="crm"><span>CRM 재방문 문자</span></button>
-        <button type="button" class="s-btn" data-tab="ret"><span>리터치 · 재방문 D-Day</span></button>
-        <button type="button" class="s-btn" data-tab="qr"><span>매장 예약 QR 생성</span></button>
-      </nav>
-    </div>
-    <div class="side-folder is-locked-group is-closed" data-folder="f_lock">
-      <button type="button" class="sf-head" aria-expanded="false"><span>🔒 Locked</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn is-locked" data-tab="macro"><span>🔒 인스타·블로그 자동 좋아요</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="plc_lock"><span>🔒 플레이스 저장·트래픽</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="ig_lock"><span>🔒 타인 인스타 인사이트</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="pkg_lock"><span>🔒 원클릭 5종 마케팅 풀패키지</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="funnel_lock"><span>🔒 예약 퍼널 누수 진단기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="conti_lock"><span>🔒 릴스·쇼츠 초단위 촬영 콘티</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="leak_lock"><span>🔒 허수 키워드 · 광고비 누수 차단기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="quality_lock"><span>🔒 블로그·플레이스 저품질 누락 감지기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="radar_lock"><span>🔒 우리 동네 경쟁샵 레이더</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="influencer_lock"><span>🔒 지역 인플루언서 · 체험단 자동 매칭기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="trend_lock"><span>🔒 다음 달 급상승 키워드 · 수요 예측기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="bench1_lock"><span>🔒 지역 1등 샵 역추적 벤치마킹</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="geo_lock"><span>🔒 AI 검색(GEO) 매장 추천 세팅</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="fakereview_lock"><span>🔒 경쟁샵 가짜 리뷰 · 작업장 감별기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="viral_lock"><span>🔒 10만 뷰 떡상 릴스 · 쇼츠 복제기</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="face_lock"><span>🔒 AI 눈매·얼굴형 맞춤 시술 처방 리포트</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="place_auto_lock"><span>🔒 플레이스 TOP 5 풀오토 관리 비서</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="top_boost_lock"><span>🔒 블로그 · 플레이스 실시간 상단 부스터</span></button>
+        <button type="button" class="s-btn" data-tab="crm"><span>고객 메시지·리텐션</span></button>
+        <button type="button" class="s-btn" data-tab="face_lock"><span>AI 시술 처방 리포트</span></button>
       </nav>
     </div>
   </aside>
@@ -378,6 +344,12 @@
     <!-- 0. 다이아 워크스페이스 (내 샵 통합 분석) -->
     <!-- 1. 블로그 SEO · 광고법 -->
     <section class="tl-panel is-on" id="tab-seo">
+      <div class="allin-bar" role="tablist" aria-label="블로그 올인원 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="seo" role="tab" aria-selected="true">원고·SEO 검수</button>
+        <button type="button" class="allin-tab" data-sec="ana" role="tab" aria-selected="false">상위노출 분석</button>
+        <button type="button" class="allin-tab" data-sec="pkg" role="tab" aria-selected="false">5종 패키지</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="seo">
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">원고 SEO 점수</div><div class="kpi-v" id="kSeoScore">0점</div><div class="kpi-d" id="kSeoMsg">입력 대기</div></div>
         <div class="kpi"><div class="kpi-l">공백 제외 분량</div><div class="kpi-v" id="stNoSp">0자</div><div class="kpi-d" id="stAllSub">전체 0자</div></div>
@@ -416,10 +388,61 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnSeoFixCopy" style="width:100%;">안전 표현으로 자동 정리 · 복사</button></div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="ana">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">블로그 상위노출 정밀 분석기</h2><p class="card-sub">글자수, 키워드 밀도, 문단, 사진 비율을 상위노출 기준과 비교 진단합니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">타깃 키워드</label><input id="anaKw" class="inp" value="화곡동 속눈썹펌"></div>
+            <div><label class="lbl">첨부 사진 수 (장)</label><input id="anaImg" type="number" class="inp" value="8"></div>
+          </div>
+          <label class="lbl">포스팅 제목</label>
+          <input id="anaTitle" class="inp" value="화곡동 속눈썹펌 유지력 오래가는 세이린뷰티 1:1 시술 후기">
+          <label class="lbl">본문 붙여넣기</label>
+          <textarea id="anaBody" class="ta" rows="8" placeholder="작성한 블로그 본문을 그대로 붙여넣으세요."></textarea>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnAnaRun">정밀 분석 실행</button></div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">상위노출 적합도 진단 결과</h2><p class="card-sub">네이버 뷰티 키워드 상위노출 권장 기준 대비 점수입니다.</p></div></div>
+          <div id="anaScore" class="ok-pill">분석 점수를 확인하세요.</div>
+          <div id="anaOut" class="out-box" style="margin-top:10px;"></div>
+        </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="pkg">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">원클릭 5종 마케팅 풀패키지</h2><p class="card-sub">지역·매장·시술을 한 번 입력하면 5개 채널 문구를 동시에 만듭니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">매장명</label><input id="pkgShop" class="inp" value="세이린뷰티"></div>
+              <div><label class="lbl">지역 / 역명</label><input id="pkgLoc" class="inp" value="까치산"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">주력 시술</label><input id="pkgSvc" class="inp" value="속눈썹펌"></div>
+              <div><label class="lbl">강점 / 차별점</label><input id="pkgPoint" class="inp" value="1:1 롯드 맞춤, 6주 유지력"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnPkgRun">5종 패키지 생성</button></div>
+            <div class="mini-note">블로그·플레이스·릴스·당근·해시태그 문구를 각 채널에 그대로 붙여넣어 사용하세요.</div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">5종 채널 결과</h2><p class="card-sub">블로그 · 플레이스 · 릴스 · 당근 · 해시태그</p></div></div>
+            <div id="pkgOut" class="out-box" style="min-height:330px;">생성 버튼을 누르면 5종 문구가 나옵니다.</div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnPkgCopy" style="width:100%;">전체 복사</button></div>
+          </section>
+        </div>
+      </div>
     </section>
 
     <!-- 2. 황금키워드 · 실시간 네이버 검색량 -->
     <section class="tl-panel" id="tab-kw">
+      <div class="allin-bar" role="tablist" aria-label="키워드·광고 올인원 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="kw" role="tab" aria-selected="true">검색량·키워드</button>
+        <button type="button" class="allin-tab" data-sec="trend" role="tab" aria-selected="false">급상승 예측</button>
+        <button type="button" class="allin-tab" data-sec="leak" role="tab" aria-selected="false">허수 키워드 차단</button>
+        <button type="button" class="allin-tab" data-sec="powerlink" role="tab" aria-selected="false">파워링크 문구</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="kw">
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">네이버 실시간 검색량 · 연관 키워드</h2><p class="card-sub">네이버 검색광고 공식 API를 통해 월간 PC/모바일 검색수와 경쟁정도를 실시간 조회합니다.</p></div></div>
@@ -452,10 +475,128 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyTag">해시태그 복사</button></div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="trend">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">다음 달 급상승 키워드 · 수요 예측기</h2><p class="card-sub">계절·시기 규칙으로 다음 3개월 키워드와 선점 업로드 시기를 제안합니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">지역 / 역명</label><input id="trdLoc" class="inp" value="까치산"></div>
+              <div><label class="lbl">주력 시술</label><input id="trdSvc" class="inp" value="속눈썹펌"></div>
+            </div>
+            <label class="lbl">기준 월</label>
+            <input id="trdMonth" type="month" class="inp">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnTrdRun">수요 예측</button></div>
+            <div class="mini-note">예측은 계절 규칙 기반이며, 실제 검색량은 황금키워드 탭에서 확인할 수 있습니다.</div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">3개월 키워드 캘린더</h2><p class="card-sub">선점 업로드 시기는 검색이 오르기 2~3주 전입니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>월</th><th>추천 키워드</th><th>수요 지수</th><th>선점 업로드</th></tr></thead><tbody id="trdTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">예측 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="trdOut" class="out-box" style="min-height:100px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="leak">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">허수 키워드 · 광고비 누수 차단기</h2><p class="card-sub">검색광고 리포트를 한 줄씩 붙여넣으면 예약 없는 키워드를 걸러냅니다.</p></div></div>
+            <label class="lbl">키워드, 클릭, 비용, 예약 (한 줄에 하나)</label>
+            <textarea id="lkRows" class="ta ta-sm" placeholder="까치산 속눈썹펌, 120, 96000, 4&#10;속눈썹펌 잘하는곳, 88, 74000, 0">까치산 속눈썹펌, 120, 96000, 4
+속눈썹펌 잘하는곳, 88, 74000, 0
+화곡동 속눈썹, 64, 51000, 2
+속눈썹연장 가격, 40, 33000, 0</textarea>
+            <label class="lbl">목표 CPA (예약 1건당 허용 광고비)</label>
+            <input id="lkCpa" type="number" class="inp" value="30000">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnLkRun">누수 키워드 분석</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">키워드별 성과 · 판정</h2><p class="card-sub">차단 후보를 먼저 끄면 같은 예산으로 예약을 더 만들 수 있습니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>클릭</th><th>비용</th><th>예약</th><th>CPA</th><th>판정</th></tr></thead><tbody id="lkTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="lkOut" class="out-box" style="min-height:110px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="powerlink">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">예상 일일 클릭</div><div class="kpi-v" id="kPwClicks">-</div><div class="kpi-d" id="kPwClicksSub">CPC 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 일일 예약</div><div class="kpi-v" id="kPwBook">-</div><div class="kpi-d" id="kPwBookSub">전환율 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 일일 매출</div><div class="kpi-v" id="kPwRev">-</div><div class="kpi-d" id="kPwRevSub">객단가 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 ROAS</div><div class="kpi-v" id="kPwRoas">-</div><div class="kpi-d" id="kPwRoasSub">매출 ÷ 광고비</div></div>
+      </div>
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">입찰·예산 조건</h2><p class="card-sub">키워드와 입찰가를 넣으면 예상 클릭·예약·매출과 손익분기 전환율을 즉시 계산합니다.</p></div></div>
+          <label class="lbl">지역 + 시술 키워드</label>
+          <input id="pwKw" class="inp" value="까치산 속눈썹펌" placeholder="예: 화곡동 속눈썹펌">
+          <div class="g2">
+            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
+            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" value="50000"></div>
+            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" value="60"></div>
+          </div>
+          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" value="8"></div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnPwCalc">광고 문구·입찰 계산</button></div>
+          <div class="mini-note">파워링크 규격 — 제목 15자 이내, 설명문 45자 이내. 생성된 문구는 글자수를 함께 표시하며 바로 복사할 수 있습니다.</div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">광고 문구 3안 · 손익 지표</h2><p class="card-sub">제목(15자)·설명문(45자) 규격을 지킨 3가지 안과 예상 성과 표입니다.</p></div></div>
+          <div id="pwAds"></div>
+          <div class="btn-row"><button type="button" class="btn-ghost" id="btnPwCopyAll" style="width:100%;">광고 문구 3안 전체 복사</button></div>
+          <div class="kw-tbl-wrap" style="margin-top:12px;">
+            <table class="kw-tbl">
+              <thead><tr><th>지표</th><th>값</th><th>판정</th></tr></thead>
+              <tbody id="pwTblBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      </div>
     </section>
 
     <!-- 3. 플레이스 리뷰 답글 (AI 실시간 생성) -->
     <section class="tl-panel" id="tab-rev">
+      <div class="allin-bar" role="tablist" aria-label="리뷰 키워드·답글 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="review_kw" role="tab" aria-selected="true">리뷰 키워드 추출</button>
+        <button type="button" class="allin-tab" data-sec="rev" role="tab" aria-selected="false">답글 생성</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="review_kw">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">분석 리뷰 수</div><div class="kpi-v" id="kRk2Cnt">0개</div><div class="kpi-d" id="kRk2Sub">붙여넣은 리뷰 기준</div></div>
+        <div class="kpi"><div class="kpi-l">핵심 강점 TOP 1</div><div class="kpi-v" id="kRk2Top">-</div><div class="kpi-d">최다 언급</div></div>
+        <div class="kpi"><div class="kpi-l">강점 키워드 종류</div><div class="kpi-v" id="kRk2Kinds">0</div><div class="kpi-d">긍정 표현</div></div>
+        <div class="kpi"><div class="kpi-l">개선 포인트</div><div class="kpi-v" id="kRk2Warn" style="color:#059669;">0건</div><div class="kpi-d" id="kRk2WarnSub">주의 키워드</div></div>
+      </div>
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">리뷰 원문 붙여넣기</h2><p class="card-sub">네이버 플레이스 리뷰를 여러 개 그대로 붙여넣으면 고객이 실제로 쓴 표현을 뽑아냅니다.</p></div></div>
+          <label class="lbl">분석 구분</label>
+          <select id="rkwMode" class="sel">
+            <option value="mine">내 매장 리뷰 분석</option>
+            <option value="comp">경쟁샵 리뷰 분석</option>
+          </select>
+          <label class="lbl">리뷰 텍스트 (여러 개 · 줄바꿈으로 구분)</label>
+          <textarea id="rkwBody" class="ta" style="min-height:230px;" placeholder="예: 유지력 좋고 자연스러워요&#10;원장님이 친절하시고 꼼꼼하게 해주세요"></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnRkwRun">분석 실행</button>
+            <button type="button" class="btn-ghost" id="btnRkwSample">샘플 리뷰 불러오기</button>
+          </div>
+          <div class="mini-note">입력한 리뷰는 브라우저 안에서만 분석되며 서버에 저장하지 않습니다.</div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">고객 언어 분석 결과</h2><p class="card-sub">반복 언급된 강점 키워드와 개선 포인트를 나눠 보여줍니다.</p></div></div>
+          <label class="lbl">핵심 강점 키워드 TOP 8 (빈도·비중)</label>
+          <div id="rkwStrong"><div class="rank-empty">분석 실행을 누르면 강점 키워드가 표시됩니다.</div></div>
+          <label class="lbl">개선 포인트 · 주의 키워드</label>
+          <div id="rkwWeak" class="out-box" style="min-height:74px;">아직 분석 전입니다.</div>
+          <label class="lbl">실제 고객 언어 기반 홍보 카피 3줄</label>
+          <div id="rkwCopy" class="out-box" style="min-height:120px;">분석 후 홍보 카피 3줄이 생성됩니다.</div>
+          <div class="btn-row"><button type="button" class="btn-ghost" id="btnRkwCopyBtn" style="width:100%;">홍보 카피 복사</button></div>
+        </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="rev">
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">AI 네이버 플레이스 리뷰 답글</h2><p class="card-sub">고객이 남긴 실제 리뷰를 넣으면 AI가 문맥을 읽어 매번 새로운 3가지 톤 답글을 씁니다.</p></div></div>
@@ -483,10 +624,20 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyRev" style="width:100%;">답글 전체 복사</button></div>
         </section>
       </div>
+      </div>
     </section>
 
     <!-- 4. 인스타 · 릴스 카피 (AI 실시간 생성) -->
     <section class="tl-panel" id="tab-copy">
+      <div class="allin-bar" role="tablist" aria-label="인스타·릴스 올인원 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="copy" role="tab" aria-selected="true">릴스 카피</button>
+        <button type="button" class="allin-tab" data-sec="conti" role="tab" aria-selected="false">촬영 콘티</button>
+        <button type="button" class="allin-tab" data-sec="viral" role="tab" aria-selected="false">떡상 복제</button>
+        <button type="button" class="allin-tab" data-sec="tag" role="tab" aria-selected="false">해시태그</button>
+        <button type="button" class="allin-tab" data-sec="ig" role="tab" aria-selected="false">계정 인사이트</button>
+        <button type="button" class="allin-tab" data-sec="ba" role="tab" aria-selected="false">비포·애프터</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="copy">
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">AI 릴스 · 인스타 · 스레드 카피</h2><p class="card-sub">목적과 시술 강점을 입력하면 AI가 클릭을 부르는 후킹과 30초 릴스 대본을 새로 써줍니다.</p></div></div>
@@ -520,10 +671,118 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyCp" style="width:100%;">전체 복사</button></div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="conti">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">릴스·쇼츠 초단위 촬영 콘티</h2><p class="card-sub">0~3초 후킹 구도부터 시술 컷까지 촬영 순서를 초 단위로 만듭니다.</p></div></div>
+            <label class="lbl">주력 시술</label>
+            <input id="cntSvc" class="inp" value="속눈썹펌">
+            <label class="lbl">후킹 포인트 (고객 고민)</label>
+            <input id="cntHook" class="inp" value="유지력이 금방 풀리는 속눈썹">
+            <label class="lbl">영상 길이 (초)</label>
+            <input id="cntLen" type="number" class="inp" value="15">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnCntRun">콘티 생성</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">촬영 콘티 표</h2><p class="card-sub">구도 · 자막 · 사운드</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>구간</th><th>구도</th><th>자막</th><th>사운드</th></tr></thead><tbody id="cntTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">콘티 생성 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="cntOut" class="out-box" style="min-height:80px;"></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnCntCopy" style="width:100%;">자막 전체 복사</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="viral">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">10만 뷰 떡상 릴스 · 쇼츠 복제기</h2><p class="card-sub">터진 영상의 자막·구성을 붙여넣으면 구조를 분해해 내 매장 대본으로 바꿉니다.</p></div></div>
+            <label class="lbl">떡상 영상 자막 / 설명 붙여넣기</label>
+            <textarea id="vrlText" class="ta ta-sm" placeholder="후킹 첫 문장부터 순서대로 붙여넣으세요.">이거 모르고 속눈썹펌 받으면 무조건 후회합니다
+눈매마다 롯드가 다르다는 사실
+저는 눈 뜨는 힘 보고 롯드를 고릅니다
+3주 만에 풀리던 분들도 6주 갑니다
+프로필 링크에서 예약하세요</textarea>
+            <label class="lbl">내 매장 시술</label>
+            <input id="vrlSvc" class="inp" value="속눈썹펌">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnVrlRun">내 버전 대본 만들기</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">구조 분해 · 내 매장 대본</h2><p class="card-sub">후킹 → 문제 → 해결 → 증거 → 행동 순서</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>구간</th><th>원본 역할</th><th>내 매장 대본</th></tr></thead><tbody id="vrlTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">변환 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnVrlCopy" style="width:100%;">대본 복사</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="tag">
+<div class="bench">
+  <section class="card">
+    <div class="card-hd"><div><h2 class="card-t">해시태그 20선 생성기</h2><p class="card-sub">지역과 업종을 넣으면 인스타그램 게시물에 붙일 해시태그 20개를 만듭니다.</p></div></div>
+    <div class="g2">
+      <div><label class="lbl">지역 / 역 이름</label><input id="igTagLoc" class="inp" value="까치산" placeholder="예: 화곡동, 강남역"></div>
+      <div><label class="lbl">업종 / 시술명</label><input id="igTagBiz" class="inp" value="속눈썹펌" placeholder="예: 속눈썹펌, 네일"></div>
+    </div>
+    <div class="btn-row"><button type="button" class="btn-primary" id="btnIgTag">해시태그 생성</button></div>
+  </section>
+  <section class="card">
+    <div class="card-hd"><div><h2 class="card-t">인스타그램 해시태그 20선</h2><p class="card-sub">게시물 본문 끝에 그대로 붙여넣으세요.</p></div></div>
+    <div id="igTagOut" class="out-box" style="min-height:150px;">생성 버튼을 누르면 해시태그가 나옵니다.</div>
+    <div class="btn-row"><button type="button" class="btn-ghost" id="btnIgTagCopy" style="width:100%;">해시태그 복사</button></div>
+  </section>
+</div>
+      </div>
+      <div class="allin-sec" data-sec="ig">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">타인 인스타 인사이트 · 팔로워 분석</h2><p class="card-sub">공개 프로필에 보이는 수치로 참여율과 팔로우백 의심도를 계산합니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">팔로워 수</label><input id="iglFollowers" type="number" class="inp" value="8200"></div>
+            <div><label class="lbl">팔로잉 수</label><input id="iglFollowing" type="number" class="inp" value="3400"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">게시물 수</label><input id="iglPosts" type="number" class="inp" value="420"></div>
+            <div><label class="lbl">최근 글 평균 좋아요</label><input id="iglLikes" type="number" class="inp" value="180"></div>
+          </div>
+          <div><label class="lbl">최근 글 평균 댓글</label><input id="iglComments" type="number" class="inp" value="9"></div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnIglRun">계정 분석</button></div>
+          <div class="mini-note">공개된 수치만 사용합니다. 비공개 계정은 분석할 수 없습니다.</div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">참여율 · 팔로우백 판정</h2><p class="card-sub">뷰티 업종 평균과 비교합니다.</p></div></div>
+          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>기준</th><th>판정</th></tr></thead><tbody id="iglTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+          <div id="iglOut" class="out-box" style="min-height:110px;"></div>
+        </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="ba">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">비포 · 애프터 카드 &amp; 워터마크 제작</h2><p class="card-sub">시술 전/후 사진 2장을 올리면 샵 아이디 워터마크가 박힌 인스타용 이미지를 바로 만듭니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">Before 사진</label><input type="file" id="baFile1" accept="image/*" class="inp"></div>
+            <div><label class="lbl">After 사진</label><input type="file" id="baFile2" accept="image/*" class="inp"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">샵 워터마크 (인스타 ID)</label><input id="baWm" class="inp" value="@seilin_beauty"></div>
+            <div><label class="lbl">상단 제목 문구</label><input id="baCap" class="inp" value="BEFORE & AFTER"></div>
+          </div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnBaMake">이미지 만들기</button><button type="button" class="btn-ghost" id="btnBaDown">PNG 저장</button></div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">미리보기</h2><p class="card-sub">1080 × 1080 정사각형 피드 규격으로 저장됩니다.</p></div></div>
+          <canvas id="baCanvas" width="1080" height="1080" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
+        </section>
+      </div>
+      </div>
     </section>
 
     <!-- 5. CRM 재방문 · 노쇼 문자 -->
     <section class="tl-panel" id="tab-crm">
+      <div class="allin-bar" role="tablist" aria-label="고객 메시지·리텐션 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="crm" role="tab" aria-selected="true">재방문 문자</button>
+        <button type="button" class="allin-tab" data-sec="ret" role="tab" aria-selected="false">리터치 D-Day</button>
+        <button type="button" class="allin-tab" data-sec="qr" role="tab" aria-selected="false">예약 QR</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="crm">
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">CRM 자동 문자 · AI 다듬기</h2><p class="card-sub">노쇼를 줄이고 재방문율을 높이는 시점별 고객 안내 문구입니다.</p></div></div>
@@ -552,10 +811,60 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyCrm" style="width:100%;">문자 복사</button></div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="ret">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">리터치 · 재방문 D-Day 고객 등록</h2><p class="card-sub">시술일을 등록하면 오늘 연락해야 할 고객을 D-Day로 자동 분류합니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">고객명 (또는 닉네임)</label><input id="retName" class="inp" placeholder="예: 김민지 님"></div>
+            <div><label class="lbl">시술 항목</label><input id="retSvc" class="inp" value="속눈썹펌"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">시술일</label><input id="retDate" type="date" class="inp"></div>
+            <div><label class="lbl">알림 주기 (일)</label><select id="retCycle" class="sel"><option value="21">21일 (3주 리터치/유지)</option><option value="28">28일 (4주 재방문)</option><option value="35" selected>35일 (5주 재방문)</option><option value="42">42일 (6주 케어)</option></select></div>
+          </div>
+          <label class="lbl">메모 (선택)</label>
+          <input id="retMemo" class="inp" placeholder="예: 짝눈 교정 원하심, 다음 방문 시 영양제 추천">
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnRetAdd">고객 일정 추가</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">오늘 연락할 고객 · D-Day 리스트</h2><p class="card-sub">기기에 자동 저장되며, 문자 복사 버튼으로 바로 연락할 수 있습니다.</p></div></div>
+          <div id="retList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="qr">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">매장 예약 · 인스타 QR코드 생성</h2><p class="card-sub">네이버 예약, 인스타, 카톡 채널 링크를 고화질 QR 이미지로 만듭니다.</p></div></div>
+          <label class="lbl">연결할 주소 (URL)</label>
+          <input id="qrUrl" class="inp" value="https://seilinbeauty.github.io/">
+          <label class="lbl">하단 안내 문구 (선택)</label>
+          <input id="qrLabel" class="inp" value="예약 · 안내 바로가기">
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnQrGen">QR코드 생성</button><button type="button" class="btn-ghost" id="btnQrDown">이미지 저장</button></div>
+        </section>
+        <section class="card" style="text-align:center;">
+          <div class="card-hd" style="justify-content:center;"><div><h2 class="card-t">QR코드 미리보기</h2><p class="card-sub">매장 카운터·배너 인쇄용으로 바로 쓰실 수 있습니다.</p></div></div>
+          <div id="qrBox" style="padding:14px;display:inline-block;border:1px solid var(--line);border-radius:14px;background:#fff;">
+            <img id="qrImg" alt="QR코드" style="width:220px;height:220px;display:block;">
+            <div id="qrTxt" style="margin-top:8px;font-size:13px;font-weight:800;color:#111827;">예약 · 안내 바로가기</div>
+          </div>
+        </section>
+      </div>
+      </div>
     </section>
 
     <!-- 6. 매장 진단 · ROAS · UTM -->
     <section class="tl-panel" id="tab-diag">
+      <div class="allin-bar" role="tablist" aria-label="매장·퍼널·상권 진단 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="diag" role="tab" aria-selected="true">매장 진단·ROAS</button>
+        <button type="button" class="allin-tab" data-sec="area" role="tab" aria-selected="false">상권·입지</button>
+        <button type="button" class="allin-tab" data-sec="funnel" role="tab" aria-selected="false">퍼널 누수</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="diag">
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">내 매장 마케팅 셀프 진단</h2><p class="card-sub">현재 완료된 항목을 체크해 매장 세팅 점수를 확인하세요.</p></div></div>
@@ -590,156 +899,8 @@
           </div>
         </section>
       </div>
-    </section>
-
-    <!-- 7. 비포 · 애프터 카드뉴스 & 워터마크 -->
-    <section class="tl-panel" id="tab-ba">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">비포 · 애프터 카드 &amp; 워터마크 제작</h2><p class="card-sub">시술 전/후 사진 2장을 올리면 샵 아이디 워터마크가 박힌 인스타용 이미지를 바로 만듭니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">Before 사진</label><input type="file" id="baFile1" accept="image/*" class="inp"></div>
-            <div><label class="lbl">After 사진</label><input type="file" id="baFile2" accept="image/*" class="inp"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">샵 워터마크 (인스타 ID)</label><input id="baWm" class="inp" value="@seilin_beauty"></div>
-            <div><label class="lbl">상단 제목 문구</label><input id="baCap" class="inp" value="BEFORE & AFTER"></div>
-          </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnBaMake">이미지 만들기</button><button type="button" class="btn-ghost" id="btnBaDown">PNG 저장</button></div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">미리보기</h2><p class="card-sub">1080 × 1080 정사각형 피드 규격으로 저장됩니다.</p></div></div>
-          <canvas id="baCanvas" width="1080" height="1080" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
-        </section>
       </div>
-    </section>
-
-    <!-- 8. 매장 예약 QR코드 생성기 -->
-    <section class="tl-panel" id="tab-qr">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">매장 예약 · 인스타 QR코드 생성</h2><p class="card-sub">네이버 예약, 인스타, 카톡 채널 링크를 고화질 QR 이미지로 만듭니다.</p></div></div>
-          <label class="lbl">연결할 주소 (URL)</label>
-          <input id="qrUrl" class="inp" value="https://seilinbeauty.github.io/">
-          <label class="lbl">하단 안내 문구 (선택)</label>
-          <input id="qrLabel" class="inp" value="예약 · 안내 바로가기">
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnQrGen">QR코드 생성</button><button type="button" class="btn-ghost" id="btnQrDown">이미지 저장</button></div>
-        </section>
-        <section class="card" style="text-align:center;">
-          <div class="card-hd" style="justify-content:center;"><div><h2 class="card-t">QR코드 미리보기</h2><p class="card-sub">매장 카운터·배너 인쇄용으로 바로 쓰실 수 있습니다.</p></div></div>
-          <div id="qrBox" style="padding:14px;display:inline-block;border:1px solid var(--line);border-radius:14px;background:#fff;">
-            <img id="qrImg" alt="QR코드" style="width:220px;height:220px;display:block;">
-            <div id="qrTxt" style="margin-top:8px;font-size:13px;font-weight:800;color:#111827;">예약 · 안내 바로가기</div>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 9. 체험단·협찬 모집글 & 가이드라인 생성기 -->
-    <section class="tl-panel" id="tab-exp">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">체험단 · 협찬 모집 &amp; 가이드라인 생성기</h2><p class="card-sub">모집 공고문, 촬영 컷 리스트, 해시태그, 공정위 문구까지 한 번에 만듭니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">지역 + 매장명</label><input id="expShop" class="inp" value="화곡동 세이린뷰티"></div>
-            <div><label class="lbl">체험 시술명</label><input id="expSvc" class="inp" value="듀얼 속눈썹펌 + 케라틴"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">채널</label><select id="expCh" class="sel"><option value="네이버 블로그">네이버 블로그</option><option value="인스타 릴스/피드">인스타 릴스/피드</option><option value="블로그 + 인스타 동시">블로그 + 인스타 동시</option></select></div>
-            <div><label class="lbl">모집 인원 · 제공 혜택</label><input id="expOffer" class="inp" value="5명 · 시술 무료 제공 (7만원 상당)"></div>
-          </div>
-          <label class="lbl">필수 요청 사항 (선택)</label>
-          <input id="expReq" class="inp" value="시술 전후 사진 8장 이상, 지도·예약링크 첨부, 3일 이내 업로드">
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnGenExp">AI 체험단 공고 · 가이드 생성</button>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">모집 공고 &amp; 체험단 전달용 가이드</h2><p class="card-sub">복사해서 인스타·체험단 모집방·당첨자 안내에 바로 사용하세요.</p></div></div>
-          <div id="expOut" class="out-box"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyExp" style="width:100%;">전체 복사</button></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 10. 고객 시술일 기준 리터치·재방문 D-Day 관리 -->
-    <section class="tl-panel" id="tab-ret">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">리터치 · 재방문 D-Day 고객 등록</h2><p class="card-sub">시술일을 등록하면 오늘 연락해야 할 고객을 D-Day로 자동 분류합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">고객명 (또는 닉네임)</label><input id="retName" class="inp" placeholder="예: 김민지 님"></div>
-            <div><label class="lbl">시술 항목</label><input id="retSvc" class="inp" value="속눈썹펌"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">시술일</label><input id="retDate" type="date" class="inp"></div>
-            <div><label class="lbl">알림 주기 (일)</label><select id="retCycle" class="sel"><option value="21">21일 (3주 리터치/유지)</option><option value="28">28일 (4주 재방문)</option><option value="35" selected>35일 (5주 재방문)</option><option value="42">42일 (6주 케어)</option></select></div>
-          </div>
-          <label class="lbl">메모 (선택)</label>
-          <input id="retMemo" class="inp" placeholder="예: 짝눈 교정 원하심, 다음 방문 시 영양제 추천">
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnRetAdd">고객 일정 추가</button>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">오늘 연락할 고객 · D-Day 리스트</h2><p class="card-sub">기기에 자동 저장되며, 문자 복사 버튼으로 바로 연락할 수 있습니다.</p></div></div>
-          <div id="retList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 11. 블로그 상위노출 글 정밀 분석기 -->
-    <section class="tl-panel" id="tab-ana">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">블로그 상위노출 정밀 분석기</h2><p class="card-sub">글자수, 키워드 밀도, 문단, 사진 비율을 상위노출 기준과 비교 진단합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">타깃 키워드</label><input id="anaKw" class="inp" value="화곡동 속눈썹펌"></div>
-            <div><label class="lbl">첨부 사진 수 (장)</label><input id="anaImg" type="number" class="inp" value="8"></div>
-          </div>
-          <label class="lbl">포스팅 제목</label>
-          <input id="anaTitle" class="inp" value="화곡동 속눈썹펌 유지력 오래가는 세이린뷰티 1:1 시술 후기">
-          <label class="lbl">본문 붙여넣기</label>
-          <textarea id="anaBody" class="ta" rows="8" placeholder="작성한 블로그 본문을 그대로 붙여넣으세요."></textarea>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnAnaRun">정밀 분석 실행</button></div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">상위노출 적합도 진단 결과</h2><p class="card-sub">네이버 뷰티 키워드 상위노출 권장 기준 대비 점수입니다.</p></div></div>
-          <div id="anaScore" class="ok-pill">분석 점수를 확인하세요.</div>
-          <div id="anaOut" class="out-box" style="margin-top:10px;"></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 12. 네이버 플레이스 경쟁샵 비교 & 공략 -->
-    <section class="tl-panel" id="tab-plc">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" value="화곡동 속눈썹펌"></div>
-            <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" value="세이린뷰티"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" value="120" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" value="45" placeholder="블로그"></div></div>
-            <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" value="350" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" value="110" placeholder="블로그"></div></div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
-            <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
-          </div>
-          <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단되므로, 위 버튼으로 실제 네이버 검색 결과를 바로 확인하고 지표를 비교하세요.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
-          <div id="plcOut" class="out-box"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyPlc" style="width:100%;">처방전 복사</button></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 13. 상권 · 입지 수요 분석 -->
-    <section class="tl-panel" id="tab-area">
+      <div class="allin-sec" data-sec="area">
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">메인 키워드 월간 검색</div><div class="kpi-v" id="kAreaMain">-</div><div class="kpi-d" id="kAreaMainSub">조회 대기</div></div>
         <div class="kpi"><div class="kpi-l">연관 키워드 총 수요</div><div class="kpi-v" id="kAreaSum">-</div><div class="kpi-d" id="kAreaSumSub">상위 12개 합계</div></div>
@@ -806,10 +967,102 @@
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyArea" style="width:100%;">상권 리포트 복사</button></div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="funnel">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" value="12000"></div>
+              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" value="420"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" value="68"></div>
+              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" value="24"></div>
+            </div>
+            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" value="6"></div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnFnlRun">퍼널 진단</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">단계별 전환율 · 누수 지점</h2><p class="card-sub">업종 평균 대비 어느 단계가 약한지 표시합니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>단계</th><th>수치</th><th>전환율</th><th>기준</th><th>판정</th></tr></thead><tbody id="fnlTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">진단 버튼을 누르면 표시됩니다.</td></tr></tbody></table></div>
+            <div id="fnlOut" class="out-box" style="min-height:140px;"></div>
+          </section>
+        </div>
+      </div>
     </section>
+
+
+
+
+
+    <!-- 9. 체험단·협찬 모집글 & 가이드라인 생성기 -->
+    <section class="tl-panel" id="tab-exp">
+      <div class="allin-bar" role="tablist" aria-label="체험단·인플루언서 매칭 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="exp" role="tab" aria-selected="true">체험단 가이드</button>
+        <button type="button" class="allin-tab" data-sec="influencer" role="tab" aria-selected="false">인플루언서 매칭</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="exp">
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">체험단 · 협찬 모집 &amp; 가이드라인 생성기</h2><p class="card-sub">모집 공고문, 촬영 컷 리스트, 해시태그, 공정위 문구까지 한 번에 만듭니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">지역 + 매장명</label><input id="expShop" class="inp" value="화곡동 세이린뷰티"></div>
+            <div><label class="lbl">체험 시술명</label><input id="expSvc" class="inp" value="듀얼 속눈썹펌 + 케라틴"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">채널</label><select id="expCh" class="sel"><option value="네이버 블로그">네이버 블로그</option><option value="인스타 릴스/피드">인스타 릴스/피드</option><option value="블로그 + 인스타 동시">블로그 + 인스타 동시</option></select></div>
+            <div><label class="lbl">모집 인원 · 제공 혜택</label><input id="expOffer" class="inp" value="5명 · 시술 무료 제공 (7만원 상당)"></div>
+          </div>
+          <label class="lbl">필수 요청 사항 (선택)</label>
+          <input id="expReq" class="inp" value="시술 전후 사진 8장 이상, 지도·예약링크 첨부, 3일 이내 업로드">
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnGenExp">AI 체험단 공고 · 가이드 생성</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">모집 공고 &amp; 체험단 전달용 가이드</h2><p class="card-sub">복사해서 인스타·체험단 모집방·당첨자 안내에 바로 사용하세요.</p></div></div>
+          <div id="expOut" class="out-box"></div>
+          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyExp" style="width:100%;">전체 복사</button></div>
+        </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="influencer">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">지역 인플루언서 · 체험단 매칭기</h2><p class="card-sub">후보 계정 정보를 넣으면 우리 매장 적합도를 점수로 매깁니다.</p></div></div>
+            <label class="lbl">후보 (아이디, 팔로워, 평균 조회수, 지역, 카테고리)</label>
+            <textarea id="infRows" class="ta ta-sm" placeholder="minji_hwagok, 8200, 2400, 화곡동, 뷰티">minji_hwagok, 8200, 2400, 화곡동, 뷰티
+daily_kki, 31000, 1800, 강서구, 일상
+lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
+            <label class="lbl">체험단 1인 예산 (원)</label>
+            <input id="infBudget" type="number" class="inp" value="80000">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnInfRun">매칭 점수 계산</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">매칭 점수 · 협찬 문구</h2><p class="card-sub">상위 후보에게 바로 보낼 수 있는 문구를 만듭니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>계정</th><th>팔로워</th><th>조회율</th><th>지역</th><th>점수</th><th>판정</th></tr></thead><tbody id="infTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">계산 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="infOut" class="out-box" style="min-height:130px;"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+
+
+
 
     <!-- 14. 시술 손익 · 시간당 마진 계산기 -->
     <section class="tl-panel" id="tab-margin">
+      <div class="allin-bar" role="tablist" aria-label="가격·회원권·손익 계산기 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="margin" role="tab" aria-selected="true">시술 손익·마진</button>
+        <button type="button" class="allin-tab" data-sec="membership" role="tab" aria-selected="false">회원권 설계</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="margin">
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">1건당 순마진</div><div class="kpi-v" id="kMgUnit">-</div><div class="kpi-d" id="kMgRate">마진율 -%</div></div>
         <div class="kpi"><div class="kpi-l">시간당 실질 순수익</div><div class="kpi-v" id="kMgHour">-</div><div class="kpi-d" id="kMgTime">소요시간 기준</div></div>
@@ -841,6 +1094,61 @@
           <div id="mgOut" class="out-box"></div>
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyMg" style="width:100%;">손익 진단 복사</button></div>
         </section>
+      </div>
+      </div>
+      <div class="allin-sec" data-sec="membership">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">10회권 1회당 순수익</div><div class="kpi-v" id="kMem10">-</div><div class="kpi-d" id="kMem10Sub">마진율 -%</div></div>
+        <div class="kpi"><div class="kpi-l">10회권 총 판매가</div><div class="kpi-v" id="kMem10Price">-</div><div class="kpi-d" id="kMem10Disc">할인 -%</div></div>
+        <div class="kpi"><div class="kpi-l">회원권 총 순수익</div><div class="kpi-v" id="kMem10Profit">-</div><div class="kpi-d">10회 · 원가 차감</div></div>
+        <div class="kpi"><div class="kpi-l">손익분기 최대 할인선</div><div class="kpi-v" id="kMemMaxDisc">-</div><div class="kpi-d">이 선 넘으면 손해</div></div>
+      </div>
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">회원권 조건 입력</h2><p class="card-sub">정상가와 원가를 넣고 회차별 할인율(또는 판매가)을 조정하면 실시간으로 다시 계산됩니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">1회 정상 시술가 (원)</label><input id="memPrice" type="number" class="inp" value="50000"></div>
+            <div><label class="lbl">1회 원가 (재료비+인건비·고정비)</label><input id="memCost" type="number" class="inp" value="12000"></div>
+          </div>
+          <label class="lbl">회차별 할인율(%) → 판매가 자동 계산</label>
+          <div class="g3">
+            <div><input id="memD3" type="number" step="0.1" class="inp" value="10" aria-label="3회권 할인율"><div class="cnt-inline">3회권 할인율 %</div></div>
+            <div><input id="memD5" type="number" step="0.1" class="inp" value="15" aria-label="5회권 할인율"><div class="cnt-inline">5회권 할인율 %</div></div>
+            <div><input id="memD10" type="number" step="0.1" class="inp" value="25" aria-label="10회권 할인율"><div class="cnt-inline">10회권 할인율 %</div></div>
+          </div>
+          <label class="lbl">회차별 판매가 (직접 수정하면 할인율이 다시 계산됩니다)</label>
+          <div class="g3">
+            <div><input id="memP3" type="number" class="inp" aria-label="3회권 판매가"><div class="cnt-inline">3회권 판매가</div></div>
+            <div><input id="memP5" type="number" class="inp" aria-label="5회권 판매가"><div class="cnt-inline">5회권 판매가</div></div>
+            <div><input id="memP10" type="number" class="inp" aria-label="10회권 판매가"><div class="cnt-inline">10회권 판매가</div></div>
+          </div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnMemCalc">계산 새로고침</button></div>
+          <label class="lbl" style="margin-top:16px;">회원권 안내 카드 만들기 (고객 전달용 이미지)</label>
+          <div class="g3">
+            <div><select id="memCardRounds" class="sel" aria-label="카드 회차"><option value="3">3회권</option><option value="5">5회권</option><option value="10" selected>10회권</option></select></div>
+            <div><input id="memCardShop" class="inp" value="세이린뷰티" placeholder="매장명" aria-label="카드 매장명"></div>
+            <div><input id="memCardValid" class="inp" value="결제일로부터 6개월" placeholder="유효기간" aria-label="카드 유효기간"></div>
+          </div>
+          <label class="lbl">혜택 문구</label>
+          <input id="memCardBenefit" class="inp" value="예약 우선 배정 · 리터치 무료 1회" placeholder="예: 예약 우선 배정">
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnMemCard">카드 이미지 생성</button>
+            <button type="button" class="btn-ghost" id="btnMemDown">PNG 다운로드</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">회차별 손익 · 마진 표</h2><p class="card-sub">1회당 실수령 단가·순수익·마진율·손익분기 이탈 방어선을 실시간 계산합니다.</p></div></div>
+          <div class="kw-tbl-wrap">
+            <table class="kw-tbl mem-tbl">
+              <thead><tr><th>회차</th><th class="num">총 판매가</th><th class="num">1회 실수령</th><th class="num">1회 순수익</th><th class="num">마진율</th><th>손익분기 방어선</th></tr></thead>
+              <tbody id="memTblBody"></tbody>
+            </table>
+          </div>
+          <div id="memSummary" class="out-box" style="min-height:96px;"></div>
+          <label class="lbl">고객 안내 카드 미리보기</label>
+          <canvas id="memCanvas" width="1080" height="1350" style="width:100%;max-width:330px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
+        </section>
+      </div>
       </div>
     </section>
 
@@ -905,6 +1213,13 @@
 
     <!-- 16. 플레이스 세팅 최적화 -->
     <section class="tl-panel" id="tab-place_opt">
+      <div class="allin-bar" role="tablist" aria-label="플레이스 진단 올인원 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="set" role="tab" aria-selected="true">세팅·진단</button>
+        <button type="button" class="allin-tab" data-sec="geo" role="tab" aria-selected="false">AI 검색 GEO</button>
+        <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지</button>
+        <button type="button" class="allin-tab" data-sec="fkr" role="tab" aria-selected="false">가짜 리뷰 감별</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="set">
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">플레이스 최적화 점수</div><div class="kpi-v" id="kPoScore">0점</div><div class="kpi-d" id="kPoGrade">진단 대기</div></div>
         <div class="kpi"><div class="kpi-l">통과 항목</div><div class="kpi-v" id="kPoPass">0 / 10</div><div class="kpi-d">10점 × 10항목</div></div>
@@ -997,66 +1312,195 @@
           </div>
         </section>
       </div>
+      </div>
+      <div class="allin-sec" data-sec="geo">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 매장 추천 세팅</h2><p class="card-sub">AI 검색이 읽기 쉬운 구조화 데이터와 소개 문장을 만듭니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">매장명</label><input id="geoShop" class="inp" value="세이린뷰티"></div>
+              <div><label class="lbl">지역</label><input id="geoArea" class="inp" value="서울 강서구 화곡동"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">전화</label><input id="geoTel" class="inp" value="02-000-0000"></div>
+              <div><label class="lbl">운영시간</label><input id="geoHours" class="inp" value="평일 10:00-20:00"></div>
+            </div>
+            <label class="lbl">주력 시술 (쉼표 구분)</label>
+            <input id="geoSvc" class="inp" value="속눈썹펌, 속눈썹연장">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">GEO 세팅 생성</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">구조화 데이터 · 추천 대응 문장</h2><p class="card-sub">JSON-LD는 홈페이지 head에, 문장은 소개글에 붙여넣으세요.</p></div></div>
+            <div id="geoCode" class="out-box" style="min-height:190px;font-size:11.5px;"></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyCode" style="width:100%;">JSON-LD 복사</button></div>
+            <div id="geoOut" class="out-box" style="min-height:140px;"></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyText" style="width:100%;">추천 대응 문장 복사</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="quality">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">블로그·플레이스 저품질 누락 감지기</h2><p class="card-sub">글 제목·본문을 넣으면 검색 누락·저품질 위험 요소를 점검합니다.</p></div></div>
+            <label class="lbl">글 제목</label>
+            <input id="qlTitle" class="inp" value="까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
+            <label class="lbl">본문 (붙여넣기)</label>
+            <textarea id="qlBody" class="ta" style="min-height:190px;" placeholder="본문을 붙여넣으세요."></textarea>
+            <div class="g2">
+              <div><label class="lbl">본문 이미지 수</label><input id="qlImg" type="number" class="inp" value="6"></div>
+              <div><label class="lbl">외부 링크 수</label><input id="qlLink" type="number" class="inp" value="2"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnQlRun">품질 점검</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">항목별 점검 결과</h2><p class="card-sub">통과 / 보완 권장 / 누락</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="qlTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">점검 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="qlOut" class="out-box" style="min-height:100px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="fkr">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">경쟁샵 가짜 리뷰 · 작업장 감별기</h2><p class="card-sub">리뷰 작성 시각과 문구 패턴으로 대행사 작업 의심도를 계산합니다.</p></div></div>
+            <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
+            <textarea id="fkrRows" class="ta ta-sm" placeholder="2026-11-20 14:03|친절하고 깔끔해요">2026-11-20 14:03|친절하고 깔끔해요
+2026-11-20 14:11|친절하고 깔끔해요
+2026-11-20 14:26|친절하고 깔끔해요
+2026-11-21 19:40|유지력 좋아요
+2026-11-23 11:02|자연스럽게 잘 나왔어요</textarea>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">의심 지표</h2><p class="card-sub">점수가 높을수록 실제 손님 리뷰 패턴과 다릅니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>지표</th><th>측정값</th><th>상태</th></tr></thead><tbody id="fkrTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="fkrOut" class="out-box" style="min-height:110px;"></div>
+          </section>
+        </div>
+      </div>
     </section>
 
-    <!-- 17. 회원권·패키지 설계 계산기 -->
-    <section class="tl-panel" id="tab-membership">
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">10회권 1회당 순수익</div><div class="kpi-v" id="kMem10">-</div><div class="kpi-d" id="kMem10Sub">마진율 -%</div></div>
-        <div class="kpi"><div class="kpi-l">10회권 총 판매가</div><div class="kpi-v" id="kMem10Price">-</div><div class="kpi-d" id="kMem10Disc">할인 -%</div></div>
-        <div class="kpi"><div class="kpi-l">회원권 총 순수익</div><div class="kpi-v" id="kMem10Profit">-</div><div class="kpi-d">10회 · 원가 차감</div></div>
-        <div class="kpi"><div class="kpi-l">손익분기 최대 할인선</div><div class="kpi-v" id="kMemMaxDisc">-</div><div class="kpi-d">이 선 넘으면 손해</div></div>
+
+
+
+
+
+
+
+
+    <section class="tl-panel" id="tab-macro">
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h2>인스타 · 블로그 자동 좋아요</h2>
+        <p>현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p>
+<span class="lock-pill">ACCESS LOCKED</span>
       </div>
+    </section>
+
+    <!-- 14. 네이버 플레이스 저장·공유·트래픽 (잠금 탭) -->
+    <section class="tl-panel" id="tab-plc_lock">
+      <div class="lock-card">
+        <div class="lock-ico">🔒</div>
+        <h2>네이버 플레이스 저장 · 공유 · 트래픽 작업</h2>
+        <p>현재 이 메뉴는 잠겨 있습니다.<br>어뷰징 제재 위험으로 비활성화되어 있으며 관리자 승인 후 열람 가능합니다.</p>
+<span class="lock-pill">ACCESS LOCKED</span>
+      </div>
+    </section>
+
+
+
+
+
+    
+
+    
+
+    
+
+    
+
+    <section class="tl-panel" id="tab-comp_rank">
+      <div class="allin-bar" role="tablist" aria-label="경쟁샵 분석·순위 관리 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="radar" role="tab" aria-selected="true">경쟁샵 레이더</button>
+        <button type="button" class="allin-tab" data-sec="bench1" role="tab" aria-selected="false">1등 샵 역추적</button>
+        <button type="button" class="allin-tab" data-sec="plc" role="tab" aria-selected="false">경쟁샵 비교</button>
+        <button type="button" class="allin-tab" data-sec="rank" role="tab" aria-selected="false">순위 기록장</button>
+        <button type="button" class="allin-tab" data-sec="boost" role="tab" aria-selected="false">상단 부스터</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="radar">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 이름과 리뷰 수를 적으면 우리 매장과 비교해 우선순위를 정합니다.</p></div></div>
+            <label class="lbl">경쟁샵 (샵명, 리뷰수, 쿠폰 Y/N, 새소식 주기(일))</label>
+            <textarea id="rdrRows" class="ta ta-sm" placeholder="A샵, 420, Y, 7">A샵, 420, Y, 7
+B샵, 268, N, 14
+C샵, 155, Y, 30</textarea>
+            <label class="lbl">우리 매장 리뷰 수</label>
+            <input id="rdrMine" type="number" class="inp" value="120">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">경쟁샵 비교 결과</h2><p class="card-sub">격차가 큰 항목부터 채우는 것이 가장 빠릅니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>샵</th><th>리뷰</th><th>우리 대비</th><th>쿠폰</th><th>새소식</th><th>판정</th></tr></thead><tbody id="rdrTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="rdrOut" class="out-box" style="min-height:110px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="bench1">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" value="5"></div>
+              <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" value="3"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" value="86"></div>
+              <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" value="24"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" value="420"></div>
+              <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" value="120"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" value="7"></div>
+              <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" value="30"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="bncOut" class="out-box" style="min-height:120px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="plc">
       <div class="bench">
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">회원권 조건 입력</h2><p class="card-sub">정상가와 원가를 넣고 회차별 할인율(또는 판매가)을 조정하면 실시간으로 다시 계산됩니다.</p></div></div>
+          <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">1회 정상 시술가 (원)</label><input id="memPrice" type="number" class="inp" value="50000"></div>
-            <div><label class="lbl">1회 원가 (재료비+인건비·고정비)</label><input id="memCost" type="number" class="inp" value="12000"></div>
+            <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" value="화곡동 속눈썹펌"></div>
+            <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" value="세이린뷰티"></div>
           </div>
-          <label class="lbl">회차별 할인율(%) → 판매가 자동 계산</label>
-          <div class="g3">
-            <div><input id="memD3" type="number" step="0.1" class="inp" value="10" aria-label="3회권 할인율"><div class="cnt-inline">3회권 할인율 %</div></div>
-            <div><input id="memD5" type="number" step="0.1" class="inp" value="15" aria-label="5회권 할인율"><div class="cnt-inline">5회권 할인율 %</div></div>
-            <div><input id="memD10" type="number" step="0.1" class="inp" value="25" aria-label="10회권 할인율"><div class="cnt-inline">10회권 할인율 %</div></div>
+          <div class="g2">
+            <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" value="120" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" value="45" placeholder="블로그"></div></div>
+            <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" value="350" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" value="110" placeholder="블로그"></div></div>
           </div>
-          <label class="lbl">회차별 판매가 (직접 수정하면 할인율이 다시 계산됩니다)</label>
-          <div class="g3">
-            <div><input id="memP3" type="number" class="inp" aria-label="3회권 판매가"><div class="cnt-inline">3회권 판매가</div></div>
-            <div><input id="memP5" type="number" class="inp" aria-label="5회권 판매가"><div class="cnt-inline">5회권 판매가</div></div>
-            <div><input id="memP10" type="number" class="inp" aria-label="10회권 판매가"><div class="cnt-inline">10회권 판매가</div></div>
-          </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnMemCalc">계산 새로고침</button></div>
-          <label class="lbl" style="margin-top:16px;">회원권 안내 카드 만들기 (고객 전달용 이미지)</label>
-          <div class="g3">
-            <div><select id="memCardRounds" class="sel" aria-label="카드 회차"><option value="3">3회권</option><option value="5">5회권</option><option value="10" selected>10회권</option></select></div>
-            <div><input id="memCardShop" class="inp" value="세이린뷰티" placeholder="매장명" aria-label="카드 매장명"></div>
-            <div><input id="memCardValid" class="inp" value="결제일로부터 6개월" placeholder="유효기간" aria-label="카드 유효기간"></div>
-          </div>
-          <label class="lbl">혜택 문구</label>
-          <input id="memCardBenefit" class="inp" value="예약 우선 배정 · 리터치 무료 1회" placeholder="예: 예약 우선 배정">
           <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnMemCard">카드 이미지 생성</button>
-            <button type="button" class="btn-ghost" id="btnMemDown">PNG 다운로드</button>
+            <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
+            <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
           </div>
+          <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단되므로, 위 버튼으로 실제 네이버 검색 결과를 바로 확인하고 지표를 비교하세요.</div>
         </section>
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">회차별 손익 · 마진 표</h2><p class="card-sub">1회당 실수령 단가·순수익·마진율·손익분기 이탈 방어선을 실시간 계산합니다.</p></div></div>
-          <div class="kw-tbl-wrap">
-            <table class="kw-tbl mem-tbl">
-              <thead><tr><th>회차</th><th class="num">총 판매가</th><th class="num">1회 실수령</th><th class="num">1회 순수익</th><th class="num">마진율</th><th>손익분기 방어선</th></tr></thead>
-              <tbody id="memTblBody"></tbody>
-            </table>
-          </div>
-          <div id="memSummary" class="out-box" style="min-height:96px;"></div>
-          <label class="lbl">고객 안내 카드 미리보기</label>
-          <canvas id="memCanvas" width="1080" height="1350" style="width:100%;max-width:330px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
+          <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
+          <div id="plcOut" class="out-box"></div>
+          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyPlc" style="width:100%;">처방전 복사</button></div>
         </section>
       </div>
-    </section>
-
-    <!-- 18. 네이버 스마트플레이스 순위 기록장 -->
-    <section class="tl-panel" id="tab-place_rank">
+      </div>
+      <div class="allin-sec" data-sec="rank">
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">기록 건수</div><div class="kpi-v" id="kRkCount">0건</div><div class="kpi-d" id="kRkKwCnt">키워드 0개</div></div>
         <div class="kpi"><div class="kpi-l">최근 순위</div><div class="kpi-v" id="kRkLast">-</div><div class="kpi-d" id="kRkLastSub">키워드를 선택하세요</div></div>
@@ -1094,422 +1538,40 @@
           </div>
         </section>
       </div>
-    </section>
-
-    <!-- 19. 네이버 키워드 광고(파워링크) 문구·입찰 계산기 -->
-    <section class="tl-panel" id="tab-powerlink">
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">예상 일일 클릭</div><div class="kpi-v" id="kPwClicks">-</div><div class="kpi-d" id="kPwClicksSub">CPC 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 일일 예약</div><div class="kpi-v" id="kPwBook">-</div><div class="kpi-d" id="kPwBookSub">전환율 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 일일 매출</div><div class="kpi-v" id="kPwRev">-</div><div class="kpi-d" id="kPwRevSub">객단가 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 ROAS</div><div class="kpi-v" id="kPwRoas">-</div><div class="kpi-d" id="kPwRoasSub">매출 ÷ 광고비</div></div>
       </div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">입찰·예산 조건</h2><p class="card-sub">키워드와 입찰가를 넣으면 예상 클릭·예약·매출과 손익분기 전환율을 즉시 계산합니다.</p></div></div>
-          <label class="lbl">지역 + 시술 키워드</label>
-          <input id="pwKw" class="inp" value="까치산 속눈썹펌" placeholder="예: 화곡동 속눈썹펌">
-          <div class="g2">
-            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
-            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" value="50000"></div>
-            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" value="60"></div>
-          </div>
-          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" value="8"></div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnPwCalc">광고 문구·입찰 계산</button></div>
-          <div class="mini-note">파워링크 규격 — 제목 15자 이내, 설명문 45자 이내. 생성된 문구는 글자수를 함께 표시하며 바로 복사할 수 있습니다.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">광고 문구 3안 · 손익 지표</h2><p class="card-sub">제목(15자)·설명문(45자) 규격을 지킨 3가지 안과 예상 성과 표입니다.</p></div></div>
-          <div id="pwAds"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnPwCopyAll" style="width:100%;">광고 문구 3안 전체 복사</button></div>
-          <div class="kw-tbl-wrap" style="margin-top:12px;">
-            <table class="kw-tbl">
-              <thead><tr><th>지표</th><th>값</th><th>판정</th></tr></thead>
-              <tbody id="pwTblBody"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 20. 고객 리뷰 키워드 추출기 -->
-    <section class="tl-panel" id="tab-review_kw">
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">분석 리뷰 수</div><div class="kpi-v" id="kRk2Cnt">0개</div><div class="kpi-d" id="kRk2Sub">붙여넣은 리뷰 기준</div></div>
-        <div class="kpi"><div class="kpi-l">핵심 강점 TOP 1</div><div class="kpi-v" id="kRk2Top">-</div><div class="kpi-d">최다 언급</div></div>
-        <div class="kpi"><div class="kpi-l">강점 키워드 종류</div><div class="kpi-v" id="kRk2Kinds">0</div><div class="kpi-d">긍정 표현</div></div>
-        <div class="kpi"><div class="kpi-l">개선 포인트</div><div class="kpi-v" id="kRk2Warn" style="color:#059669;">0건</div><div class="kpi-d" id="kRk2WarnSub">주의 키워드</div></div>
-      </div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">리뷰 원문 붙여넣기</h2><p class="card-sub">네이버 플레이스 리뷰를 여러 개 그대로 붙여넣으면 고객이 실제로 쓴 표현을 뽑아냅니다.</p></div></div>
-          <label class="lbl">분석 구분</label>
-          <select id="rkwMode" class="sel">
-            <option value="mine">내 매장 리뷰 분석</option>
-            <option value="comp">경쟁샵 리뷰 분석</option>
-          </select>
-          <label class="lbl">리뷰 텍스트 (여러 개 · 줄바꿈으로 구분)</label>
-          <textarea id="rkwBody" class="ta" style="min-height:230px;" placeholder="예: 유지력 좋고 자연스러워요&#10;원장님이 친절하시고 꼼꼼하게 해주세요"></textarea>
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnRkwRun">분석 실행</button>
-            <button type="button" class="btn-ghost" id="btnRkwSample">샘플 리뷰 불러오기</button>
-          </div>
-          <div class="mini-note">입력한 리뷰는 브라우저 안에서만 분석되며 서버에 저장하지 않습니다.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">고객 언어 분석 결과</h2><p class="card-sub">반복 언급된 강점 키워드와 개선 포인트를 나눠 보여줍니다.</p></div></div>
-          <label class="lbl">핵심 강점 키워드 TOP 8 (빈도·비중)</label>
-          <div id="rkwStrong"><div class="rank-empty">분석 실행을 누르면 강점 키워드가 표시됩니다.</div></div>
-          <label class="lbl">개선 포인트 · 주의 키워드</label>
-          <div id="rkwWeak" class="out-box" style="min-height:74px;">아직 분석 전입니다.</div>
-          <label class="lbl">실제 고객 언어 기반 홍보 카피 3줄</label>
-          <div id="rkwCopy" class="out-box" style="min-height:120px;">분석 후 홍보 카피 3줄이 생성됩니다.</div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnRkwCopyBtn" style="width:100%;">홍보 카피 복사</button></div>
-        </section>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-macro">
-      <div class="lock-card">
-        <div class="lock-ico">🔒</div>
-        <h2>인스타 · 블로그 자동 좋아요</h2>
-        <p>현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p>
-<span class="lock-pill">ACCESS LOCKED</span>
-      </div>
-    </section>
-
-    <!-- 14. 네이버 플레이스 저장·공유·트래픽 (잠금 탭) -->
-    <section class="tl-panel" id="tab-plc_lock">
-      <div class="lock-card">
-        <div class="lock-ico">🔒</div>
-        <h2>네이버 플레이스 저장 · 공유 · 트래픽 작업</h2>
-        <p>현재 이 메뉴는 잠겨 있습니다.<br>어뷰징 제재 위험으로 비활성화되어 있으며 관리자 승인 후 열람 가능합니다.</p>
-<span class="lock-pill">ACCESS LOCKED</span>
-      </div>
-    </section>
-
-    <!-- 15. 타인 인스타 정밀 인사이트 (잠금 탭) -->
-    <section class="tl-panel" id="tab-ig_lock">
-      <div class="lock-card">
-        <div class="lock-ico">🔒</div>
-        <h2>타인 인스타 계정 정밀 인사이트 · 팔로워 분석</h2>
-        <p>현재 이 메뉴는 잠겨 있습니다.<br>Meta 비공개 API 권한 제한으로 관리자 승인 후 오픈됩니다.</p>
-<span class="lock-pill">ACCESS LOCKED</span>
-      </div>
-    </section>
-
-    <!-- ===== 잠금 탭 (기능 구현 완료 · 오버레이만 제거하면 즉시 오픈) ===== -->
-    <section class="tl-panel" id="tab-pkg_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
+      <div class="allin-sec" data-sec="boost">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">원클릭 5종 마케팅 풀패키지</h2><p class="card-sub">지역·매장·시술을 한 번 입력하면 5개 채널 문구를 동시에 만듭니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">매장명</label><input id="pkgShop" class="inp" value="세이린뷰티"></div>
-              <div><label class="lbl">지역 / 역명</label><input id="pkgLoc" class="inp" value="까치산"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">주력 시술</label><input id="pkgSvc" class="inp" value="속눈썹펌"></div>
-              <div><label class="lbl">강점 / 차별점</label><input id="pkgPoint" class="inp" value="1:1 롯드 맞춤, 6주 유지력"></div>
-            </div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnPkgRun">5종 패키지 생성</button></div>
-            <div class="mini-note">블로그·플레이스·릴스·당근·해시태그 문구를 각 채널에 그대로 붙여넣어 사용하세요.</div>
+            <div class="card-hd"><div><h2 class="card-t">블로그 · 플레이스 실시간 상단 부스터</h2><p class="card-sub">글·플레이스 링크를 등록하면 품앗이 매칭 체크리스트를 만듭니다.</p></div></div>
+            <label class="lbl">부스트할 링크 (블로그 글 또는 플레이스)</label>
+            <input id="tbsUrl" class="inp" placeholder="https://blog.naver.com/... 또는 플레이스 주소">
+            <label class="lbl">목표 키워드</label>
+            <input id="tbsKw" class="inp" value="까치산 속눈썹펌">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnTbsRun">부스터 세팅</button></div>
+            <div class="mini-note">매칭·실유입 집계는 관리자 승인 후 자동 가동됩니다. 지금은 실행 체크리스트와 진행률을 관리합니다.</div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">5종 채널 결과</h2><p class="card-sub">블로그 · 플레이스 · 릴스 · 당근 · 해시태그</p></div></div>
-            <div id="pkgOut" class="out-box" style="min-height:330px;">생성 버튼을 누르면 5종 문구가 나옵니다.</div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnPkgCopy" style="width:100%;">전체 복사</button></div>
+            <div class="card-hd"><div><h2 class="card-t">실행 체크리스트 · 진행률</h2><p class="card-sub">체크 상태는 이 브라우저에 저장됩니다.</p></div></div>
+            <div id="tbsList" class="chk-list"><div class="rank-empty">세팅 버튼을 누르면 체크리스트가 생성됩니다.</div></div>
+            <div id="tbsOut" class="out-box" style="min-height:80px;"></div>
           </section>
         </div>
       </div>
     </section>
 
-    <section class="tl-panel" id="tab-funnel_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" value="12000"></div>
-              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" value="420"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" value="68"></div>
-              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" value="24"></div>
-            </div>
-            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" value="6"></div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnFnlRun">퍼널 진단</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">단계별 전환율 · 누수 지점</h2><p class="card-sub">업종 평균 대비 어느 단계가 약한지 표시합니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>단계</th><th>수치</th><th>전환율</th><th>기준</th><th>판정</th></tr></thead><tbody id="fnlTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">진단 버튼을 누르면 표시됩니다.</td></tr></tbody></table></div>
-            <div id="fnlOut" class="out-box" style="min-height:140px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
-    <section class="tl-panel" id="tab-conti_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">릴스·쇼츠 초단위 촬영 콘티</h2><p class="card-sub">0~3초 후킹 구도부터 시술 컷까지 촬영 순서를 초 단위로 만듭니다.</p></div></div>
-            <label class="lbl">주력 시술</label>
-            <input id="cntSvc" class="inp" value="속눈썹펌">
-            <label class="lbl">후킹 포인트 (고객 고민)</label>
-            <input id="cntHook" class="inp" value="유지력이 금방 풀리는 속눈썹">
-            <label class="lbl">영상 길이 (초)</label>
-            <input id="cntLen" type="number" class="inp" value="15">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnCntRun">콘티 생성</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">촬영 콘티 표</h2><p class="card-sub">구도 · 자막 · 사운드</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>구간</th><th>구도</th><th>자막</th><th>사운드</th></tr></thead><tbody id="cntTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">콘티 생성 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="cntOut" class="out-box" style="min-height:80px;"></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnCntCopy" style="width:100%;">자막 전체 복사</button></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
-    <section class="tl-panel" id="tab-leak_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">허수 키워드 · 광고비 누수 차단기</h2><p class="card-sub">검색광고 리포트를 한 줄씩 붙여넣으면 예약 없는 키워드를 걸러냅니다.</p></div></div>
-            <label class="lbl">키워드, 클릭, 비용, 예약 (한 줄에 하나)</label>
-            <textarea id="lkRows" class="ta ta-sm" placeholder="까치산 속눈썹펌, 120, 96000, 4&#10;속눈썹펌 잘하는곳, 88, 74000, 0">까치산 속눈썹펌, 120, 96000, 4
-속눈썹펌 잘하는곳, 88, 74000, 0
-화곡동 속눈썹, 64, 51000, 2
-속눈썹연장 가격, 40, 33000, 0</textarea>
-            <label class="lbl">목표 CPA (예약 1건당 허용 광고비)</label>
-            <input id="lkCpa" type="number" class="inp" value="30000">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnLkRun">누수 키워드 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">키워드별 성과 · 판정</h2><p class="card-sub">차단 후보를 먼저 끄면 같은 예산으로 예약을 더 만들 수 있습니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>클릭</th><th>비용</th><th>예약</th><th>CPA</th><th>판정</th></tr></thead><tbody id="lkTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="lkOut" class="out-box" style="min-height:110px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
-    <section class="tl-panel" id="tab-quality_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">블로그·플레이스 저품질 누락 감지기</h2><p class="card-sub">글 제목·본문을 넣으면 검색 누락·저품질 위험 요소를 점검합니다.</p></div></div>
-            <label class="lbl">글 제목</label>
-            <input id="qlTitle" class="inp" value="까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
-            <label class="lbl">본문 (붙여넣기)</label>
-            <textarea id="qlBody" class="ta" style="min-height:190px;" placeholder="본문을 붙여넣으세요."></textarea>
-            <div class="g2">
-              <div><label class="lbl">본문 이미지 수</label><input id="qlImg" type="number" class="inp" value="6"></div>
-              <div><label class="lbl">외부 링크 수</label><input id="qlLink" type="number" class="inp" value="2"></div>
-            </div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnQlRun">품질 점검</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">항목별 점검 결과</h2><p class="card-sub">통과 / 보완 권장 / 누락</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>상태</th><th>조치</th></tr></thead><tbody id="qlTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">점검 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="qlOut" class="out-box" style="min-height:100px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
-    <section class="tl-panel" id="tab-radar_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 이름과 리뷰 수를 적으면 우리 매장과 비교해 우선순위를 정합니다.</p></div></div>
-            <label class="lbl">경쟁샵 (샵명, 리뷰수, 쿠폰 Y/N, 새소식 주기(일))</label>
-            <textarea id="rdrRows" class="ta ta-sm" placeholder="A샵, 420, Y, 7">A샵, 420, Y, 7
-B샵, 268, N, 14
-C샵, 155, Y, 30</textarea>
-            <label class="lbl">우리 매장 리뷰 수</label>
-            <input id="rdrMine" type="number" class="inp" value="120">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">경쟁샵 비교 결과</h2><p class="card-sub">격차가 큰 항목부터 채우는 것이 가장 빠릅니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>샵</th><th>리뷰</th><th>우리 대비</th><th>쿠폰</th><th>새소식</th><th>판정</th></tr></thead><tbody id="rdrTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="rdrOut" class="out-box" style="min-height:110px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
-    <section class="tl-panel" id="tab-influencer_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">지역 인플루언서 · 체험단 매칭기</h2><p class="card-sub">후보 계정 정보를 넣으면 우리 매장 적합도를 점수로 매깁니다.</p></div></div>
-            <label class="lbl">후보 (아이디, 팔로워, 평균 조회수, 지역, 카테고리)</label>
-            <textarea id="infRows" class="ta ta-sm" placeholder="minji_hwagok, 8200, 2400, 화곡동, 뷰티">minji_hwagok, 8200, 2400, 화곡동, 뷰티
-daily_kki, 31000, 1800, 강서구, 일상
-lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
-            <label class="lbl">체험단 1인 예산 (원)</label>
-            <input id="infBudget" type="number" class="inp" value="80000">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnInfRun">매칭 점수 계산</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">매칭 점수 · 협찬 문구</h2><p class="card-sub">상위 후보에게 바로 보낼 수 있는 문구를 만듭니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>계정</th><th>팔로워</th><th>조회율</th><th>지역</th><th>점수</th><th>판정</th></tr></thead><tbody id="infTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">계산 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="infOut" class="out-box" style="min-height:130px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-trend_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">다음 달 급상승 키워드 · 수요 예측기</h2><p class="card-sub">계절·시기 규칙으로 다음 3개월 키워드와 선점 업로드 시기를 제안합니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">지역 / 역명</label><input id="trdLoc" class="inp" value="까치산"></div>
-              <div><label class="lbl">주력 시술</label><input id="trdSvc" class="inp" value="속눈썹펌"></div>
-            </div>
-            <label class="lbl">기준 월</label>
-            <input id="trdMonth" type="month" class="inp">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnTrdRun">수요 예측</button></div>
-            <div class="mini-note">예측은 계절 규칙 기반이며, 실제 검색량은 황금키워드 탭에서 확인할 수 있습니다.</div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">3개월 키워드 캘린더</h2><p class="card-sub">선점 업로드 시기는 검색이 오르기 2~3주 전입니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>월</th><th>추천 키워드</th><th>수요 지수</th><th>선점 업로드</th></tr></thead><tbody id="trdTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">예측 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="trdOut" class="out-box" style="min-height:100px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-bench1_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" value="5"></div>
-              <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" value="3"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" value="86"></div>
-              <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" value="24"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" value="420"></div>
-              <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" value="120"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" value="7"></div>
-              <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" value="30"></div>
-            </div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="bncOut" class="out-box" style="min-height:120px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-geo_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 매장 추천 세팅</h2><p class="card-sub">AI 검색이 읽기 쉬운 구조화 데이터와 소개 문장을 만듭니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">매장명</label><input id="geoShop" class="inp" value="세이린뷰티"></div>
-              <div><label class="lbl">지역</label><input id="geoArea" class="inp" value="서울 강서구 화곡동"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">전화</label><input id="geoTel" class="inp" value="02-000-0000"></div>
-              <div><label class="lbl">운영시간</label><input id="geoHours" class="inp" value="평일 10:00-20:00"></div>
-            </div>
-            <label class="lbl">주력 시술 (쉼표 구분)</label>
-            <input id="geoSvc" class="inp" value="속눈썹펌, 속눈썹연장">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">GEO 세팅 생성</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">구조화 데이터 · 추천 대응 문장</h2><p class="card-sub">JSON-LD는 홈페이지 head에, 문장은 소개글에 붙여넣으세요.</p></div></div>
-            <div id="geoCode" class="out-box" style="min-height:190px;font-size:11.5px;"></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyCode" style="width:100%;">JSON-LD 복사</button></div>
-            <div id="geoOut" class="out-box" style="min-height:140px;"></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyText" style="width:100%;">추천 대응 문장 복사</button></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-fakereview_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">경쟁샵 가짜 리뷰 · 작업장 감별기</h2><p class="card-sub">리뷰 작성 시각과 문구 패턴으로 대행사 작업 의심도를 계산합니다.</p></div></div>
-            <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
-            <textarea id="fkrRows" class="ta ta-sm" placeholder="2026-11-20 14:03|친절하고 깔끔해요">2026-11-20 14:03|친절하고 깔끔해요
-2026-11-20 14:11|친절하고 깔끔해요
-2026-11-20 14:26|친절하고 깔끔해요
-2026-11-21 19:40|유지력 좋아요
-2026-11-23 11:02|자연스럽게 잘 나왔어요</textarea>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">의심 지표</h2><p class="card-sub">점수가 높을수록 실제 손님 리뷰 패턴과 다릅니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>지표</th><th>측정값</th><th>상태</th></tr></thead><tbody id="fkrTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="fkrOut" class="out-box" style="min-height:110px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-panel" id="tab-viral_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">10만 뷰 떡상 릴스 · 쇼츠 복제기</h2><p class="card-sub">터진 영상의 자막·구성을 붙여넣으면 구조를 분해해 내 매장 대본으로 바꿉니다.</p></div></div>
-            <label class="lbl">떡상 영상 자막 / 설명 붙여넣기</label>
-            <textarea id="vrlText" class="ta ta-sm" placeholder="후킹 첫 문장부터 순서대로 붙여넣으세요.">이거 모르고 속눈썹펌 받으면 무조건 후회합니다
-눈매마다 롯드가 다르다는 사실
-저는 눈 뜨는 힘 보고 롯드를 고릅니다
-3주 만에 풀리던 분들도 6주 갑니다
-프로필 링크에서 예약하세요</textarea>
-            <label class="lbl">내 매장 시술</label>
-            <input id="vrlSvc" class="inp" value="속눈썹펌">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnVrlRun">내 버전 대본 만들기</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">구조 분해 · 내 매장 대본</h2><p class="card-sub">후킹 → 문제 → 해결 → 증거 → 행동 순서</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>구간</th><th>원본 역할</th><th>내 매장 대본</th></tr></thead><tbody id="vrlTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">변환 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnVrlCopy" style="width:100%;">대본 복사</button></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
     <section class="tl-panel" id="tab-face_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">AI 눈매·얼굴형 맞춤 시술 처방 리포트</h2><p class="card-sub">상담 고객의 눈매·모질·선호를 고르면 시술 디자인을 제안합니다.</p></div></div>
@@ -1528,7 +1590,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             <div class="btn-row"><button type="button" class="btn-ghost" id="btnFacCopy" style="width:100%;">처방 리포트 복사</button></div>
           </section>
         </div>
-      </div>
     </section>
 
     <section class="tl-panel" id="tab-place_auto_lock">
@@ -1572,27 +1633,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       </div>
     </section>
 
-    <section class="tl-panel" id="tab-top_boost_lock">
-      <div class="lock-wrap">
-        <div class="lock-overlay"><div class="lock-ov-in"><div style="font-size:24px;">🔒</div><b style="font-size:13.5px;">ACCESS LOCKED</b><p class="lock-ov-desc">현재 이 메뉴는 잠겨 있습니다. 관리자 승인 후 이용 가능합니다.</p></div></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">블로그 · 플레이스 실시간 상단 부스터</h2><p class="card-sub">글·플레이스 링크를 등록하면 품앗이 매칭 체크리스트를 만듭니다.</p></div></div>
-            <label class="lbl">부스트할 링크 (블로그 글 또는 플레이스)</label>
-            <input id="tbsUrl" class="inp" placeholder="https://blog.naver.com/... 또는 플레이스 주소">
-            <label class="lbl">목표 키워드</label>
-            <input id="tbsKw" class="inp" value="까치산 속눈썹펌">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnTbsRun">부스터 세팅</button></div>
-            <div class="mini-note">매칭·실유입 집계는 관리자 승인 후 자동 가동됩니다. 지금은 실행 체크리스트와 진행률을 관리합니다.</div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">실행 체크리스트 · 진행률</h2><p class="card-sub">체크 상태는 이 브라우저에 저장됩니다.</p></div></div>
-            <div id="tbsList" class="chk-list"><div class="rank-empty">세팅 버튼을 누르면 체크리스트가 생성됩니다.</div></div>
-            <div id="tbsOut" class="out-box" style="min-height:80px;"></div>
-          </section>
-        </div>
-      </div>
-    </section>
+    
 
   </main>
 </div>
@@ -1712,6 +1753,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 
   function openTabByName(tabId){
     var b = document.querySelector('.side .s-btn[data-tab="' + tabId + '"]');
+    if (!b && SEC_ALIAS[tabId]) { var al = SEC_ALIAS[tabId]; openTabByName(al[0]); activateSec(al[0], al[1]); return; }
     if (!b) return;
     document.querySelectorAll(".s-btn").forEach(function(x){ x.classList.remove("is-on"); });
     document.querySelectorAll(".tl-panel").forEach(function(x){ x.classList.remove("is-on"); });
@@ -1720,11 +1762,96 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (fld) setActiveGroup(fld.getAttribute("data-folder"));
     var p = document.getElementById("tab-" + tabId);
     if (p) p.classList.add("is-on");
-    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock" || tabId === "fakereview_lock" || tabId === "viral_lock" || tabId === "face_lock" || tabId === "place_auto_lock" || tabId === "top_boost_lock");
+    var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "place_auto_lock");
     logTool(tabId, isLocked ? "locked_click" : "tab_open");
     if (tabId === "place_opt" && typeof window.__diaPoSync === "function") window.__diaPoSync();
     if (tabId === "place_auto_lock" && typeof window.__diaShareSync === "function") window.__diaShareSync();
   }
+
+  // 타인 인스타 인사이트
+  if (document.getElementById("btnIglRun")) document.getElementById("btnIglRun").addEventListener("click", function(){
+    var f = +document.getElementById("iglFollowers").value || 0;
+    var g = +document.getElementById("iglFollowing").value || 0;
+    var p = +document.getElementById("iglPosts").value || 0;
+    var l = +document.getElementById("iglLikes").value || 0;
+    var c = +document.getElementById("iglComments").value || 0;
+    if (!f) { toast("팔로워 수를 입력하세요"); return; }
+    var er = (l + c) / f * 100;
+    var fr = g / f;
+    var cr = (l + c) > 0 ? c / (l + c) * 100 : 0;
+    var pf = p > 0 ? Math.round(f / p) : 0;
+    var rows = [
+      ["참여율", er.toFixed(2) + "%", "뷰티 업종 2~5%", er >= 5 ? "우수" : (er >= 2 ? "보통" : "낮음")],
+      ["팔로잉/팔로워", fr.toFixed(2) + "배", "1.0배 이하", fr <= 1 ? "정상" : (fr <= 1.5 ? "주의" : "팔로우백 의심")],
+      ["댓글 비중", cr.toFixed(1) + "%", "좋아요 대비 5% 이상", cr >= 5 ? "소통 활발" : "소통 적음"],
+      ["게시물당 팔로워", pf.toLocaleString() + "명", "1,000명 이상", pf >= 1000 ? "콘텐츠 힘 있음" : "평범"]
+    ];
+    var html = "";
+    rows.forEach(function(r){
+      var bad = (r[3] === "낮음" || r[3] === "팔로우백 의심" || r[3] === "소통 적음");
+      html += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td style='font-weight:800;color:" + (bad ? "#e11d48" : "#059669") + ";'>" + r[3] + "</td></tr>";
+    });
+    document.getElementById("iglTbl").innerHTML = html;
+    var msg;
+    if (er >= 5 && fr <= 1.5) msg = "실제 반응이 붙는 계정입니다. 최근 상위 글의 소재와 첫 문장을 참고하세요.";
+    else if (fr > 1.5) msg = "팔로잉이 팔로워보다 많아 맞팔로우로 늘린 계정일 수 있습니다. 숫자보다 글별 반응을 보세요.";
+    else if (er < 2) msg = "팔로워 대비 반응이 낮습니다. 팔로워가 실제 고객층인지, 광고로 모인 숫자인지 확인하세요.";
+    else msg = "평균 수준의 반응입니다. 저장·공유가 많은 글의 주제를 골라 벤치마킹하세요.";
+    document.getElementById("iglOut").textContent = "참여율 " + er.toFixed(2) + "% · 팔로잉 " + fr.toFixed(2) + "배 · 댓글 비중 " + cr.toFixed(1) + "%\n" + msg;
+  });
+
+
+  // 통합 탭 서브섹션 전환 · 옛 탭 id 연결
+  var SEC_ALIAS = {
+    geo_lock:["place_opt","geo"], quality_lock:["place_opt","quality"], fakereview_lock:["place_opt","fkr"],
+    radar_lock:["comp_rank","radar"], bench1_lock:["comp_rank","bench1"], plc:["comp_rank","plc"],
+    place_rank:["comp_rank","rank"], top_boost_lock:["comp_rank","boost"],
+    review_kw:["rev","review_kw"],
+    ana:["seo","ana"], pkg_lock:["seo","pkg"],
+    trend_lock:["kw","trend"], leak_lock:["kw","leak"], powerlink:["kw","powerlink"],
+    conti_lock:["copy","conti"], viral_lock:["copy","viral"], ig_lock:["copy","ig"], ba:["copy","ba"],
+    influencer_lock:["exp","influencer"],
+    area:["diag","area"], funnel_lock:["diag","funnel"],
+    membership:["margin","membership"],
+    ret:["crm","ret"], qr:["crm","qr"]
+  };
+  function activateSec(baseId, secId){
+    var p = document.getElementById("tab-" + baseId);
+    if (!p || !secId) return;
+    var bar = p.querySelector(".allin-bar");
+    if (bar) bar.querySelectorAll(".allin-tab").forEach(function(t){
+      var on = t.getAttribute("data-sec") === secId;
+      t.classList.toggle("is-on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    p.querySelectorAll(".allin-sec").forEach(function(sec){
+      sec.classList.toggle("is-on", sec.getAttribute("data-sec") === secId);
+    });
+  }
+  document.querySelectorAll(".tl-panel .allin-bar").forEach(function(bar){
+    bar.addEventListener("click", function(e){
+      var t = e.target.closest(".allin-tab");
+      if (!t) return;
+      var panel = bar.closest(".tl-panel");
+      activateSec(panel.id.replace(/^tab-/, ""), t.getAttribute("data-sec"));
+    });
+  });
+
+  // 해시태그 20선 생성기 (인스타·릴스 올인원)
+  if (document.getElementById("btnIgTag")) document.getElementById("btnIgTag").addEventListener("click", function(){
+    var loc = (document.getElementById("igTagLoc").value || "까치산").trim();
+    var biz = (document.getElementById("igTagBiz").value || "속눈썹펌").trim();
+    var tails = ["추천","잘하는곳","유지력","후기","예약","1인샵","자연스러운","수강","원데이클래스","단골","재방문","주차","야간","주말","꼼꼼한"];
+    var kws = tails.map(function(t){ return loc + " " + biz + " " + t; });
+    kws.unshift(loc + " " + biz, loc + "역 " + biz, loc + " 근처 " + biz);
+    var tags = kws.slice(0, 15).map(function(k){ return "#" + k.replace(/\s+/g, ""); });
+    tags.push("#" + loc + "뷰티", "#" + biz + "맛집", "#" + biz + "추천", "#뷰티스타그램", "#일상뷰티");
+    document.getElementById("igTagOut").textContent = tags.join(" ");
+  });
+  if (document.getElementById("btnIgTagCopy")) document.getElementById("btnIgTagCopy").addEventListener("click", function(){
+    cpTxt(document.getElementById("igTagOut").textContent);
+  });
+
   document.querySelector(".side").addEventListener("click", function(e){
     var ct = e.target.closest(".ct-tab");
     if (ct) { setActiveGroup(ct.getAttribute("data-group")); return; }
@@ -2203,7 +2330,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var dt = document.getElementById("retDate").value || getTodayKst();
     var cy = document.getElementById("retCycle").value || "35";
     var mm = (document.getElementById("retMemo").value || "").trim();
-    if (!nm) { showToast("고객명을 입력해 주세요"); return; }
+    if (!nm) { toast("고객명을 입력해 주세요"); return; }
     logTool("ret", "ret_add");
     var list = loadRet();
     list.push({ name: nm, svc: svc, date: dt, cycle: cy, memo: mm });
