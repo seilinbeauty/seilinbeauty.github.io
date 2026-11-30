@@ -209,6 +209,7 @@
   .sa-tone-row{display:flex;align-items:center;gap:6px;margin-top:9px;}
   .sa-tone-l{font-size:11px;font-weight:800;color:#9aa1ab;letter-spacing:.02em;}
   .sa-tone{padding:5px 8px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-family:inherit;font-size:11.5px;font-weight:700;color:#374151;cursor:pointer;}
+  .side-role{font-size:10.5px;font-weight:700;color:#a2a9b3;letter-spacing:.02em;padding:1px 10px 5px;line-height:1.3;}
   .sa-dd{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;max-height:250px;overflow-y:auto;background:#fff;border:1px solid #e5e7eb;border-radius:11px;box-shadow:0 14px 28px rgba(16,24,40,.13);padding:5px;}
   .sa-dd-it{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;font-family:inherit;font-size:12.5px;color:#111827;text-align:left;cursor:pointer;}
   .sa-dd-it:hover,.sa-dd-it.is-hi{background:#f3f4f6;}
@@ -317,47 +318,52 @@
 <div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
     <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
+      <button type="button" class="ct-tab is-on" data-group="f_diag" role="tab" aria-selected="true" aria-expanded="true">매장·진단</button>
       <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">네이버 플레이스</button>
-      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그</button>
+      <button type="button" class="ct-tab" data-group="f_blog" role="tab" aria-selected="false" aria-expanded="false">블로그</button>
       <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타</button>
-      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장·진단</button>
       <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM</button>
+    </div>
+    <div class="side-folder is-mo-on" data-folder="f_diag">
+      <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
+        <div class="side-role">현재 상태 측정</div>
+        <button type="button" class="s-btn is-on" data-tab="diag"><span>매장·퍼널·상권 진단</span></button>
+        <button type="button" class="s-btn" data-tab="margin"><span>가격·회원권·손익 계산기</span></button>
+      </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_place">
       <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
+        <div class="side-role">노출</div>
         <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 진단 올인원</span></button>
         <button type="button" class="s-btn" data-tab="comp_rank"><span>경쟁샵 분석·순위 관리</span></button>
         <button type="button" class="s-btn" data-tab="rev"><span>리뷰 키워드·답글</span></button>
-        <button type="button" class="s-btn is-locked" data-tab="place_fullauto"><span>🔒 플레이스</span></button>
+        <button type="button" class="s-btn is-locked" data-tab="place_fullauto"><span>🔒 플레이스 풀오토</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_blog">
       <button type="button" class="sf-head" aria-expanded="false"><span>블로그</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
+        <div class="side-role">검색 자산</div>
         <button type="button" class="s-btn" data-tab="seo"><span>블로그 올인원</span></button>
         <button type="button" class="s-btn" data-tab="kw"><span>키워드·광고 올인원</span></button>
       </nav>
     </div>
-    <div class="side-folder is-mo-on" data-folder="f_sns">
-      <button type="button" class="sf-head" aria-expanded="true"><span>인스타</span><span class="sf-arrow">▾</span></button>
+    <div class="side-folder is-closed" data-folder="f_sns">
+      <button type="button" class="sf-head" aria-expanded="false"><span>인스타</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn is-on" data-tab="sns_agent"><span>품앗이 댓글</span></button>
+        <div class="side-role">관계·도달</div>
+        <button type="button" class="s-btn" data-tab="sns_agent"><span>품앗이 댓글</span></button>
         <button type="button" class="s-btn" data-tab="copy"><span>인스타·릴스 올인원</span></button>
         <button type="button" class="s-btn" data-tab="exp"><span>체험단·인플루언서 매칭</span></button>
         <button type="button" class="s-btn is-locked" data-tab="macro"><span>🔒 인스타·블로그 자동 좋아요</span></button>
       </nav>
     </div>
-    <div class="side-folder is-closed" data-folder="f_diag">
-      <button type="button" class="sf-head" aria-expanded="false"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
-      <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="diag"><span>매장·퍼널·상권 진단</span></button>
-        <button type="button" class="s-btn" data-tab="margin"><span>가격·회원권·손익 계산기</span></button>
-      </nav>
-    </div>
     <div class="side-folder is-closed" data-folder="f_crm">
       <button type="button" class="sf-head" aria-expanded="false"><span>CRM</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
+        <div class="side-role">재방문</div>
         <button type="button" class="s-btn" data-tab="crm"><span>고객 메시지·리텐션</span></button>
         <button type="button" class="s-btn" data-tab="face_lock"><span>AI 시술 처방 리포트</span></button>
       </nav>
@@ -882,7 +888,7 @@
     </section>
 
     <!-- 6. 매장 진단 · ROAS · UTM -->
-    <section class="tl-panel" id="tab-diag">
+    <section class="tl-panel is-on" id="tab-diag">
       <div class="allin-bar" role="tablist" aria-label="매장·퍼널·상권 진단 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="diag" role="tab" aria-selected="true">매장 진단·ROAS</button>
         <button type="button" class="allin-tab" data-sec="area" role="tab" aria-selected="false">상권·입지</button>
@@ -1178,7 +1184,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 
     <!-- 14. 인스타 · 블로그 자동 좋아요 (잠금 탭) -->
     <!-- 15. 품앗이 댓글 생성기 -->
-    <section class="tl-panel is-on" id="tab-sns_agent">
+    <section class="tl-panel" id="tab-sns_agent">
       <div class="pm-grid">
         <div class="card">
           <div class="card-hd"><div><h2 class="card-t">원장님 직접 추가</h2><p class="card-sub">목록에 없는 원장님은 닉네임과 게시물 주소를 넣어 추가합니다. 닉네임 칸을 누르면 오늘 참여 원장님 목록이 뜹니다.</p></div></div>
@@ -2040,8 +2046,10 @@ C샵, 155, Y, 30</textarea>
   })();
   if (location.hash && location.hash.length > 1) {
     openTabByName(location.hash.slice(1));
+  } else {
+    openTabByName("diag");
   }
-  if (authed) logTool("sns_agent", "tab_open");
+  if (authed) logTool("diag", "tab_open");
 
   // 1. 블로그 SEO · 광고법
   var BANNED = [
