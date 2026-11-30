@@ -2961,13 +2961,15 @@ C샵, 155, Y, 30</textarea>
     }
     function guessInd(txt){
       var s = String(txt || "").toLowerCase();
-      if (/반영구|잉크|ink|문신|아이라인|입술|pmu|타투|tattoo|눈썹문신/.test(s)) return "반영구";
-      if (/붙임머리|헤어|hair/.test(s)) return "기타";
+      if (/smp|두피|스칼프|scalp|지오잉크/.test(s)) return "SMP";
+      if (/반영구|잉크|ink|문신|아이라인|입술|pmu|타투|tattoo|눈썹문신|브로우|brow/.test(s)) return "반영구";
+      if (/붙임머리|헤어|hair/.test(s)) return "헤어";
       if (/연장|extension|ext_|ext\b/.test(s)) return "속눈썹 연장";
-      if (/속눈썹|lash|lashlift|래쉬|lifting/.test(s)) return "속눈썹펌";
-      if (/네일|nail|젤|gel/.test(s)) return "네일";
+      if (/속눈썹|속펌|lash|lashlift|래쉬|lifting/.test(s)) return "속눈썹펌";
+      if (/네일|nail|젤네일|패디|pedi/.test(s)) return "네일";
       if (/왁싱|wax/.test(s)) return "왁싱";
       if (/피부|에스테|esthe|skin/.test(s)) return "피부";
+      if (/토탈|total/.test(s)) return "토탈뷰티";
       return "";
     }
     function regionOf(txt){
@@ -3349,7 +3351,13 @@ C샵, 155, Y, 30</textarea>
       return { short: pick(pack.short, 0, used, true), long: pick(pack.long, 3, null), quest: pick(pack.quest, 5, null) };
     }
     function indOf(it){
-      return it.ind || guessInd((it.user || "") + " " + (it.kw || "")) || "속눈썹펌";
+      var detected = guessInd((it.user || "") + " " + (it.kw || "") + " " + (it.post || ""));
+      if (detected) {
+        it.ind = detected;
+        return detected;
+      }
+      if (it.ind && it.ind !== "속눈썹펌") return it.ind;
+      return "뷰티";
     }
     function validRegion(r){
       r = String(r || "").replace(/[0-9]/g, "").trim();
@@ -3624,7 +3632,7 @@ C샵, 155, Y, 30</textarea>
             url: url,
             kw: kind,
             region: seg.length > 2 ? validRegion(seg[0]) : "",
-            ind: guessInd(shop + " " + kind) || (elInd ? elInd.value : "속눈썹펌"),
+            ind: guessInd(shop + " " + kind) || "",
             tone: elTone ? elTone.value : "원장님 공감형",
             day: date,
             done: false
