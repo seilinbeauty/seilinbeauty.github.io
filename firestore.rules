@@ -324,12 +324,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ── 강의별 조회수 (course_views/{YYYY-MM-DD}) — views 맵에 강의별 횟수
+    // ── 강의별 조회수 (course_views/{YYYY-MM-DD}) — views·uv 맵에 강의별 횟수 및 익명 방문자 기록
     //    맵 안 값 검사는 규칙으로 다루기 어려워 맵 모양까지만 확인합니다.
     match /course_views/{day} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['views'])
-                            && request.resource.data.views is map;
+      allow create, update: if request.resource.data.keys().hasOnly(['views', 'uv'])
+                            && (!('views' in request.resource.data) || request.resource.data.views is map)
+                            && (!('uv' in request.resource.data) || request.resource.data.uv is map);
       allow delete: if false;
     }
 
