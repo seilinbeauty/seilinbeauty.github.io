@@ -3241,8 +3241,9 @@ C샵, 155, Y, 30</textarea>
       return lines.filter(function(x){ return x; }).join("\n");
     }
     function pmPolish(t){ return pmLines(pmTrimEdges(t)); }
+    var PM_EMOJI = /[\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2460}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu;
     function pmClean(t){
-      return String(t || "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      return String(t || "").replace(PM_EMOJI, "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
     }
     var TAILS = ["", " 오늘도 응원합니다!", " 좋은 하루 보내세요 :)", " 다음 작업도 기대할게요!", " 피드 잘 보고 갑니다!"];
     function pmFill(t, ind, region){
