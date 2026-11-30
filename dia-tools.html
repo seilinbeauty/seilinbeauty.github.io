@@ -3254,8 +3254,13 @@ C샵, 155, Y, 30</textarea>
     function makeSet(ind, tone, seed, region, used){
       var pack = TPL[tone] || TPL["원장님 공감형"];
       var indName = ind || "시술";
+      var lashy = /속눈썹|래쉬|lash/i.test(String(indName));
       function pick(list, off, avoid, allowTail){
-        var pool = list.filter(function(t){ return region || t.indexOf("{region}") < 0; });
+        var pool = list.filter(function(t){
+          if (!region && t.indexOf("{region}") >= 0) return false;
+          if (!lashy && /컬|래쉬|눈썹|속눈썹/.test(t)) return false;
+          return true;
+        });
         if (!pool.length) pool = list;
         for (var a = 0; a < pool.length; a++) {
           var txt = pmFill(pool[(seed + off + a) % pool.length], indName, region);
