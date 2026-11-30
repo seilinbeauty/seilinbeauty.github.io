@@ -4137,7 +4137,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       list = deDup(localList());
       render();
       try { if (localStorage.getItem(REMOTE_ON)) syncRemote(); } catch (e) {}
-      window.__diaShareSync = syncRemote;
+      window.__diaShareSync = function(){ try { if (localStorage.getItem(REMOTE_ON)) syncRemote(); } catch (e) {} };
       sb.addEventListener("click", function(){
         var shop = val("pauShopName") || val("pauShop") || "내 매장";
         var url = val("pauPlaceUrl");
