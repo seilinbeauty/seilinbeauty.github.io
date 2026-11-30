@@ -82,5 +82,5 @@ function placeOne_(u) {
 }
 
 function placeTest() {
-  Logger.log(JSON.stringify(place_({ parameter: { mode: 'place', urls: 'https://m.place.naver.com/place/1216460388/home,2067779821' } })));
+  Logger.log(place_({ parameter: { mode: 'place', urls: 'https://m.place.naver.com/place/1216460388/home,2067779821' } }).getContent());
 }
