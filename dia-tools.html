@@ -255,50 +255,68 @@
 <div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
     <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
-      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장 진단·손익</button>
-      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그·키워드</button>
-      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">플레이스 공략</button>
-      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">인스타·CRM</button>
+      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장 진단</button>
+      <button type="button" class="ct-tab" data-group="f_margin" role="tab" aria-selected="false" aria-expanded="false">손익·가격</button>
+      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그</button>
+      <button type="button" class="ct-tab" data-group="f_kw" role="tab" aria-selected="false" aria-expanded="false">키워드·광고</button>
+      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">플레이스</button>
+      <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타·SNS</button>
+      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM·고객</button>
       <button type="button" class="ct-tab is-locked" data-group="f_lock" role="tab" aria-selected="false" aria-expanded="false">🔒 승인 전용</button>
     </div>
     <div class="side-folder is-closed" data-folder="f_diag">
-      <button type="button" class="sf-head" aria-expanded="false"><span>매장 진단 · 손익</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>매장 진단</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="diag"><span>매장 진단 · ROAS</span></button>
+        <button type="button" class="s-btn" data-tab="area"><span>상권 · 입지 수요 분석</span></button>
+      </nav>
+    </div>
+    <div class="side-folder is-closed" data-folder="f_margin">
+      <button type="button" class="sf-head" aria-expanded="false"><span>손익 · 가격</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="margin"><span>시술 손익 · 시간당 마진</span></button>
+        <button type="button" class="s-btn" data-tab="membership"><span>회원권·패키지 설계</span></button>
       </nav>
     </div>
     <div class="side-folder is-mo-on" data-folder="f_blog">
-      <button type="button" class="sf-head" aria-expanded="true"><span>블로그 · 키워드 광고</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="true"><span>블로그</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn is-on" data-tab="seo"><span>블로그 SEO·광고법</span></button>
-        <button type="button" class="s-btn" data-tab="kw"><span>황금키워드·검색량</span></button>
         <button type="button" class="s-btn" data-tab="ana"><span>블로그 상위노출 분석</span></button>
+      </nav>
+    </div>
+    <div class="side-folder is-closed" data-folder="f_kw">
+      <button type="button" class="sf-head" aria-expanded="false"><span>키워드 · 광고</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
+        <button type="button" class="s-btn" data-tab="kw"><span>황금키워드·검색량</span></button>
         <button type="button" class="s-btn" data-tab="powerlink"><span>파워링크 문구·입찰</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_place">
-      <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스 공략</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 세팅 최적화</span></button>
         <button type="button" class="s-btn" data-tab="rev"><span>플레이스 리뷰 답글</span></button>
         <button type="button" class="s-btn" data-tab="plc"><span>플레이스 경쟁샵 비교</span></button>
         <button type="button" class="s-btn" data-tab="place_rank"><span>플레이스 순위 기록장</span></button>
-        <button type="button" class="s-btn" data-tab="area"><span>상권 · 입지 수요 분석</span></button>
+      </nav>
+    </div>
+    <div class="side-folder is-closed" data-folder="f_sns">
+      <button type="button" class="sf-head" aria-expanded="false"><span>인스타 · SNS</span><span class="sf-arrow">▾</span></button>
+      <nav class="side-nav sf-body">
+        <button type="button" class="s-btn" data-tab="copy"><span>릴스·인스타 카피</span></button>
+        <button type="button" class="s-btn" data-tab="sns_agent"><span>SNS 소통 · 타깃 비서</span></button>
+        <button type="button" class="s-btn" data-tab="ba"><span>비포·애프터 이미지</span></button>
+        <button type="button" class="s-btn" data-tab="exp"><span>체험단 · 협찬 가이드</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_crm">
-      <button type="button" class="sf-head" aria-expanded="false"><span>인스타 · CRM · 실전</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>CRM · 고객관리</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-tab="copy"><span>릴스·인스타 카피</span></button>
         <button type="button" class="s-btn" data-tab="review_kw"><span>고객 리뷰 키워드</span></button>
-        <button type="button" class="s-btn" data-tab="sns_agent"><span>SNS 소통 · 타깃 비서</span></button>
         <button type="button" class="s-btn" data-tab="crm"><span>CRM 재방문 문자</span></button>
         <button type="button" class="s-btn" data-tab="ret"><span>리터치 · 재방문 D-Day</span></button>
-        <button type="button" class="s-btn" data-tab="membership"><span>회원권·패키지 설계</span></button>
-        <button type="button" class="s-btn" data-tab="ba"><span>비포·애프터 이미지</span></button>
         <button type="button" class="s-btn" data-tab="qr"><span>매장 예약 QR 생성</span></button>
-        <button type="button" class="s-btn" data-tab="exp"><span>체험단 · 협찬 가이드</span></button>
       </nav>
     </div>
     <div class="side-folder is-locked-group is-closed" data-folder="f_lock">
