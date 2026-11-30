@@ -5719,9 +5719,9 @@ C샵, 155, Y, 30</textarea>
     var ctl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function(){ try { ctl && ctl.abort(); } catch (e) {} }, 60000);
     return fetch(JINA + url, { headers: { "x-respond-with": "html" }, signal: ctl ? ctl.signal : undefined })
-      .then(function(r){ return r.ok ? r.text() : ""; })
-      .then(function(t){ clearTimeout(timer); return (t && t.length > 500) ? t : ""; })
-      .catch(function(){ clearTimeout(timer); return ""; });
+      .then(function(r){ window.__mktDbg = window.__mktDbg || {}; window.__mktDbg[url] = { status: r.status, ok: r.ok }; return r.ok ? r.text() : ""; })
+      .then(function(t){ clearTimeout(timer); if (window.__mktDbg && window.__mktDbg[url]) window.__mktDbg[url].len = t ? t.length : 0; return (t && t.length > 500) ? t : ""; })
+      .catch(function(e){ clearTimeout(timer); window.__mktDbg = window.__mktDbg || {}; window.__mktDbg[url] = { err: String(e).slice(0, 120) }; return ""; });
   }
   /* 같은 주소를 짧은 시간에 두 번 부르면 열람 서버가 잠깐 막는 경우가 있어 한 번 더 시도한다 */
   function fetchPage(url){
