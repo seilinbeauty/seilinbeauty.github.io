@@ -3288,16 +3288,16 @@ C샵, 155, Y, 30</textarea>
     }
     function ensureComments(arr){
       var used = {};
-      arr.forEach(function(it){ if (it.comment && !/[0-9]/.test(it.comment)) used[it.comment] = 1; });
+      arr.forEach(function(it){ if (it.comment && !pmDirty(it.comment)) used[it.comment] = 1; });
       arr.forEach(function(it, i){
         var ind = indOf(it), reg = regionOfItem(it), tone = it.tone || "원장님 공감형";
         it.ind = ind; it.tone = tone; if (reg) it.region = reg;
-        if (it.comment && !/[0-9]/.test(it.comment)) return;
+        if (it.comment && !pmDirty(it.comment)) return;
         var set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i, reg, used);
         it.set = set;
         it.comment = (set.long && !pmBanned(set.long)) ? set.long : set.short;
         var guard = 0;
-        while (/[0-9]/.test(it.comment) && guard < 6) {
+        while (pmDirty(it.comment) && guard < 6) {
           set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i + (guard + 1) * 17, "", used);
           it.comment = set.short;
           guard++;
@@ -3310,6 +3310,11 @@ C샵, 155, Y, 30</textarea>
     var lastSet = null;
     var lastUser = "";
     var lastSrc = "";
+    function pmDirty(c){
+      var t = String(c || "");
+      PM_EMOJI.lastIndex = 0;
+      return /[0-9]/.test(t) || PM_EMOJI.test(t);
+    }
     function pmBanned(t){ return /맞팔|좋반|구경\s*오세요|팔로우|서이추|디엠|\bDM\b|\d{2,}|\d{1,2}\s*[\/.\-]\s*\d{1,2}|휴식|완료\s*패스|휴무/i.test(String(t || "")); }
     function pmSanitize(t, src){
       var srcS = String(src || "");
