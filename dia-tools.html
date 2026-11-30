@@ -1182,29 +1182,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     <section class="tl-panel" id="tab-sns_agent">
       <div class="pm-grid">
         <div class="card">
-          <div class="card-hd"><div><h2 class="card-t">원장님 직접 추가</h2><p class="card-sub">목록에 없는 원장님은 닉네임과 게시물 주소를 넣어 추가합니다. 닉네임 칸을 누르면 오늘 참여 원장님 목록이 뜹니다.</p></div></div>
-          <label class="lbl">시술 업종</label>
-          <select id="saInd" class="sel">
-            <option value="속눈썹펌" selected>속눈썹펌</option>
-            <option value="속눈썹 연장">속눈썹 연장</option>
-            <option value="반영구">반영구</option>
-            <option value="네일">네일</option>
-            <option value="왁싱">왁싱</option>
-            <option value="피부">피부</option>
-            <option value="기타">기타</option>
-          </select>
-          <label class="lbl">상대 원장님 닉네임</label>
-          <div class="sa-pick" style="position:relative;">
-            <input id="saUser" class="inp" placeholder="예: minji_lash_hwagok" autocomplete="off">
-            <div id="saUserDd" class="sa-dd" style="display:none;" role="listbox" aria-label="오늘 참여 링크 원장님 목록"></div>
-          </div>
-          <label class="lbl">상대 게시물 URL (선택)</label>
-          <input id="saUrl" class="inp" placeholder="비우면 닉네임으로 인스타 주소를 연결합니다">
-          <label class="lbl">상대 게시물 내용 / 키워드</label>
-          <textarea id="saBody" class="ta ta-sm" rows="3" placeholder="예: 화곡동 속눈썹펌 · 자연스러운 컬 · 6주 유지 후기"></textarea>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnSaAdd">목록에 추가</button></div>
-        </div>
-        <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
               <h2 class="card-t" style="margin:0;">오늘의 품앗이 댓글</h2>
@@ -3609,7 +3586,7 @@ C샵, 155, Y, 30</textarea>
     }
     function pickLinkItem(x){
       if (!x) return;
-      elUser.value = x.user || "";
+      if (elUser) elUser.value = x.user || "";
       if (elUrl) elUrl.value = x.url || "";
       if (elBody) elBody.value = x.kw || "";
       saPickRegion = x.region || regionOf((x.user || "") + " " + (x.kw || "")) || "";
@@ -3725,7 +3702,8 @@ C샵, 155, Y, 30</textarea>
       });
     });
 
-    g("btnSaAdd").addEventListener("click", function(){
+    var btnAdd = g("btnSaAdd");
+    if (btnAdd) btnAdd.addEventListener("click", function(){
       var user = elUser.value.trim();
       var url = elUrl.value.trim();
       if (!user && !url) { alert("상대 원장님 닉네임이나 게시물 URL을 입력해 주세요."); return; }
