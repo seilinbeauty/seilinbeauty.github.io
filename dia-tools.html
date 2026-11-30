@@ -32,44 +32,62 @@
   @media(max-width:960px){.app-shell{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px;}}
   @media(max-width:560px){.app-shell{padding:10px 10px 56px;gap:10px;}}
 
-  /* 좌측 사이드바 (모바일에서는 가로 스크롤 칩 바) */
-  .side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;height:fit-content;position:sticky;top:76px;box-shadow:var(--shadow);}
+  /* 좌측 사이드바 — 의류 쇼핑몰형 2단 카테고리 (대분류 아코디언 · 중분류 들여쓰기) */
+  .side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 14px;height:fit-content;position:sticky;top:76px;box-shadow:var(--shadow);}
   .side-sec{font-size:11px;font-weight:700;color:#9ca3af;padding:6px 10px 8px;letter-spacing:.04em;}
-  .side-nav{display:flex;flex-direction:column;gap:4px;}
-  .s-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:#374151;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;transition:all .12s;}
-  .s-btn:hover{background:#f9fafb;color:var(--ink);}
-  .s-btn.is-on{background:#111827;color:#fff;font-weight:700;}
-  .s-btn.is-locked{color:#6b7280;background:#f9fafb;}
-  .s-btn.is-locked.is-on{background:#374151;color:#fff;}
+  .side-nav{display:flex;flex-direction:column;gap:1px;}
+  .s-btn{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;padding:8px 9px;border-radius:8px;border:0;background:transparent;color:#5b6472;font-size:12.5px;font-weight:500;line-height:1.35;cursor:pointer;font-family:inherit;text-align:left;transition:background .12s,color .12s;}
+  .s-btn:hover{background:#f7f8fa;color:var(--ink);}
+  .s-btn.is-on{background:#f2f4f6;color:#111827;font-weight:800;}
+  .s-btn.is-locked{color:#6b7280;}
+  .s-btn.is-locked.is-on{background:#fff1f2;color:#be123c;}
   .s-tag{font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.16);color:inherit;flex-shrink:0;}
   .s-btn:not(.is-on) .s-tag{background:#f3f4f6;color:#6b7280;}
   .side-card{margin-top:14px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#fff1f2,#fff);border:1px solid #ffe4e6;}
   .side-card b{display:block;font-size:12px;color:#be123c;margin-bottom:3px;}
   .side-card p{margin:0;font-size:11.5px;color:#6b7280;line-height:1.5;}
-  @media(max-width:960px){
-    .side{position:static;padding:8px 10px;border-radius:13px;}
-    .side-sec,.side-card{display:none;}
-    .side-nav{flex-direction:row;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
-    .side-nav::-webkit-scrollbar{display:none;}
-    .s-btn{flex:0 0 auto;width:auto;padding:8px 12px;white-space:nowrap;border:1px solid var(--line);font-size:12.5px;}
-    .s-btn.is-on{border-color:#111827;}
-    .s-tag{display:none;}
-  }
 
-  /* 사이드바 폴더(아코디언) */
-  .side-folder{margin-bottom:5px;}
-  .sf-head{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:#f9fafb;color:#374151;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;text-align:left;letter-spacing:-.01em;}
-  .sf-head:hover{background:#f3f4f6;}
-  .sf-arrow{font-size:10px;color:#9ca3af;transition:transform .2s;line-height:1;}
+  /* 모바일 1행 대분류 탭 (PC에서는 숨김) */
+  .cat-row1{display:none;}
+
+  /* 대분류 헤더 + 아코디언 본문 */
+  .side-folder{margin:0;padding:2px 0 7px;border-top:1px solid #f1f2f4;}
+  .side-folder:first-of-type{border-top:0;padding-top:0;}
+  .sf-head{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:10px 6px;border:0;border-radius:8px;background:transparent;color:#111827;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;text-align:left;letter-spacing:-.02em;}
+  .sf-head:hover{background:#f7f8fa;}
+  .side-folder.is-closed .sf-head{color:#7c848f;font-weight:700;}
+  .sf-arrow{font-size:9px;color:#b3b9c2;transition:transform .18s;line-height:1;flex-shrink:0;}
   .side-folder.is-closed .sf-arrow{transform:rotate(-90deg);}
-  .sf-body{max-height:1400px;overflow:hidden;transition:max-height .24s ease;margin-top:2px;}
+  .sf-body{max-height:1600px;overflow:hidden;transition:max-height .22s ease;margin:0 0 0 8px;padding:0 0 0 10px;border-left:2px solid #e5e7eb;}
   .side-folder.is-closed .sf-body{max-height:0;margin-top:0;}
-  .side-folder.is-locked-group .sf-head{background:#fff1f2;color:#be123c;}
-  .side-folder.is-locked-group .sf-head:hover{background:#ffe4e6;}
+  .side-folder.is-locked-group .sf-head{color:#be123c;}
+  .side-folder.is-locked-group .sf-head:hover{background:#fff1f2;}
+  .side-folder.is-locked-group .sf-body{border-left-color:#f6d5da;}
+
+  /* 모바일: 쇼핑몰 2단 카테고리바 (1행 대분류 탭 · 2행 중분류 칩) */
   @media(max-width:960px){
-    .side-folder{margin-bottom:7px;}
-    .sf-head{font-size:11.5px;padding:7px 10px;}
-    .side-folder.is-locked-group .sf-head{background:#fff1f2;}
+    .side{position:static;padding:0;border-radius:14px;overflow:hidden;}
+    .side-sec,.side-card{display:none;}
+    .cat-row1{display:flex;gap:18px;overflow-x:auto;padding:0 14px;border-bottom:1px solid #eef0f3;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .cat-row1::-webkit-scrollbar{display:none;}
+    .ct-tab{position:relative;flex:0 0 auto;padding:13px 0 11px;border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:600;color:#9aa1ab;white-space:nowrap;cursor:pointer;letter-spacing:-.02em;line-height:1;}
+    .ct-tab.is-on{color:#111827;font-weight:800;}
+    .ct-tab.is-on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#111827;}
+    .ct-tab.is-locked{color:#c78f99;}
+    .ct-tab.is-locked.is-on{color:#be123c;}
+    .ct-tab.is-locked.is-on::after{background:#be123c;}
+    .side-folder{display:none;border:0;padding:0;}
+    .side-folder.is-mo-on{display:block;}
+    .sf-head{display:none;}
+    .sf-body{max-height:none;margin:0;padding:9px 14px;border-left:0;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .sf-body::-webkit-scrollbar{display:none;}
+    .side-folder.is-closed .sf-body{max-height:none;}
+    .side-nav{flex-direction:row;gap:6px;}
+    .s-btn{flex:0 0 auto;width:auto;white-space:nowrap;padding:7px 12px;border:1px solid #e6e8ec;border-radius:999px;background:#fff;color:#4b5563;font-size:12.5px;font-weight:600;}
+    .s-btn.is-on{background:#111827;border-color:#111827;color:#fff;font-weight:700;}
+    .s-btn.is-locked{color:#6b7280;}
+    .s-btn.is-locked.is-on{background:#be123c;border-color:#be123c;color:#fff;}
+    .s-tag{display:none;}
   }
 
   /* 탭이 많아져 PC에서도 사이드바 내부 스크롤 허용 */
@@ -236,15 +254,22 @@
 
 <div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
-    <div class="side-folder" data-folder="f_diag">
-      <button type="button" class="sf-head" aria-expanded="true"><span>📁 매장 진단 · 손익</span><span class="sf-arrow">▾</span></button>
+    <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
+      <button type="button" class="ct-tab" data-group="f_diag" role="tab" aria-selected="false" aria-expanded="false">매장 진단·손익</button>
+      <button type="button" class="ct-tab is-on" data-group="f_blog" role="tab" aria-selected="true" aria-expanded="true">블로그·키워드</button>
+      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">플레이스 공략</button>
+      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">인스타·CRM</button>
+      <button type="button" class="ct-tab is-locked" data-group="f_lock" role="tab" aria-selected="false" aria-expanded="false">🔒 승인 전용</button>
+    </div>
+    <div class="side-folder is-closed" data-folder="f_diag">
+      <button type="button" class="sf-head" aria-expanded="false"><span>매장 진단 · 손익</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="diag"><span>매장 진단 · ROAS</span></button>
         <button type="button" class="s-btn" data-tab="margin"><span>시술 손익 · 시간당 마진</span></button>
       </nav>
     </div>
-    <div class="side-folder" data-folder="f_blog">
-      <button type="button" class="sf-head" aria-expanded="true"><span>📁 블로그 · 키워드 광고</span><span class="sf-arrow">▾</span></button>
+    <div class="side-folder is-mo-on" data-folder="f_blog">
+      <button type="button" class="sf-head" aria-expanded="true"><span>블로그 · 키워드 광고</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn is-on" data-tab="seo"><span>블로그 SEO·광고법</span></button>
         <button type="button" class="s-btn" data-tab="kw"><span>황금키워드·검색량</span></button>
@@ -252,8 +277,8 @@
         <button type="button" class="s-btn" data-tab="powerlink"><span>파워링크 문구·입찰</span></button>
       </nav>
     </div>
-    <div class="side-folder" data-folder="f_place">
-      <button type="button" class="sf-head" aria-expanded="true"><span>📁 네이버 플레이스 공략</span><span class="sf-arrow">▾</span></button>
+    <div class="side-folder is-closed" data-folder="f_place">
+      <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스 공략</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 세팅 최적화</span></button>
         <button type="button" class="s-btn" data-tab="rev"><span>플레이스 리뷰 답글</span></button>
@@ -262,8 +287,8 @@
         <button type="button" class="s-btn" data-tab="area"><span>상권 · 입지 수요 분석</span></button>
       </nav>
     </div>
-    <div class="side-folder" data-folder="f_crm">
-      <button type="button" class="sf-head" aria-expanded="true"><span>📁 인스타 · CRM · 실전</span><span class="sf-arrow">▾</span></button>
+    <div class="side-folder is-closed" data-folder="f_crm">
+      <button type="button" class="sf-head" aria-expanded="false"><span>인스타 · CRM · 실전</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="copy"><span>릴스·인스타 카피</span></button>
         <button type="button" class="s-btn" data-tab="review_kw"><span>고객 리뷰 키워드</span></button>
@@ -276,8 +301,8 @@
         <button type="button" class="s-btn" data-tab="exp"><span>체험단 · 협찬 가이드</span></button>
       </nav>
     </div>
-    <div class="side-folder is-locked-group" data-folder="f_lock">
-      <button type="button" class="sf-head" aria-expanded="true"><span>🔒 승인 전용</span><span class="sf-arrow">▾</span></button>
+    <div class="side-folder is-locked-group is-closed" data-folder="f_lock">
+      <button type="button" class="sf-head" aria-expanded="false"><span>🔒 승인 전용</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn is-locked" data-tab="macro"><span>🔒 인스타·블로그 자동 좋아요</span></button>
         <button type="button" class="s-btn is-locked" data-tab="plc_lock"><span>🔒 플레이스 저장·트래픽</span></button>
@@ -1609,6 +1634,23 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       .catch(onFail);
   }
 
+  function setActiveGroup(gid){
+    if (!gid) return;
+    document.querySelectorAll(".side .side-folder").forEach(function(f){
+      var on = f.getAttribute("data-folder") === gid;
+      f.classList.toggle("is-closed", !on);
+      f.classList.toggle("is-mo-on", on);
+      var hd = f.querySelector(".sf-head");
+      if (hd) hd.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+    document.querySelectorAll(".cat-row1 .ct-tab").forEach(function(t){
+      var on = t.getAttribute("data-group") === gid;
+      t.classList.toggle("is-on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+  }
+
   function openTabByName(tabId){
     var b = document.querySelector('.side .s-btn[data-tab="' + tabId + '"]');
     if (!b) return;
@@ -1616,11 +1658,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     document.querySelectorAll(".tl-panel").forEach(function(x){ x.classList.remove("is-on"); });
     b.classList.add("is-on");
     var fld = b.closest(".side-folder");
-    if (fld) {
-      fld.classList.remove("is-closed");
-      var hd = fld.querySelector(".sf-head");
-      if (hd) hd.setAttribute("aria-expanded", "true");
-    }
+    if (fld) setActiveGroup(fld.getAttribute("data-folder"));
     var p = document.getElementById("tab-" + tabId);
     if (p) p.classList.add("is-on");
     var isLocked = (tabId === "macro" || tabId === "plc_lock" || tabId === "ig_lock" || tabId === "pkg_lock" || tabId === "funnel_lock" || tabId === "conti_lock" || tabId === "leak_lock" || tabId === "quality_lock" || tabId === "radar_lock" || tabId === "influencer_lock" || tabId === "trend_lock" || tabId === "bench1_lock" || tabId === "geo_lock" || tabId === "fakereview_lock" || tabId === "viral_lock" || tabId === "face_lock" || tabId === "place_auto_lock" || tabId === "top_boost_lock");
@@ -1629,14 +1667,26 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (tabId === "place_auto_lock" && typeof window.__diaShareSync === "function") window.__diaShareSync();
   }
   document.querySelector(".side").addEventListener("click", function(e){
+    var ct = e.target.closest(".ct-tab");
+    if (ct) { setActiveGroup(ct.getAttribute("data-group")); return; }
     var b = e.target.closest(".s-btn[data-tab]");
     if (b) { openTabByName(b.getAttribute("data-tab")); return; }
     var h = e.target.closest(".sf-head");
     if (!h) return;
     var f = h.parentElement;
-    var closed = f.classList.toggle("is-closed");
-    h.setAttribute("aria-expanded", closed ? "false" : "true");
+    var gid = f.getAttribute("data-folder");
+    if (f.classList.contains("is-closed")) {
+      setActiveGroup(gid);
+    } else {
+      f.classList.add("is-closed");
+      h.setAttribute("aria-expanded", "false");
+    }
   });
+  (function(){
+    var on = document.querySelector(".side .s-btn.is-on[data-tab]");
+    var fld = on ? on.closest(".side-folder") : document.querySelector(".side .side-folder");
+    if (fld) setActiveGroup(fld.getAttribute("data-folder"));
+  })();
   if (location.hash && location.hash.length > 1) {
     openTabByName(location.hash.slice(1));
   }
