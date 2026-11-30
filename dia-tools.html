@@ -327,7 +327,6 @@
     <div class="side-folder is-mo-on" data-folder="f_diag">
       <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <div class="side-role">현재 상태 측정</div>
         <button type="button" class="s-btn is-on" data-tab="diag"><span>매장·퍼널·상권 진단</span></button>
         <button type="button" class="s-btn" data-tab="margin"><span>가격·회원권·손익 계산기</span></button>
       </nav>
@@ -335,7 +334,6 @@
     <div class="side-folder is-closed" data-folder="f_place">
       <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <div class="side-role">노출</div>
         <button type="button" class="s-btn" data-tab="place_opt"><span>플레이스 진단 올인원</span></button>
         <button type="button" class="s-btn" data-tab="comp_rank"><span>경쟁샵 분석·순위 관리</span></button>
         <button type="button" class="s-btn" data-tab="rev"><span>리뷰 키워드·답글</span></button>
@@ -345,7 +343,6 @@
     <div class="side-folder is-closed" data-folder="f_blog">
       <button type="button" class="sf-head" aria-expanded="false"><span>블로그</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <div class="side-role">검색 자산</div>
         <button type="button" class="s-btn" data-tab="seo"><span>블로그 올인원</span></button>
         <button type="button" class="s-btn" data-tab="kw"><span>키워드·광고 올인원</span></button>
       </nav>
@@ -353,7 +350,6 @@
     <div class="side-folder is-closed" data-folder="f_sns">
       <button type="button" class="sf-head" aria-expanded="false"><span>인스타</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <div class="side-role">관계·도달</div>
         <button type="button" class="s-btn" data-tab="sns_agent"><span>품앗이 댓글</span></button>
         <button type="button" class="s-btn" data-tab="copy"><span>인스타·릴스 올인원</span></button>
         <button type="button" class="s-btn" data-tab="exp"><span>체험단·인플루언서 매칭</span></button>
@@ -363,7 +359,6 @@
     <div class="side-folder is-closed" data-folder="f_crm">
       <button type="button" class="sf-head" aria-expanded="false"><span>CRM</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <div class="side-role">재방문</div>
         <button type="button" class="s-btn" data-tab="crm"><span>고객 메시지·리텐션</span></button>
         <button type="button" class="s-btn" data-tab="face_lock"><span>AI 시술 처방 리포트</span></button>
       </nav>
@@ -3231,6 +3226,44 @@ C샵, 155, Y, 30</textarea>
       }
     };
 
+    function cleanNick(raw){
+      var s = String(raw || "");
+      s = s.replace(/(휴식|완료\s*패스|완료패스|휴무|신청|패스)[^\s]*/g, " ");
+      s = s.replace(/[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF]/g, " ");
+      s = s.replace(/[0-9_·\-#()\[\]{}<>@]/g, " ");
+      s = s.replace(/\s+/g, " ").trim();
+      return s;
+    }
+    function pmTrimEdges(t){
+      var s = String(t || "").replace(/\r/g, "");
+      s = s.replace(/[!]{2,}/g, "!");
+      s = s.replace(/\s*[~]+\s*/g, " ");
+      s = s.replace(/[ \t]*…[ \t]*/g, ". ");
+      s = s.replace(/\.{3,}/g, ".");
+      s = s.replace(/^[\s"'“”‘’`*_~\-–—·:,.!#>\[\]]+/, "");
+      s = s.replace(/[\s"'“”‘’`*_~·:,\-]+$/, "");
+      s = s.replace(/^\s*\[[^\]]{0,20}\]\s*/, "");
+      s = s.replace(/^(정성형|댓글|짧은|정성|대댓글|질문)[^:：\n]{0,8}[:：]\s*/, "");
+      s = s.replace(/[ \t]{2,}/g, " ");
+      return s.trim();
+    }
+    function pmLines(t){
+      var lines = String(t || "").replace(/\r/g, "").split("\n")
+        .map(function(x){ return x.trim(); }).filter(Boolean);
+      if (lines.length > 3) lines = lines.slice(0, 3);
+      if (lines.length === 1) {
+        var one = lines[0];
+        var m = one.match(/^(.{6,}?[.?!])\s+(.+)$/);
+        if (m) lines = [m[1].trim(), m[2].trim()];
+        else if (one.length > 24) {
+          var cut = Math.floor(one.length / 2), sp = one.indexOf(" ", cut);
+          if (sp < 0) sp = cut;
+          lines = [one.slice(0, sp).trim(), one.slice(sp).trim()];
+        }
+      }
+      return lines.filter(function(x){ return x; }).join("\n");
+    }
+    function pmPolish(t){ return pmLines(pmTrimEdges(t)); }
     function pmClean(t){
       return String(t || "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
     }
