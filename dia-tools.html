@@ -3286,14 +3286,20 @@ C샵, 155, Y, 30</textarea>
       if (r) return r;
       return regionOf((it.user || "") + " " + (it.kw || ""));
     }
+    var SA_BOOT_SEED = Math.floor(Math.random() * 1000000);
+    var SA_BOOT = true;
     function ensureComments(arr){
       var used = {};
+      if (SA_BOOT) {
+        SA_BOOT = false;
+        arr.forEach(function(it){ delete it.comment; delete it.set; });
+      }
       arr.forEach(function(it){ if (it.comment && !pmDirty(it.comment)) used[it.comment] = 1; });
       arr.forEach(function(it, i){
         var ind = indOf(it), reg = regionOfItem(it), tone = it.tone || "원장님 공감형";
         it.ind = ind; it.tone = tone; if (reg) it.region = reg;
         if (it.comment && !pmDirty(it.comment)) return;
-        var set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i, reg, used);
+        var set = makeSet(ind, tone, hash((it.user || "") + "|" + (it.url || "")) + i + SA_BOOT_SEED, reg, used);
         it.set = set;
         it.comment = (set.long && !pmBanned(set.long)) ? set.long : set.short;
         var guard = 0;
