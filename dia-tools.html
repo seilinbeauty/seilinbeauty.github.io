@@ -2642,7 +2642,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           "이런 글 보면 저도 힘이 납니다. 좋은 하루 보내세요!",
           "시술 마치고 고객님 표정이 떠오르는 사진이에요.",
           "한 컷 한 컷 정성이 느껴져서 저도 미소 지으면서 봤습니다.",
-          "바쁜 하루에 이런 글 하나가 위로가 되네요. 저도 힘내겠습니다."
+          "바쁜 하루에 이런 글 하나가 위로가 되네요. 저도 힘내겠습니다.",
+          "이런 결과물 보면 저도 마음이 따뜻해집니다.",
+          "고객님 입장에서 얼마나 좋으실지 느껴지는 사진이에요.",
+          "작업 끝나고 남은 정성까지 사진에 담긴 것 같아요.",
+          "저도 오늘 하루 힘내야겠다는 생각이 드네요."
         ],
         long: [
           "사진 보면서 저도 비슷한 고민을 했던 때가 떠올랐어요.\n{ind}은 결국 손끝 정성이 그대로 드러나는 일이라, 이런 결과물을 보면 반갑습니다.\n오늘도 좋은 시술 많이 하셨네요!",
@@ -2664,7 +2668,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           "잔머리 한 올까지 신경 쓰신 게 느껴져요.",
           "각도 잡는 감각이 좋으셔서 결과물이 단정합니다.",
           "컬 흐름이 부드러워서 눈이 편하게 봤습니다.",
-          "색감 잡는 센스가 좋으세요. 보기 좋은 사진이에요."
+          "색감 잡는 센스가 좋으세요. 보기 좋은 사진이에요.",
+          "선 정리부터 마무리까지 흐름이 깔끔합니다.",
+          "고객님 얼굴형에 맞춰 잡으신 게 느껴져요.",
+          "사진마다 기준이 뚜렷해서 믿음이 갑니다.",
+          "손이 빠르면서도 꼼꼼하신 게 보여요."
         ],
         long: [
           "고객님 눈 모양에 맞춰 강도를 다르게 잡으신 게 사진에서 보입니다.\n{ind}은 세기 하나로 인상이 달라지는데, 이건 정말 꼼꼼하게 하신 결과물이에요.\n배울 점이 많네요!",
@@ -2686,7 +2694,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           "사진 속 조명 세팅도 궁금합니다. 어떻게 잡으셨어요?",
           "이번 시술에서 포인트로 잡으신 부분이 궁금해요!",
           "{ind}은 고객님 모질에 따라 달라지던데, 기준이 있으실까요?",
-          "첫 시술이랑 리터치 때 다르게 잡으시는 편인가요?"
+          "첫 시술이랑 리터치 때 다르게 잡으시는 편인가요?",
+          "이 스타일은 어떤 분께 특히 잘 어울릴까요?",
+          "겨울철엔 유지 기간이 어떻게 달라지나요?",
+          "작업 전 상담에서는 주로 어떤 점을 보시나요?",
+          "이번 컷은 어디서 영감을 받으셨어요?"
         ],
         long: [
           "사진을 보다가 궁금한 게 생겼어요.\n{ind} 진행하실 때 고객님 모질은 어떤 기준으로 나눠서 보시나요?\n저는 늘 거기서 고민이라 여쭤봅니다.",
@@ -2706,22 +2718,30 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     function pmClean(t){
       return String(t || "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
     }
+    var TAILS = ["", " 오늘도 응원합니다!", " 좋은 하루 보내세요 :)", " 다음 작업도 기대할게요!", " 피드 잘 보고 갑니다!"];
     function pmFill(t, ind, region){
       return pmClean(String(t).split("{ind}").join(ind || "시술").split("{region}").join(region || ""));
     }
     function makeSet(ind, tone, seed, region, used){
       var pack = TPL[tone] || TPL["원장님 공감형"];
       var indName = ind || "시술";
-      function pick(list, off, avoid){
+      function pick(list, off, avoid, allowTail){
         var pool = list.filter(function(t){ return region || t.indexOf("{region}") < 0; });
         if (!pool.length) pool = list;
         for (var a = 0; a < pool.length; a++) {
           var txt = pmFill(pool[(seed + off + a) % pool.length], indName, region);
           if (!avoid || !avoid[txt]) return txt;
         }
-        return pmFill(pool[(seed + off) % pool.length], indName, region);
+        var base = pmFill(pool[(seed + off) % pool.length], indName, region);
+        if (allowTail) {
+          for (var t = 1; t < TAILS.length; t++) {
+            var cand = base + TAILS[t];
+            if (!avoid || !avoid[cand]) return cand;
+          }
+        }
+        return base;
       }
-      return { short: pick(pack.short, 0, used), long: pick(pack.long, 3, null), quest: pick(pack.quest, 5, null) };
+      return { short: pick(pack.short, 0, used, true), long: pick(pack.long, 3, null), quest: pick(pack.quest, 5, null) };
     }
     function indOf(it){
       return it.ind || guessInd((it.user || "") + " " + (it.kw || "")) || "속눈썹펌";
