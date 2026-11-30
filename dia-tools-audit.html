@@ -6038,6 +6038,7 @@ C샵, 155, Y, 30</textarea>
       var q = "https://m.search.naver.com/search.naver?where=m_blog&query=" + encodeURIComponent(kw);
       new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return fetchPage(q); }).then(function(sh){
         var rank = { status: "차단됨", rank: 0, checked: 0 };
+        txt("blsRank", "DEBUG len=" + (sh ? sh.length : "none"));
         if (sh && sh.indexOf("blog.naver.com") >= 0) {
           var re = /blog\.naver\.com\/([A-Za-z0-9_.-]+)\/(\d{6,})/g, m, seen = [], found = 0;
           while ((m = re.exec(sh))) {
