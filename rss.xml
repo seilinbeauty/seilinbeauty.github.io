@@ -6,7 +6,7 @@
     <description>속눈썹펌 수강·학원·창업 1:1 전문 세이린뷰티 아카데미의 보도자료·뷰티 정보·뷰티샵·다이아 커뮤니티 새 소식입니다.</description>
     <language>ko</language>
     <copyright>세이린뷰티</copyright>
-    <lastBuildDate>Wed, 02 Dec 2026 03:40:50 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 04:33:45 +0900</lastBuildDate>
     <generator>seilinbeauty rss builder</generator>
     <atom:link href="https://seilinbeauty.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <item>
@@ -220,6 +220,34 @@
       <guid isPermaLink="true">https://seilinbeauty.github.io/news/20260820-baeda6.html</guid>
     </item>
     <item>
+      <title>속눈썹펌 수강 · 학원 커리큘럼 | 강서구 까치산역 세이린뷰티 아카데미</title>
+      <link>https://seilinbeauty.github.io/curriculum.html</link>
+      <description>속눈썹펌 수강 · 학원 커리큘럼을 표로 비교하세요. 대표 원장 1:1 단독 직강, 강서구 까치산역 세이린뷰티 아카데미. 클래스별 대상·배우는 기술·실습 구성·포함 지원과 FAQ 8문항.</description>
+      <pubDate>Wed, 02 Dec 2026 04:33:35 +0900</pubDate>
+      <guid isPermaLink="true">https://seilinbeauty.github.io/curriculum.html</guid>
+    </item>
+    <item>
+      <title>다이아 커뮤니티</title>
+      <link>https://seilinbeauty.github.io/dia.html</link>
+      <description>다이아 커뮤니티 — 뷰티 원장님들의 정보 공유와 마케팅 커뮤니티. 참여방법과 완료방법 안내서.</description>
+      <pubDate>Wed, 02 Dec 2026 04:15:57 +0900</pubDate>
+      <guid isPermaLink="true">https://seilinbeauty.github.io/dia.html</guid>
+    </item>
+    <item>
+      <title>오늘의 참여 링크 | 다이아 커뮤니티</title>
+      <link>https://seilinbeauty.github.io/dia-link.html</link>
+      <description>다이아 품앗이 오늘의 참여 링크. 내 게시물 주소를 남기면 번호가 자동으로 붙습니다.</description>
+      <pubDate>Wed, 02 Dec 2026 04:15:57 +0900</pubDate>
+      <guid isPermaLink="true">https://seilinbeauty.github.io/dia-link.html</guid>
+    </item>
+    <item>
+      <title>세이린뷰티 | 속눈썹펌 1:1 창업 전문 클래스</title>
+      <link>https://seilinbeauty.github.io/</link>
+      <description>서울사이버대학교 뷰티학과 산학협력 공식 인증 기관. 대표 원장 1:1 단독 밀착 직강으로 오픈 세팅까지 함께합니다.</description>
+      <pubDate>Wed, 02 Dec 2026 03:41:15 +0900</pubDate>
+      <guid isPermaLink="true">https://seilinbeauty.github.io/</guid>
+    </item>
+    <item>
       <title>전국 뷰티수강 비교 · 속눈썹펌 수강 학원·아카데미 모음</title>
       <link>https://seilinbeauty.github.io/dia-course.html</link>
       <description>속눈썹펌 수강부터 원데이 클래스·학원·아카데미 추천 모음과 다이아 단독 수강 혜택 안내.</description>
@@ -234,32 +262,11 @@
       <guid isPermaLink="true">https://seilinbeauty.github.io/ig.html</guid>
     </item>
     <item>
-      <title>세이린뷰티 | 속눈썹펌 1:1 창업 전문 클래스</title>
-      <link>https://seilinbeauty.github.io/</link>
-      <description>서울사이버대학교 뷰티학과 산학협력 공식 인증 기관. 대표 원장 1:1 단독 밀착 직강으로 오픈 세팅까지 함께합니다.</description>
-      <pubDate>Tue, 01 Dec 2026 20:41:22 +0900</pubDate>
-      <guid isPermaLink="true">https://seilinbeauty.github.io/</guid>
-    </item>
-    <item>
       <title>세이린뷰티 본점 시술 안내 · 가격표 · FAQ</title>
       <link>https://seilinbeauty.github.io/salon-info.html</link>
       <description>까치산역 1번 출구 도보 5분, 속눈썹펌 전문샵 세이린뷰티 본점. 블랙에센스펌 40,000원부터, 대표 원장 1:1 눈매 맞춤 시술, 매일 08:00~22:00.</description>
       <pubDate>Tue, 01 Dec 2026 20:41:22 +0900</pubDate>
       <guid isPermaLink="true">https://seilinbeauty.github.io/salon-info.html</guid>
-    </item>
-    <item>
-      <title>다이아 커뮤니티</title>
-      <link>https://seilinbeauty.github.io/dia.html</link>
-      <description>다이아 커뮤니티 — 뷰티 원장님들의 정보 공유와 마케팅 커뮤니티. 참여방법과 완료방법 안내서.</description>
-      <pubDate>Tue, 01 Dec 2026 19:51:56 +0900</pubDate>
-      <guid isPermaLink="true">https://seilinbeauty.github.io/dia.html</guid>
-    </item>
-    <item>
-      <title>오늘의 참여 링크 | 다이아 커뮤니티</title>
-      <link>https://seilinbeauty.github.io/dia-link.html</link>
-      <description>다이아 품앗이 오늘의 참여 링크. 내 게시물 주소를 남기면 번호가 자동으로 붙습니다.</description>
-      <pubDate>Tue, 01 Dec 2026 19:49:02 +0900</pubDate>
-      <guid isPermaLink="true">https://seilinbeauty.github.io/dia-link.html</guid>
     </item>
     <item>
       <title>보도자료 · 뷰티 정보 · 기사 | 세이린뷰티 아카데미</title>
