@@ -6744,7 +6744,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       hours: hoursText(bhj)
     };
     var park = parkKind(info, (i.conv || []), [desc, i.road, (info && info.parkingInfo && info.parkingInfo.description) || "", (i.conv || []).join(" ")]);
-    var areaTxt = areaFull({ address: i.address || full.address, jibun: i.jibun || full.jibun || "", stations: full.stations });
+    /* 지역 표기는 지번 주소(…동)를 먼저 본다. 도로명만 있으면 '시/도 + 구'까지만 나온다. */
+    var areaTxt = areaFull({ address: i.jibun || i.address || full.jibun || full.address, stations: full.stations });
     var pa = (info && info.parkingInfo && info.parkingInfo.basicParking) || null;
     var parkDesc = (info && info.parkingInfo && info.parkingInfo.description) || "";
     var hasTalk = !!i.talktalk;
