@@ -1,0 +1,246 @@
+/* ============================================================================
+   naverm.gs (2026-12-01 · 커비) — 플레이스 광고 회원 관리·운영센터 대리 실행
+
+   naverad.gs(v37 잠금 프록시)는 그대로 두고, 이 파일이 운영센터·마이페이지용
+   4개 모드를 맡습니다. Code.gs 의 doGet·doPost 에서 아래 한 줄로 연결합니다.
+     if (mz.indexOf('naver_ad_') === 0 && mz !== 'naver_ad_proxy') return naverAdAdmin_(e);
+
+   모드
+     mode=naver_ad_save_key     (마이페이지 · 동의 후 서버 보관)
+       nick, customer, lic, secret, agree=1 / del=1(보관 삭제)
+       → ScriptProperties 에 회원별 보관. 저장 전에 실제 조회로 키를 확인한다.
+       → Firestore 에는 저장하지 않는다.
+
+     mode=naver_ad_member_log   (회원 화면이 보내는 요약)
+       nick, campaigns, campaignNames, bizmoney, cost7, ctr, opt(0|1),
+       keywords(JSON 문자열), per, leakN, leakSpend,
+       planOff, planDown, planUp, planAdOff, planSave
+       → 요약만 보관. API 키·시크릿은 이 모드로 저장하지 않는다.
+
+     mode=naver_ad_members      (운영센터 목록)  pw 필요
+     mode=naver_ad_admin_proxy  (운영센터 대리 실행)  pw, targetNick, path, method, query, body, logopt
+       → 비밀번호가 0423 과 다르면 unauthorized. 서버가 보관한 targetNick 의 키로만 실행하며
+         응답에 키·시크릿을 절대 넣지 않는다.
+
+   저장 위치(ScriptProperties)
+     nadm_key_<회원키>  : {nick, customer, lic, secret, at}   ← 서버 안에서만 사용
+     nadm_mem_<회원키>  : 회원 요약
+     nadm_mem_idx       : 요약이 있는 회원 키 목록
+   ============================================================================ */
+
+var NADM_PW = '0423';
+var NADM_KEY_PRE = 'nadm_key_';
+var NADM_MEM_PRE = 'nadm_mem_';
+var NADM_MEM_IDX = 'nadm_mem_idx';
+
+function naverAdAdmin_(e) {
+  var p = (typeof params_ === 'function') ? params_(e) : ((e && e.parameter) || {});
+  var mode = String(p.mode || '');
+  if (mode === 'naver_ad_save_key') return nadmSaveKey_(p);
+  if (mode === 'naver_ad_member_log') return nadmMemberLog_(p);
+  if (mode === 'naver_ad_members') return nadmMembers_(p);
+  if (mode === 'naver_ad_admin_proxy') return nadmAdminProxy_(p);
+  return json_({ ok: false, error: 'bad_mode' });
+}
+
+/* ── 공통 ─────────────────────────────────────────────────────────────────── */
+function nadmProps_() { return PropertiesService.getScriptProperties(); }
+
+function nadmKey_(nick) {
+  var s = String(nick || '').trim().replace(/[^0-9A-Za-z가-힣_.-]/g, '_').slice(0, 32);
+  return s || 'guest';
+}
+function nadmNum_(v) {
+  if (v === null || v === undefined || v === '') return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function nadmNow_() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss'+09:00'");
+}
+
+/* 네이버 검색광고 API 서명 요청 — {code, text} 또는 {error}. 서버 안에서만 쓴다. */
+function nadmReq_(path, method, qs, body, customer, lic, secret) {
+  var ts = String(Date.now());
+  var sig = Utilities.base64Encode(Utilities.computeHmacSha256Signature(ts + '.' + method + '.' + path, secret));
+  var opt = {
+    method: method.toLowerCase(),
+    headers: {
+      'X-Timestamp': ts,
+      'X-API-KEY': lic,
+      'X-Customer': customer,
+      'X-Signature': sig,
+      'Content-Type': 'application/json; charset=UTF-8'
+    },
+    muteHttpExceptions: true,
+    followRedirects: true
+  };
+  if (body && method !== 'GET') opt.payload = body;
+  try {
+    var res = UrlFetchApp.fetch('https://api.searchad.naver.com' + path + (qs ? '?' + qs : ''), opt);
+    return { code: res.getResponseCode(), text: res.getContentText() || '' };
+  } catch (err) {
+    return { error: String(err) };
+  }
+}
+
+function nadmKeysOf_(nick) {
+  var rec = null;
+  try { rec = JSON.parse(nadmProps_().getProperty(NADM_KEY_PRE + nadmKey_(nick)) || 'null'); } catch (e) { rec = null; }
+  if (!rec || !rec.customer || !rec.lic || !rec.secret) return null;
+  return rec;
+}
+
+/* ── 1) 마이페이지: 동의 후 키 보관 ───────────────────────────────────────── */
+function nadmSaveKey_(p) {
+  var nick = String(p.nick || '').trim().slice(0, 40);
+  if (!nick || nick === 'guest') return json_({ ok: false, error: 'bad_nick' });
+  var key = nadmKey_(nick);
+  var props = nadmProps_();
+
+  if (String(p.del || '') === '1') {
+    try { props.deleteProperty(NADM_KEY_PRE + key); } catch (e0) {}
+    return json_({ ok: true, deleted: true });
+  }
+
+  var customer = String(p.customer || '').trim();
+  var lic = String(p.lic || '').trim();
+  var secret = String(p.secret || '').trim();
+  if (!customer || !lic || !secret) return json_({ ok: false, error: 'need_key' });
+  if (String(p.agree || '') !== '1') return json_({ ok: false, error: 'need_agree' });
+
+  /* 저장 전에 그 키가 실제로 동작하는지 확인한다 (틀린 키를 보관하지 않는다) */
+  var chk = nadmReq_('/billing/bizmoney', 'GET', '', '', customer, lic, secret);
+  if (chk.error) return json_({ ok: false, error: 'fetch_fail', message: String(chk.error) });
+  if (chk.code !== 200) return json_({ ok: false, error: 'bad_key', code: chk.code });
+
+  try {
+    props.setProperty(NADM_KEY_PRE + key, JSON.stringify({
+      nick: nick, customer: customer, lic: lic, secret: secret, at: nadmNow_()
+    }));
+  } catch (e1) {
+    return json_({ ok: false, error: 'save_fail', message: String(e1) });
+  }
+  return json_({ ok: true, saved: true });
+}
+
+/* ── 2) 회원별 광고 요약 기록 (운영센터 표시용) ───────────────────────────── */
+function nadmMemberLog_(p) {
+  var nick = String(p.nick || '').trim().slice(0, 40);
+  if (!nick || nick === 'guest') return json_({ ok: false, error: 'bad_nick' });
+
+  var key = nadmKey_(nick);
+  var props = nadmProps_();
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e0) { return json_({ ok: false, error: 'busy' }); }
+  try {
+    var cur = {};
+    try { cur = JSON.parse(props.getProperty(NADM_MEM_PRE + key) || '{}') || {}; } catch (e1) { cur = {}; }
+
+    function pick(v, old) { return v !== null ? v : (old === undefined ? null : old); }
+    var ctr = nadmNum_(p.ctr);
+    var names = String(p.campaignNames || '').trim().slice(0, 300);
+    var kws = String(p.keywords || '').trim().slice(0, 2000);
+
+    var rec = {
+      nick: nick,
+      linked: true,
+      campaigns: pick(nadmNum_(p.campaigns), cur.campaigns) || 0,
+      campaignNames: names || (cur.campaignNames || ''),
+      bizmoney: pick(nadmNum_(p.bizmoney), cur.bizmoney),
+      cost7: pick(nadmNum_(p.cost7), cur.cost7),
+      ctr: ctr !== null ? Math.round(ctr * 100) / 100 : (cur.ctr === undefined ? null : cur.ctr),
+      leakN: pick(nadmNum_(p.leakN), cur.leakN),
+      leakSpend: pick(nadmNum_(p.leakSpend), cur.leakSpend),
+      planOff: pick(nadmNum_(p.planOff), cur.planOff),
+      planDown: pick(nadmNum_(p.planDown), cur.planDown),
+      planUp: pick(nadmNum_(p.planUp), cur.planUp),
+      planAdOff: pick(nadmNum_(p.planAdOff), cur.planAdOff),
+      planSave: pick(nadmNum_(p.planSave), cur.planSave),
+      keywords: kws || (cur.keywords || ''),
+      per: kws ? String(p.per || '7d').slice(0, 4) : (cur.per || ''),
+      optCount: (cur.optCount || 0) + (String(p.opt || '') === '1' ? 1 : 0),
+      updatedAt: nadmNow_()
+    };
+    props.setProperty(NADM_MEM_PRE + key, JSON.stringify(rec));
+
+    var idx = [];
+    try { idx = JSON.parse(props.getProperty(NADM_MEM_IDX) || '[]') || []; } catch (e2) { idx = []; }
+    if (idx.indexOf(key) < 0) { idx.push(key); props.setProperty(NADM_MEM_IDX, JSON.stringify(idx)); }
+
+    return json_({ ok: true, key: key });
+  } catch (err) {
+    return json_({ ok: false, error: 'save_fail', message: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e3) {}
+  }
+}
+
+/* ── 3) 운영센터 회원 목록 (스태프 비밀번호 필요) ─────────────────────────── */
+function nadmMembers_(p) {
+  if (String(p.pw || '') !== NADM_PW) return json_({ ok: false, error: 'unauthorized' });
+
+  var props = nadmProps_();
+  var idx = [];
+  try { idx = JSON.parse(props.getProperty(NADM_MEM_IDX) || '[]') || []; } catch (e0) { idx = []; }
+
+  var out = [];
+  idx.forEach(function (k) {
+    try {
+      var r = JSON.parse(props.getProperty(NADM_MEM_PRE + k) || 'null');
+      if (r && r.nick) {
+        r.key = k;
+        r.hasKey = !!props.getProperty(NADM_KEY_PRE + k);
+        out.push(r);
+      }
+    } catch (e1) {}
+  });
+  out.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+
+  return json_({ ok: true, count: out.length, members: out });
+}
+
+/* ── 4) 운영센터 대리 실행 (스태프 비밀번호 필요 · 키는 서버 안에서만) ────── */
+function nadmAdminProxy_(p) {
+  if (String(p.pw || '') !== NADM_PW) return json_({ ok: false, error: 'unauthorized' });
+
+  var nick = String(p.targetNick || '').trim();
+  if (!nick) return json_({ ok: false, error: 'bad_nick' });
+  var rec = nadmKeysOf_(nick);
+  if (!rec) return json_({ ok: false, error: 'no_key' });
+
+  var path = String(p.path || '').trim();
+  var method = String(p.method || 'GET').toUpperCase();
+  var qs = String(p.query || '');
+  var body = String(p.body || '');
+  if (!path || path.charAt(0) !== '/') return json_({ ok: false, error: 'bad_path' });
+  if (['GET', 'POST', 'PUT', 'DELETE'].indexOf(method) < 0) return json_({ ok: false, error: 'bad_method' });
+  if (qs.charAt(0) === '?') qs = qs.slice(1);
+
+  var t0 = Date.now();
+  var r = nadmReq_(path, method, qs, body, rec.customer, rec.lic, rec.secret);
+  if (r.error) return json_({ ok: false, error: 'fetch_fail', message: String(r.error) });
+
+  /* 대리 변경이 성공하면 그 회원의 최적화 실행 수를 올려 둔다 */
+  if (String(p.logopt || '') === '1' && method !== 'GET' && r.code >= 200 && r.code < 300) {
+    try { nadmMemberLog_({ nick: nick, opt: '1' }); } catch (e1) {}
+  }
+
+  return json_({
+    ok: (r.code >= 200 && r.code < 300),
+    code: r.code,
+    ms: Date.now() - t0,
+    body: (r.text || '').length > 400000 ? r.text.slice(0, 400000) : (r.text || '')
+  });
+}
+
+/* ── Code.gs 연결용 라우터 ──────────────────────────────────────────────────
+   doGet·doPost 맨 앞에서 아래 한 줄로 부릅니다.
+     var nadmR = nadmRoute_(e); if (nadmR) return nadmR;
+   naver_ad_proxy(회원 본인 키 프록시)는 naverad.gs 가 그대로 맡고, 나머지 모드만 여기로 온다. */
+function nadmRoute_(e) {
+  var p = (typeof params_ === 'function') ? params_(e) : ((e && e.parameter) || {});
+  var m = String(p.mode || '');
+  if (m.indexOf('naver_ad_') === 0 && m !== 'naver_ad_proxy') return naverAdAdmin_(e);
+  return null;
+}
