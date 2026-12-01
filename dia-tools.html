@@ -7772,6 +7772,18 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       .then(function(d){
         var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
         var e = f && f[w] && f[w].mapValue && f[w].mapValue.fields;
+        /* 예전에 이름+아이디로 저장된 기록(__n__이름…__i__아이디)도 찾아 쓴다 (2026-12-02) */
+        if (!e && f) {
+          var best = null, bestAt = "";
+          Object.keys(f).forEach(function(k){
+            if (k.indexOf("__n__") !== 0 || k.indexOf(w) < 0) return;
+            var mf = f[k] && f[k].mapValue && f[k].mapValue.fields;
+            if (!mf) return;
+            var at = (mf.at && mf.at.stringValue) || "";
+            if (!best || at > bestAt) { best = mf; bestAt = at; }
+          });
+          e = best;
+        }
         if (!e) return;
         var ch = {
           placeUrl: (e.placeUrl && e.placeUrl.stringValue) || "",
