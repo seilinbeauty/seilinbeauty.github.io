@@ -4474,8 +4474,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       lastFillNote = "";
       if (elUrlInfo) elUrlInfo.textContent = "플레이스 공개 페이지에서 매장 정보를 읽는 중입니다…";
       return window.__diaPlaceAuto(val(elUrl)).then(function(f){
-        if (!f) {
-          if (elUrlInfo) elUrlInfo.innerHTML = "<b>플레이스 공개 페이지를 읽지 못했습니다</b> — 네이버가 자동 열람을 막았거나 주소가 맞지 않습니다. 매장명·지역·주력 시술을 직접 입력해 주세요.";
+        if (!f || f.err) {
+          if (elUrlInfo) elUrlInfo.innerHTML = (f && f.err === "id")
+            ? "<b>단축 링크에서 매장 번호를 찾지 못했습니다</b> — 플레이스 앱에서 매장을 열어 나오는 숫자 주소(…/place/매장번호)를 넣으면 정확합니다."
+            : "<b>플레이스 공개 페이지를 읽지 못했습니다</b> — 네이버가 자동 열람을 막았거나 주소가 맞지 않습니다. 잠시 뒤 다시 시도하거나 매장명·지역·주력 시술을 직접 입력해 주세요.";
           return null;
         }
         lastFillNote = fillNote(applyPlaceFill(f));
@@ -6645,30 +6647,49 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   /* 플레이스 링크를 읽어 올인원 진단 입력칸용 값을 돌려준다. 읽지 못하면 null. */
   window.__diaPlaceAuto = function(url){
     return resolvePlaceId(url).then(function(id){
-      if (!id) return null;
+      if (!id) return { err: "id" };
       return fetchPage("https://m.place.naver.com/place/" + id + "/home").then(function(h){
-        if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) return null;
+        if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) return { err: "page" };
         return placeFillInfo(h, id);
       });
-    }).catch(function(){ return null; });
+    }).catch(function(){ return { err: "page" }; });
   };
 
   /* naver.me 단축 링크는 열람 프록시가 따라간 실제 주소(Final URL)나 본문의 /place/번호에서 매장 번호를 꺼낸다.
+     html 모드는 단축 주소에서 응답이 비는 경우가 있어, 안내문(Final URL)을 주는 기본 모드를 먼저 쓴다.
      번호를 찾지 못하면 빈 문자열을 돌려주고, 부르는 쪽이 지어내지 않고 '확인 필요'로 남긴다. */
+  function fetchReaderText(url){
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function(){ try { ctl && ctl.abort(); } catch (e) {} }, 45000);
+    return fetch(JINA + url, { signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(t){ clearTimeout(timer); return t || ""; })
+      .catch(function(){ clearTimeout(timer); return ""; });
+  }
+  var RESOLVED = {};
   function resolvePlaceId(u){
     var s = String(u || "").trim();
     if (!s) return Promise.resolve("");
     var id = placeId(s);
     if (id) return Promise.resolve(id);
     if (!/naver\.me\//i.test(s)) return Promise.resolve("");
+    if (RESOLVED[s]) return Promise.resolve(RESOLVED[s]);
     var full = /^https?:\/\//i.test(s) ? s : "https://" + s;
-    return fetchPage(full).then(function(h){
-      if (!h) return "";
-      var m = h.match(/Final\s*URL:\s*(\S+)/i);
+    function pick(t){
+      if (!t) return "";
+      var m = t.match(/Final\s*URL:\s*(\S+)/i) || t.match(/URL\s*Source:\s*(\S+)/i);
       var got = m ? placeId(m[1]) : "";
       if (got) return got;
-      m = h.match(/entry\/place\/(\d{6,})/) || h.match(/place\.naver\.com\/(?:[a-z]+\/)?(\d{6,})/) || h.match(/placeId["'=:]{1,4}(\d{6,})/);
+      m = t.match(/entry\/place\/(\d{6,})/) || t.match(/place\.naver\.com\/(?:[a-z]+\/)?(\d{6,})/) || t.match(/placeId["'=:]{1,4}(\d{6,})/);
       return m ? m[1] : "";
+    }
+    return fetchReaderText(full).then(function(t){
+      var got = pick(t);
+      if (got) return got;
+      return fetchPage(full).then(pick);
+    }).then(function(got){
+      if (got) RESOLVED[s] = got;
+      return got;
     }).catch(function(){ return ""; });
   }
   window.__diaResolvePlaceId = resolvePlaceId;
