@@ -894,7 +894,32 @@
     var t = $('adNegList');
     if (!t) return;
     if (!S.negs || !S.negs.length) { t.innerHTML = '<span class="ad-dim">아직 등록된 제외 키워드가 없습니다.</span>'; return; }
-    t.innerHTML = S.negs.map(function (n) { return '<span class="ad-tag">' + esc(n.keyword) + '</span>'; }).join('');
+    t.innerHTML = S.negs.map(function (n) {
+      var rid = n.nccKeywordId || n.restrictedKeywordId || n.id || '';
+      return '<span class="ad-tag" style="display:inline-flex;align-items:center;gap:5px;">' + esc(n.keyword) +
+        (rid ? ' <button type="button" class="ad-neg-del" data-rid="' + esc(rid) + '" data-kw="' + esc(n.keyword) + '" aria-label="삭제" style="border:0;background:none;color:#9c7a85;font-weight:700;cursor:pointer;padding:0 2px;font-size:13px;line-height:1;">×</button>' : '') +
+        '</span>';
+    }).join('');
+    t.querySelectorAll('.ad-neg-del').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!hasOwnKeys()) { toast('내 API 키를 등록해야 삭제됩니다'); return; }
+        var gid = $('adGroup') ? $('adGroup').value : '';
+        var rid = btn.getAttribute('data-rid');
+        var kw = btn.getAttribute('data-kw');
+        if (!gid || !rid) return;
+        btn.disabled = true;
+        state('adLeakState', '"' + kw + '" 제외 해제 중…');
+        apiSend('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'DELETE', 'ids=' + encodeURIComponent(rid))
+          .then(function () {
+            state('adLeakState', '"' + kw + '" 제외 키워드에서 뺐습니다', 'ok');
+            loadNegs(gid);
+          })
+          .catch(function (e) {
+            btn.disabled = false;
+            state('adLeakState', '삭제 실패 · ' + (e && e.message || 'API 오류'), 'bad');
+          });
+      });
+    });
   }
 
   /* ---------- 6) 미리보기/적용 ---------- */
