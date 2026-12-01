@@ -830,7 +830,8 @@
           if (total < 100) return;
           var comp = x.comp === '낮음' ? 1 : (x.comp === '중간' ? 2 : 3);
           var ad = +x.ad || 0;
-          var score = total / (comp * Math.max(1, ad));
+          if (comp === 3 && ad >= 8) return;
+          var score = total / (Math.pow(comp, 2) * Math.max(1, ad));
           var cur = map[x.k];
           if (!cur || score > cur.score) map[x.k] = { k: x.k, pc: pc, mo: mo, total: total, comp: x.comp, compN: comp, ad: ad, score: score };
         });
