@@ -1,1 +1,0 @@
-if (mz === 'naver_ad_my_status' || mz === 'naver_ad_self') return naverMe_(e);

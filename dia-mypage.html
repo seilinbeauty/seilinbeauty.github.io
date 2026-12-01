@@ -193,6 +193,14 @@
         <div style="font-size:13px;color:#3f3035;font-weight:600;">연동 중 <span style="font-size:12px;font-weight:400;color:#8a7b81;">(Customer ID: <b id="mpAdSumCid" style="color:#3f3035;"></b>)</span></div>
         <button type="button" id="mpAdEditBtn" style="padding:5px 11px;border:1px solid #ead8dd;border-radius:999px;background:#fff;color:#6e5b62;font-size:11.5px;font-weight:700;cursor:pointer;">키 변경</button>
       </div>
+      <div id="mpAdSrvNote" style="display:none;font-size:12px;color:#8a7b81;padding:2px 0 6px;">로그인한 본인 확인 후 서버에 보관된 내 키로 연결됩니다.</div>
+      <div id="mpAdPinWrap" style="display:none;">
+        <div class="mp-ch-row first">
+          <div class="mp-ch-top"><span class="mp-ch-nm">🔒 로그인 비밀번호 4자리</span></div>
+          <div class="mp-ch-in"><input type="password" class="mp-ch-inp" id="mpAdPin" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리"></div>
+        </div>
+        <div class="mp-ch-acts"><button type="button" id="mpAdPinLoad">모바일에서 연동한 키 불러오기</button></div>
+      </div>
       <div id="mpAdFormWrap">
         <div class="mp-ch-row first">
           <div class="mp-ch-top"><span class="mp-ch-nm">🅽 Customer ID</span></div>
@@ -231,6 +239,7 @@
 </main>
 
 <script src="dia-members.js?v=4"></script>
+<script src="dia-pin.js?v=3"></script>
 <script>
 (function(){
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -876,6 +885,29 @@
     }
     return (a || 'guest').replace(/^@+/, '').replace(/[^a-zA-Z0-9가-힣_.-]/g, '_').slice(0, 32);
   }
+  /* dia-ad.js 의 ident() 와 같은 규칙 — 기기와 상관없이 같은 사람을 가리키는 이름·인스타 아이디 */
+  function ident(){
+    var raw = '';
+    try { raw = String(localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '').trim(); } catch(e){}
+    var name = raw, ig = '';
+    if (raw.charAt(0) === '{') {
+      try { var o = JSON.parse(raw); name = String(o.n || o.name || ''); ig = String(o.i || o.ig || ''); } catch(e2){}
+    }
+    name = String(name || '').replace(/^@+/, '').trim();
+    if (!ig) { try { ig = String(localStorage.getItem('dia_sns_linked_ig') || '').trim(); } catch(e3){} }
+    if (!ig && name) {
+      try {
+        var M = window.DIA_MEMBERS || [];
+        for (var i = 0; i < M.length; i++) { if (String(M[i].n) === name) { ig = String(M[i].i || ''); break; } }
+      } catch(e4){}
+    }
+    ig = String(ig || '').replace(/^@+/, '');
+    return { name: name, ig: ig, key: ig || name || '' };
+  }
+  function pinOf(){
+    var n = ident().name;
+    try { return (window.DiaPin && window.DiaPin.remembered && n) ? String(window.DiaPin.remembered(n) || '') : ''; } catch(e){ return ''; }
+  }
   function lsKey(){ return LS + '__' + actor(); }
   var EL = {
     customer: document.getElementById('mpAdCustomer'),
@@ -883,6 +915,7 @@
     secret: document.getElementById('mpAdSecret')
   };
   var ST = document.getElementById('mpAdSt');
+  var SRV = null;   /* {linked, customer, licMask} — 서버에 보관된 본인 키 */
   function say(t, ok){
     var el = document.getElementById('mpAdMsg');
     if (!el) return;
@@ -890,27 +923,80 @@
     el.style.color = ok ? '#15803d' : '#b91c1c';
     el.textContent = t;
   }
+  function localKeys(){
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ o = {}; }
+    return o;
+  }
   function paint(o, editing){
-    var on = !!(o && o.customer && o.lic && o.secret);
+    var localOn = !!(o && o.customer && o.lic && o.secret);
+    var srvOn = !!(SRV && SRV.linked);
+    var on = localOn || srvOn;
     if (ST) { ST.textContent = on ? '연동 중' : '미연동'; ST.className = 'mp-ch-st' + (on ? ' on' : ''); }
     var sum = document.getElementById('mpAdSummary');
     var wrap = document.getElementById('mpAdFormWrap');
     var cid = document.getElementById('mpAdSumCid');
-    if (cid) cid.textContent = (o && o.customer) || '';
+    var srvNote = document.getElementById('mpAdSrvNote');
+    if (cid) cid.textContent = localOn ? (o.customer || '') : (srvOn ? (SRV.customer || '') : '');
     if (sum) sum.style.display = (on && !editing) ? 'flex' : 'none';
     if (wrap) wrap.style.display = (on && !editing) ? 'none' : '';
-  }
-  function load(){
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ o = {}; }
-    if (EL.customer) EL.customer.value = o.customer || '';
-    if (EL.lic) EL.lic.value = o.lic || '';
-    if (EL.secret) EL.secret.value = o.secret || '';
-    paint(o, false);
+    if (srvNote) srvNote.style.display = (srvOn && !localOn && on && !editing) ? 'block' : 'none';
   }
   function toServer(payload){
     return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', body: JSON.stringify(payload) })
       .then(function(r){ return r.json(); });
+  }
+  /* 이 기기에 키가 없어도, 로그인한 본인임을 4자리 PIN 으로 확인해 서버 보관 키를 불러온다 */
+  function askStatus(pin){
+    var id = ident();
+    if (!id.name || id.name === 'guest') return Promise.resolve({ ok:false, error:'need_login' });
+    var q = 'mode=naver_ad_my_status&user=' + encodeURIComponent(id.name) + '&ig=' + encodeURIComponent(id.ig) +
+            '&pin=' + encodeURIComponent(pin || '') + '&_=' + Date.now();
+    return fetch(GAS + '?' + q, { cache: 'no-store' }).then(function(r){ return r.json(); });
+  }
+  function applyStatus(j, pin){
+    var msg = 'API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)';
+    var pinWrap = document.getElementById('mpAdPinWrap');
+    if (j && j.ok && j.linked) {
+      SRV = { linked: true, customer: String(j.customer || ''), licMask: String(j.licMask || '') };
+      if (pin && window.DiaPin && DiaPin.remember) { try { DiaPin.remember(ident().name, pin); } catch(e){} }
+      if (pinWrap) pinWrap.style.display = 'none';
+      say('', true);
+      return;
+    }
+    SRV = null;
+    if (j && (j.error === 'need_pin' || j.error === 'wrong_pin')) {
+      if (pinWrap) pinWrap.style.display = '';
+      say(j.error === 'wrong_pin' ? '비밀번호 4자리가 맞지 않습니다.' : '모바일에서 연동한 키를 이 기기로 불러오려면 로그인 비밀번호 4자리를 넣어 주세요.', false);
+      return;
+    }
+    if (j && j.error === 'need_login') {
+      if (pinWrap) pinWrap.style.display = 'none';
+      say('로그인 정보를 확인하지 못했습니다. 이 사이트에서 로그인한 뒤 다시 열어 주세요.', false);
+      return;
+    }
+    if (j && j.error === 'locked') {
+      if (pinWrap) pinWrap.style.display = 'none';
+      say('비밀번호를 여러 번 틀려 잠시 막혔습니다. 15분 뒤 다시 시도해 주세요.', false);
+      return;
+    }
+    if (pinWrap) pinWrap.style.display = 'none';
+    if (j && j.ok && j.linked === false) { say('', true); return; }
+    say('', true);
+  }
+  function load(){
+    var o = localKeys();
+    if (EL.customer) EL.customer.value = o.customer || '';
+    if (EL.lic) EL.lic.value = o.lic || '';
+    if (EL.secret) EL.secret.value = o.secret || '';
+    var full = !!(o.customer && o.lic && o.secret);
+    paint(o, false);
+    if (full) return;
+    askStatus(pinOf()).then(function(j){ applyStatus(j, pinOf()); paint(o, false); }).catch(function(){
+      paint(o, false);
+      var pinWrap = document.getElementById('mpAdPinWrap');
+      if (pinWrap) pinWrap.style.display = '';
+    });
   }
   function save(){
     var o = {
@@ -924,18 +1010,24 @@
       if (has) localStorage.setItem(lsKey(), JSON.stringify(o));
       else localStorage.removeItem(lsKey());
     } catch(e){ say('이 기기에 저장하지 못했습니다.', false); return; }
-    paint(o, false);
 
-    var nick = actor();
+    var nick = ident().name || actor();
     if (!has) {
+      SRV = null;
+      paint(o, false);
       toServer({ mode: 'naver_ad_save_key', nick: nick, del: '1' }).then(function(){ say('키를 지웠습니다.', true); }, function(){ say('키를 지웠습니다.', true); });
       return;
     }
-    if (!full) { say('세 칸을 모두 넣어야 조회됩니다.', false); return; }
+    if (!full) { paint(o, false); say('세 칸을 모두 넣어야 조회됩니다.', false); return; }
     say('저장하는 중…', true);
     toServer({ mode: 'naver_ad_save_key', nick: nick, customer: o.customer, lic: o.lic, secret: o.secret, agree: '1' })
       .then(function(j){
-        if (j && j.ok) { paint(o, false); say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true); return; }
+        if (j && j.ok) {
+          SRV = { linked: true, customer: o.customer, licMask: '' };
+          paint(o, false);
+          say('저장했습니다. 이 계정으로 로그인하면 모바일·PC 어디서든 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
+          return;
+        }
         if (j && j.error === 'bad_key') { paint(o, true); say('키가 동작하지 않아 확인이 필요합니다.', false); return; }
         say('저장에 실패했습니다.', false);
       })
@@ -945,11 +1037,23 @@
   if (b) b.addEventListener('click', save);
   var eb = document.getElementById('mpAdEditBtn');
   if (eb) eb.addEventListener('click', function(){
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ o = {}; }
-    paint(o, true);
+    paint(localKeys(), true);
     say('', true);
   });
+  var pb = document.getElementById('mpAdPinLoad');
+  if (pb) pb.addEventListener('click', function(){
+    var pinEl = document.getElementById('mpAdPin');
+    var v = (pinEl && pinEl.value || '').replace(/[^0-9]/g, '');
+    if (!/^\d{4}$/.test(v)) { say('숫자 4자리를 넣어 주세요.', false); return; }
+    say('불러오는 중…', true);
+    askStatus(v).then(function(j){
+      applyStatus(j, v);
+      paint(localKeys(), false);
+      if (SRV && SRV.linked) say('이 기기에서도 연동됐습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
+    }).catch(function(){ say('불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.', false); });
+  });
+  var pinEl2 = document.getElementById('mpAdPin');
+  if (pinEl2) pinEl2.addEventListener('input', function(){ this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4); });
   load();
 })();
 </script>

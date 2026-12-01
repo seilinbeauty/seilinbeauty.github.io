@@ -67,6 +67,54 @@
   }
   function hasOwnKeys() { return !!(keys.customer && keys.lic && keys.secret); }
 
+  /* ---------- 로그인 회원 신원 (2026-12-02) ----------
+     기기마다 localStorage 에 키가 없어도, 로그인한 본인임을 4자리 PIN 으로 확인한 뒤
+     서버에 보관된 본인 키로 조회·변경한다. 계정이 JSON 문자열로 저장된 경우도 이름을 꺼낸다. */
+  function ident() {
+    var raw = '';
+    try { raw = String(localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '').trim(); } catch (e) {}
+    var name = raw, ig = '';
+    if (raw.charAt(0) === '{') {
+      try { var o = JSON.parse(raw); name = String(o.n || o.name || ''); ig = String(o.i || o.ig || ''); } catch (e2) {}
+    }
+    name = String(name || '').replace(/^@+/, '').trim();
+    if (!ig) { try { ig = String(localStorage.getItem('dia_sns_linked_ig') || '').trim(); } catch (e3) {} }
+    if (!ig && name) {
+      try {
+        var M = window.DIA_MEMBERS || [];
+        for (var i = 0; i < M.length; i++) { if (String(M[i].n) === name) { ig = String(M[i].i || ''); break; } }
+      } catch (e4) {}
+    }
+    ig = String(ig || '').replace(/^@+/, '');
+    return { name: name, ig: ig, key: ig || name || '' };
+  }
+  function pinOf() {
+    var n = ident().name;
+    try { return (window.DiaPin && window.DiaPin.remembered && n) ? String(window.DiaPin.remembered(n) || '') : ''; } catch (e) { return ''; }
+  }
+  var link = { linked: false, customer: '', licMask: '', need: '', checked: false };
+  function checkLink(force) {
+    if (link.checked && !force) return Promise.resolve(link);
+    link.checked = true;
+    var id = ident(), pin = pinOf();
+    if (!id.name || id.name === 'guest') { link.linked = false; link.need = 'guest'; return Promise.resolve(link); }
+    if (!pin) { link.linked = false; link.need = 'pin'; return Promise.resolve(link); }
+    var u = GAS + '?' + qsOf({ mode: 'naver_ad_my_status', user: id.name, ig: id.ig, pin: pin, _: Date.now() });
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok && j.linked) {
+          link.linked = true; link.customer = String(j.customer || ''); link.licMask = String(j.licMask || ''); link.need = '';
+        } else {
+          link.linked = false; link.need = String((j && j.error) || 'none');
+        }
+        return link;
+      })
+      .catch(function () { link.linked = false; link.need = 'net'; return link; });
+  }
+  /* 이 기기에 내 키가 있거나, 서버에 보관된 본인 키가 확인되면 조회·실행이 가능하다 */
+  function ready() { return hasOwnKeys() || link.linked; }
+
   /* ---------- 프록시 호출 ---------- */
   var cache = {};
   function qsOf(o) {
@@ -78,14 +126,21 @@
 
   function call(path, method, query, body, noCache) {
     method = method || 'GET';
-    /* 본인 키가 없으면 프록시(naver_ad_proxy)를 호출하지 않는다 — 매장 기본 키 폴백 없음 */
-    if (!hasOwnKeys()) return Promise.reject(new Error('NEED_KEY'));
+    /* 내 키도 서버 연동도 없으면 프록시를 호출하지 않는다 — 매장 기본 키 폴백 없음 */
+    if (!ready()) return Promise.reject(new Error('NEED_KEY'));
     var ck = method + ' ' + path + '?' + (query || '') + '#' + JSON.stringify(body || '');
     if (method === 'GET' && !noCache && cache[ck] && (Date.now() - cache[ck].t < 5 * 60 * 1000)) {
       return Promise.resolve(cache[ck].v);
     }
-    var payload = { mode: 'naver_ad_proxy', path: path, method: method, query: query || '', body: body ? JSON.stringify(body) : '' };
-    if (hasOwnKeys()) { payload.customer = keys.customer; payload.lic = keys.lic; payload.secret = keys.secret; }
+    var own = hasOwnKeys();
+    var payload = { mode: own ? 'naver_ad_proxy' : 'naver_ad_self', path: path, method: method, query: query || '', body: body ? JSON.stringify(body) : '' };
+    if (own) {
+      payload.customer = keys.customer; payload.lic = keys.lic; payload.secret = keys.secret;
+    } else {
+      var me = ident();
+      payload.user = me.name; payload.ig = me.ig; payload.pin = pinOf();
+      if (method !== 'GET') payload.logopt = '1';
+    }
     var p;
     if (method === 'GET') {
       var u = GAS + '?' + qsOf(payload);
@@ -148,8 +203,9 @@
     var el = $('adKeyState');
     if (!el) return;
     if (hasOwnKeys()) { el.textContent = '내 키 연결됨'; el.className = 'ad-chip is-own'; }
+    else if (link.linked) { el.textContent = '연동 중 · 서버 키'; el.className = 'ad-chip is-own'; }
     else { el.textContent = 'API 연동 필요'; el.className = 'ad-chip'; }
-    var ow = !hasOwnKeys();
+    var ow = !ready();
     document.querySelectorAll('[data-ad-needkey]').forEach(function (b) { b.disabled = false; b.setAttribute('title', ow ? '내 키를 등록해야 실제 반영됩니다' : ''); });
     var nk = $('adKeyWarn');
     if (nk) nk.style.display = ow ? 'block' : 'none';
@@ -172,7 +228,12 @@
     var warn = $('adKeyWarn');
     if (warn) {
       warn.style.display = 'block';
-      warn.innerHTML = '<b>' + NEED_KEY_GUIDE + '</b> — 네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. 위 <b>API 연동</b> 탭에서 입력해 주세요.';
+      var tip = (link.need === 'none')
+        ? '아직 네이버 검색광고 API가 연동되지 않았습니다. <a href="dia-mypage.html" style="color:#a2546a;font-weight:700;text-decoration:underline;">마이페이지</a>에서 한 번만 연동하면 모바일·PC 어디서든 그대로 씁니다.'
+        : (link.need === 'pin')
+          ? '모바일에서 연동한 키를 이 기기로 불러오려면 로그인 비밀번호 4자리가 필요합니다. <a href="dia-mypage.html" style="color:#a2546a;font-weight:700;text-decoration:underline;">마이페이지</a>에서 불러와 주세요.'
+          : '네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. <a href="dia-mypage.html" style="color:#a2546a;font-weight:700;text-decoration:underline;">마이페이지</a>에서 연동하거나, 위 <b>API 연동</b> 탭에 입력해 주세요.';
+      warn.innerHTML = '<b>' + NEED_KEY_GUIDE + '</b><br>' + tip;
     }
     state('adOverviewState', '');
     state('adAnalyzeState', '');
@@ -235,8 +296,8 @@
   }
 
   function logMember(opt, force) {
-    if (!hasOwnKeys()) return;
-    var nick = actor();
+    if (!ready()) return;
+    var nick = ident().name || actor();
     if (!nick || nick === 'guest') return;
     if (!opt && !force) {
       try {
@@ -278,7 +339,7 @@
 
   /* 마이페이지와 같은 규칙으로 만든 회원 키에 맞춰, 동의한 경우에만 키를 창고에 보관합니다. */
   function syncKeysToServer() {
-    var nick = actor();
+    var nick = ident().name || actor();
     if (!nick || nick === 'guest') return;
     var payload = { mode: 'naver_ad_save_key', nick: nick };
     if (!hasOwnKeys()) {
@@ -303,7 +364,7 @@
 
   /* ---------- 1) 현황 ---------- */
   function loadOverview() {
-    if (!hasOwnKeys()) { renderNoKey(); return Promise.resolve(); }
+    if (!ready()) { renderNoKey(); return Promise.resolve(); }
     state('adOverviewState', '불러오는 중…');
     var jobs = [];
     jobs.push(apiGet('/billing/bizmoney').then(function (b) { S.biz = b; }).catch(function () { S.biz = null; }));
@@ -387,7 +448,7 @@
 
   function analyze() {
     if (S.busy) return;
-    if (!hasOwnKeys()) { toast('API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)'); renderNoKey(); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); renderNoKey(); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     var cid = $('adCamp') ? $('adCamp').value : '';
     S.campaignId = cid; S.adgroupId = gid;
@@ -902,7 +963,7 @@
     }).join('');
     t.querySelectorAll('.ad-neg-del').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (!hasOwnKeys()) { toast('내 API 키를 등록해야 삭제됩니다'); return; }
+        if (!ready()) { toast('API 연동이 필요합니다'); return; }
         var gid = $('adGroup') ? $('adGroup').value : '';
         var rid = btn.getAttribute('data-rid');
         var kw = btn.getAttribute('data-kw');
@@ -938,7 +999,7 @@
   }
 
   function doApply() {
-    if (!hasOwnKeys()) { toast('내 API 키를 등록해야 실제 반영할 수 있습니다'); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); return; }
     var r = S.report;
     if (!r) return;
     var kwBid = [], kwOff = [], adOff = [], weight = [];
@@ -1064,7 +1125,7 @@
     if (activeHidden && firstVisible) firstVisible.click();
   }
   function addBlue() {
-    if (!hasOwnKeys()) { toast('내 API 키를 등록해야 키워드를 추가할 수 있습니다'); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { toast('광고그룹을 먼저 선택하세요'); return; }
     var camp = currentCampaign();
@@ -1089,7 +1150,7 @@
 
   /* ---------- 8) 제외 키워드 등록 ---------- */
   function applyNegative() {
-    if (!hasOwnKeys()) { toast('내 API 키를 등록해야 제외 등록이 됩니다'); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { toast('광고그룹을 먼저 선택하세요'); return; }
     var camp = currentCampaign();
@@ -1146,7 +1207,7 @@
       }).catch(function (e) { state('adAbState', 'AI 생성 실패 · ' + e.message, 'bad'); });
   }
   function createAdB() {
-    if (!hasOwnKeys()) { toast('내 API 키를 등록해야 소재를 등록할 수 있습니다'); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     var head = ($('adBHead') ? $('adBHead').value : '').trim();
     var desc = ($('adBDesc') ? $('adBDesc').value : '').trim();
@@ -1165,7 +1226,7 @@
     }).catch(function (e) { state('adAbState', '등록 실패 · ' + e.message, 'bad'); });
   }
   function offLoser() {
-    if (!hasOwnKeys()) { toast('내 API 키를 등록해야 소재를 끌 수 있습니다'); return; }
+    if (!ready()) { toast('API 연동이 필요합니다'); return; }
     var loser = null, best = 0;
     S.ads.forEach(function (a) { var s = S.adStats[a.nccAdId] || {}; best = Math.max(best, +s.ctr || 0); });
     S.ads.forEach(function (a) {
@@ -1277,7 +1338,9 @@
       var loc = REGIONS[0] || '까치산';
       seed.value = (loc + ' ' + (svc || '속눈썹펌')).trim();
     }
-    loadOverview();
+    /* 내 키가 없으면 서버 연동을 먼저 확인하고 바로 통계를 불러온다 (기기 상관없이) */
+    if (hasOwnKeys()) loadOverview();
+    else checkLink().then(function () { renderKeyState(); loadOverview(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
