@@ -40,6 +40,7 @@ function naverAdAdmin_(e) {
   if (mode === 'naver_ad_member_log') return nadmMemberLog_(p);
   if (mode === 'naver_ad_members') return nadmMembers_(p);
   if (mode === 'naver_ad_admin_proxy') return nadmAdminProxy_(p);
+  if (mode === 'naver_ad_member_del') return nadmMemberDel_(p);
   return json_({ ok: false, error: 'bad_mode' });
 }
 
@@ -243,4 +244,25 @@ function nadmRoute_(e) {
   var m = String(p.mode || '');
   if (m.indexOf('naver_ad_') === 0 && m !== 'naver_ad_proxy') return naverAdAdmin_(e);
   return null;
+}
+
+/* ── 5) 운영센터: 회원 요약·보관 키 지우기 (스태프 비밀번호 필요) ────────────
+   회원이 키 보관을 그만두거나 잘못 들어간 기록을 정리할 때 쓴다. */
+function nadmMemberDel_(p) {
+  if (String(p.pw || '') !== NADM_PW) return json_({ ok: false, error: 'unauthorized' });
+  var nick = String(p.nick || '').trim();
+  if (!nick) return json_({ ok: false, error: 'bad_nick' });
+  var key = nadmKey_(nick);
+  var props = nadmProps_();
+
+  try { props.deleteProperty(NADM_MEM_PRE + key); } catch (e0) {}
+  if (String(p.keys || '') === '1') { try { props.deleteProperty(NADM_KEY_PRE + key); } catch (e1) {} }
+
+  try {
+    var idx = JSON.parse(props.getProperty(NADM_MEM_IDX) || '[]') || [];
+    var ni = idx.filter(function (k) { return k !== key; });
+    props.setProperty(NADM_MEM_IDX, JSON.stringify(ni));
+  } catch (e2) {}
+
+  return json_({ ok: true, deleted: key });
 }
