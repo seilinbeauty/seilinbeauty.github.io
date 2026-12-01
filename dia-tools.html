@@ -753,7 +753,6 @@
         <button type="button" class="allin-tab" data-sec="conti" role="tab" aria-selected="false">촬영 콘티</button>
         <button type="button" class="allin-tab" data-sec="viral" role="tab" aria-selected="false">떡상 복제</button>
         <button type="button" class="allin-tab" data-sec="tag" role="tab" aria-selected="false">해시태그</button>
-        <button type="button" class="allin-tab" data-sec="ig" role="tab" aria-selected="false">계정 인사이트</button>
         <button type="button" class="allin-tab" data-sec="ba" role="tab" aria-selected="false">비포·애프터</button>
       </div>
       <div class="allin-sec is-on" data-sec="copy">
@@ -848,35 +847,6 @@
     <div class="btn-row"><button type="button" class="btn-ghost" id="btnIgTagCopy" style="width:100%;">해시태그 복사</button></div>
   </section>
 </div>
-      </div>
-      <div class="allin-sec" data-sec="ig">
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">타인 인스타 인사이트 · 팔로워 분석</h2><p class="card-sub">공개 프로필에 보이는 수치로 참여율과 팔로우백 의심도를 계산합니다.</p></div></div>
-          <label class="lbl">인스타 프로필 / 게시물 링크</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="iglUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://www.instagram.com/seilin_beauty/">
-            <button type="button" class="btn-ghost" id="btnIglAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">링크로 자동 불러오기</button>
-          </div>
-          <div id="iglAutoState" class="mini-note">공개 수치를 읽어 옵니다. 인스타가 막으면 ‘차단됨’으로 알려 주고 아래 칸에 보이는 숫자를 넣으면 나머지 계산은 자동으로 됩니다.</div>
-          <div class="g2">
-            <div><label class="lbl">팔로워 수</label><input id="iglFollowers" type="number" class="inp" placeholder="예: 8200"></div>
-            <div><label class="lbl">팔로잉 수</label><input id="iglFollowing" type="number" class="inp" placeholder="예: 3400"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">게시물 수</label><input id="iglPosts" type="number" class="inp" placeholder="예: 420"></div>
-            <div><label class="lbl">최근 글 평균 좋아요</label><input id="iglLikes" type="number" class="inp" placeholder="예: 180"></div>
-          </div>
-          <div><label class="lbl">최근 글 평균 댓글</label><input id="iglComments" type="number" class="inp" placeholder="예: 9"></div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnIglRun">계정 분석</button></div>
-          <div class="mini-note">공개된 수치만 사용합니다. 비공개 계정은 분석할 수 없습니다.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">참여율 · 팔로우백 판정</h2><p class="card-sub">뷰티 업종 평균과 비교합니다.</p></div></div>
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>측정값</th><th>기준</th><th>판정</th></tr></thead><tbody id="iglTbl"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-          <div id="iglOut" class="out-box" style="min-height:110px;"></div>
-        </section>
-      </div>
       </div>
       <div class="allin-sec" data-sec="ba">
       <div class="bench">
@@ -2252,39 +2222,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (tabId === "place_fullauto" && typeof window.__diaShareSync === "function") window.__diaShareSync();
   }
 
-  // 타인 인스타 인사이트
-  if (document.getElementById("btnIglRun")) document.getElementById("btnIglRun").addEventListener("click", function(){
-    var f = +document.getElementById("iglFollowers").value || 0;
-    var g = +document.getElementById("iglFollowing").value || 0;
-    var p = +document.getElementById("iglPosts").value || 0;
-    var l = +document.getElementById("iglLikes").value || 0;
-    var c = +document.getElementById("iglComments").value || 0;
-    if (!f) { toast("팔로워 수를 입력하세요"); return; }
-    var er = (l + c) / f * 100;
-    var fr = g / f;
-    var cr = (l + c) > 0 ? c / (l + c) * 100 : 0;
-    var pf = p > 0 ? Math.round(f / p) : 0;
-    var rows = [
-      ["참여율", er.toFixed(2) + "%", "뷰티 업종 2~5%", er >= 5 ? "우수" : (er >= 2 ? "보통" : "낮음")],
-      ["팔로잉/팔로워", fr.toFixed(2) + "배", "1.0배 이하", fr <= 1 ? "정상" : (fr <= 1.5 ? "주의" : "팔로우백 의심")],
-      ["댓글 비중", cr.toFixed(1) + "%", "좋아요 대비 5% 이상", cr >= 5 ? "소통 활발" : "소통 적음"],
-      ["게시물당 팔로워", pf.toLocaleString() + "명", "1,000명 이상", pf >= 1000 ? "콘텐츠 힘 있음" : "평범"]
-    ];
-    var html = "";
-    rows.forEach(function(r){
-      var bad = (r[3] === "낮음" || r[3] === "팔로우백 의심" || r[3] === "소통 적음");
-      html += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td style='font-weight:800;color:" + (bad ? "#e11d48" : "#059669") + ";'>" + r[3] + "</td></tr>";
-    });
-    document.getElementById("iglTbl").innerHTML = html;
-    var msg;
-    if (er >= 5 && fr <= 1.5) msg = "실제 반응이 붙는 계정입니다. 최근 상위 글의 소재와 첫 문장을 참고하세요.";
-    else if (fr > 1.5) msg = "팔로잉이 팔로워보다 많아 맞팔로우로 늘린 계정일 수 있습니다. 숫자보다 글별 반응을 보세요.";
-    else if (er < 2) msg = "팔로워 대비 반응이 낮습니다. 팔로워가 실제 고객층인지, 광고로 모인 숫자인지 확인하세요.";
-    else msg = "평균 수준의 반응입니다. 저장·공유가 많은 글의 주제를 골라 벤치마킹하세요.";
-    document.getElementById("iglOut").textContent = "참여율 " + er.toFixed(2) + "% · 팔로잉 " + fr.toFixed(2) + "배 · 댓글 비중 " + cr.toFixed(1) + "%\n" + msg;
-  });
-
-
   // 통합 탭 서브섹션 전환 · 옛 탭 id 연결
   var SEC_ALIAS = {
     geo_lock:["place_opt","geo"], quality_lock:["seo","quality"], quality:["seo","quality"], linkseo:["seo","quality"], fakereview_lock:["comp_rank","fkr"],
@@ -2293,7 +2230,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     review_kw:["rev","review_kw"],
     ana:["seo","ana"], pkg_lock:["seo","pkg"],
     trend_lock:["kw","trend"], leak_lock:["kw","leak"], powerlink:["kw","powerlink"],
-    conti_lock:["copy","conti"], viral_lock:["copy","viral"], ig_lock:["copy","ig"], ba:["copy","ba"],
+    conti_lock:["copy","conti"], viral_lock:["copy","viral"], ba:["copy","ba"],
     influencer_lock:["exp","influencer"],
     area:["diag","area"], funnel_lock:["diag","funnel"],
     membership:["margin","membership"],
@@ -7690,58 +7627,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       return tags.slice(0, 30);
     });
   }
-  if ($("btnIglAuto")) $("btnIglAuto").addEventListener("click", function(){
-    var u = val("iglUrl");
-    if (!u) { txt("iglAutoState", "인스타 프로필이나 게시물 링크를 먼저 넣어 주세요."); return; }
-    var user = igUser(u);
-    var isPostLink = /instagram\.com\/(p|reel|reels|tv)\//i.test(u);
-    txt("iglAutoState", "인스타 공개 정보를 확인하는 중입니다…");
-    if (!user && isPostLink) {
-      fetchPage(u.replace(/^http:/, "https:")).then(function(raw){
-        var m = String(raw || "").match(/on Instagram:\s*"([\s\S]*?)"\s*(?:\n\s*\nURL Source:|\n|$)/);
-        var cap = m ? m[1].replace(/[\u2800\s]+\n/g, "\n").trim() : "";
-        return igEmbedTags(u).then(function(tags){
-          if (!cap && !tags.length) {
-            txt("iglAutoState", "차단됨 — 게시물 공개 본문을 읽지 못했습니다. 아래 칸에 숫자를 넣어 주세요.");
-            return;
-          }
-          var msg = "게시물 본문을 불러왔습니다.";
-          if (cap) msg += "\n내용: " + cap.slice(0, 180) + (cap.length > 180 ? "…" : "");
-          if (tags.length) msg += "\n해시태그 " + tags.length + "개: " + tags.slice(0, 12).map(function(t){ return "#" + t; }).join(" ");
-          msg += "\n(프로필 팔로워·평균 좋아요는 로그인 차단으로 아래 칸에 직접 입력해 주세요.)";
-          txt("iglAutoState", msg);
-        });
-      });
-      return;
-    }
-    if (!user) { txt("iglAutoState", "프로필 또는 게시물 주소 형식을 확인해 주세요. (예: https://www.instagram.com/아이디/ 또는 /p/코드/)"); return; }
-    fetchPage("https://www.instagram.com/" + user + "/").then(function(h){
-      var ok = !!h && h.indexOf("edge_followed_by") >= 0;
-      if (!ok) {
-        return igEmbedTags(u).then(function(tags){
-          var msg = "차단됨 — 인스타그램이 외부에서의 프로필 수집을 막고 있습니다(로그인 요구). 아래 팔로워·팔로잉·게시물·좋아요·댓글 칸에 보이는 숫자를 넣으면 나머지 계산·진단은 자동으로 끝납니다.";
-          if (tags.length) msg += "\n게시물에서 해시태그 " + tags.length + "개를 확인했습니다: " + tags.slice(0, 12).map(function(t){ return "#" + t; }).join(" ");
-          txt("iglAutoState", msg);
-        });
-      }
-      var fo = h.match(/"edge_followed_by":\{"count":(\d+)\}/) || h.match(/"follower_count":(\d+)/);
-      var fg = h.match(/"edge_follow":\{"count":(\d+)\}/);
-      var po = h.match(/"edge_owner_to_timeline_media":\{"count":(\d+)/);
-      if (!fo) { txt("iglAutoState", "차단됨 — 인스타그램이 프로필 수집을 막고 있습니다. 아래 칸에 숫자를 넣어 주세요."); return; }
-      setVal("iglFollowers", fo[1]);
-      if (fg) setVal("iglFollowing", fg[1]);
-      if (po) setVal("iglPosts", po[1]);
-      var likes = [], lre = /"edge_liked_by":\{"count":(\d+)\}/g, lm;
-      while ((lm = lre.exec(h))) likes.push(Number(lm[1]));
-      if (likes.length) setVal("iglLikes", Math.round(likes.slice(0, 5).reduce(function(a, b){ return a + b; }, 0) / Math.min(5, likes.length)));
-      var cmts = [], cre = /"edge_media_to_comment":\{"count":(\d+)\}/g, cm;
-      while ((cm = cre.exec(h))) cmts.push(Number(cm[1]));
-      if (cmts.length) setVal("iglComments", Math.round(cmts.slice(0, 5).reduce(function(a, b){ return a + b; }, 0) / Math.min(5, cmts.length)));
-      txt("iglAutoState", "@" + user + " 자동으로 읽었습니다 · 팔로워 " + num(fo[1]) + (likes.length ? " · 최근 글 평균 좋아요 " + num(Math.round(likes.slice(0,5).reduce(function(a,b){return a+b;},0)/Math.min(5,likes.length))) : ""));
-      var b = $("btnIglRun"); if (b) { try { b.click(); } catch (e) {} }
-    });
-  });
-
   /* ---------- 6. 회원 프로필 기준값 자동 채움 ---------- */
   (function(){
     var who = actor();
@@ -7834,7 +7719,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
   var PLACE_IDS = ["qlpUrl", "rkwUrl", "rdrMyUrl", "rkUrl", "poUrl", "plcMyUrl", "plcUrl", "plcMyPlaceUrl"];
   var BLOG_IDS = ["qlUrl", "blsUrl"];
-  var IG_IDS = ["iglUrl"];
   var SET = {};   /* 이 스크립트가 넣은 값 — 이 값일 때만 새 값으로 바꿉니다 */
 
   function who(){
@@ -7853,7 +7737,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + ch.ig + "/" : "");
     PLACE_IDS.forEach(function(id){ put(document.getElementById(id), ch.placeUrl); });
     BLOG_IDS.forEach(function(id){ put(document.getElementById(id), ch.blogUrl); });
-    IG_IDS.forEach(function(id){ put(document.getElementById(id), igUrl); });
     /* UTM 대상 URL · QR 연결 주소 · 워터마크 인스타 아이디도 같은 값으로 채운다 */
     put(document.getElementById("utmUrl"), ch.placeUrl);
     put(document.getElementById("qrUrl"), ch.placeUrl || igUrl);
