@@ -5450,6 +5450,8 @@ document.addEventListener('DOMContentLoaded', function(){
             .nt-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
             .nt-btn{padding:9px 18px;border-radius:9px;border:0;background:#d55576;color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
             .nt-btn:disabled{opacity:.5;cursor:default;}
+            .nt-cancel{padding:9px 14px;border-radius:9px;border:1px solid #ecd8df;background:#fff;color:#8a727b;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
+            .nt-cancel:hover{background:#fdf4f7;}
             .nt-msg{font-size:12px;font-weight:700;color:#c2456a;min-height:16px;}
             .nt-list{display:flex;flex-direction:column;gap:10px;}
             .nt-card{background:#fff;border:1px solid #f0e2e7;border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;}
@@ -5458,8 +5460,9 @@ document.addEventListener('DOMContentLoaded', function(){
             .nt-card-d{font-size:11.5px;color:#a98d97;}
             .nt-card-v{font-size:11px;font-weight:700;color:#b35172;background:#fdf1f5;padding:2px 7px;border-radius:999px;}
             .nt-card-b{font-size:12.5px;color:#4a3941;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
-            .nt-del{margin-left:auto;padding:5px 11px;border-radius:999px;border:1px solid #f0d7e0;background:#fff;color:#b35172;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
-            .nt-del:hover{background:#fdeef3;}
+            .nt-card-btns{margin-left:auto;display:flex;gap:6px;align-items:center;}
+            .nt-edit,.nt-del{padding:5px 11px;border-radius:999px;border:1px solid #f0d7e0;background:#fff;color:#b35172;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+            .nt-edit:hover,.nt-del:hover{background:#fdeef3;}
             .nt-empty{padding:30px 16px;text-align:center;color:#9a8a90;font-size:12.5px;background:#fff;border:1px dashed #eedbe2;border-radius:14px;}
             </style>
             <div class="nt-head">
@@ -5471,6 +5474,7 @@ document.addEventListener('DOMContentLoaded', function(){
               <textarea class="nt-ta" id="nt-body" maxlength="5000" placeholder="내용을 입력해 주세요."></textarea>
               <div class="nt-acts">
                 <button type="button" class="nt-btn" id="nt-post">게시</button>
+                <button type="button" class="nt-cancel" id="nt-cancel" style="display:none;">취소</button>
                 <span class="nt-msg" id="nt-msg"></span>
               </div>
             </div>
@@ -5487,6 +5491,19 @@ document.addEventListener('DOMContentLoaded', function(){
             function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
             function say(t, ok){ if(!msgEl) return; msgEl.style.color = ok ? '#2f7d4c' : '#c2456a'; msgEl.textContent = t || ''; }
             var lastViews = {};
+            var cBtn = document.getElementById('nt-cancel');
+            var editingItem = null;
+            function resetEdit(){
+              editingItem = null;
+              if(btn) btn.textContent = '게시';
+              if(cBtn) cBtn.style.display = 'none';
+            }
+            if(cBtn) cBtn.addEventListener('click', function(){
+              if(tEl) tEl.value = '';
+              if(bEl) bEl.value = '';
+              resetEdit();
+              say('', true);
+            });
             function render(){
               var src = (window.DiaBoard && DiaBoard.all) ? (DiaBoard.all() || []) : [];
               if(!src.length){ listEl.innerHTML = '<div class="nt-empty">아직 올린 글이 없습니다.</div>'; return; }
@@ -5495,7 +5512,8 @@ document.addEventListener('DOMContentLoaded', function(){
                 return '<div class="nt-card">'
                   + '<div class="nt-card-top"><b class="nt-card-t">' + esc(p.title) + '</b><span class="nt-card-d">' + esc(p.date) + '</span>'
                   + '<span class="nt-card-v">👁️ ' + cnt + '회</span>'
-                  + '<button type="button" class="nt-del" data-del="' + esc(p.id) + '">삭제</button></div>'
+                  + '<span class="nt-card-btns"><button type="button" class="nt-edit" data-edit="' + esc(p.id) + '">수정</button>'
+                  + '<button type="button" class="nt-del" data-del="' + esc(p.id) + '">삭제</button></span></div>'
                   + '<div class="nt-card-b">' + esc(p.body) + '</div></div>';
               }).join('');
             }
@@ -5514,6 +5532,24 @@ document.addEventListener('DOMContentLoaded', function(){
               var body = (bEl && bEl.value || '').trim();
               if(!title){ say('제목을 입력해 주세요.', false); if(tEl) tEl.focus(); return; }
               if(!body){ say('내용을 입력해 주세요.', false); if(bEl) bEl.focus(); return; }
+              if(editingItem){
+                if(!window.DiaFB || !DiaFB.editBoardPost){ say('수정 기능을 불러오지 못했습니다.', false); return; }
+                btn.disabled = true;
+                say('수정 저장 중…', true);
+                DiaFB.editBoardPost(editingItem, { title: title, body: body }).then(function(res){
+                  btn.disabled = false;
+                  if(res && res.ok){
+                    if(tEl) tEl.value = '';
+                    if(bEl) bEl.value = '';
+                    resetEdit();
+                    say('글을 수정했습니다.', true);
+                    draw();
+                  } else {
+                    say(res && res.error === 'bad_pin' ? '수정 실패 — 파이어베이스 보안 규칙 게시가 필요한 상태입니다.' : '수정하지 못했습니다. 잠시 후 다시 시도해 주세요.', false);
+                  }
+                });
+                return;
+              }
               if(!window.DiaFB || !DiaFB.addBoardPost){ say('게시판을 불러오지 못했습니다.', false); return; }
               btn.disabled = true;
               say('올리는 중…', true);
@@ -5530,6 +5566,22 @@ document.addEventListener('DOMContentLoaded', function(){
               });
             });
             listEl.addEventListener('click', function(e){
+              var eb = e.target && e.target.closest ? e.target.closest('[data-edit]') : null;
+              if(eb){
+                var eid = eb.getAttribute('data-edit');
+                var eall = (window.DiaBoard && DiaBoard.all) ? (DiaBoard.all() || []) : [];
+                var eitem = null;
+                for(var ei = 0; ei < eall.length; ei++){ if(eall[ei].id === eid){ eitem = eall[ei]; break; } }
+                if(!eitem) return;
+                editingItem = eitem;
+                if(tEl) tEl.value = eitem.title || '';
+                if(bEl) bEl.value = eitem.body || '';
+                if(btn) btn.textContent = '수정 저장';
+                if(cBtn) cBtn.style.display = '';
+                say('수정 중입니다. 고친 뒤 [수정 저장]을 눌러 주세요.', true);
+                if(tEl){ tEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); tEl.focus(); }
+                return;
+              }
               var b = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
               if(!b) return;
               var id = b.getAttribute('data-del');
@@ -5541,8 +5593,15 @@ document.addEventListener('DOMContentLoaded', function(){
               if(!window.DiaFB || !DiaFB.delBoardPost){ say('지우지 못했습니다.', false); return; }
               b.disabled = true;
               DiaFB.delBoardPost(item).then(function(res){
-                if(res && res.ok){ say('글을 지웠습니다.', true); draw(); }
-                else { b.disabled = false; say(res && res.error === 'bad_pin' ? '지우기 실패 — 파이어베이스 보안 규칙 게시가 필요한 상태입니다.' : '지우지 못했습니다. 잠시 후 다시 시도해 주세요.', false); }
+                if(res && res.ok){
+                  if(editingItem && editingItem.id === item.id){
+                    if(tEl) tEl.value = '';
+                    if(bEl) bEl.value = '';
+                    resetEdit();
+                  }
+                  say('글을 지웠습니다.', true);
+                  draw();
+                } else { b.disabled = false; say(res && res.error === 'bad_pin' ? '지우기 실패 — 파이어베이스 보안 규칙 게시가 필요한 상태입니다.' : '지우지 못했습니다. 잠시 후 다시 시도해 주세요.', false); }
               });
             });
             window.addEventListener('load', function(){ draw(); });
