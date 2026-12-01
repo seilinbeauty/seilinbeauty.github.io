@@ -71,7 +71,7 @@
   var cache = {};
   function qsOf(o) {
     var parts = [];
-    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] != null && o[k] !== '') parts.push(k + '=' + o[k]);
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] != null && o[k] !== '') parts.push(k + '=' + encodeURIComponent(o[k]));
     return parts.join('&');
   }
   function call(path, method, query, body, noCache) {
@@ -99,7 +99,7 @@
       if (!j.ok) {
         var msg = '';
         try { var b = JSON.parse(j.body); msg = b.message || b.title || ''; } catch (e) { msg = String(j.body || '').slice(0, 120); }
-        var err = new Error((j.code || '') + ' ' + (msg || 'API 오류'));
+        var err = new Error(((j.code || '') + ' ' + (msg || 'API 오류')).trim());
         err.code = j.code;
         err.body = j.body;
         throw err;
