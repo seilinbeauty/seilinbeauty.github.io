@@ -6758,13 +6758,13 @@ document.addEventListener('DOMContentLoaded', function(){
         if (arrow) arrow.textContent = open ? "▸" : "▾";
       });
     });
-    box.querySelectorAll("button[data-adm]").forEach(function(b){
-      b.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        openAdm(+b.getAttribute("data-adm"));
-      });
-    });
   }
+  box.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[data-adm]") : null;
+    if (!b) return;
+    ev.stopPropagation();
+    openAdm(+b.getAttribute("data-adm"));
+  });
 
   function load(){
     if (loaded) return;
