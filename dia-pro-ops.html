@@ -2792,7 +2792,7 @@ window.창고읽기 = function(url){
   }
 
   /* ── 운영센터 관리자 대리 관리 ───────────────────────────────────────────── */
-  var ADM = { nick: "", mem: null, biz: null, camps: [], groups: [], kws: [], stat: {}, stat7: null, gstats: null, plan: null, busy: false, el: null };
+  var ADM = { nick: "", mem: null, biz: null, camps: [], groups: [], kws: [], ads: [], stat: {}, adStat: {}, stat7: null, gstats: null, plan: null, busy: false, el: null };
 
   function adm(method, path, query, body, logopt){
     var payload = {
@@ -2828,7 +2828,7 @@ window.창고읽기 = function(url){
     if (!m) return;
     ADM.nick = m.nick;
     ADM.mem = m;
-    ADM.camps = []; ADM.groups = []; ADM.kws = []; ADM.stat = {}; ADM.stat7 = null; ADM.gstats = null; ADM.plan = null;
+    ADM.camps = []; ADM.groups = []; ADM.kws = []; ADM.ads = []; ADM.stat = {}; ADM.adStat = {}; ADM.stat7 = null; ADM.gstats = null; ADM.plan = null;
     closeAdm();
     var mask = document.createElement("div");
     mask.className = "adm-mask";
@@ -2847,6 +2847,7 @@ window.창고읽기 = function(url){
       "<div class=\"adm-msg\"></div>" +
       "<div id=\"admPrev\"></div>" +
       "<div id=\"admReport\"></div>" +
+      "<div id=\"admAds\"></div>" +
       "<div id=\"admKw\"></div>" +
       "<div id=\"admTools\">" +
       "<div class=\"adm-tool\"><div class=\"adm-tool-h\">키워드 추가</div>" +
@@ -2872,6 +2873,8 @@ window.창고읽기 = function(url){
       ADM.groups = [];
       document.getElementById("admKw").innerHTML = "";
       document.getElementById("admPrev").innerHTML = "";
+      var adsEl = document.getElementById("admAds");
+      if (adsEl) adsEl.innerHTML = "";
       loadGroups(this.value);
     });
     mask.querySelector("#admLoad").addEventListener("click", function(){
@@ -2947,13 +2950,25 @@ window.창고읽기 = function(url){
   function loadKeywords(gid){
     if (ADM.busy) return;
     ADM.busy = true;
-    ADM.kws = []; ADM.stat = {}; ADM.stat7 = null; ADM.gstats = null;
-    document.getElementById("admPrev").innerHTML = "";
-    document.getElementById("admKw").innerHTML = "";
-    say("키워드·통계를 읽는 중입니다…", false);
-    adm("GET", "/ncc/keywords", "nccAdgroupId=" + encodeURIComponent(gid)).then(function(kws){
-      ADM.kws = (kws || []).filter(function(k){ return !k.delFlag; });
+    ADM.kws = []; ADM.ads = []; ADM.stat = {}; ADM.adStat = {}; ADM.stat7 = null; ADM.gstats = null;
+    var pv = document.getElementById("admPrev");
+    var kwEl = document.getElementById("admKw");
+    var adEl = document.getElementById("admAds");
+    if (pv) pv.innerHTML = "";
+    if (kwEl) kwEl.innerHTML = "";
+    if (adEl) adEl.innerHTML = "<div class=\"adm-dim\" style=\"padding:4px 0;\">소재를 불러오는 중…</div>";
+    say("키워드·소재·통계를 읽는 중입니다…", false);
+    var kwErr = null, adErr = null;
+    Promise.all([
+      adm("GET", "/ncc/keywords", "nccAdgroupId=" + encodeURIComponent(gid)).then(function(kws){
+        ADM.kws = (kws || []).filter(function(k){ return !k.delFlag; });
+      }).catch(function(e){ kwErr = e; ADM.kws = []; }),
+      adm("GET", "/ncc/ads", "nccAdgroupId=" + encodeURIComponent(gid)).then(function(ads){
+        ADM.ads = (ads || []).filter(function(a){ return !a.delFlag; });
+      }).catch(function(e){ adErr = e; ADM.ads = []; })
+    ]).then(function(){
       var ids = ADM.kws.map(function(k){ return k.nccKeywordId; });
+      var aids = ADM.ads.map(function(a){ return a.nccAdId; });
       var jobs = [];
       for (var i = 0; i < ids.length; i += 30){
         (function(part){
@@ -2962,21 +2977,146 @@ window.창고읽기 = function(url){
           }).catch(function(){}));
         })(ids.slice(i, i + 30));
       }
+      for (var n = 0; n < aids.length; n += 30){
+        (function(part){
+          jobs.push(adm("GET", "/stats", "ids=" + part.join(",") + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\",\"cpc\"]") + "&datePreset=last30days&timeIncrement=allDays").then(function(r){
+            ((r && r.data) || []).forEach(function(row){ ADM.adStat[row.id] = row; });
+          }).catch(function(){}));
+        })(aids.slice(n, n + 30));
+      }
       jobs.push(adm("GET", "/stats", "id=" + encodeURIComponent(gid) + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\"]") + "&datePreset=last7days&timeIncrement=allDays").then(function(r){
         ADM.gstats = (r && r.data && r.data[0]) || null;
       }).catch(function(){ ADM.gstats = null; }));
       return Promise.all(jobs);
     }).then(function(){
       paintKpi();
+      paintAds(adErr);
       paintKw();
-      say("키워드 " + ADM.kws.length + "개 · 30일 통계 기준", false);
+      if (kwErr) say("✗ 키워드 · " + errMsg(kwErr), true);
+      else say("키워드 " + ADM.kws.length + "개 · 소재 " + ADM.ads.length + "개 · 30일 통계 기준", false);
       ADM.busy = false;
     }).catch(function(e){ ADM.busy = false; say(e.message, true); });
   }
+
+  /* ── 광고 소재 목록 — 캠페인 유형마다 다른 ad JSON을 안전하게 풀어서 보여준다 ── */
+  var AD_TYPE = {
+    TEXT_45: "파워링크 소재", RSA_AD: "반응형 소재", LOCAL_AD: "플레이스 소재", PLACE_AD: "플레이스 소재",
+    SHOPPING_PRODUCT_AD: "쇼핑 상품형", CATALOG_AD: "쇼핑 카탈로그형",
+    SHOPPING_BRAND_IMAGE_THUMBNAIL_AD: "쇼핑 브랜드형", SHOPPING_BRAND_IMAGE_BANNER_AD: "쇼핑 브랜드형",
+    BRAND_SEARCH_AD: "브랜드검색 소재", BRAND_SEARCH_NEW_AD: "브랜드검색 신제품형",
+    CONTENTS_AD_INFORMATION: "파워컨텐츠 소재", CONTENTS_AD_PRODUCT: "파워컨텐츠 상품형"
+  };
+  function adTypeName(a){
+    var t = String((a && a.type) || "");
+    return AD_TYPE[t] || t || "소재";
+  }
+  function adAssets(a){
+    var out = [];
+    var arr = (a && a.assets) || (a && a.ad && a.ad.assets) || [];
+    arr.forEach(function(x){
+      var d = (x && x.assetData) || {};
+      var t = String(d.text || d.headline || d.description || "").trim();
+      if (t && out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+  function adTitle(a){
+    var d = (a && a.ad) || {};
+    var info = d.info || {};
+    var t = d.headline || info.name || d.name || d.companyName || d.title || d.productName || "";
+    if (!t) { var as = adAssets(a); t = as.length ? as[0] : ""; }
+    return String(t || "").trim();
+  }
+  function adDesc(a){
+    var d = (a && a.ad) || {};
+    var info = d.info || {};
+    var s = d.description || d.extraDescription || "";
+    if (!s) {
+      var bits = [];
+      if (info.localCategoryName) bits.push(info.localCategoryName);
+      if (info.address) bits.push(info.address);
+      if (bits.length) s = bits.join(" · ");
+    }
+    if (!s) {
+      var as = adAssets(a), t = adTitle(a);
+      s = as.filter(function(x){ return x !== t; }).slice(0, 2).join(" / ");
+    }
+    return String(s || "").trim();
+  }
+  function adStatusText(a){
+    var reason = String((a && (a.statusReason || a.status)) || "");
+    var insp = String((a && a.inspectStatus) || "");
+    if (a && a.userLock) return { t: "OFF", c: "#c2547a" };
+    if (reason === "AD_DENIED" || insp === "REJECTED" || insp === "DENIED") return { t: "반려", c: "#c2547a" };
+    if (reason === "AD_DISAPPROVED" || insp === "DISAPPROVED" || insp === "ON_HOLD" || insp === "DISAPPROVAL") return { t: "보류", c: "#a16207" };
+    if (reason === "AD_UNDER_REVIEW" || insp === "UNDER_REVIEW" || insp === "WAIT") return { t: "검토중", c: "#a16207" };
+    if (reason === "AD_ABNORMAL_INTERLOCK") return { t: "연동 비정상", c: "#c2547a" };
+    if (reason === "AD_PAUSED") return { t: "중지", c: "#c2547a" };
+    if (reason === "ELIGIBLE" || reason === "AD_ELIGIBLE") return { t: "노출중", c: "#15803d" };
+    if (insp === "APPROVED") return { t: "노출중", c: "#15803d" };
+    return { t: reason || "확인 필요", c: "#8a7b81" };
+  }
+  function paintAds(loadErr){
+    var el = document.getElementById("admAds");
+    if (!el) return;
+    if (!ADM.ads.length){
+      el.innerHTML = "<div style=\"margin-top:12px;font-size:11.5px;font-weight:800;color:#8a495f;\">광고 소재</div>" +
+        "<div style=\"font-size:11px;color:" + (loadErr ? "#c2547a" : "#b39aa4") + ";padding:2px 0;\">" +
+        (loadErr ? "소재 목록을 읽지 못했습니다. " + esc(errMsg(loadErr)) : "이 광고그룹에는 등록된 소재가 없습니다.") + "</div>";
+      return;
+    }
+    var onN = ADM.ads.filter(function(a){ return !a.userLock; }).length;
+    var h = "<div style=\"margin-top:12px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;\">" +
+      "<b style=\"font-size:11.5px;font-weight:800;color:#8a495f;\">광고 소재 " + ADM.ads.length + "개</b>" +
+      "<span style=\"font-size:10.5px;color:#b39aa4;\">노출 " + onN + " · OFF " + (ADM.ads.length - onN) + " · 30일 통계</span></div>";
+    h += "<div class=\"adm-scroll\"><table class=\"adm-tb\" style=\"margin-top:4px;\"><colgroup><col style=\"width:30%\"><col style=\"width:13%\"><col style=\"width:10%\"><col style=\"width:8%\"><col style=\"width:11%\"><col style=\"width:8%\"><col style=\"width:10%\"><col style=\"width:10%\"></colgroup>";
+    h += "<thead><tr><th>소재</th><th>유형</th><th>노출</th><th>클릭</th><th>비용</th><th>CTR</th><th>상태</th><th>동작</th></tr></thead><tbody>";
+    ADM.ads.map(function(a){ return { a: a, s: ADM.adStat[a.nccAdId] || {} }; })
+      .sort(function(x, y){ return (+y.s.salesAmt || 0) - (+x.s.salesAmt || 0) || (+y.s.clkCnt || 0) - (+x.s.clkCnt || 0); })
+      .forEach(function(r){
+        var a = r.a, s = r.s, st = adStatusText(a), title = adTitle(a), desc = adDesc(a);
+        h += "<tr>";
+        h += "<td style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\" title=\"" + esc(title + (desc ? " · " + desc : "")) + "\"><b>" + esc(title || ("소재 " + a.nccAdId)) + "</b>" +
+          (desc ? "<div class=\"adm-dim\" style=\"font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc(desc) + "</div>" : "") + "</td>";
+        h += "<td style=\"font-weight:400;color:#6e5a62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\" title=\"" + esc(String(a.type || "")) + "\">" + esc(adTypeName(a)) + "</td>";
+        h += "<td>" + (+s.impCnt ? (+s.impCnt).toLocaleString("ko-KR") : "-") + "</td>";
+        h += "<td>" + (+s.clkCnt ? (+s.clkCnt).toLocaleString("ko-KR") : "-") + "</td>";
+        h += "<td>" + (s.salesAmt != null ? won(s.salesAmt) : "-") + "</td>";
+        h += "<td>" + (s.ctr != null ? pctv(s.ctr) : "-") + "</td>";
+        h += "<td><span style=\"color:" + st.c + ";font-weight:800;\" title=\"" + esc(String(a.statusReason || a.status || "")) + "\">" + esc(st.t) + "</span></td>";
+        h += "<td><button type=\"button\" class=\"adm-mini\" data-act=\"ad\" data-aid=\"" + esc(a.nccAdId) + "\">" + (a.userLock ? "켜기" : "중지") + "</button></td>";
+        h += "</tr>";
+      });
+    h += "</tbody></table></div>";
+    el.innerHTML = h;
+    el.querySelectorAll("button[data-act=\"ad\"]").forEach(function(b){
+      b.addEventListener("click", function(){ applyAd(b); });
+    });
+  }
+  function applyAd(btn){
+    var aid = btn.getAttribute("data-aid");
+    var ad = null;
+    ADM.ads.forEach(function(x){ if (String(x.nccAdId) === String(aid)) ad = x; });
+    if (!ad) return;
+    var gid = document.getElementById("admGroup").value;
+    if (!gid) return;
+    var turningOn = !!ad.userLock;
+    btn.disabled = true;
+    say(turningOn ? "소재를 다시 켜는 중…" : "소재를 중지하는 중…", false);
+    adm("PUT", "/ncc/ads/" + encodeURIComponent(ad.nccAdId), "fields=userLock", { nccAdId: ad.nccAdId, userLock: !turningOn }, true).then(function(){
+      say("✓ " + (adTitle(ad) || ad.nccAdId) + (turningOn ? " 소재를 다시 켰습니다" : " 소재를 중지했습니다"), false);
+      loadKeywords(gid);
+    }).catch(function(e){ btn.disabled = false; say("✗ " + errMsg(e), true); });
+  }
+
   function paintKw(){
     var el = document.getElementById("admKw");
     if (!el) return;
-    if (!ADM.kws.length){ el.innerHTML = "<div style=\"font-size:11.5px;color:#b39aa4;\">키워드가 없습니다.</div>"; return; }
+    if (!ADM.kws.length){
+      el.innerHTML = "<div style=\"font-size:11.5px;color:#b39aa4;\">키워드가 없습니다." +
+        (ADM.ads.length ? " 플레이스·쇼핑 캠페인은 위 소재로 노출됩니다." : "") + "</div>";
+      return;
+    }
     var rows = ADM.kws.map(function(k){ return { k: k, s: ADM.stat[k.nccKeywordId] || {} }; })
       .sort(function(a, b){ return (+b.s.salesAmt || 0) - (+a.s.salesAmt || 0); });
     var h = "<div class=\"adm-scroll\"><table class=\"adm-tb\"><thead><tr><th>키워드</th><th>입찰가</th><th>클릭</th><th>비용</th><th>CTR</th><th>상태</th><th>동작</th></tr></thead><tbody>";
