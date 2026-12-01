@@ -2313,7 +2313,7 @@
 </div>
 
 <script src="dia-tag.js?v=2"></script>
-<script src="dia-members.js?v=3"></script>
+<script src="dia-members.js?v=4"></script>
 <script src="dia-fb.js?v=15"></script>
 <script>
 (function(){
@@ -2431,6 +2431,14 @@
     return s;
   }
   function kcls(k){ return k.indexOf('벤') > -1 ? 'ban' : (k === '릴스' ? 'reels' : ''); }
+  // 명부에 오르기 전 인스타 아이디 그대로 남은 링크도 같은 회원으로 본다
+  function canonShop(s){
+    var v = String(s || '').trim();
+    if(!v || v === 'STAFF' || v === '세이린뷰티 본점') return v;
+    try{ if(window.DiaMemberName && window.DiaMemberName.find) return window.DiaMemberName.find(v); }catch(e){}
+    return v;
+  }
+  function sameShop(a, b){ return a === b || canonShop(a) === canonShop(b); }
 
   if(STAFF){
     var st = document.createElement('style');
@@ -2467,7 +2475,7 @@
   function doneSet(){ return doneAll()[sel] || []; }
   function markDone(u){ var m = doneAll(), a = m[sel] || []; if(a.indexOf(u) < 0) a.push(u); m[sel] = a; Object.keys(m).sort().reverse().slice(4).forEach(function(k){ delete m[k]; }); try{ localStorage.setItem(KEY_DONE, JSON.stringify({ days: m })); }catch(e){} }
   function row(it, nick, done){
-    var mine = nick && it.shop === nick, ok = done.indexOf(it.url) > -1;
+    var mine = nick && sameShop(it.shop, nick), ok = done.indexOf(it.url) > -1;
     var del = STAFF ? '<button type="button" class="lk-del" data-row="' + esc(String(it.row)) + '" title="이 링크 지우기">✕</button>' : '';
     return '<div class="lk-item' + (mine ? ' mine' : '') + (ok ? ' done' : '') + (STAFF ? ' staff' : '') + '">' +
       '<div><div class="lk-shop">' + esc(displayShop(it.shop)) + '<span class="lk-k ' + kcls(it.kind) + '">' + esc(it.kind) + '</span></div>' +
@@ -2479,7 +2487,7 @@
     var items = load(), nick = me(), done = doneSet();
     if(items.length || dayOk[sel]){ endLoading(); }
     $('lkCount').textContent = items.length;
-    var others = items.filter(function(it){ return !(nick && it.shop === nick); });
+    var others = items.filter(function(it){ return !(nick && sameShop(it.shop, nick)); });
     var cnt = others.filter(function(it){ return done.indexOf(it.url) > -1; }).length;
     $('lkProg').innerHTML = items.length ? (sel === today() ? '오늘' : '이날') + ' 다녀온 게시물 <b>' + cnt + '</b> / ' + others.length + '개' : '';
     [['릴스', 'lkReel', 'cReel'], ['🤍', 'lkNormal', 'cNormal']].forEach(function(g){

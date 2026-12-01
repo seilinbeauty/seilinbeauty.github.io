@@ -81,6 +81,15 @@
     return false;
   }
   function pinOf(nick){ return window.DiaPin && nick ? window.DiaPin.remembered(nick) : ''; }
+  // 명부에 오르기 전 인스타 아이디 그대로 남은 링크도 같은 회원으로 본다
+  //  (예: 'meriel_lash' 로 남은 기록 ↔ 지금 이름 '서울/meriel_lash/속눈썹')
+  function canonShop(s){
+    var v = String(s || '').trim();
+    if(!v || v === 'STAFF' || v === '세이린뷰티 본점') return v;
+    try{ if(window.DiaMemberName && window.DiaMemberName.find) return window.DiaMemberName.find(v); }catch(e){}
+    return v;
+  }
+  function sameShop(a, b){ return a === b || canonShop(a) === canonShop(b); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function clean(u){
     var m = String(u || '').trim().match(/https?:\/\/(www\.)?instagram\.com\/(p|reel|reels|tv|share)(\/(p|reel|reels|tv))?\/[A-Za-z0-9_-]+/i);
@@ -112,7 +121,7 @@
     return api(qs({ mode:'link_list', shop:nick, pin:pin, date:today() }))
       .then(function(d){
         if(d && d.ok && d.items && d.items.length !== undefined){
-          items = d.items.map(norm).filter(function(it){ return it.shop === nick; });
+          items = d.items.map(norm).filter(function(it){ return sameShop(it.shop, nick); });
           return true;
         }
         items = []; return false;
@@ -126,7 +135,7 @@
       if(pin) window.DiaFB.ensurePin(nick, pin); // 처음 남기는 회원이면 암호 문서를 만들어 둔다
       return window.DiaFB.day(today()).then(function(list){
         src = 'fb';
-        items = (list || []).map(norm).filter(function(it){ return it.shop === nick; });
+        items = (list || []).map(norm).filter(function(it){ return sameShop(it.shop, nick); });
         return true;
       }, function(){ return whMine(nick, pin); });
     }
@@ -135,7 +144,7 @@
   // 오늘 내 차례 번호(번호) — 화면에는 안 보이고 문서에만 남는다
   function nextNo(nick){
     var mx = 0;
-    items.forEach(function(it){ var n = parseInt(it.no, 10); if(it.shop === nick && n > mx) mx = n; });
+    items.forEach(function(it){ var n = parseInt(it.no, 10); if(sameShop(it.shop, nick) && n > mx) mx = n; });
     return mx + 1;
   }
   // 쓰기 — 파이어베이스가 안 되면 창고로 대신한다
@@ -397,7 +406,7 @@
   var KINDS = [['🤍', '🤍 일반'], ['릴스', '릴스']];
   function mineList(){
     var nick = me();
-    return load().filter(function(it){ return it.shop === nick; });
+    return load().filter(function(it){ return sameShop(it.shop, nick); });
   }
   function paintMine(force){
     var el = document.getElementById('dlMine'); if(!el) return;
