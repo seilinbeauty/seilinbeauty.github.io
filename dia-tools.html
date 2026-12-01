@@ -450,6 +450,12 @@
       <div class="bench">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">블로그 상위노출 정밀 분석기</h2><p class="card-sub">글자수, 키워드 밀도, 문단, 사진 비율을 상위노출 기준과 비교 진단합니다.</p></div></div>
+          <label class="lbl">블로그 글 링크 (blog.naver.com/…)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="anaUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://blog.naver.com/sei_lin/224487180392">
+            <button type="button" class="btn-primary" id="btnAnaAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">불러오기</button>
+          </div>
+          <div id="anaAutoState" class="mini-note">글 링크를 넣고 불러오면 제목·본문·첨부 사진 수를 채우고 바로 분석합니다. 홈 주소만 있으면 가장 최근 글을 찾고, 비우면 연동된 블로그 최신 글을 씁니다.</div>
           <div class="g2">
             <div><label class="lbl">타깃 키워드</label><input id="anaKw" class="inp" placeholder="예: 화곡동 속눈썹펌"></div>
             <div><label class="lbl">첨부 사진 수 (장)</label><input id="anaImg" type="number" class="inp" value="8"></div>
@@ -7345,13 +7351,24 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var b = $("btnQlRun"); if (b) { try { b.click(); } catch (e) {} }
   }
 
-  function runBlog(showBoth){
-    var u = val("qlUrl") || val("blsUrl");
-    if (!u) { txt("qlAutoState", "블로그 글 링크를 먼저 넣어 주세요."); txt("blsState", "블로그 글 링크를 먼저 넣어 주세요."); return; }
-    var ids = blogIds(u);
-    if (!ids.id || !ids.no) { txt("qlAutoState", "블로그 글 주소 형식을 확인해 주세요. (예: https://blog.naver.com/아이디/글번호)"); txt("blsState", "블로그 글 주소 형식을 확인해 주세요."); return; }
+  /* 블로그 홈 주소(글번호 없음)에서 가장 최근 글 번호를 찾는다.
+     네이버 블로그 RSS(최신 글이 먼저 나온다)를 먼저 보고, 읽지 못하면 모바일 블로그 첫 화면을 본다. */
+  function latestBlogNo(id){
+    var safe = String(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function pick(t){
+      if (!t) return "";
+      var m = String(t).match(new RegExp("blog\\.naver\\.com\\/" + safe + "\\/(\\d{6,})"));
+      return m ? m[1] : "";
+    }
+    return fetchPage("https://rss.blog.naver.com/" + id + ".xml").then(function(t){
+      var no = pick(t);
+      if (no) return no;
+      return fetchPage("https://m.blog.naver.com/" + id).then(pick);
+    }).catch(function(){ return ""; });
+  }
+
+  function readBlogPost(ids, kw){
     txt("qlAutoState", "글을 읽는 중입니다…"); txt("blsState", "글을 읽는 중입니다…");
-    var kw = val("blsKw");
     fetchPage("https://m.blog.naver.com/" + ids.id + "/" + ids.no).then(function(h){
       if (!h || h.indexOf("se-text-paragraph") < 0) {
         txt("qlAutoState", blockedText("네이버 블로그"));
@@ -7381,6 +7398,114 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       });
     });
   }
+
+  function runBlog(showBoth){
+    var u = val("qlUrl") || val("blsUrl");
+    if (!u) { txt("qlAutoState", "블로그 글 링크를 먼저 넣어 주세요."); txt("blsState", "블로그 글 링크를 먼저 넣어 주세요."); return; }
+    var ids = blogIds(u);
+    if (!ids.id) {
+      txt("qlAutoState", "블로그 글 주소 형식을 확인해 주세요. (예: https://blog.naver.com/아이디 또는 https://blog.naver.com/아이디/글번호)");
+      txt("blsState", "블로그 글 주소 형식을 확인해 주세요.");
+      return;
+    }
+    var kw = val("blsKw");
+    if (!ids.no) {
+      /* 홈 주소만 있어도 가장 최근 글을 찾아 그대로 분석한다 (2026-12-02) */
+      txt("qlAutoState", "블로그 홈 주소에서 가장 최근 글을 찾는 중입니다…");
+      txt("blsState", "블로그 홈 주소에서 가장 최근 글을 찾는 중입니다…");
+      latestBlogNo(ids.id).then(function(no){
+        if (!no) {
+          txt("qlAutoState", "블로그에서 최근 글 주소를 찾지 못했습니다. 글 주소를 직접 넣어 주세요. (예: https://blog.naver.com/" + ids.id + "/글번호)");
+          txt("blsState", "블로그에서 최근 글 주소를 찾지 못했습니다.");
+          return;
+        }
+        ids.no = no;
+        var cur = val("qlUrl");
+        if (cur && !blogIds(cur).no) setVal("qlUrl", "https://blog.naver.com/" + ids.id + "/" + no);
+        readBlogPost(ids, kw);
+      });
+      return;
+    }
+    readBlogPost(ids, kw);
+  }
+
+  /* 페이지에 들어오면 연동된 블로그 주소로 최신 글을 자동으로 읽어 제목·본문·이미지·링크 칸을 채운다.
+     사용자가 이미 제목이나 본문을 써 둔 경우에는 덮어쓰지 않는다. */
+  var blogAutoDone = "";
+  function blogAutoFill(){
+    var u = val("qlUrl") || val("blsUrl");
+    var ids = blogIds(u);
+    if (!ids.id) return;
+    if (String(val("qlTitle")).trim() || String(val("qlBody")).trim()) return;
+    var key = ids.id + "/" + ids.no;
+    if (blogAutoDone === key) return;
+    blogAutoDone = key;
+    runBlog(true);
+  }
+  /* ---------- 블로그 상위노출 정밀 분석기: 글 링크로 제목·본문·사진 수 채우고 바로 분석 (2026-12-02) ---------- */
+  var anaAutoDone = "";
+  function anaReadPost(ids, force){
+    txt("anaAutoState", "블로그 글을 읽는 중입니다…");
+    fetchPage("https://m.blog.naver.com/" + ids.id + "/" + ids.no).then(function(h){
+      if (!h || h.indexOf("se-text-paragraph") < 0) {
+        txt("anaAutoState", blockedText("네이버 블로그") + " 분석기 칸은 그대로 두었습니다.");
+        return;
+      }
+      var info = blogParse(h, ids.id, ids.no);
+      if (force || !String(val("anaTitle")).trim()) setVal("anaTitle", info.title || "");
+      if (force || !String(val("anaBody")).trim()) setVal("anaBody", info.text || "");
+      var cur = String(val("anaImg")).trim();
+      if (force || !cur || cur === "8") setVal("anaImg", String(Number(info.images || 0)));
+      var b = $("btnAnaRun"); if (b) { try { b.click(); } catch (e) {} }
+      txt("anaAutoState", "‘" + esc(info.title || ids.id) + "’ · 본문 " + num(info.chars) + "자 · 사진 " + (info.images || 0) + "장 · 발행 " + (info.published || "확인 필요") + " — 이 글로 분석했습니다.");
+    }, function(){
+      txt("anaAutoState", "블로그 글을 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
+    });
+  }
+  function anaResolveAndRead(force){
+    var u = val("anaUrl") || val("qlUrl") || val("blsUrl");
+    var ids = blogIds(u);
+    if (!ids.id) {
+      txt("anaAutoState", "블로그 글 링크를 넣어 주세요. (예: https://blog.naver.com/아이디/글번호)");
+      return;
+    }
+    if (ids.no) { anaReadPost(ids, force); return; }
+    txt("anaAutoState", "블로그 홈 주소에서 가장 최근 글을 찾는 중입니다…");
+    latestBlogNo(ids.id).then(function(no){
+      if (!no) {
+        txt("anaAutoState", "블로그에서 최근 글 주소를 찾지 못했습니다. 글 주소를 직접 넣어 주세요.");
+        return;
+      }
+      ids.no = no;
+      setVal("anaUrl", "https://blog.naver.com/" + ids.id + "/" + no);
+      anaReadPost(ids, force);
+    });
+  }
+  if ($("btnAnaAuto")) $("btnAnaAuto").addEventListener("click", function(){ anaResolveAndRead(true); });
+  function anaAutoFill(){
+    var u = val("anaUrl") || val("qlUrl") || val("blsUrl");
+    var ids = blogIds(u);
+    if (!ids.id) return;
+    if (String(val("anaTitle")).trim() || String(val("anaBody")).trim()) return;
+    var key = ids.id + "/" + ids.no;
+    if (anaAutoDone === key) return;
+    anaAutoDone = key;
+    if (!val("anaUrl")) setVal("anaUrl", String(u).trim());
+    anaResolveAndRead(false);
+  }
+
+  function blogTabsFill(){ try { blogAutoFill(); } catch (e) {} try { anaAutoFill(); } catch (e) {} }
+  setTimeout(blogTabsFill, 1800);
+  document.addEventListener("dia:channels", function(){ setTimeout(blogTabsFill, 600); });
+  /* 블로그 탭을 열 때도 비어 있으면 같은 값으로 한 번 더 채운다 */
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-tab="seo"]') || t.closest('.allin-tab[data-sec="quality"]') || t.closest('.allin-tab[data-sec="ana"]')) {
+      setTimeout(blogTabsFill, 400);
+    }
+  }, true);
+
   if ($("btnQlAuto")) $("btnQlAuto").addEventListener("click", function(){ if (!val("qlUrl")) setVal("qlUrl", val("blsUrl")); runBlog(true); });
   if ($("btnBlsRun")) $("btnBlsRun").addEventListener("click", function(){ if (!val("blsUrl")) setVal("blsUrl", val("qlUrl")); runBlog(false); });
   if ($("btnBlsNaver")) $("btnBlsNaver").addEventListener("click", function(){
