@@ -5359,9 +5359,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
                   var k = placeKey(x.input || x.id || "") || String(x.input || "");
                   if (!k) { return; }
                   if (x.ok && x.shop && !out[k]) {
-                    var vis = (x.visitor === undefined ? -1 : Number(x.visitor));
-                    var bl = (x.blog === undefined ? -1 : Number(x.blog));
-                    var rec = { shop: cleanShop(x.shop), rev: Number(x.rev) || (Math.max(0, vis) + Math.max(0, bl)), visitor: vis, blog: bl, coupon: null, at: x.at || "" };
+                    /* 서버가 주는 방문자 수는 화면의 방문자 리뷰 수와 어긋나는 때가 있어 총합(rev)만 싣는다 */
+                    var rec = { shop: cleanShop(x.shop), rev: Number(x.rev) || 0, visitor: -1, blog: -1, coupon: null, at: x.at || "" };
                     out[k] = rec; cachePut(k, rec);
                   } else if (!x.ok) { err[k] = x.error || "fail"; }
                 });
