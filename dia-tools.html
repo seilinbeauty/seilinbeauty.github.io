@@ -195,6 +195,19 @@
   .kw-tbl tr:last-child td{border-bottom:0;}
   .rdr-tbl{min-width:0;}
   .rdr-tbl th,.rdr-tbl td{padding:9px 7px;}
+  /* 플레이스 최적화 진단 리포트 — 카드 폭 안에서 줄바꿈으로 들어가게 (2026-12-01) */
+  .kw-tbl.po-tbl{min-width:0;table-layout:fixed;}
+  .kw-tbl.po-tbl th,.kw-tbl.po-tbl td{padding:9px 8px;white-space:normal;word-break:break-all;overflow-wrap:anywhere;}
+  .kw-tbl.po-tbl th:nth-child(1),.kw-tbl.po-tbl td:nth-child(1){width:31%;}
+  .kw-tbl.po-tbl th:nth-child(2),.kw-tbl.po-tbl td:nth-child(2){width:10%;white-space:nowrap;}
+  .kw-tbl.po-tbl th:nth-child(3),.kw-tbl.po-tbl td:nth-child(3){width:21%;}
+  .kw-tbl.po-tbl th:nth-child(4),.kw-tbl.po-tbl td:nth-child(4){width:38%;}
+  .kw-tbl.po-tbl .badge-st{white-space:normal;word-break:keep-all;text-align:center;line-height:1.35;}
+  @media(max-width:560px){.kw-tbl.po-tbl th,.kw-tbl.po-tbl td{padding:8px 6px;font-size:11.5px;}}
+  @media(max-width:560px){.kw-tbl.po-tbl th:nth-child(1),.kw-tbl.po-tbl td:nth-child(1){width:30%;}
+    .kw-tbl.po-tbl th:nth-child(2),.kw-tbl.po-tbl td:nth-child(2){width:10%;}
+    .kw-tbl.po-tbl th:nth-child(3),.kw-tbl.po-tbl td:nth-child(3){width:22%;}
+    .kw-tbl.po-tbl th:nth-child(4),.kw-tbl.po-tbl td:nth-child(4){width:38%;}}
   .kw-comp{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;}
   .kw-comp.hi{background:#fff1f2;color:#e11d48;}
   .kw-comp.md{background:#fef3c7;color:#b45309;}
@@ -1335,7 +1348,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <div class="bar-row"><div class="bar-top"><span>전환·연결 (예약·메뉴·기본정보)</span><span id="barPoCTxt">0%</span></div><div class="bar-bg"><div class="bar-fill" id="barPoC" style="width:0%;background:#6366f1"></div></div></div>
           <label class="lbl" style="margin-top:6px;">진단 항목별 상태 — 통과 / 보완 권장 / 미설정·필수</label>
           <div class="kw-tbl-wrap" style="max-height:310px;overflow-y:auto;">
-            <table class="kw-tbl">
+            <table class="kw-tbl po-tbl">
               <thead><tr><th>항목</th><th>점수</th><th>상태</th><th>조치 방법</th></tr></thead>
               <tbody id="poTblBody"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">진단 버튼을 누르면 항목별 상태가 표시됩니다.</td></tr></tbody>
             </table>
@@ -4477,9 +4490,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         }
       }
       CHK.forEach(function(k){
-        if (!f.chk || !f.chk[k]) return;
+        if (!f.chk || f.chk[k] == null) return;
         var e = chkEl(k);
-        if (e && !e.checked) { e.checked = true; chks.push(CHK_NAME[k]); }
+        if (!e) return;
+        if (f.chk[k]) {
+          if (!e.checked) { e.checked = true; e.__poauto = "1"; chks.push(CHK_NAME[k]); }
+        } else if (e.checked && e.__poauto === "1") {
+          /* 읽은 결과가 미달인 경우 — 자동으로 체크했던 것만 해제하고, 직접 체크한 값은 그대로 둔다 */
+          e.checked = false; e.__poauto = "0";
+        }
       });
       /* 읽은 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
       try {
@@ -4490,13 +4509,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       countIntro(); diagnose(); saveState();
       return { filled: filled, chks: chks };
     }
-    function fillNote(r){
+    function fillNote(r, f){
       var n = [];
       if (r.filled.length) n.push("채운 칸: " + r.filled.join("·"));
       if (r.chks.length) n.push("자동 체크: " + r.chks.join("·"));
-      if (!n.length) return "<b>플레이스 공개 페이지를 읽었습니다</b> — 비어 있는 칸이 없어 새로 채우지 않았습니다.";
+      var extra = "";
+      if (f) {
+        var tail = [];
+        if (Number(f.photoCount) >= 0) tail.push("사진 " + fmt(f.photoCount) + "장");
+        if (Number(f.replyTotal) > 0) tail.push("최근 리뷰 " + fmt(f.replyTotal) + "건 중 답글 " + fmt(Math.max(0, f.replyCount)) + "건");
+        if (tail.length) extra = "<br>사진·리뷰 탭에서 직접 읽었습니다 — " + tail.join(" · ") + ".";
+        if (Number(f.photoCount) < 0 || Number(f.replyTotal) <= 0) extra += "<br>읽지 못한 항목(사진 수·리뷰 답글)은 기존 체크를 그대로 두었습니다.";
+      }
+      if (!n.length) return "<b>플레이스 공개 페이지를 읽었습니다</b> — 비어 있는 칸이 없어 새로 채우지 않았습니다." + extra;
       return "<b>플레이스 공개 페이지에서 읽은 값으로 채웠습니다</b> — " + esc(n.join(" · ")) +
-        ".<br>사진 수·리뷰 답글처럼 공개 페이지에 없는 항목은 체크하지 않았습니다. 새소식·쿠폰은 발행 건수만 확인되어 ‘최근 7일’ 여부는 직접 확인해 주세요.";
+        "." + extra + "<br>새소식·쿠폰은 발행 건수만 확인되어 ‘최근 7일’ 여부는 직접 확인해 주세요.";
     }
     function autoFill(force){
       var ref = placeRef();
@@ -4512,7 +4539,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             : "<b>플레이스 공개 페이지를 읽지 못했습니다</b> — 네이버가 자동 열람을 막았거나 주소가 맞지 않습니다. 잠시 뒤 다시 시도하거나 매장명·지역·주력 시술을 직접 입력해 주세요.";
           return null;
         }
-        lastFillNote = fillNote(applyPlaceFill(f));
+        lastFillNote = fillNote(applyPlaceFill(f), f);
         if (elUrlInfo) elUrlInfo.innerHTML = lastFillNote;
         return f;
       }).catch(function(){
@@ -4574,7 +4601,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     });
     [elShop, elLoc, elSvc, elStrong, elHours, elIntro].forEach(function(el){ if (!el) return; el.addEventListener("input", function(){ el.__poauto = ""; countIntro(); diagnose(); saveState(); }); });
     if (elPark) elPark.addEventListener("change", function(){ elPark.__poauto = ""; diagnose(); saveState(); });
-    CHK.forEach(function(k){ var e = chkEl(k); if (e) e.addEventListener("change", function(){ diagnose(); saveState(); }); });
+    CHK.forEach(function(k){ var e = chkEl(k); if (e) e.addEventListener("change", function(){ e.__poauto = ""; diagnose(); saveState(); }); });
+    /* 다른 탭에서 읽은 매장 정보도 같은 규칙(빈 칸만)으로 이 탭에 채울 수 있게 열어 둔다 */
+    window.__diaPoApplyFill = function(f){ try { return applyPlaceFill(f); } catch (e) { return null; } };
 
     if (!loadState()) {
       elUrlInfo.innerHTML = "아직 저장된 내 매장 세팅이 없습니다. 매장명·지역·주력 시술을 입력하고 플레이스 주소를 넣어 진단해 보세요. 입력값은 내 계정에만 저장됩니다.";
@@ -6434,6 +6463,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     out.road = road ? unesc(road[1]).replace(/\\n/g, " ").replace(/\s+/g, " ").trim() : "";
     var addr = seg.match(/"roadAddress":"((?:[^"\\]|\\.)*)"/);
     out.address = addr ? unesc(addr[1]) : "";
+    var jib = seg.match(/"address":"((?:[^"\\]|\\.)*)"/);
+    out.jibun = jib ? unesc(jib[1]) : "";
+    /* 전화번호 — 플레이스 가상번호(virtualPhone)를 먼저 쓰고, 없으면 phoneInfo의 번호를 쓴다. */
+    var phv = seg.match(/"virtualPhone":"([^"]*)"/);
+    var php = seg.match(/"phoneInfo":\{[^{}]*?"phone":"([^"]*)"/) || h.match(/"phoneInfo":\{[^{}]*?"phone":"([^"]*)"/);
+    out.phone = (phv && phv[1]) ? phv[1].trim() : ((php && php[1]) ? php[1].trim() : "");
     out.hasCoupon = /"hasCoupon":\{[^}]*?"count":[1-9]/.test(h) || /"couponCount":[1-9]/.test(h) || /"hasCoupon":true/.test(h);
     out.hasNews = /"newsCount":[1-9]/.test(h) || /"hasNews":true/.test(h);
     return out;
@@ -6599,6 +6634,51 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     return parts.join(" · ").slice(0, 80);
   }
 
+  /* 주소에서 '시/도 + 구 + 동'을 꺼낸다. GEO 탭 지역 칸처럼 넓은 표기가 필요할 때 쓴다. */
+  function areaFull(i){
+    var a = String(((i && (i.address || i.jibun)) || "") + " " + ((i && i.jibun) || "")).replace(/\s+/g, " ").trim();
+    var m = a.match(/^(\S+)\s+(\S*(?:구|시|군))\s+(\S*(?:동|가|읍|면))(\s|$)/);
+    if (m) return m[1] + " " + m[2] + " " + m[3];
+    m = a.match(/^(\S+)\s+(\S*(?:구|시|군))(\s|$)/);
+    if (m) return m[1] + " " + m[2];
+    return pickLoc(i);
+  }
+
+  /* ---------- 사진·답글 상태 읽기 (2026-12-01) ----------
+     사진 탭에서 사진 총수, 방문자 리뷰 탭에서 매장 답글 본문을 읽는다. 읽지 못하면 -1을 돌려주고 판정하지 않는다. */
+  function photoTotal(h){
+    if (!h) return -1;
+    var m = h.match(/"topPhotos":\{[^{}]*?"total":(\d+)/);
+    if (m) return Number(m[1]);
+    m = h.match(/"images":\{"__typename":"PlaceDetailImages"[\s\S]{0,4000}?"totalImages":(\d+)/);
+    if (m) return Number(m[1]);
+    m = h.match(/"visitorReviewMediasTotal":(\d+)/);
+    return m ? Number(m[1]) : -1;
+  }
+  function replyStat(h){
+    if (!h) return { total: -1, replied: -1 };
+    var re = /"reply":\{"__typename":"VisitorReviewReply"[\s\S]{0,600}?"body":(null|"((?:[^"\\]|\\.)*)")/g, m, total = 0, replied = 0;
+    while ((m = re.exec(h))) {
+      total++;
+      if (m[1] !== "null" && m[2] && m[2].replace(/\s+/g, "").length) replied++;
+    }
+    return { total: total, replied: replied };
+  }
+  function placeExtra(id){
+    var P = "https://m.place.naver.com/place/" + id + "/photo";
+    var R = "https://m.place.naver.com/place/" + id + "/review/visitor";
+    return Promise.all([
+      fetchPage(P).then(photoTotal).catch(function(){ return -1; }),
+      fetchPage(R).then(replyStat).catch(function(){ return { total: -1, replied: -1 }; })
+    ]).then(function(r){
+      var pc = r[0], rs = r[1] || { total: -1, replied: -1 };
+      var chk = {};
+      if (pc >= 0) chk.chk_photo = pc >= 30;          /* 업체 사진 30장 이상 */
+      if (rs.total > 0) chk.chk_review = rs.replied > 0;   /* 최근 리뷰 답글 본문이 1건이라도 있으면 통과 */
+      return { photoCount: pc, replyTotal: rs.total, replyCount: rs.replied, chk: chk };
+    });
+  }
+
   function parkKind(info, conv, texts){
     var pi = info && info.parkingInfo;
     var t = (texts || []).join(" ");
@@ -6664,6 +6744,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       hours: hoursText(bhj)
     };
     var park = parkKind(info, (i.conv || []), [desc, i.road, (info && info.parkingInfo && info.parkingInfo.description) || "", (i.conv || []).join(" ")]);
+    var areaTxt = areaFull({ address: i.address || full.address, jibun: i.jibun || full.jibun || "", stations: full.stations });
     var pa = (info && info.parkingInfo && info.parkingInfo.basicParking) || null;
     var parkDesc = (info && info.parkingInfo && info.parkingInfo.description) || "";
     var hasTalk = !!i.talktalk;
@@ -6678,6 +6759,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     return {
       id: id, url: i.url, shop: i.shop,
       loc: pickLoc({ address: full.address, roadAddress: full.roadAddress, stations: full.stations }),
+      area: areaTxt,
+      tel: i.phone || "",
       svc: pickSvc(full),
       strong: pickStrong(full),
       hours: i.hours || full.hours,
@@ -6697,22 +6780,42 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   /* 매장명·지역·주력 시술을 다른 카드(5종 패키지·지역×업종 키워드·해시태그·상권)의 빈 칸에만 넣는다.
      이미 손으로 넣은 값은 건드리지 않는다. */
+  /* 자동 채움 대상 — 모든 탭에서 같은 기준(매장명·지역·주력 시술·강점·운영시간·전화)으로 빈 칸을 채운다. */
   var SHOP_FIELDS = {
-    shop: ["pkgShop", "geoShop", "plcMyName"],
+    shop: ["pkgShop", "geoShop", "plcMyName", "crmShop"],
     loc: ["pkgLoc", "kwLoc", "igTagLoc", "trdLoc", "areaLoc"],
-    svc: ["pkgSvc", "kwBiz", "igTagBiz"]
+    svc: ["pkgSvc", "kwBiz", "igTagBiz", "geoSvc", "cntSvc", "vrlSvc", "retSvc", "expSvc", "mgName"],
+    strong: ["pkgPoint", "cpPoint"],
+    hours: ["geoHours"],
+    tel: ["geoTel"],
+    area: ["geoArea"],
+    topic: ["seoKw", "anaKw", "blsKw", "pwKw", "cpTopic"]
   };
+  function firstSvc(v){
+    var arr = String(v || "").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
+    return arr[0] || "";
+  }
   function fillShopBasic(info){
     if (!info) return;
     function put(id, v){
       var e = $(id);
       if (!e || !v) return;
-      if (String(e.value || "").trim()) return;
+      if (String(e.value || "").trim()) return;   /* 손으로 넣은 값은 그대로 둔다 */
       e.value = String(v);
+      e.__pfv = String(v);
     }
     SHOP_FIELDS.shop.forEach(function(id){ put(id, info.shop); });
     SHOP_FIELDS.loc.forEach(function(id){ put(id, info.loc); });
     SHOP_FIELDS.svc.forEach(function(id){ put(id, info.svc); });
+    SHOP_FIELDS.strong.forEach(function(id){ put(id, info.strong); });
+    SHOP_FIELDS.hours.forEach(function(id){ put(id, info.hours); });
+    SHOP_FIELDS.tel.forEach(function(id){ put(id, info.tel || info.phone); });
+    SHOP_FIELDS.area.forEach(function(id){ put(id, info.area || info.loc); });
+    /* 지역 + 주력 시술 조합이 필요한 칸 (블로그 SEO·키워드·카피 등) */
+    var topic = [info.loc, firstSvc(info.svc)].filter(Boolean).join(" ");
+    SHOP_FIELDS.topic.forEach(function(id){ put(id, topic); });
+    /* 체험단 — 지역 + 매장명 */
+    put("expShop", [info.loc, info.shop].filter(Boolean).join(" "));
     /* 업종 선택 칸은 고른 값이 비어 있을 때만 바꾼다 */
     var ab = $("areaBiz");
     if (ab && info.svc && !ab.value) {
@@ -6731,15 +6834,76 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     });
   }
 
-  /* 플레이스 링크를 읽어 올인원 진단 입력칸용 값을 돌려준다. 읽지 못하면 null. */
+  /* 플레이스 링크를 읽어 올인원 진단 입력칸용 값을 돌려준다. 읽지 못하면 err를 돌려준다.
+     사진 수·리뷰 답글은 사진·리뷰 탭을 따로 읽어 판정한다(읽지 못하면 기존 체크 유지). */
   window.__diaPlaceAuto = function(url){
     return resolvePlaceId(url).then(function(id){
       if (!id) return { err: "id" };
       return fetchPlacePage(id).then(function(h){
         if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) return { err: "page" };
-        return placeFillInfo(h, id);
+        var info = placeFillInfo(h, id);
+        if (!info) return { err: "page" };
+        return placeExtra(id).then(function(x){
+          info.photoCount = -1; info.replyTotal = -1; info.replyCount = -1;
+          if (x) {
+            info.photoCount = x.photoCount;
+            info.replyTotal = x.replyTotal;
+            info.replyCount = x.replyCount;
+            if (x.chk) { for (var k in x.chk) { if (x.chk.hasOwnProperty(k)) info.chk[k] = x.chk[k]; } }
+          }
+          return info;
+        });
       });
     }).catch(function(){ return { err: "page" }; });
+  };
+
+  /* ---------- 내 매장 기본정보 자동 채움 (2026-12-01) ----------
+     마이페이지 '내 채널 연동'에 플레이스 주소가 있으면 버튼을 누르지 않아도
+     어느 면을 먼저 열어도 빈 칸을 채운다. 이 기기에 저장한 마지막 읽기 결과를 먼저 쓰고(6시간),
+     오래됐거나 없으면 공개 페이지를 다시 읽는다. 손으로 넣은 값은 건드리지 않는다. */
+  var AUTO_KEY = "dia_place_auto_v1";
+  var AUTO_TTL = 6 * 3600 * 1000;
+  var autoBooted = "";
+  function autoCacheGet(id){
+    try {
+      var all = JSON.parse(localStorage.getItem(AUTO_KEY) || "{}");
+      var e = all[id];
+      return (e && e.info) ? e : null;
+    } catch (e) { return null; }
+  }
+  function autoCachePut(id, info){
+    if (!id || !info) return;
+    try {
+      var all = JSON.parse(localStorage.getItem(AUTO_KEY) || "{}");
+      all[id] = { ts: Date.now(), info: info };
+      var ks = Object.keys(all);
+      ks.slice(0, Math.max(0, ks.length - 6)).forEach(function(k){ delete all[k]; });
+      localStorage.setItem(AUTO_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  function applyStoreProfile(f){
+    if (!f || f.err) return;
+    try { fillShopBasic(f); } catch (e) {}
+    try { if (typeof window.__diaPoApplyFill === "function") window.__diaPoApplyFill(f); } catch (e) {}
+  }
+  window.__diaBasicAuto = function(url){
+    var u = String(url || "").trim();
+    if (!u) return Promise.resolve(null);
+    if (autoBooted === u) return Promise.resolve(null);
+    var id = placeId(u);
+    var hit = id ? autoCacheGet(id) : null;
+    if (hit) {
+      autoBooted = u;
+      applyStoreProfile(hit.info);
+      if (Date.now() - Number(hit.ts || 0) < AUTO_TTL) return Promise.resolve(hit.info);
+    }
+    return window.__diaPlaceAuto(u).then(function(f){
+      autoBooted = u;
+      if (!f || f.err) return null;
+      autoCachePut(f.id || id, f);
+      applyStoreProfile(f);
+      return f;
+    }).catch(function(){ return null; });
   };
 
   /* naver.me 단축 링크는 열람 프록시가 따라간 실제 주소(Final URL)나 본문의 /place/번호에서 매장 번호를 꺼낸다.
@@ -6991,7 +7155,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var rv = Number(i.reviewVisitor);
     push("방문자 리뷰", rv >= 0 ? num(rv) + "건" : "확인 필요", rv >= 100 ? "통과" : (rv >= 30 ? "보완" : (rv >= 0 ? "누락" : "확인 필요")),
          rv >= 100 ? "-" : "리뷰 100건 이상이면 상위 노출에 유리합니다." + (Number(i.reviewBlog) >= 0 ? " (블로그 리뷰 " + num(i.reviewBlog) + "건)" : ""));
-    push("사진 수", "확인 필요", "확인 필요", "플레이스 앱의 ‘사진’ 탭에서 확인해 주세요.");
+    var pc = Number(i.photoCount);
+    push("사진 수", pc >= 0 ? num(pc) + "장" : "확인 필요", pc >= 30 ? "통과" : (pc >= 0 ? "보완" : "확인 필요"),
+         pc >= 30 ? "-" : (pc >= 0 ? "사진 탭에서 업체 사진을 30장 이상으로 늘리세요." : "플레이스 앱의 ‘사진’ 탭에서 확인해 주세요."));
     push("새소식·쿠폰", (i.hasNews || i.hasCoupon) ? "있음" : "확인 필요", (i.hasNews || i.hasCoupon) ? "통과" : "확인 필요", "최근 7일 새소식 1건 발행을 권장합니다.");
     return rows;
   }
@@ -7003,8 +7169,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (!id) { txt("qlpState", "플레이스 링크에서 매장 번호를 찾지 못했습니다. 주소를 확인해 주세요. (naver.me 단축 링크도 확인했지만 매장을 찾지 못했습니다)"); return; }
       txt("qlpState", "플레이스를 읽는 중입니다…");
       fetchPlacePage(id).then(function(h){
-        if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) { txt("qlpState", blockedText("네이버 플레이스")); return; }
+        if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) { txt("qlpState", blockedText("네이버 플레이스")); return null; }
         var i = placeParse(h, id);
+        /* 사진 수는 사진 탭에서 직접 읽는다. 읽지 못하면 -1로 두고 ‘확인 필요’로 남긴다. */
+        return fetchPage("https://m.place.naver.com/place/" + id + "/photo").then(function(ph){
+          i.photoCount = photoTotal(ph);
+          return i;
+        }).catch(function(){ i.photoCount = -1; return i; });
+      }).then(function(i){
+        if (!i) return;
         var kw = (val("plcKw").split(" ").pop() || "").trim();
         var rows = placeRows(i, kw);
         var pass = rows.filter(function(r){ return r.st === "통과"; }).length;
@@ -7255,6 +7428,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
       /* 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
       fillShopBasic({ shop: prof.shop, loc: area, svc: svc });
+      /* 플레이스 주소가 저장돼 있으면 공개 페이지를 읽어 강점·운영시간·전화까지 채운다 */
+      if (prof.url && typeof window.__diaBasicAuto === "function") {
+        try { window.__diaBasicAuto(prof.url); } catch(e){}
+      }
     }).catch(function(){});
   })();
 })();
@@ -7302,6 +7479,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     });
     /* 플레이스 진단 올인원 탭이 주소를 받은 뒤 빈 칸 자동 채움을 다시 시도하게 알린다 */
     try { document.dispatchEvent(new CustomEvent("dia:channels")); } catch(e){}
+    /* 플레이스 주소가 있으면 버튼을 누르지 않아도 어느 탭을 먼저 열어도 빈칸 기본정보를 채운다 (2026-12-01) */
+    if (ch.placeUrl && typeof window.__diaBasicAuto === "function") {
+      try { window.__diaBasicAuto(ch.placeUrl); } catch(e){}
+    }
   }
   function fromLocal(w){
     try {
