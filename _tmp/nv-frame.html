@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>nv 확인 프레임</title>
+<style>html,body{margin:0;padding:0;background:#fff}iframe{border:0;display:block}</style>
+</head>
+<body>
+<iframe id="f" src="about:blank"></iframe>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var w = Number(q.get('w')) || 390;
+  var h = Number(q.get('h')) || 900;
+  var tab = q.get('tab') || 'comp_rank';
+  var sec = q.get('sec') || '';
+  var target = q.get('sel') || '';
+  var f = document.getElementById('f');
+  f.width = w; f.height = h;
+  f.style.width = w + 'px'; f.style.height = h + 'px';
+  f.src = '/_tmp/nv-check.html?t=2#' + tab;
+  function click(sel){
+    var d = f.contentDocument; if (!d) return;
+    var el = d.querySelector(sel); if (el) el.click();
+  }
+  window.__run = function(){
+    click('.s-btn[data-tab="' + tab + '"]');
+    if (sec) setTimeout(function(){ click('.allin-tab[data-sec="' + sec + '"]'); }, 150);
+    if (target) setTimeout(function(){
+      var d = f.contentDocument, el = d && d.querySelector(target);
+      if (el) el.scrollIntoView({ block: 'start' });
+    }, 400);
+    return true;
+  };
+  window.__m = function(){
+    var d = f.contentDocument;
+    if (!d) return { error: 'no doc' };
+    var de = d.documentElement;
+    var worst = 0, worstSel = '';
+    var els = d.querySelectorAll('main *');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible') {
+        var over = e.scrollWidth - e.clientWidth;
+        if (over > worst) { worst = over; worstSel = (e.tagName + '.' + (e.className || '')).slice(0, 60); }
+      }
+    }
+    return {
+      w: w,
+      clientWidth: de.clientWidth,
+      scrollWidth: de.scrollWidth,
+      overflowX: de.scrollWidth - de.clientWidth,
+      innerOverflow: worst,
+      innerSel: worstSel,
+      bodyScroll: d.body.scrollWidth
+    };
+  };
+  f.addEventListener('load', function(){ setTimeout(window.__run, 300); });
+})();
+</script>
+</body>
+</html>
