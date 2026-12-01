@@ -4104,8 +4104,13 @@ C샵, 155, Y, 30</textarea>
     function val(el){ return el ? String(el.value || "").trim() : ""; }
     function txt(el){ return el ? String(el.textContent || "").trim() : ""; }
     function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+    /* 결과 칸의 안내 문구는 내용으로 세지 않는다 (빈 입력 상태 점수 왜곡 방지) */
+    var HINT_KW = "생성 버튼을 누르면 대표키워드 5개가 나옵니다.";
+    var HINT_WAY = "생성 버튼을 누르면 도보·주차 기준 안내 문구가 나옵니다.";
     function kwLines(){
-      return txt(elKwOut).split(/\n+/).map(function(s){ return s.replace(/^\s*\d+[\.\)]\s*/, "").trim(); }).filter(Boolean);
+      var t = txt(elKwOut);
+      if (!t || t === HINT_KW) return [];
+      return t.split(/\n+/).map(function(s){ return s.replace(/^\s*\d+[\.\)]\s*/, "").trim(); }).filter(Boolean);
     }
     function svcs(){ return val(elSvc).split(/[,\/·、]/).map(function(s){ return s.trim(); }).filter(Boolean); }
     function strongs(){ return val(elStrong).split(/[,\n·]/).map(function(s){ return s.trim(); }).filter(Boolean); }
@@ -4213,7 +4218,9 @@ C샵, 155, Y, 30</textarea>
       return warns;
     }
     function diagnose(){
-      var kws = kwLines(), intro = val(elIntro), way = txt(elWayOut), hours = val(elHours);
+      var kws = kwLines(), intro = val(elIntro), hours = val(elHours);
+      var way = txt(elWayOut);
+      if (way === HINT_WAY) { way = ""; }
       var parkOk = !!(elPark && elPark.value);
       var warns = bannedIn(intro);
       var items = [
