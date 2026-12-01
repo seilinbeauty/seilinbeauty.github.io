@@ -53,6 +53,21 @@
       return /^(카카오회원_|네이버회원|구글회원)/.test(String(nick).trim());
     }catch(e){ return false; }
   }
+  function isResting(nick){
+    if(!nick) return false;
+    var s = String(nick);
+    if(s.indexOf('💙') >= 0) return true;
+    try{
+      if(window.DIA_MEMBERS && window.DIA_MEMBERS.length){
+        var hit = window.DIA_MEMBERS.find(function(m){ return m && m.n === s; });
+        if(hit){
+          if(String(hit.n || '').indexOf('💙') >= 0) return true;
+          if(String(hit.o || '').indexOf('휴식') >= 0) return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
   function pinOf(nick){ return window.DiaPin && nick ? window.DiaPin.remembered(nick) : ''; }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function clean(u){
@@ -227,6 +242,19 @@
     }
     box.hidden = false;
     dock();
+    if(isResting(nick)){
+      if(shownFor === '__rest__' + nick) return;
+      shownFor = '__rest__' + nick;
+      kind = ''; editKey = null; delKey = null; items = [];
+      box.innerHTML =
+        '<div class="dl">' +
+          '<div class="dl-h"><span class="dl-t">📎 오늘 내 링크 남기기</span><span class="dl-badge off">휴식 중</span></div>' +
+          '<div class="dl-me">닉네임 <b>' + esc(nick) + '</b></div>' +
+          '<div class="dl-msg err" style="margin:8px 0 10px;">💙 휴식 중인 회원은 참여 링크를 등록할 수 없어요.</div>' +
+          '<div class="dl-foot"><a class="dl-list" href="dia-link.html">오늘 참여 링크 보기</a></div>' +
+        '</div>';
+      return;
+    }
     if(shownFor === nick){ refresh(); return; }
     shownFor = nick; kind = ''; editKey = null; delKey = null;
     box.innerHTML =
@@ -271,6 +299,7 @@
       if(!isOpen()){ msg.textContent = '지금은 남기는 시간이 아니에요. (낮 09:00 ~ 21:00)'; return; }
       if(load().some(function(it){ return it.url === url; })){ msg.textContent = '이미 올라온 주소예요.'; return; }
       var nick = me(), pin = pinOf(nick);
+      if(isResting(nick)){ msg.textContent = '💙 휴식 중인 회원은 참여 링크를 등록할 수 없어요.'; return; }
       if(!window.DiaPin || !window.DiaPin.okPin(pin)){
         var pb = document.getElementById('dlPinBox'), pi = document.getElementById('dlPinIn');
         if(pb){ pb.hidden = false; if(pi) pi.focus(); }
