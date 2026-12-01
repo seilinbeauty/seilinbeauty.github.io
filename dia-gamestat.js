@@ -94,13 +94,18 @@
         Object.keys(mf).forEach(function(k){ out[k] = parseInt((mf[k] && mf[k].integerValue) || '0', 10) || 0; });
         return out;
       };
-      var totalMap = readMap(f.total || f.actions || f.views);
-      var sumAll = 0;
-      Object.keys(totalMap).forEach(function(k){ sumAll += totalMap[k]; });
-      var dayMap = readMap(f.days);
-      var todayCnt = dayMap[dayAgo(0)] || 0;
+      /* dia_tools_stats_v1 구조: totals.tabs/actions·days.<날짜>.tabs/actions (2026-12-01 수정) */
+      var sumMap = function(m){ var s = 0; Object.keys(m).forEach(function(k){ s += m[k]; }); return s; };
+      var totNode = (f.totals && f.totals.mapValue && f.totals.mapValue.fields) || {};
+      var sumAll = sumMap(readMap(totNode.actions));
+      var daysNode = (f.days && f.days.mapValue && f.days.mapValue.fields) || {};
+      var daySum = function(d){
+        var n = daysNode[d] && daysNode[d].mapValue && daysNode[d].mapValue.fields;
+        return n ? sumMap(readMap(n.actions)) : 0;
+      };
+      var todayCnt = daySum(dayAgo(0));
       var weekCnt = 0;
-      for(var i = 0; i < 7; i++) weekCnt += (dayMap[dayAgo(i)] || 0);
+      for(var i = 0; i < 7; i++) weekCnt += daySum(dayAgo(i));
       setVal('pgc-pro-today', todayCnt, '회');
       setVal('pgc-pro-7', weekCnt, '회');
       setVal('pgc-pro-all', sumAll, '회');
