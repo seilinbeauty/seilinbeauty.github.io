@@ -102,7 +102,10 @@
       }
       if (!j.ok) {
         var msg = '';
-        try { var b = JSON.parse(j.body); msg = b.message || b.title || ''; } catch (e) { msg = String(j.body || '').slice(0, 120); }
+        try {
+          var b = typeof j.body === 'string' ? JSON.parse(j.body) : j.body;
+          msg = (b && (b.detail || b.message || b.title)) || j.error || '';
+        } catch (e) { msg = String(j.body || j.error || '').slice(0, 120); }
         var err = new Error(((j.code || '') + ' ' + (msg || 'API 오류')).trim());
         err.code = j.code;
         err.body = j.body;
@@ -424,7 +427,7 @@
       jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'pcMblTp').then(function (r) { S.pcMbl = r; }).catch(function () { S.pcMbl = null; }));
       jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'dayw').then(function (r) { S.dayw = r; }).catch(function () { S.dayw = null; }));
       jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'hh24').then(function (r) { S.hh24 = r; }).catch(function () { S.hh24 = null; }));
-      jobs.push(apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords').then(function (r) { S.negs = r || []; }).catch(function () { S.negs = []; }));
+      jobs.push(apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'type=KEYWORD_PLUS_RESTRICT').then(function (r) { S.negs = r || []; }).catch(function () { S.negs = []; }));
       return Promise.all(jobs);
     }).then(function () {
       aggregate();
@@ -1045,14 +1048,19 @@
     var add = words.filter(function (w) { return !have[w]; });
     if (!add.length) { toast('이미 모두 등록돼 있습니다'); return; }
     state('adLeakState', add.length + '개 등록 중…');
-    apiSend('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'POST', '', add.map(function (w) { return { keyword: w }; }))
-      .then(function () {
+    apiSend('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'POST', '', add.map(function (w) {
+      return { nccAdgroupId: gid, keyword: w, type: 'KEYWORD_PLUS_RESTRICT' };
+    })).then(function () {
         state('adLeakState', add.length + '개 제외 등록 완료');
         loadNegs(gid);
-      }).catch(function (e) { state('adLeakState', '등록 실패 · ' + e.message, 'bad'); });
+      }).catch(function (e) {
+        var m = String(e && e.message || '');
+        if (/not supported|지원|권한|type|campaign/i.test(m)) m += ' (파워링크 확장검색 광고그룹에서 지원됩니다)';
+        state('adLeakState', '등록 실패 · ' + m, 'bad');
+      });
   }
   function loadNegs(gid) {
-    apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords').then(function (r) {
+    apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'type=KEYWORD_PLUS_RESTRICT').then(function (r) {
       S.negs = r || []; renderNegList();
     }).catch(function () {});
   }
