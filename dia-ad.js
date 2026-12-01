@@ -1017,10 +1017,19 @@
         '<td class="ad-num">' + num(x.ad) + '</td></tr>';
     }).join('');
   }
+  function currentCampaign() {
+    var cid = $('adCamp') ? $('adCamp').value : S.campaignId;
+    return (S.campaigns || []).filter(function (c) { return c.nccCampaignId === cid; })[0] || null;
+  }
   function addBlue() {
     if (!hasOwnKeys()) { toast('내 API 키를 등록해야 키워드를 추가할 수 있습니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { toast('광고그룹을 먼저 선택하세요'); return; }
+    var camp = currentCampaign();
+    if (camp && camp.campaignTp && camp.campaignTp !== 'WEB_SITE') {
+      state('adBlueState', '플레이스·쇼핑 캠페인은 키워드 수동 추가를 지원하지 않습니다. 파워링크 캠페인을 선택해 주세요.', 'bad');
+      return;
+    }
     var picks = [];
     document.querySelectorAll('.ad-blue-ck').forEach(function (c) {
       if (c.checked) { var x = (S.blue || [])[+c.getAttribute('data-i')]; if (x) picks.push(x.k); }
@@ -1041,6 +1050,11 @@
     if (!hasOwnKeys()) { toast('내 API 키를 등록해야 제외 등록이 됩니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { toast('광고그룹을 먼저 선택하세요'); return; }
+    var camp = currentCampaign();
+    if (camp && camp.campaignTp && camp.campaignTp !== 'WEB_SITE') {
+      state('adLeakState', '플레이스·쇼핑 캠페인은 제외 키워드 등록을 지원하지 않습니다. 파워링크 캠페인을 선택해 주세요.', 'bad');
+      return;
+    }
     var words = negWords();
     if (!words.length) { toast('제외할 단어를 넣어 주세요'); return; }
     var have = {};
