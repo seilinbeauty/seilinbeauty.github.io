@@ -106,6 +106,24 @@
 .mp-edit-acts button { height: 30px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; border: 1px solid #e6ccd5; background: #fff; color: #5c444d; }
 .mp-edit-acts button.save { background: #c9707f; border-color: #c9707f; color: #fff; }
 
+  /* 내 채널 3종 연동 (2026-12-01) */
+  .mp-ch-row { padding: 11px 0; border-top: 1px solid #f5eaee; }
+  .mp-ch-row.first { border-top: 0; padding-top: 0; }
+  .mp-ch-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .mp-ch-nm { font-size: 12.5px; font-weight: 800; color: #3a2b30; }
+  .mp-ch-st { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: #f7f5f6; color: #8a7b81; white-space: nowrap; }
+  .mp-ch-st.on { background: #ebf7ef; color: #2f7d4c; }
+  .mp-ch-in { display: flex; align-items: center; gap: 6px; }
+  .mp-ch-inp { flex: 1 1 auto; min-width: 0; height: 36px; border: 1px solid #e7cfd7; border-radius: 9px; padding: 0 10px; font-size: 12.5px; font-family: inherit; background: #fff; box-sizing: border-box; }
+  .mp-ch-open { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #8a4b5f; border: 1px solid #ecd5dc; border-radius: 8px; padding: 7px 9px; background: #fff; white-space: nowrap; }
+  .mp-ch-hint { font-size: 11px; color: #9c9194; margin-top: 6px; line-height: 1.5; }
+  .mp-ch-acts { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .mp-ch-acts button { height: 34px; padding: 0 16px; border-radius: 9px; border: 1px solid #c9707f; background: #c9707f; color: #fff; font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer; }
+  .mp-ch-acts button:disabled { opacity: .6; }
+  .mp-ch-msg { font-size: 12px; margin-top: 8px; display: none; line-height: 1.5; }
+  .mc-b-ch { color: #8a7b81; background: #f7f5f6; }
+  .mc-b-ch.on { color: #2f7d4c; background: #ebf7ef; }
+
 </style>
   <link rel="stylesheet" href="dia-sub-header.css?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -142,6 +160,33 @@
 
   <div id="mpBody" style="display:none;">
     <section class="mp-card" id="mpProfCard"></section>
+    <section class="mp-card" id="mpChannelCard">
+      <div class="mp-hd">내 채널 연동<span>한 번만 넣으면 마케팅 프로가 자동으로 씁니다</span></div>
+      <div class="mp-ch-row first">
+        <div class="mp-ch-top"><span class="mp-ch-nm">📍 네이버 플레이스</span><span class="mp-ch-st" id="mpChStPlace">미연동</span></div>
+        <div class="mp-ch-in">
+          <input type="text" class="mp-ch-inp" id="mpChPlace" inputmode="url" autocomplete="off" placeholder="플레이스 링크 또는 매장 번호 (예: 1216460388)">
+          <a class="mp-ch-open" id="mpChOpenPlace" href="#" target="_blank" rel="noopener" style="display:none;">열기 ↗</a>
+        </div>
+      </div>
+      <div class="mp-ch-row">
+        <div class="mp-ch-top"><span class="mp-ch-nm">📝 네이버 블로그</span><span class="mp-ch-st" id="mpChStBlog">미연동</span></div>
+        <div class="mp-ch-in">
+          <input type="text" class="mp-ch-inp" id="mpChBlog" inputmode="url" autocomplete="off" placeholder="블로그 주소 또는 아이디 (예: sei_lin)">
+          <a class="mp-ch-open" id="mpChOpenBlog" href="#" target="_blank" rel="noopener" style="display:none;">열기 ↗</a>
+        </div>
+      </div>
+      <div class="mp-ch-row">
+        <div class="mp-ch-top"><span class="mp-ch-nm">📷 인스타그램</span><span class="mp-ch-st" id="mpChStIg">미연동</span></div>
+        <div class="mp-ch-in">
+          <input type="text" class="mp-ch-inp" id="mpChIg" autocomplete="off" placeholder="인스타 아이디 또는 프로필 링크 (예: @seilin_beauty)">
+          <a class="mp-ch-open" id="mpChOpenIg" href="#" target="_blank" rel="noopener" style="display:none;">열기 ↗</a>
+        </div>
+      </div>
+      <div class="mp-ch-hint">인스타는 아이디만 넣어도 되고, 링크를 붙여넣으면 아이디만 뽑아 저장합니다. 플레이스에 매장 번호만 넣어도 주소로 바꿔 저장합니다.</div>
+      <div id="mpChMsg" class="mp-ch-msg"></div>
+      <div class="mp-ch-acts"><button type="button" id="mpChSave">채널 저장</button></div>
+    </section>
     <section class="mp-card" id="mpActCard"></section>
     <section class="mp-card" id="mpShopCard">
       <div class="mp-hd">내가 올린 뷰티샵 직거래 <a href="dia-shop-write.html" class="mp-shop-add">+ 매물 등록</a></div>
@@ -349,7 +394,8 @@
         '<button type="button" class="save" id="mpEditSave">저장 (전 페이지 반영)</button>' +
       '</div>' +
     '</div>' +
-    (badges.length ? '<div class="mp-badges">' + badges.join('') + '</div>' : '');
+    (badges.length ? '<div class="mp-badges">' + badges.join('') + '</div>' : '') +
+    '<div class="mp-badges" id="mpChBadges"></div>';
 
   (function(){
     var fIn = document.getElementById('mpAvFile');
@@ -492,11 +538,153 @@
     '<div class="mp-extra">' +
       '<div>방문 횟수 <b id="mpVisitCnt">' + visitCnt + '회</b></div>' +
       '<div>로그인 방식 <b id="mpLoginText">' + esc(loginMethod) + '</b></div>' +
-      '<div>인스타 연동 <b>' + (m.i ? '@' + esc(m.i) : '미연동') + '</b></div>' +
+      '<div>인스타 연동 <b id="mpExtraIg">' + (m.i ? '@' + esc(m.i) : '미연동') + '</b></div>' +
       '<div>이번 달 참여 <b>' + (m.mc || 0) + '회</b></div>' +
       (m.sk ? '<div>연속 참여 <b>' + m.sk + '일</b></div>' : '') +
       (m.no ? '<div>회원 번호 <b>' + esc(m.no) + '번</b></div>' : '') +
     '</div>';
+
+  /* ── 내 채널 3종 연동 (2026-12-01) — 한 번 저장하면 마케팅 프로 전 기능이 이 값을 자동으로 씁니다.
+        저장 위치: course_views/dia_channels_v1 의 views 맵(키 = 로그인 회원). 서버가 막히면 이 기기에만 남깁니다. */
+  (function(){
+    var card = document.getElementById('mpChannelCard');
+    if (!card) return;
+    var DOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
+    var FKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+
+    function chWho(){
+      var a = '';
+      try { a = String(localStorage.getItem('dia_login_member') || '').trim(); } catch(e){}
+      if (!a) a = String(curMem || '');
+      return a.replace(/^@+/, '').replace(/[^a-zA-Z0-9가-힣_.-]/g, '_').slice(0, 32);
+    }
+    function kstNow(){ try { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' '); } catch(e){ return ''; } }
+
+    /* 링크든 아이디든 받아서 표준 주소로 다듬습니다. */
+    function normPlace(v){
+      var s = String(v == null ? '' : v).trim();
+      if (!s) return '';
+      var m = s.match(/\/place\/(\d{5,})/) || s.match(/[?&](?:id|placeId)=(\d{5,})/);
+      var id = m ? m[1] : (/^\d{6,}$/.test(s) ? s : '');
+      if (id) return 'https://m.place.naver.com/place/' + id + '/home';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^(?:m\.|www\.)?(?:place|map)\.naver\.com\//i.test(s) || /^naver\.me\//i.test(s)) return 'https://' + s;
+      return s;
+    }
+    function normBlog(v){
+      var s = String(v == null ? '' : v).trim();
+      if (!s) return '';
+      var mb = s.match(/[?&]blogId=([A-Za-z0-9_.\-]+)/);
+      var m = s.match(/(?:m\.)?blog\.naver\.com\/([A-Za-z0-9_.\-]+)/i);
+      var id = mb ? mb[1] : (m ? m[1] : '');
+      if (id && !/^(PostList|MyBlog|ProD|api|rss)/i.test(id)) return 'https://blog.naver.com/' + id;
+      if (!id && /^[A-Za-z0-9_.\-]{3,30}$/.test(s)) return 'https://blog.naver.com/' + s;
+      if (/^https?:\/\//i.test(s)) return s;
+      return s;
+    }
+    function normIg(v){
+      var s = String(v == null ? '' : v).trim();
+      if (!s) return { id: '', url: '' };
+      var m = s.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+      var id = m ? m[1] : s.replace(/^@+/, '');
+      if (/^(p|reel|reels|tv|stories|explore|accounts|share)$/i.test(id)) id = '';
+      id = id.replace(/[^A-Za-z0-9_.]/g, '');
+      return { id: id, url: id ? 'https://www.instagram.com/' + id + '/' : '' };
+    }
+
+    var CH = { placeUrl: '', blogUrl: '', ig: '', instaUrl: '', at: '' };
+    var LS = 'dia_channels_v1__' + chWho();
+    var shown = { place: '', blog: '', ig: '' };
+    var EL = {
+      place: document.getElementById('mpChPlace'),
+      blog: document.getElementById('mpChBlog'),
+      ig: document.getElementById('mpChIg')
+    };
+    var ST = { place: document.getElementById('mpChStPlace'), blog: document.getElementById('mpChStBlog'), ig: document.getElementById('mpChStIg') };
+    var OP = { place: document.getElementById('mpChOpenPlace'), blog: document.getElementById('mpChOpenBlog'), ig: document.getElementById('mpChOpenIg') };
+
+    function chip(name, url){
+      return url
+        ? '<a class="mc-badge mc-b-ch on" href="' + esc(url) + '" target="_blank" rel="noopener">' + name + ' 연동됨 ↗</a>'
+        : '<span class="mc-badge mc-b-ch">' + name + ' 미연동</span>';
+    }
+    function paint(){
+      var st = { place: CH.placeUrl, blog: CH.blogUrl, ig: CH.instaUrl };
+      ['place', 'blog', 'ig'].forEach(function(k){
+        if (ST[k]) { ST[k].textContent = st[k] ? '연동됨' : '미연동'; ST[k].className = 'mp-ch-st' + (st[k] ? ' on' : ''); }
+        if (OP[k]) { if (st[k]) { OP[k].href = st[k]; OP[k].style.display = ''; } else { OP[k].style.display = 'none'; } }
+      });
+      var box = document.getElementById('mpChBadges');
+      if (box) box.innerHTML = chip('📍 플레이스', CH.placeUrl) + chip('📝 블로그', CH.blogUrl) + chip('📷 인스타', CH.instaUrl);
+      var ex = document.getElementById('mpExtraIg');
+      if (ex) ex.textContent = CH.ig ? '@' + CH.ig : (m.i ? '@' + m.i : '미연동');
+    }
+    function fillInputs(){
+      if (EL.place && (!EL.place.value || EL.place.value === shown.place)) { EL.place.value = CH.placeUrl || ''; shown.place = EL.place.value; }
+      if (EL.blog && (!EL.blog.value || EL.blog.value === shown.blog)) { EL.blog.value = CH.blogUrl || ''; shown.blog = EL.blog.value; }
+      if (EL.ig && (!EL.ig.value || EL.ig.value === shown.ig)) { EL.ig.value = CH.ig ? '@' + CH.ig : ''; shown.ig = EL.ig.value; }
+    }
+    function say(t, ok){
+      var el = document.getElementById('mpChMsg');
+      if (!el) return;
+      el.style.display = t ? '' : 'none';
+      el.style.color = ok ? '#15803d' : '#b91c1c';
+      el.textContent = t;
+    }
+
+    try { var lsv = JSON.parse(localStorage.getItem(LS) || 'null'); if (lsv && typeof lsv === 'object') CH = Object.assign(CH, lsv); } catch(e){}
+    if (!CH.instaUrl && CH.ig) CH.instaUrl = 'https://www.instagram.com/' + CH.ig + '/';
+    fillInputs(); paint();
+
+    var w = chWho();
+    if (w) {
+      fetch(DOC + '?key=' + FKEY, { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
+          var e = f && f[w] && f[w].mapValue && f[w].mapValue.fields;
+          if (!e) return;
+          CH = {
+            placeUrl: (e.placeUrl && e.placeUrl.stringValue) || '',
+            blogUrl: (e.blogUrl && e.blogUrl.stringValue) || '',
+            ig: (e.ig && e.ig.stringValue) || '',
+            at: (e.at && e.at.stringValue) || ''
+          };
+          CH.instaUrl = CH.ig ? 'https://www.instagram.com/' + CH.ig + '/' : '';
+          try { localStorage.setItem(LS, JSON.stringify(CH)); } catch(_e){}
+          fillInputs(); paint();
+        }).catch(function(){});
+    }
+
+    var btn = document.getElementById('mpChSave');
+    if (btn) btn.addEventListener('click', function(){
+      var place = normPlace(EL.place ? EL.place.value : '');
+      var blog = normBlog(EL.blog ? EL.blog.value : '');
+      var ig = normIg(EL.ig ? EL.ig.value : '');
+      if (!place && !blog && !ig.id) { say('세 곳 중 한 곳 이상 주소나 아이디를 넣어 주세요.', false); return; }
+      CH = { placeUrl: place, blogUrl: blog, ig: ig.id, instaUrl: ig.url, at: kstNow() };
+      try { localStorage.setItem(LS, JSON.stringify(CH)); } catch(e){}
+      if (EL.place) EL.place.value = place;
+      if (EL.blog) EL.blog.value = blog;
+      if (EL.ig) EL.ig.value = ig.id ? ig.url : '';
+      shown = { place: EL.place ? EL.place.value : '', blog: EL.blog ? EL.blog.value : '', ig: EL.ig ? EL.ig.value : '' };
+      paint();
+      btn.disabled = true;
+      say('저장 중…', true);
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[w] = { mapValue: { fields: {
+        placeUrl: { stringValue: place },
+        blogUrl: { stringValue: blog },
+        ig: { stringValue: ig.id },
+        at: { stringValue: CH.at }
+      } } };
+      fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + w + '`') + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then(function(r){ if (!r.ok) throw new Error('fail'); return r.json(); })
+        .then(function(){ btn.disabled = false; say('✅ 저장했습니다. 마케팅 프로 전 기능에 이 주소가 자동으로 들어갑니다.', true); })
+        .catch(function(){ btn.disabled = false; say('이 기기에는 저장했습니다. 서버 저장은 잠시 후 다시 눌러 주세요.', false); });
+    });
+  })();
 
   (function loadMyShops(){
     var FS_SHOP_URL = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/shop_listings_v1';

@@ -6765,5 +6765,76 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   })();
 })();
 </script>
+<script>
+/* 내 채널 연동 자동 채움 (2026-12-01 · 커비)
+   마이페이지 '내 채널 연동'에서 저장한 플레이스·블로그·인스타 주소를 각 도구 입력칸에 넣습니다.
+   이미 손으로 넣은 값은 건드리지 않고, 비어 있는 칸만 채웁니다.
+   이 기기에 저장된 값(localStorage)을 먼저 넣고, 서버에 저장된 최신 값으로 한 번 더 맞춥니다. */
+(function(){
+  var DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1";
+  var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+  var PLACE_IDS = ["qlpUrl", "rkwUrl", "rdrMyUrl", "rkUrl", "poUrl", "plcMyUrl", "plcUrl", "plcMyPlaceUrl"];
+  var BLOG_IDS = ["qlUrl", "blsUrl"];
+  var IG_IDS = ["iglUrl"];
+  var SET = {};   /* 이 스크립트가 넣은 값 — 이 값일 때만 새 값으로 바꿉니다 */
+
+  function who(){
+    var a = "";
+    try { a = String(localStorage.getItem("dia_login_member") || "").trim(); } catch(e){}
+    return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
+  }
+  function val(e){ return String((e && e.value) || "").trim(); }
+  function put(e, v){
+    if (!e || !v) return;
+    if (val(e) && e.__chv !== val(e)) return;   /* 사용자가 직접 넣은 값은 그대로 둡니다 */
+    e.value = v; e.__chv = v;
+  }
+  function apply(ch){
+    if (!ch) return;
+    var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + ch.ig + "/" : "");
+    PLACE_IDS.forEach(function(id){ put(document.getElementById(id), ch.placeUrl); });
+    BLOG_IDS.forEach(function(id){ put(document.getElementById(id), ch.blogUrl); });
+    IG_IDS.forEach(function(id){ put(document.getElementById(id), igUrl); });
+    [["[data-ch-place]", ch.placeUrl], ["[data-ch-blog]", ch.blogUrl], ["[data-ch-insta]", igUrl]].forEach(function(pair){
+      var els = document.querySelectorAll(pair[0]);
+      for (var i = 0; i < els.length; i++) put(els[i], pair[1]);
+    });
+  }
+  function fromLocal(w){
+    try {
+      var v = JSON.parse(localStorage.getItem("dia_channels_v1__" + w) || "null");
+      if (!v || typeof v !== "object") return null;
+      if (v.ig && !v.instaUrl) v.instaUrl = "https://www.instagram.com/" + v.ig + "/";
+      return v;
+    } catch(e){ return null; }
+  }
+  function fromServer(w){
+    fetch(DOC + "?key=" + FKEY, { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
+        var e = f && f[w] && f[w].mapValue && f[w].mapValue.fields;
+        if (!e) return;
+        var ch = {
+          placeUrl: (e.placeUrl && e.placeUrl.stringValue) || "",
+          blogUrl: (e.blogUrl && e.blogUrl.stringValue) || "",
+          ig: (e.ig && e.ig.stringValue) || ""
+        };
+        if (ch.ig) ch.instaUrl = "https://www.instagram.com/" + ch.ig + "/";
+        apply(ch);
+      }).catch(function(){});
+  }
+  function boot(){
+    var w = who();
+    if (!w) return;
+    var local = fromLocal(w);
+    if (local) apply(local);
+    fromServer(w);
+    /* 내 매장 채움 코드가 빈칸을 다시 지우는 경우가 있어 한 번 더 맞춥니다. */
+    setTimeout(function(){ if (local) apply(local); }, 1800);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
 </body>
 </html>
