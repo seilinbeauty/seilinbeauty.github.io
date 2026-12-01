@@ -187,6 +187,28 @@
       <div id="mpChMsg" class="mp-ch-msg"></div>
       <div class="mp-ch-acts"><button type="button" id="mpChSave">채널 저장</button></div>
     </section>
+    <section class="mp-card" id="mpAdKeyCard">
+      <div class="mp-hd">네이버 검색광고 API 연동<span>플레이스 광고 탭이 이 키로 조회·최적화합니다</span></div>
+      <div class="mp-ch-row first">
+        <div class="mp-ch-top"><span class="mp-ch-nm">🅽 Customer ID</span><span class="mp-ch-st" id="mpAdSt">미연동</span></div>
+        <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdCustomer" inputmode="numeric" autocomplete="off" placeholder="예: 2909310"></div>
+      </div>
+      <div class="mp-ch-row">
+        <div class="mp-ch-top"><span class="mp-ch-nm">🔑 Access License</span></div>
+        <div class="mp-ch-in"><input type="password" class="mp-ch-inp" id="mpAdLic" autocomplete="new-password" placeholder="Access License 값"></div>
+      </div>
+      <div class="mp-ch-row">
+        <div class="mp-ch-top"><span class="mp-ch-nm">🔒 Secret Key</span></div>
+        <div class="mp-ch-in"><input type="password" class="mp-ch-inp" id="mpAdSecret" autocomplete="new-password" placeholder="Secret Key 값"></div>
+      </div>
+      <div class="mp-ch-hint">API 키는 내 기기에만 저장됩니다. 아래 동의에 체크하고 저장하면 운영센터 관리·최적화 대행을 위해 서버에도 보관됩니다.</div>
+      <label style="display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:12px;line-height:1.55;color:#5a4950;cursor:pointer;">
+        <input type="checkbox" id="mpAdAgree" style="margin-top:2px;flex:0 0 auto;">
+        <span>운영센터 관리자의 광고 관리·최적화 대행을 위해 API 키가 서버에 안전하게 보관됩니다</span>
+      </label>
+      <div id="mpAdMsg" class="mp-ch-msg"></div>
+      <div class="mp-ch-acts"><button type="button" id="mpAdSave">API 키 저장</button></div>
+    </section>
     <section class="mp-card" id="mpActCard"></section>
     <section class="mp-card" id="mpShopCard">
       <div class="mp-hd">내가 올린 뷰티샵 직거래 <a href="dia-shop-write.html" class="mp-shop-add">+ 매물 등록</a></div>
@@ -833,6 +855,94 @@
       listEl.innerHTML = '<div style="font-size:12.5px;color:#9c9194;padding:8px 0;">아직 등록한 수강이 없습니다.</div>';
     });
   })();
+})();
+</script>
+<script>
+(function(){
+  var card = document.getElementById('mpAdKeyCard');
+  if (!card) return;
+  var GAS = "https://script.google.com/macros/s/AKfycbxLu7nD0RH1FkCKdmgQkP7AybLKit34KN9ISnuW_pHwYrLW7EaqsWddNWBSGWfJ0S-V5A/exec";
+  var LS = 'dia_ad_keys_v1';
+  /* dia-ad.js 의 actor() 와 똑같은 규칙 — 키 이름이 어긋나면 플레이스 광고 탭이 키를 못 찾는다 */
+  function actor(){
+    var a = '';
+    try { a = String(localStorage.getItem('dia_login_member') || '').trim(); } catch(e){}
+    if (!a) {
+      try {
+        var su = JSON.parse(localStorage.getItem('dia_sns_user') || 'null');
+        if (su && (su.name || su.email || su.id)) a = String(su.name || su.email || su.id);
+      } catch(e2){}
+    }
+    return (a || 'guest').replace(/^@+/, '').replace(/[^a-zA-Z0-9가-힣_.-]/g, '_').slice(0, 32);
+  }
+  function lsKey(){ return LS + '__' + actor(); }
+  var EL = {
+    customer: document.getElementById('mpAdCustomer'),
+    lic: document.getElementById('mpAdLic'),
+    secret: document.getElementById('mpAdSecret')
+  };
+  var ST = document.getElementById('mpAdSt');
+  function say(t, ok){
+    var el = document.getElementById('mpAdMsg');
+    if (!el) return;
+    el.style.display = t ? '' : 'none';
+    el.style.color = ok ? '#15803d' : '#b91c1c';
+    el.textContent = t;
+  }
+  function paint(o){
+    var on = !!(o && o.customer && o.lic && o.secret);
+    if (ST) { ST.textContent = on ? '연동됨' : '미연동'; ST.className = 'mp-ch-st' + (on ? ' on' : ''); }
+  }
+  function load(){
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ o = {}; }
+    if (EL.customer) EL.customer.value = o.customer || '';
+    if (EL.lic) EL.lic.value = o.lic || '';
+    if (EL.secret) EL.secret.value = o.secret || '';
+    paint(o);
+  }
+  function toServer(payload){
+    return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', body: JSON.stringify(payload) })
+      .then(function(r){ return r.json(); });
+  }
+  function save(){
+    var o = {
+      customer: (EL.customer && EL.customer.value || '').trim(),
+      lic: (EL.lic && EL.lic.value || '').trim(),
+      secret: (EL.secret && EL.secret.value || '').trim()
+    };
+    var has = !!(o.customer || o.lic || o.secret);
+    var full = !!(o.customer && o.lic && o.secret);
+    var agree = document.getElementById('mpAdAgree');
+    try {
+      if (has) localStorage.setItem(lsKey(), JSON.stringify(o));
+      else localStorage.removeItem(lsKey());
+    } catch(e){ say('이 기기에 저장하지 못했습니다.', false); return; }
+    paint(o);
+
+    var nick = actor();
+    if (!has) {
+      /* 키를 비우면 서버에 보관한 키도 함께 지운다 */
+      toServer({ mode: 'naver_ad_save_key', nick: nick, del: '1' }).then(function(){ say('키를 지웠습니다. 서버 보관분도 함께 지웠습니다.', true); }, function(){ say('키를 지웠습니다.', true); });
+      return;
+    }
+    if (!full) { say('세 칸을 모두 넣어야 조회됩니다.', false); return; }
+    if (!agree || !agree.checked) {
+      say('내 기기에 저장했습니다. 서버 보관은 아래 동의에 체크해야 됩니다.', true);
+      return;
+    }
+    say('서버에 보관하는 중…', true);
+    toServer({ mode: 'naver_ad_save_key', nick: nick, customer: o.customer, lic: o.lic, secret: o.secret, agree: '1' })
+      .then(function(j){
+        if (j && j.ok) { say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰이고, 운영센터에서 관리할 수 있습니다.', true); return; }
+        if (j && j.error === 'bad_key') { say('키가 동작하지 않아 서버 보관을 건너뛰었습니다. 내 기기에는 저장했습니다.', false); return; }
+        say('서버 보관에 실패했습니다. 내 기기에는 저장했습니다.', false);
+      })
+      .catch(function(){ say('서버 보관에 실패했습니다. 내 기기에는 저장했습니다.', false); });
+  }
+  var b = document.getElementById('mpAdSave');
+  if (b) b.addEventListener('click', save);
+  load();
 })();
 </script>
 <script src="dia-fb.js?v=20261201b"></script>

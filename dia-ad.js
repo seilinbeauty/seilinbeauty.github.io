@@ -176,6 +176,130 @@
     state('adGroupState', '');
   }
 
+  /* ---------- 운영센터 표시용 요약 (2026-12-01) ----------
+     회원이 본인 키로 조회·분석·최적화하면 요약만 창고 스크립트(mode=naver_ad_member_log)로 보냅니다.
+     API 키·시크릿은 어떤 경우에도 이 요약에 넣지 않습니다. */
+  var LS_LOGAT = 'dia_ad_logat_v1';
+
+  function avgCtrPct() {
+    var g = S.groupStats || {};
+    var imp = +g.impCnt || 0, clk = +g.clkCnt || 0;
+    if (imp > 0) return clk / imp * 100;
+    if ((+S.kwStats.__imp30 || 0) > 0) return (+S.kwStats.__clk30 || 0) / S.kwStats.__imp30 * 100;
+    return null;
+  }
+
+  function leakSum() {
+    var words = negWords(), n = 0, spend = 0;
+    S.keywords.forEach(function (k) {
+      var w = String(k.keyword || ''), hit = false;
+      for (var i = 0; i < words.length; i++) { if (words[i] && w.indexOf(words[i]) >= 0) { hit = true; break; } }
+      if (!hit) return;
+      n++;
+      spend += +(S.kwStats[k.nccKeywordId] || {}).salesAmt || 0;
+    });
+    return { count: n, spend: Math.round(spend) };
+  }
+
+  /* 상위 10개 키워드 — 30일 소진 기준으로 고르고, 표시 값은 최근 7일 통계로 채운다 */
+  function topKeywordList() {
+    var list = S.keywords.map(function (k) {
+      return { k: k, s: S.kwStats[k.nccKeywordId] || {} };
+    }).filter(function (r) { return (+r.s.salesAmt || 0) > 0 || (+r.s.clkCnt || 0) > 0; })
+      .sort(function (a, b) { return (+b.s.salesAmt || 0) - (+a.s.salesAmt || 0); })
+      .slice(0, 10);
+    if (!list.length) return Promise.resolve({ per: '7d', rows: [] });
+    function from(d) {
+      return list.map(function (r) {
+        var x = d[r.k.nccKeywordId] || {};
+        return {
+          kw: String(r.k.keyword || '').slice(0, 40),
+          bid: +r.k.bidAmt || 0,
+          clk: +x.clkCnt || 0,
+          cost: Math.round(+x.salesAmt || 0),
+          ctr: Math.round((+x.ctr || 0) * 100) / 100,
+          on: r.k.userLock ? 0 : 1
+        };
+      });
+    }
+    return statsFor(list.map(function (r) { return r.k.nccKeywordId; }), F_KW, 'last7days')
+      .then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (r) { map[r.id] = r; });
+        return { per: '7d', rows: from(map) };
+      })
+      .catch(function () { return { per: '30d', rows: from(S.kwStats) }; });
+  }
+
+  function logMember(opt, force) {
+    if (!hasOwnKeys()) return;
+    var nick = actor();
+    if (!nick || nick === 'guest') return;
+    if (!opt && !force) {
+      try {
+        var last = Number(localStorage.getItem(scoped(LS_LOGAT)) || 0);
+        if (last && (Date.now() - last) < 60000) return;
+      } catch (e0) {}
+    }
+    var rep = S.report || {};
+    var lk = leakSum();
+    var base = {
+      mode: 'naver_ad_member_log',
+      nick: nick,
+      campaigns: (S.campaigns || []).length,
+      campaignNames: (S.campaigns || []).slice(0, 5).map(function (c) { return String(c.name || ''); }).join(' / ').slice(0, 200),
+      bizmoney: (S.biz && S.biz.bizmoney != null) ? S.biz.bizmoney : '',
+      cost7: (S.kwStats.__spend7 != null) ? S.kwStats.__spend7 : '',
+      ctr: (avgCtrPct() != null ? Math.round(avgCtrPct() * 100) / 100 : ''),
+      leakN: lk.count,
+      leakSpend: lk.spend,
+      planOff: rep.off || 0,
+      planDown: rep.down || 0,
+      planUp: rep.up || 0,
+      planAdOff: rep.adOff || 0,
+      planSave: Math.round(rep.saveTotal || 0),
+      opt: opt ? 1 : 0
+    };
+    try { localStorage.setItem(scoped(LS_LOGAT), String(Date.now())); } catch (e1) {}
+    var job = !S.analyzed ? Promise.resolve(null) : (S.logKw ? Promise.resolve(S.logKw) : topKeywordList());
+    job.then(function (kwp) {
+      if (kwp && !S.logKw) S.logKw = kwp;
+      if (kwp && kwp.rows && kwp.rows.length) {
+        base.keywords = JSON.stringify(kwp.rows);
+        base.per = kwp.per;
+      }
+      fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', body: JSON.stringify(base) })
+        .catch(function () {});
+    });
+  }
+
+  /* 마이페이지와 같은 규칙으로 만든 회원 키에 맞춰, 동의한 경우에만 키를 창고에 보관합니다. */
+  function syncKeysToServer() {
+    var nick = actor();
+    if (!nick || nick === 'guest') return;
+    var payload = { mode: 'naver_ad_save_key', nick: nick };
+    if (!hasOwnKeys()) {
+      payload.del = '1';
+    } else {
+      var agree = $('adKeyAgree') ? !!$('adKeyAgree').checked : false;
+      if (!agree) return;
+      payload.customer = keys.customer;
+      payload.lic = keys.lic;
+      payload.secret = keys.secret;
+      payload.agree = '1';
+    }
+    fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) {
+          state('adKeyState2', j && j.error === 'need_agree' ? '운영센터 보관은 동의 체크가 필요합니다' : '서버 보관 실패 · 이 기기에는 저장됨', 'bad');
+          return;
+        }
+        state('adKeyState2', j.deleted ? '서버에 보관한 키를 지웠습니다' : '서버 보관 완료 · 운영센터에서 관리할 수 있습니다', 'ok');
+      })
+      .catch(function () {});
+  }
+
   /* ---------- 1) 현황 ---------- */
   function loadOverview() {
     if (!hasOwnKeys()) { renderNoKey(); return Promise.resolve(); }
@@ -187,6 +311,7 @@
       renderKpis();
       renderCampaigns();
       state('adOverviewState', '');
+      logMember(false, false);
     }).catch(function (e) {
       state('adOverviewState', e.message === 'NEED_KEY' ? '키를 확인해 주세요' : ('불러오지 못했습니다 · ' + e.message), 'bad');
     });
@@ -311,6 +436,8 @@
       buildPlan();
       S.analyzed = true;
       renderAll();
+      S.logKw = null;
+      logMember(false, true);
       state('adAnalyzeState', '분석 완료 · 키워드 ' + num(S.keywords.length) + '개 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
       if (btn) { btn.disabled = false; btn.textContent = '다시 분석'; }
       S.busy = false;
@@ -826,6 +953,7 @@
       if (i >= steps.length) {
         if (bar) bar.innerHTML = log.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '<div class="ad-ok">적용 완료 · 다시 분석해 결과를 확인하세요</div>';
         toast('적용 완료');
+        logMember(true, true);
         return;
       }
       var st = steps[i++];
@@ -1046,6 +1174,7 @@
       renderKeyState();
       cache = {};
       toast(hasOwnKeys() ? '내 키를 저장했습니다' : '키를 비웠습니다 · 키를 입력해야 조회됩니다');
+      syncKeysToServer();
       loadOverview();
     });
     if ($('adKeyTest')) $('adKeyTest').addEventListener('click', function () {
