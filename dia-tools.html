@@ -7689,6 +7689,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (prof.url) {
         var pmu = $("plcMyUrl"); if (pmu && !pmu.value) { pmu.value = prof.url; }
         var rmu = $("rdrMyUrl"); if (rmu && !rmu.value) { rmu.value = prof.url; }
+        /* UTM 대상·QR 연결 주소도 같은 매장 주소로 채운다 (채널 연동 값이 없을 때만) */
+        var umu = $("utmUrl"); if (umu && !umu.value) { umu.value = prof.url; }
+        var qru = $("qrUrl"); if (qru && !qru.value) { qru.value = prof.url; }
       }
       fill("kwLiveQuery", svc, true);
       fill("kwBiz", svc, true);
