@@ -2651,6 +2651,16 @@ window.창고읽기 = function(url){
     return String(s === undefined || s === null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  /* 회원 식별 키(__n__이름__i__아이디)를 읽을 수 있는 이름으로만 바꿔 보여준다 (저장 값은 그대로) */
+  function memName(k){
+    var s = String(k || "");
+    var m = s.match(/^__n__(.+)__i__(.+)$/);
+    if (m) {
+      var nm = m[1].replace(/^_+|_+$/g, "").replace(/_/g, " ").trim();
+      if (nm) return nm;
+    }
+    return s;
+  }
   function won(n){
     if (n === null || n === undefined || n === "") return "-";
     var v = Math.round(Number(n));
@@ -2723,7 +2733,7 @@ window.창고읽기 = function(url){
       var nm = String(m.campaignNames || "");
       var cp = (m.campaigns != null ? m.campaigns : 0) + "개";
       h += "<tr data-mem=\"" + i + "\" style=\"cursor:pointer;\">";
-      h += "<td title=\"" + esc(m.nick) + "\" style=\"font-weight:700;color:#4a353c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\"><span style=\"color:#d55576;margin-right:3px;\">▸</span>" + esc(m.nick) + "</td>";
+      h += "<td title=\"" + esc(memName(m.nick)) + "\" style=\"font-weight:700;color:#4a353c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\"><span style=\"color:#d55576;margin-right:3px;\">▸</span>" + esc(memName(m.nick)) + "</td>";
       h += "<td title=\"" + esc(nm) + "\" style=\"text-align:left;color:#6e5a62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + esc(cp) + (nm ? " · " + esc(nm) : "") + "</td>";
       h += "<td>" + won(m.bizmoney) + "</td>";
       h += "<td>" + won(m.cost7) + "</td>";
@@ -2820,7 +2830,7 @@ window.창고읽기 = function(url){
     mask.className = "adm-mask";
     mask.innerHTML =
       "<div class=\"adm-panel\">" +
-      "<div class=\"adm-hd\"><b>" + esc(m.nick) + "</b><span>광고 관리 대리 · 운영센터</span><button type=\"button\" class=\"adm-x\">닫기</button></div>" +
+      "<div class=\"adm-hd\"><b>" + esc(memName(m.nick)) + "</b><span>광고 관리 대리 · 운영센터</span><button type=\"button\" class=\"adm-x\">닫기</button></div>" +
       "<div class=\"adm-body\">" +
       "<div class=\"adm-kpi\" id=\"admKpi\"></div>" +
       "<div class=\"adm-row\">" +
