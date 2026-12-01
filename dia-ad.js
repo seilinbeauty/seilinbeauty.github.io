@@ -329,6 +329,7 @@
     });
     sel.innerHTML = h;
     if (S.campaignId) sel.value = S.campaignId;
+    syncTabsByCampaign();
   }
 
   function renderKpis() {
@@ -1021,6 +1022,22 @@
     var cid = $('adCamp') ? $('adCamp').value : S.campaignId;
     return (S.campaigns || []).filter(function (c) { return c.nccCampaignId === cid; })[0] || null;
   }
+  function syncTabsByCampaign() {
+    var camp = currentCampaign();
+    var tp = camp && camp.campaignTp ? camp.campaignTp : '';
+    var isPlaceOrShop = (tp === 'PLACE' || tp === 'SHOPPING');
+    var tabs = document.querySelectorAll('#tab-place_ads .allin-tab');
+    var firstVisible = null;
+    var activeHidden = false;
+    tabs.forEach(function (b) {
+      var sec = b.getAttribute('data-adsec');
+      var hide = isPlaceOrShop && (sec === 'leak' || sec === 'blue');
+      b.style.display = hide ? 'none' : '';
+      if (!hide && !firstVisible) firstVisible = b;
+      if (hide && b.classList.contains('is-on')) activeHidden = true;
+    });
+    if (activeHidden && firstVisible) firstVisible.click();
+  }
   function addBlue() {
     if (!hasOwnKeys()) { toast('내 API 키를 등록해야 키워드를 추가할 수 있습니다'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
@@ -1153,6 +1170,7 @@
     if ($('adBtnRefresh')) $('adBtnRefresh').addEventListener('click', function () { cache = {}; loadOverview(); if (S.adgroupId) analyze(); });
     if ($('adCamp')) $('adCamp').addEventListener('change', function () {
       S.campaignId = this.value; S.adgroupId = '';
+      syncTabsByCampaign();
       loadGroups(this.value);
     });
     if ($('adGroup')) $('adGroup').addEventListener('change', function () { S.adgroupId = this.value; });
