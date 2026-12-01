@@ -4169,9 +4169,16 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     /* 결과 칸의 안내 문구는 내용으로 세지 않는다 (빈 입력 상태 점수 왜곡 방지) */
     var HINT_KW = "생성 버튼을 누르면 대표키워드 5개가 나옵니다.";
     var HINT_WAY = "생성 버튼을 누르면 도보·주차 기준 안내 문구가 나옵니다.";
+    /* 안내 문구인지 판정 — 공백이 섞이거나 문구가 조금 달라도 실제 내용으로 세지 않는다 */
+    function hintText(t){
+      var s = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+      if (!s) return true;
+      if (s === HINT_KW.replace(/\s+/g, " ") || s === HINT_WAY.replace(/\s+/g, " ")) return true;
+      return /^생성 버튼을 누르면 /.test(s);
+    }
     function kwLines(){
       var t = txt(elKwOut);
-      if (!t || t === HINT_KW) return [];
+      if (hintText(t)) return [];
       return t.split(/\n+/).map(function(s){ return s.replace(/^\s*\d+[\.\)]\s*/, "").trim(); }).filter(Boolean);
     }
     function svcs(){ return val(elSvc).split(/[,\/·、]/).map(function(s){ return s.trim(); }).filter(Boolean); }
@@ -4282,7 +4289,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     function diagnose(){
       var kws = kwLines(), intro = val(elIntro), hours = val(elHours);
       var way = txt(elWayOut);
-      if (way === HINT_WAY) { way = ""; }
+      if (hintText(way)) { way = ""; }
       var parkOk = !!(elPark && elPark.value);
       var warns = bannedIn(intro);
       var items = [
@@ -4347,7 +4354,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     function saveState(){
       try {
-        var d = { shop: val(elShop), loc: val(elLoc), svc: val(elSvc), strong: val(elStrong), park: elPark ? elPark.value : "public", hours: val(elHours), url: val(elUrl), intro: val(elIntro), kw: txt(elKwOut), way: txt(elWayOut), chk: {} };
+        var d = { shop: val(elShop), loc: val(elLoc), svc: val(elSvc), strong: val(elStrong), park: elPark ? elPark.value : "public", hours: val(elHours), url: val(elUrl), intro: val(elIntro), kw: txt(elKwOut), way: txt(elWayOut), chk: {},
+          auto: { kw: (elKwOut && elKwOut.__poauto === txt(elKwOut)) ? 1 : 0, way: (elWayOut && elWayOut.__poauto === txt(elWayOut)) ? 1 : 0, intro: (elIntro && elIntro.__poauto === val(elIntro)) ? 1 : 0 } };
         CHK.forEach(function(k){ d.chk[k] = chkOn(k); });
         localStorage.setItem(KEY, JSON.stringify(d));
       } catch(e){}
@@ -4364,8 +4372,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (d.hours) elHours.value = d.hours;
         if (d.url) elUrl.value = d.url;
         if (d.intro) elIntro.value = d.intro;
-        if (d.kw) elKwOut.textContent = d.kw;
-        if (d.way) elWayOut.textContent = d.way;
+        if (d.kw) { elKwOut.textContent = d.kw; if (d.auto && d.auto.kw) elKwOut.__poauto = d.kw; }
+        if (d.way) { elWayOut.textContent = d.way; if (d.auto && d.auto.way) elWayOut.__poauto = d.way; }
+        if (d.auto && d.auto.intro && val(elIntro)) elIntro.__poauto = val(elIntro);
         if (d.chk) CHK.forEach(function(k){ var e = chkEl(k); if (e && d.chk[k]) e.checked = true; });
         return true;
       }
@@ -4437,6 +4446,20 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       el.value = String(v); el.__poauto = String(v);
       if (filled) filled.push(label);
     }
+    /* 결과 칸(div)용 — 안내 문구는 빈 칸으로 보고, 생성·수정된 값은 건드리지 않는다 */
+    function putText(el, v, label, filled){
+      if (!el || !v) return;
+      var cur = txt(el);
+      if (hintText(cur)) cur = "";
+      if (cur && el.__poauto !== cur) return;
+      if (cur === String(v)) { el.__poauto = String(v); return; }
+      el.textContent = String(v); el.__poauto = String(v);
+      if (filled) filled.push(label);
+    }
+    function kwBlock(list){
+      var arr = (list || []).map(function(k){ return String(k == null ? "" : k).replace(/\s+/g, " ").trim(); }).filter(Boolean);
+      return arr.map(function(k, i){ return (i + 1) + ". " + k; }).join("\n");
+    }
     function applyPlaceFill(f){
       var filled = [], chks = [];
       putAuto(elShop, f.shop, "매장명", filled);
@@ -4444,6 +4467,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       putAuto(elSvc, f.svc, "주력 시술", filled);
       putAuto(elStrong, f.strong, "매장 강점", filled);
       putAuto(elHours, f.hours, "운영시간", filled);
+      putText(elKwOut, kwBlock(f.placeKws), "대표키워드", filled);
+      putText(elWayOut, f.placeRoad, "찾아오는 길", filled);
+      putAuto(elIntro, f.placeDesc, "매장 소개글", filled);
       if (elPark && f.park) {
         var pv = String(elPark.value || "");
         if ((!pv || elPark.__poauto === pv) && pv !== f.park) {
@@ -4455,6 +4481,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         var e = chkEl(k);
         if (e && !e.checked) { e.checked = true; chks.push(CHK_NAME[k]); }
       });
+      /* 읽은 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
+      try {
+        if (typeof window.__diaFillShopBasic === "function") {
+          window.__diaFillShopBasic({ shop: val(elShop), loc: val(elLoc), svc: val(elSvc) });
+        }
+      } catch(e){}
       countIntro(); diagnose(); saveState();
       return { filled: filled, chks: chks };
     }
@@ -4558,8 +4590,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (wsBiz && val(elSvc).indexOf(wsBiz) < 0) elSvc.value = wsBiz + (wsBiz === "속눈썹펌" ? ", 속눈썹연장" : "");
       }
       countIntro(); diagnose();
-      /* 플레이스 링크가 있고 주요 칸이 비어 있으면 한 번 자동으로 읽어 채운다 */
-      if (placeRef() && (!val(elShop) || !val(elLoc) || !val(elSvc))) autoFill(false);
+      /* 플레이스 링크가 있으면 한 번 자동으로 읽는다 — 기본 칸이 차 있어도 키워드·소개글·길안내를 확인해 채운다 */
+      if (placeRef()) autoFill(false);
     };
     document.addEventListener("dia:channels", function(){
       var panel = g("tab-place_opt");
@@ -6387,6 +6419,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     out.missingDesc = flag("isDescriptionMissing");
     out.missingHours = flag("isBizHourMissing");
+    /* newBusinessHours에 실제 영업시간이 등록돼 있으면 누락으로 보지 않는다 (2026-12-01) */
+    var bhj = jsonAt(seg, '"newBusinessHours":');
+    if (!bhj) {
+      var q1 = h.indexOf('"PlaceDetailBase:' + id + '"');
+      var q2 = h.indexOf('"PlaceDetailBase:' + id + '"', q1 + 1);
+      bhj = jsonAt(h.substr(q2 >= 0 ? q2 : q1, 30000), '"newBusinessHours":');
+    }
+    out.hours = hoursText(bhj);
+    if (out.hours) out.missingHours = false;
     out.missingMenu = flag("isMenuImageMissing");
     out.missingConv = flag("isConveniencesMissing");
     var road = seg.match(/"road":"((?:[^"\\]|\\.)*)"/);
@@ -6639,7 +6680,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       loc: pickLoc({ address: full.address, roadAddress: full.roadAddress, stations: full.stations }),
       svc: pickSvc(full),
       strong: pickStrong(full),
-      hours: full.hours,
+      hours: i.hours || full.hours,
       park: park,
       parkFree: pa ? !!pa.isFree : null,
       parkDesc: parkDesc,
@@ -6648,9 +6689,39 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       coupon: i.hasCoupon ? 1 : 0, news: !!i.hasNews,
       links: homeLinks.map(function(x){ return x.type + ":" + x.url; }),
       menus: menus.slice(0, 8).map(function(x){ return x.name + (x.price ? " (" + Number(x.price).toLocaleString("ko-KR") + "원)" : ""); }),
-      src: { desc: !!desc, kws: full.keywords.length, menus: menus.length, hours: !!full.hours, park: !!park, links: homeLinks.length, talk: hasTalk }
+      src: { desc: !!desc, kws: full.keywords.length, menus: menus.length, hours: !!(i.hours || full.hours), park: !!park, links: homeLinks.length, talk: hasTalk },
+      placeDesc: desc,
+      placeRoad: full.road,
+      placeKws: full.keywords
     };
   }
+  /* 매장명·지역·주력 시술을 다른 카드(5종 패키지·지역×업종 키워드·해시태그·상권)의 빈 칸에만 넣는다.
+     이미 손으로 넣은 값은 건드리지 않는다. */
+  var SHOP_FIELDS = {
+    shop: ["pkgShop", "geoShop", "plcMyName"],
+    loc: ["pkgLoc", "kwLoc", "igTagLoc", "trdLoc", "areaLoc"],
+    svc: ["pkgSvc", "kwBiz", "igTagBiz"]
+  };
+  function fillShopBasic(info){
+    if (!info) return;
+    function put(id, v){
+      var e = $(id);
+      if (!e || !v) return;
+      if (String(e.value || "").trim()) return;
+      e.value = String(v);
+    }
+    SHOP_FIELDS.shop.forEach(function(id){ put(id, info.shop); });
+    SHOP_FIELDS.loc.forEach(function(id){ put(id, info.loc); });
+    SHOP_FIELDS.svc.forEach(function(id){ put(id, info.svc); });
+    /* 업종 선택 칸은 고른 값이 비어 있을 때만 바꾼다 */
+    var ab = $("areaBiz");
+    if (ab && info.svc && !ab.value) {
+      for (var i = 0; i < ab.options.length; i++) {
+        if (ab.options[i].value === info.svc) { ab.value = info.svc; break; }
+      }
+    }
+  }
+  window.__diaFillShopBasic = fillShopBasic;
   /* 플레이스 홈 페이지를 읽는다. 캐시가 잘려 매장 정보가 빠져 있거나 차단 응답이면 한 번 새로 읽는다. */
   function fetchPlacePage(id){
     var url = "https://m.place.naver.com/place/" + id + "/home";
@@ -7182,6 +7253,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       fill("plcMyBlog", prof.blog >= 0 ? String(prof.blog) : "", false);
       if (prof.rev > 0) setVal("rdrMine", String(prof.rev));
       if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
+      /* 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
+      fillShopBasic({ shop: prof.shop, loc: area, svc: svc });
     }).catch(function(){});
   })();
 })();
@@ -7216,6 +7289,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     PLACE_IDS.forEach(function(id){ put(document.getElementById(id), ch.placeUrl); });
     BLOG_IDS.forEach(function(id){ put(document.getElementById(id), ch.blogUrl); });
     IG_IDS.forEach(function(id){ put(document.getElementById(id), igUrl); });
+    /* UTM 대상 URL · QR 연결 주소 · 워터마크 인스타 아이디도 같은 값으로 채운다 */
+    put(document.getElementById("utmUrl"), ch.placeUrl);
+    put(document.getElementById("qrUrl"), ch.placeUrl || igUrl);
+    var igM = String(ch.ig || ch.instaUrl || "").replace(/^@+/, "").match(/^(?:https?:\/\/(?:www\.)?instagram\.com\/)?([A-Za-z0-9_.]+)/i);
+    var igId = igM ? igM[1] : "";
+    if (igId === "www" || igId === "instagram") igId = "";
+    put(document.getElementById("baWm"), igId ? "@" + igId : "");
     [["[data-ch-place]", ch.placeUrl], ["[data-ch-blog]", ch.blogUrl], ["[data-ch-insta]", igUrl]].forEach(function(pair){
       var els = document.querySelectorAll(pair[0]);
       for (var i = 0; i < els.length; i++) put(els[i], pair[1]);
