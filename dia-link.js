@@ -33,6 +33,18 @@
       else nick = String(raw);
       nick = nick.trim();
       if(!nick || /^(카카오회원_|네이버회원|구글회원)/.test(nick)) return '';
+      // 명부에서 이름이 바뀐 회원 — 기기에 예전 닉네임이 남아 있어도 최신 이름으로 바꿔 연다
+      if(window.DiaMemberName && window.DiaMemberName.find){
+        var 정식 = window.DiaMemberName.find(nick);
+        if(정식 && 정식 !== nick){
+          try{
+            var ig2 = String(정식).split('/')[1] || '';
+            localStorage.setItem(LG_KEY, JSON.stringify({ n: 정식, i: ig2, at: Date.now() }));
+            localStorage.setItem(LG_KEY + '_bak', 정식);
+          }catch(_e){}
+          nick = 정식;
+        }
+      }
       if(nick !== 'STAFF' && nick.indexOf('/') < 0 && window.DIA_MEMBERS){
         var low = nick.toLowerCase().replace(/^@+/, '');
         var hit = window.DIA_MEMBERS.find(function(m){
