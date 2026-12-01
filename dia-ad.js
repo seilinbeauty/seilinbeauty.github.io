@@ -281,8 +281,6 @@
     if (!hasOwnKeys()) {
       payload.del = '1';
     } else {
-      var agree = $('adKeyAgree') ? !!$('adKeyAgree').checked : false;
-      if (!agree) return;
       payload.customer = keys.customer;
       payload.lic = keys.lic;
       payload.secret = keys.secret;
@@ -292,10 +290,10 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) {
-          state('adKeyState2', j && j.error === 'need_agree' ? '운영센터 보관은 동의 체크가 필요합니다' : '서버 보관 실패 · 이 기기에는 저장됨', 'bad');
+          state('adKeyState2', '저장 실패 · 다시 확인해 주세요', 'bad');
           return;
         }
-        state('adKeyState2', j.deleted ? '서버에 보관한 키를 지웠습니다' : '서버 보관 완료 · 운영센터에서 관리할 수 있습니다', 'ok');
+        state('adKeyState2', j.deleted ? '키를 지웠습니다' : '저장 완료', 'ok');
       })
       .catch(function () {});
   }
