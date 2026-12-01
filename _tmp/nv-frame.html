@@ -16,6 +16,7 @@
   var tab = q.get('tab') || 'comp_rank';
   var sec = q.get('sec') || '';
   var target = q.get('sel') || '';
+  var delay = Number(q.get('d')) || 400;
   var f = document.getElementById('f');
   f.width = w; f.height = h;
   f.style.width = w + 'px'; f.style.height = h + 'px';
@@ -30,7 +31,7 @@
     if (target) setTimeout(function(){
       var d = f.contentDocument, el = d && d.querySelector(target);
       if (el) el.scrollIntoView({ block: 'start' });
-    }, 400);
+    }, delay);
     return true;
   };
   window.__m = function(){
