@@ -810,10 +810,12 @@
     var listEl = document.getElementById('mpCourseList');
     var nick = String(m.n || m.i || '').trim();
     if (!nick) { listEl.innerHTML = '<div style="font-size:12.5px;color:#9c9194;padding:8px 0;">아직 등록한 수강이 없습니다.</div>'; return; }
+    var igId = String(m.i || '').trim().replace(/^@+/, '');
     var docId = encodeURIComponent(nick.split('/').join('|'));
     var base = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/';
-    function readDoc(coll){
-      return fetch(base + coll + '/' + docId + '?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    function readDoc(coll, id){
+      if (!id) return Promise.resolve(null);
+      return fetch(base + coll + '/' + id + '?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
     }
     if (!snsInfo || !snsInfo.provider || !provMap[snsInfo.provider]) {
       fetch('https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/sns_members_v1?key=' + "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY")
@@ -850,15 +852,23 @@
         }).catch(function(){});
     }
 
-    Promise.all([readDoc('course_approved'), readDoc('course_submissions')]).then(function(res){
-      var items = [];
+    Promise.all([
+      readDoc('course_approved', docId),
+      readDoc('course_submissions', docId),
+      readDoc('courses', igId ? encodeURIComponent(igId) : ''),
+      readDoc('courses', docId)
+    ]).then(function(res){
+      var items = [], seen = {};
       res.forEach(function(doc, idx){
         if (!doc || !doc.fields) return;
         var f = doc.fields;
         var g = function(k){ return f[k] && f[k].stringValue ? f[k].stringValue : ''; };
-        var title = g('course') || g('title') || g('intro') || (g('area') + ' ' + g('job') + ' 수강');
-        var st = idx === 0 ? '노출 중' : (g('status') || '검토 중');
-        items.push({ title: title, area: g('area'), job: g('job'), benefit: g('benefit'), status: st });
+        var title = g('course') || g('title') || g('intro') || ((g('area') || g('region')) + ' ' + (g('job') || g('cat')) + ' 수강');
+        var st = (idx === 0 || idx >= 2) ? '노출 중' : (g('status') || '검토 중');
+        var key = st + '|' + title;
+        if (seen[key]) return;
+        seen[key] = true;
+        items.push({ title: title, area: g('area') || g('region'), job: g('job') || g('cat'), benefit: g('benefit'), status: st });
       });
       if (!items.length) {
         listEl.innerHTML = '<div style="font-size:12.5px;color:#9c9194;padding:8px 0;">아직 등록한 수강이 없습니다.</div>';
