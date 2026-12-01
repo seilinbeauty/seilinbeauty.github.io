@@ -251,14 +251,14 @@
       var kwIds = S.keywords.map(function (k) { return k.nccKeywordId; });
       var adIds = S.ads.map(function (a) { return a.nccAdId; });
       var jobs = [];
-      var kwParts = chunks(kwIds, 100), i;
+      var kwParts = chunks(kwIds, 30), i;
       kwParts.forEach(function (part) {
         jobs.push(statsFor(part, F_KW, 'last30days').then(function (rows) {
           rows.forEach(function (r) { S.kwStats[r.id] = r; });
         }));
       });
       if (adIds.length) {
-        chunks(adIds, 100).forEach(function (part) {
+        chunks(adIds, 30).forEach(function (part) {
           jobs.push(statsFor(part, F_SMALL, 'last30days').then(function (rows) {
             rows.forEach(function (r) { S.adStats[r.id] = r; });
           }));
@@ -314,7 +314,7 @@
       return (+s.clkCnt || 0) >= 1 || (+s.impCnt || 0) >= 50;
     }).slice(0, 100);
     if (!list.length) return Promise.resolve();
-    var parts = chunks(list.map(function (k) { return k.nccKeywordId; }), 100);
+    var parts = chunks(list.map(function (k) { return k.nccKeywordId; }), 80);
     var jobs = parts.map(function (ids) {
       var body = { device: 'MOBILE', items: ids.map(function (id) { return { key: id, position: 3 }; }) };
       return apiSend('/estimate/average-position-bid/id', 'POST', '', body).then(function (r) {
