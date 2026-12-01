@@ -1,0 +1,249 @@
+/* ============================================================================
+   navermy.gs (2026-12-02 · 커비) — 네이버 검색광고 API 기기 간 연동 동기화
+
+   왜 필요한가
+     지금까지 API 키는 각 기기 브라우저의 localStorage 에만 있었고, 서버 보관분은
+     회원 닉네임 문자열로만 찾았다. 그래서 모바일에서 연동해도 PC(다른 기기)는
+     늘 '미연동' 으로 보였고 플레이스 광고가 전부 막혔다.
+     이 파일은 '로그인한 본인' 을 4자리 PIN 으로 확인한 뒤, 서버에 보관된 본인 키로
+     연동 상태를 알려 주고(naver_ad_my_status), 조회·변경까지 대행한다(naver_ad_self).
+
+   Code.gs doGet·doPost 에서 아래 한 줄로 연결한다.
+     if (mode === 'naver_ad_my_status' || mode === 'naver_ad_self') return naverMe_(e);
+
+   모드
+     mode=naver_ad_my_status   user(이름), ig(인스타 아이디), pin
+       → { ok:true, linked:true, customer:'2909310', licMask:'****1234', updatedAt:'…' }
+       → 키가 없으면 { ok:true, linked:false }
+       → 검증 실패 { ok:false, error:'wrong_pin' | 'need_pin' | 'need_login' | 'locked' }
+
+     mode=naver_ad_self        user, ig, pin, path, method, query, body, logopt(0|1)
+       → naver_ad_admin_proxy 와 같은 실행이지만 '본인 PIN' 으로만. 응답에 키·시크릿 없음.
+
+   보안 원칙
+     - 4자리 PIN 은 사이트 로그인과 같은 곳(창고 시트 log_p)에서만 확인한다.
+       서버에 행이 없는 이름은 절대 새로 만들어 통과시키지 않는다(need_login).
+     - 같은 이름으로 8회 틀리면 15분 잠근다(CacheService).
+     - 확인에 성공하면 10분 동안은 PIN 해시로 재확인해 시트를 다시 읽지 않는다.
+     - customer·lic·secret 원문은 어떤 응답에도 넣지 않는다(lic 는 끝 4자리만).
+   ============================================================================ */
+
+var NAMY_KEY_PRE = 'nadm_key_';    /* naverm.gs 와 같은 보관소를 쓴다 */
+var NAMY_MEM_PRE = 'nadm_mem_';
+var NAMY_MEM_IDX = 'nadm_mem_idx';
+var NAMY_FAIL_PRE = 'namy_fail_';
+var NAMY_OK_PRE = 'namy_ok_';
+
+function naverMe_(e) {
+  var p = (typeof params_ === 'function') ? params_(e) : ((e && e.parameter) || {});
+  var mode = String(p.mode || '');
+  if (mode === 'naver_ad_my_status') return namyStatus_(p);
+  if (mode === 'naver_ad_self') return namySelf_(p);
+  return json_({ ok: false, error: 'bad_mode' });
+}
+
+/* ── 공통 ─────────────────────────────────────────────────────────────────── */
+function namyProps_() { return PropertiesService.getScriptProperties(); }
+
+function namyKey_(s) {
+  var v = String(s || '').trim().replace(/[^0-9A-Za-z가-힣_.-]/g, '_').slice(0, 32);
+  return v || 'guest';
+}
+
+function namyHash_(s) {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8);
+  var out = '';
+  for (var i = 0; i < d.length; i++) {
+    var b = (d[i] < 0 ? d[i] + 256 : d[i]).toString(16);
+    out += (b.length < 2 ? '0' + b : b);
+  }
+  return out;
+}
+
+function namyMask_(v) {
+  var s = String(v || '');
+  if (!s) return '';
+  if (s.length <= 4) return '****';
+  return '****' + s.slice(-4);
+}
+
+/* 같은 사람의 키 후보 — 지금 이름이 1순위, 그다음 인스타 아이디,
+   마지막으로 예전에 세션 JSON 이 그대로 키가 되던 형태(모바일에서 생긴 것) */
+function namyCand_(user, ig, nick) {
+  var out = [];
+  function add(s) {
+    var k = namyKey_(s);
+    if (k && k !== 'guest' && out.indexOf(k) < 0) out.push(k);
+  }
+  add(user);
+  add(ig);
+  add(nick);
+  if (user && ig) {
+    add('{"n":"' + user + '","i":"' + ig + '"}');
+    add('{"i":"' + ig + '","n":"' + user + '"}');
+  }
+  return out;
+}
+
+/* ── 본인 확인 (사이트 로그인과 같은 규칙 · 새 행을 만들지 않는다) ───────── */
+function namyPinRow_(user) {
+  try {
+    var sh = sheet_().getParent().getSheetByName('log_p');
+    if (!sh) return null;
+    var last = sh.getLastRow();
+    if (last < 2) return null;
+    var v = sh.getRange(2, 1, last - 1, 5).getValues();
+    for (var i = 0; i < v.length; i++) {
+      if (String(v[i][0]) === user) return { row: i + 2, pw: String(v[i][4] || '') };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function namyAuth_(user, pin) {
+  user = String(user || '').trim().slice(0, 40);
+  pin = String(pin || '').trim();
+  if (!user || user === 'guest') return { ok: false, error: 'need_user' };
+  if (!/^\d{4}$/.test(pin)) return { ok: false, error: 'need_pin' };
+
+  var cache = CacheService.getScriptCache();
+  var okKey = NAMY_OK_PRE + namyKey_(user);
+  var want = namyHash_(user + '|' + pin);
+  try {
+    if (cache.get(okKey) === want) return { ok: true, cached: true };
+  } catch (e0) {}
+
+  var failKey = NAMY_FAIL_PRE + namyKey_(user);
+  var fails = 0;
+  try { fails = Number(cache.get(failKey) || 0); } catch (e1) {}
+  if (fails >= 8) return { ok: false, error: 'locked' };
+
+  var row = namyPinRow_(user);
+  if (!row || !row.pw) return { ok: false, error: 'need_login' };
+
+  if (row.pw !== pin) {
+    try { cache.put(failKey, String(fails + 1), 900); } catch (e2) {}
+    return { ok: false, error: 'wrong_pin' };
+  }
+  try {
+    cache.remove(failKey);
+    cache.put(okKey, want, 600);
+  } catch (e3) {}
+  return { ok: true };
+}
+
+/* ── 보관 키 찾기 (+ 예전 이름으로 남은 기록을 지금 이름으로 옮긴다) ─────── */
+function namyFind_(user, ig, nick) {
+  var props = namyProps_();
+  var cands = namyCand_(user, ig, nick);
+  var primary = cands[0];
+
+  for (var i = 0; i < cands.length; i++) {
+    var k = cands[i];
+    var raw = '';
+    try { raw = props.getProperty(NAMY_KEY_PRE + k) || ''; } catch (e) { raw = ''; }
+    if (!raw) continue;
+
+    var rec = null;
+    try { rec = JSON.parse(raw); } catch (e2) { rec = null; }
+    if (!rec || !rec.customer || !rec.lic || !rec.secret) continue;
+
+    if (k !== primary) {
+      var moved = {
+        nick: String(user || rec.nick || ''),
+        customer: String(rec.customer),
+        lic: String(rec.lic),
+        secret: String(rec.secret),
+        at: String(rec.at || ''),
+        movedAt: (typeof nadmNow_ === 'function') ? nadmNow_() : new Date().toISOString(),
+        movedFrom: k
+      };
+      try {
+        props.setProperty(NAMY_KEY_PRE + primary, JSON.stringify(moved));
+        props.deleteProperty(NAMY_KEY_PRE + k);
+        namyMoveMem_(k, primary, String(user || rec.nick || ''));
+        rec = moved;
+      } catch (e3) {}
+    }
+    return { key: primary, rec: rec };
+  }
+  return null;
+}
+
+function namyMoveMem_(fromKey, toKey, user) {
+  var props = namyProps_();
+  try {
+    if (props.getProperty(NAMY_MEM_PRE + toKey)) return;
+    var raw = props.getProperty(NAMY_MEM_PRE + fromKey) || '';
+    if (!raw) return;
+    var rec = JSON.parse(raw);
+    if (rec && user) rec.nick = user;
+    props.setProperty(NAMY_MEM_PRE + toKey, JSON.stringify(rec));
+    props.deleteProperty(NAMY_MEM_PRE + fromKey);
+    var idx = JSON.parse(props.getProperty(NAMY_MEM_IDX) || '[]') || [];
+    var next = [];
+    for (var i = 0; i < idx.length; i++) {
+      var k = idx[i];
+      if (k === fromKey) { if (next.indexOf(toKey) < 0) next.push(toKey); continue; }
+      if (next.indexOf(k) < 0) next.push(k);
+    }
+    props.setProperty(NAMY_MEM_IDX, JSON.stringify(next));
+  } catch (e) {}
+}
+
+/* ── 1) 연동 상태 ────────────────────────────────────────────────────────── */
+function namyStatus_(p) {
+  var auth = namyAuth_(p.user, p.pin);
+  if (!auth.ok) return json_(auth);
+
+  var found = namyFind_(p.user, p.ig, p.nick);
+  if (!found) return json_({ ok: true, linked: false });
+
+  var rec = found.rec || {};
+  return json_({
+    ok: true,
+    linked: true,
+    user: String(p.user || rec.nick || ''),
+    customer: String(rec.customer || ''),
+    licMask: namyMask_(rec.lic),
+    updatedAt: String(rec.at || '')
+  });
+}
+
+/* ── 2) 본인 키로 조회·변경 대행 (키는 서버 안에서만) ───────────────────── */
+function namySelf_(p) {
+  var auth = namyAuth_(p.user, p.pin);
+  if (!auth.ok) return json_(auth);
+
+  var found = namyFind_(p.user, p.ig, p.nick);
+  if (!found) return json_({ ok: false, error: 'no_key' });
+  var rec = found.rec;
+
+  var path = String(p.path || '').trim();
+  var method = String(p.method || 'GET').toUpperCase();
+  var qs = String(p.query || '');
+  var body = String(p.body || '');
+  if (!path || path.charAt(0) !== '/') return json_({ ok: false, error: 'bad_path' });
+  if (method !== 'GET' && method !== 'POST' && method !== 'PUT' && method !== 'DELETE') {
+    return json_({ ok: false, error: 'bad_method' });
+  }
+  if (qs.charAt(0) === '?') qs = qs.slice(1);
+
+  var t0 = Date.now();
+  var r = nadmReq_(path, method, qs, body, rec.customer, rec.lic, rec.secret);
+  if (r.error) return json_({ ok: false, error: 'fetch_fail', message: String(r.error) });
+
+  /* 변경 요청이 성공하면 그 회원의 최적화 실행 수를 올려 둔다 (운영센터 표시용) */
+  if (String(p.logopt || '') === '1' && method !== 'GET' && r.code >= 200 && r.code < 300) {
+    try { nadmMemberLog_({ nick: String(p.user || rec.nick || ''), opt: '1' }); } catch (e1) {}
+  }
+
+  return json_({
+    ok: (r.code >= 200 && r.code < 300),
+    code: r.code,
+    ms: Date.now() - t0,
+    own: true,
+    shared: true,
+    body: (r.text || '').length > 400000 ? r.text.slice(0, 400000) : (r.text || '')
+  });
+}
