@@ -1968,7 +1968,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         <button type="button" class="allin-tab" data-adsec="blue" role="tab" aria-selected="false">블루오션 키워드</button>
         <button type="button" class="allin-tab" data-adsec="time" role="tab" aria-selected="false">요일·시간대</button>
         <button type="button" class="allin-tab" data-adsec="ab" role="tab" aria-selected="false">소재 A/B</button>
-        <button type="button" class="allin-tab" data-adsec="set" role="tab" aria-selected="false">API 연동</button>
       </div>
 
       <!-- 원클릭 최적화 -->
@@ -2095,28 +2094,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             </div>
             <div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" id="adBtnAdCreate" data-ad-needkey>이 문구로 소재 등록</button></div>
             <div class="ad-help">등록하면 심사 후 노출됩니다. 기존 최고 소재의 연결 주소(플레이스)를 그대로 씁니다.</div>
-          </div>
-        </section>
-      </div>
-
-      <!-- API 연동 -->
-      <div class="ad-sec" data-adsec-body="set">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">네이버 검색광고 API 연동</h2><p class="card-sub">내 광고계정 키를 넣으면 조회·변경이 모두 내 계정으로 동작합니다. 키는 이 브라우저에만 저장되고 서버에 쌓이지 않습니다.</p></div></div>
-          <div class="ad-key-grid">
-            <div><label class="lbl">Customer ID</label><input id="adCustomer" class="inp" inputmode="numeric" placeholder="예: 2909310"></div>
-            <div><label class="lbl">Access License</label><input id="adLic" class="inp" autocomplete="off" placeholder="액세스라이선스"></div>
-            <div><label class="lbl">Secret Key</label><input id="adSecret" class="inp" type="text" autocomplete="off" placeholder="비밀키 (화면에 저장만)"></div>
-            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-primary ad-mini" id="adKeySave">저장</button>
-              <button type="button" class="btn-ghost ad-mini" id="adKeyTest">연결 테스트</button>
-              <button type="button" class="btn-ghost ad-mini" id="adKeyClear">키 지우기</button>
-            </div>
-          </div>
-          <div class="ad-help" style="margin-top:10px;"><span class="ad-state" id="adKeyState2"></span></div>
-          <div class="ad-help">
-            발급 경로 — <code>searchad.naver.com</code> 로그인 → 오른쪽 위 <b>도구</b> → <b>API 사용 관리</b> → <b>API 키 발급</b>. Customer ID는 <b>광고계정 관리</b>에서 확인합니다.<br>
-            비워 두면 아무것도 조회되지 않습니다. <b>세 가지를 모두</b> 넣어야 조회·변경이 내 계정으로 동작합니다.
           </div>
         </section>
       </div>
