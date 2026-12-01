@@ -5466,8 +5466,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           if (typeof L !== "function") { step(); return; }
           L(u).then(function(r){
             if (r && r.shop) {
-              out[k] = { shop: cleanShop(r.shop), rev: Number(r.rev) || 0, visitor: r.visitor, blog: r.blog, coupon: (typeof r.coupon === "boolean" ? r.coupon : null), at: kstNow() };
-              cachePut(k, out[k]);
+              var rec = { shop: cleanShop(r.shop), rev: Number(r.rev) || 0, visitor: r.visitor, blog: r.blog, coupon: (typeof r.coupon === "boolean" ? r.coupon : null), at: kstNow() };
+              out[k] = rec;
+              cachePut(k, rec);
+              /* naver.me 단축 링크로 넣어도 실제 플레이스 주소 키로 다시 찾할 수 있게 */
+              if (r.url && r.url !== k) { out[r.url] = rec; cachePut(r.url, rec); }
             }
             step();
           }, function(){ err[k] = err[k] || "net"; step(); });
@@ -5629,10 +5632,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       function saveMine(){
         var v = val("rdrMyUrl");
         if (!isPlaceInput(v)) { toast("네이버 플레이스 링크를 넣어 주세요"); return; }
-        var key = placeKey(v);
-        if (!key) { toast("플레이스 주소에서 매장 번호를 찾지 못했습니다"); return; }
+        state("플레이스 링크를 확인하는 중입니다...");
+        (window.__diaResolvePlaceId ? window.__diaResolvePlaceId(v) : Promise.resolve("")).then(function(rid){
+        var key = rid ? "https://m.place.naver.com/place/" + rid + "/home" : placeKey(v);
+        if (!key) { toast("플레이스 주소에서 매장 번호를 찾지 못했습니다"); state(""); return; }
+        var inp = g("rdrMyUrl"); if (inp) { inp.value = key; }
         state("플레이스 정보를 읽는 중입니다...");
-        readPlaces([v], function(got, err){
+        readPlaces([key], function(got, err){
           var g1 = got[key];
           var rec = { url: key, shop: "", rev: 0, visitor: -1, blog: -1, coupon: null, at: kstNow() };
           if (g1) {
@@ -5648,6 +5654,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             state("매장 링크는 저장했습니다. 리뷰 수는 아직 읽지 못했습니다" + (err[key] ? "(" + err[key] + ")" : "") + ". 잠시 뒤 '리뷰 수 새로 읽기'를 눌러 주세요.");
             toast("매장 링크를 저장했습니다");
           }
+        });
         });
       }
 
