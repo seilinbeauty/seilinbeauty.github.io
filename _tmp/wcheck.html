@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>가로 넘침 확인 (임시)</title>
+<style>
+  body{margin:0;background:#eef1f5;font-family:-apple-system,'Malgun Gothic',sans-serif;}
+  .row{display:flex;gap:12px;padding:12px;align-items:flex-start;}
+  .box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;}
+  .cap{font-size:12px;font-weight:700;padding:4px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;}
+  iframe{display:block;border:0;}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="box"><div class="cap">PC 1440</div><iframe id="frPc" src="../dia-tools.html?wcheck=1440" width="1440" height="1000"></iframe></div>
+</div>
+<div class="row">
+  <div class="box"><div class="cap">모바일 390</div><iframe id="frMo" src="../dia-tools.html?wcheck=390" width="390" height="1000"></iframe></div>
+</div>
+</body>
+</html>
