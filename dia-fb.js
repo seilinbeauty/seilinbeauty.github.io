@@ -168,10 +168,10 @@
         return { ok: true };
       }, function(){
         tidy('checks', cid);
-        // pins 문서가 아직 없는 회원(최초 등록)이면 새로 만든다; 이미 있는 회원이면 create가 거절되어 PIN_MISMATCH 반환
-        return ensurePin(oldN, p).then(function(er){
-          if(er && er.ok) return { ok: true };
-          return { ok: false, error: 'PIN_MISMATCH' };
+        // pins 문서가 아직 없는 회원(최초 등록)이면 직접 생성(409/403이면 이미 다른 PIN이 있으므로 PIN_MISMATCH)
+        return commit([createDoc('pins', safeId(oldN), { pin: p })]).then(function(){
+          pinDone[safeId(oldN) + '|' + p] = 1;
+          return { ok: true };
         }, function(){
           return { ok: false, error: 'PIN_MISMATCH' };
         });
