@@ -468,6 +468,7 @@
             es.disabled = false;
             if (res && res.ok) {
               finishLocal(res.nick || newNick);
+              if (window.__mpChMigrate) { try { window.__mpChMigrate(); } catch(e){} }
               showMsg('✅ 저장 완료! 모든 페이지에 새 정보로 반영됩니다.', true);
               setTimeout(function(){ if (ebox) ebox.classList.remove('open'); }, 900);
             } else if (res && res.error === 'PIN_MISMATCH') {
@@ -635,6 +636,24 @@
     try { var lsv = JSON.parse(localStorage.getItem(LS) || 'null'); if (lsv && typeof lsv === 'object') CH = Object.assign(CH, lsv); } catch(e){}
     if (!CH.instaUrl && CH.ig) CH.instaUrl = 'https://www.instagram.com/' + CH.ig + '/';
     fillInputs(); paint();
+
+    /* 내 정보 수정으로 닉네임(지역/인스타/업종)이 바뀌면 채널도 새 이름 기준으로 옮겨 둡니다. */
+    window.__mpChMigrate = function(){
+      var nw = chWho();
+      if (!nw || nw === w) return;
+      if (!CH.placeUrl && !CH.blogUrl && !CH.ig) return;
+      try { localStorage.setItem('dia_channels_v1__' + nw, JSON.stringify(CH)); } catch(e){}
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[nw] = { mapValue: { fields: {
+        placeUrl: { stringValue: CH.placeUrl || '' },
+        blogUrl: { stringValue: CH.blogUrl || '' },
+        ig: { stringValue: CH.ig || '' },
+        at: { stringValue: CH.at || '' }
+      } } };
+      fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + nw + '`') + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then(function(){ w = nw; }, function(){});
+    };
 
     var w = chWho();
     if (w) {
