@@ -1721,6 +1721,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
                 <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" placeholder="우리"></div>
               </div>
               <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
+              <div id="bncAutoNote" class="mini-note" style="margin-top:8px;">우리 매장 수치는 연동된 플레이스에서, 1등 샵 수치는 네이버 지역 검색 1위 매장에서 자동으로 읽어 채웁니다. 새소식 주기는 플레이스에서 읽을 수 없어 직접 입력해 주세요.</div>
             </section>
             <section class="card">
               <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
@@ -7141,8 +7142,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   function applyStoreProfile(f){
     if (!f || f.err) return;
+    try { window.__diaPlaceLast = f; } catch (e) {}
     try { fillShopBasic(f); } catch (e) {}
     try { if (typeof window.__diaPoApplyFill === "function") window.__diaPoApplyFill(f); } catch (e) {}
+    /* 지역 1등 샵 역추적 카드의 '우리' 칸·1등 샵 조회 (2026-12-02) */
+    try { if (typeof window.__diaBncAuto === "function") window.__diaBncAuto(f); } catch (e) {}
   }
   window.__diaBasicAuto = function(url){
     var u = String(url || "").trim();
@@ -7152,6 +7156,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var hit = id ? autoCacheGet(id) : null;
     if (hit) {
       autoBooted = u;
+      try { window.__diaPlaceLast = hit.info; } catch (e) {}
       applyStoreProfile(hit.info);
       if (Date.now() - Number(hit.ts || 0) < AUTO_TTL) return Promise.resolve(hit.info);
     }
@@ -7897,6 +7902,143 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       setState("nvListState", "복사했습니다. 카톡·DM·메모에 그대로 붙여 넣으세요.");
     }).catch(function(){ setState("nvListState", "복사가 막혔습니다. 표의 상호·주소를 직접 선택해 복사해 주세요."); });
   });
+})();
+</script>
+<script>
+/* 지역 1등 샵 역추적 벤치마킹 자동 채움 (2026-12-02 · 커비)
+   오른쪽 '우리' 칸: 마이페이지 '내 채널 연동'에 저장한 플레이스에서 읽은 대표키워드·사진·리뷰 수를 넣는다.
+   왼쪽 '1등 샵' 칸: 우리 지역+주력 시술로 네이버 지역 1위 매장을 찾아 그 매장의 같은 지표를 넣는다.
+   읽지 못한 값은 지어내지 않고 비워 두며, 어느 매장을 기준으로 채웠는지 안내 한 줄로 알린다.
+   새소식 주기는 플레이스 공개 페이지에 발행 날짜가 없어 계산하지 않는다. */
+(function(){
+  if (!window.NVLocal) return;
+  var NOTE = "bncAutoNote";
+  var mine = null;          /* 마지막으로 받은 우리 매장 플레이스 정보 */
+  var triedQ = "";          /* 마지막으로 조회한 키워드 */
+  var lastTry = 0;
+  var busy = false;
+  var COOL = 90 * 1000;     /* 같은 화면에서 다시 두드리는 간격 */
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function blank(id){ var e = $(id); return !e || !String(e.value || "").trim(); }
+  function num(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function note(html){ var e = $(NOTE); if (e) e.innerHTML = html; }
+  function putNum(id, v){
+    var e = $(id);
+    if (!e || v == null || !isFinite(v) || v < 0) return false;
+    if (String(e.value || "").trim()) return false;   /* 손으로 넣은 값은 그대로 둔다 */
+    e.value = String(v);
+    return true;
+  }
+  function firstSvc(v){
+    var a = String(v || "").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
+    return a[0] || "";
+  }
+  /* 플레이스에서 읽은 값 → 카드에 넣을 숫자. 읽지 못한 항목은 -1. */
+  function counts(info){
+    var k = ((info && info.placeKws) || []).filter(Boolean).length;
+    var p = Number(info && info.photoCount);
+    var v = Number(info && info.visitRev), b = Number(info && info.blogRev);
+    var hasRev = (isFinite(v) && v >= 0) || (isFinite(b) && b >= 0);
+    return {
+      kw: k > 0 ? k : -1,
+      photo: (isFinite(p) && p >= 0) ? p : -1,
+      rev: hasRev ? Math.max(0, isFinite(v) ? v : 0) + Math.max(0, isFinite(b) ? b : 0) : -1,
+      visit: (isFinite(v) && v >= 0) ? v : -1,
+      blog: (isFinite(b) && b >= 0) ? b : -1
+    };
+  }
+  function fillMine(){
+    if (!mine) return;
+    var c = counts(mine);
+    putNum("bncMyKw", c.kw);
+    putNum("bncMyPhoto", c.photo);
+    putNum("bncMyRev", c.rev);
+    /* 같은 자료로 채우는 '플레이스 순위 확인' 카드의 내 방문자·블로그 리뷰 칸 */
+    putNum("plcMyVis", c.visit);
+    putNum("plcMyBlog", c.blog);
+  }
+  function query(){
+    var q = val("plcKw");
+    if (q) return q;
+    q = (val("kwLoc") + " " + val("kwBiz")).trim();
+    if (q) return q;
+    if (mine && mine.loc) return (mine.loc + " " + firstSvc(mine.svc || "")).trim();
+    return "";
+  }
+  function runTop(force){
+    if (busy) return;
+    if (!(blank("bncTopKw") || blank("bncTopPhoto") || blank("bncTopRev"))) return;
+    var q = query();
+    if (q.length < 2) return;   /* 지역·시술을 알기 전에는 안내만 그대로 둔다 */
+    var now = Date.now();
+    if (!force && triedQ === q && now - lastTry < COOL) return;
+    triedQ = q; lastTry = now; busy = true;
+    note("네이버 지역에서 ‘" + esc(q) + "’ 1등 매장을 찾는 중입니다…");
+    window.NVLocal.search(q).then(function(r){
+      if (!r || !r.ok) {
+        busy = false;
+        var why = (r && r.error === "blocked")
+          ? "네이버가 자동 수집을 잠시 막았습니다. 잠시 뒤 이 화면을 다시 열면 다시 시도합니다."
+          : "1등 매장 목록을 읽지 못했습니다.";
+        note("1등 샵 칸을 채우지 못했습니다 — " + why + " 우리 매장 칸만 채웠습니다.");
+        return;
+      }
+      var top = (r.items || [])[0];
+      if (!top || !top.id) {
+        busy = false;
+        note("1등 매장의 플레이스 번호를 읽지 못해 1등 샵 지표는 채우지 않았습니다. 우리 매장 칸만 채웠습니다.");
+        return;
+      }
+      window.__diaPlaceAuto("https://m.place.naver.com/place/" + top.id + "/home").then(function(f){
+        busy = false;
+        var at = r.at || "";
+        if (!f || f.err) {
+          note("1등 샵 ‘" + esc(top.name) + "’ 페이지를 읽지 못해 지표를 채우지 않았습니다" + (at ? "(" + esc(at) + " 조회)" : "") + ".");
+          return;
+        }
+        var c = counts(f), miss = [], got = [];
+        if (c.kw > 0) { putNum("bncTopKw", c.kw); got.push("대표키워드 " + c.kw); } else miss.push("대표키워드");
+        if (c.photo >= 0) { putNum("bncTopPhoto", c.photo); got.push("사진 " + num(c.photo)); } else miss.push("사진");
+        if (c.rev >= 0) { putNum("bncTopRev", c.rev); got.push("리뷰 " + num(c.rev)); } else miss.push("리뷰");
+        /* '플레이스 순위 확인' 카드의 상위 경쟁샵 칸도 같이 맞춘다 (비어 있을 때만) */
+        if (blank("plcTopUrl") && top.link) { var u = $("plcTopUrl"); if (u) u.value = top.link; }
+        putNum("plcTopVis", c.visit);
+        putNum("plcTopBlog", c.blog);
+        var msg = "📍 네이버 ‘" + esc(q) + "’ 1위 " + esc(f.shop || top.name) + " 기준" + (at ? " · " + esc(at) + " 조회" : "") + " · " + (got.length ? got.join(" · ") : "읽은 값 없음") + " → 1등 샵 칸에 넣었습니다.";
+        if (miss.length) msg += " " + miss.join("·") + " 수는 읽지 못해 비워 두었습니다.";
+        msg += " 새소식 주기는 플레이스에서 읽을 수 없어 직접 넣어 주세요.";
+        note(msg);
+      }, function(){
+        busy = false;
+        note("1등 샵 ‘" + esc(top.name) + "’ 페이지를 읽지 못해 지표를 채우지 않았습니다.");
+      });
+    }).catch(function(){
+      busy = false;
+      note("1등 샵 칸을 채우지 못했습니다 — 조회 중 오류가 났습니다. 우리 매장 칸만 채웠습니다.");
+    });
+  }
+  window.__diaBncAuto = function(info){
+    if (info && !info.err) mine = info;
+    try { fillMine(); } catch (e) {}
+    try { runTop(false); } catch (e) {}
+  };
+  function boot(){
+    if (!mine && window.__diaPlaceLast) { mine = window.__diaPlaceLast; fillMine(); }
+    setTimeout(function(){ runTop(true); }, 600);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  /* 채널 연동 값이 들어오면 한 번 더, 이 카드가 있는 탭을 열 때 또 한 번 시도한다 */
+  document.addEventListener("dia:channels", function(){ setTimeout(function(){ runTop(true); }, 300); });
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-tab="comp_rank"]') || t.closest('.allin-tab[data-sec="radar"]')) {
+      setTimeout(function(){ runTop(true); }, 500);
+    }
+  }, true);
 })();
 </script>
 </body>
