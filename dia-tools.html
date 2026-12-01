@@ -301,6 +301,10 @@
   .allin-sec{display:none;}
   .allin-sec.is-on{display:block;}
   @media(max-width:560px){.allin-bar{gap:5px;margin-bottom:12px;}.allin-tab{padding:6px 11px;font-size:12px;}}
+  .rkw-url-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;}
+  .rkw-url-row .inp{flex:1 1 200px;min-width:0;}
+  .rkw-url-row .btn-ghost{flex:0 0 auto;min-width:0;white-space:nowrap;}
+  @media(max-width:560px){.rkw-url-row .btn-ghost{flex:1 1 100%;}}
   .lock-overlay{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;padding-top:90px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:16px;}
   .lock-ov-in{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;text-align:center;max-width:400px;box-shadow:0 10px 30px rgba(16,24,40,.10);}
   .lock-ov-in b{display:block;margin-top:4px;letter-spacing:.06em;color:#111827;}
@@ -689,12 +693,12 @@
             <option value="mine">내 매장 리뷰 분석</option>
             <option value="comp">경쟁샵 리뷰 분석</option>
           </select>
-          <label class="lbl">내 매장 플레이스 링크 (리뷰 자동 불러오기)</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="rkwUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
-            <button type="button" class="btn-ghost" id="btnRkwAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">리뷰 자동 불러오기</button>
+          <label class="lbl">내 매장 플레이스 링크 (마이페이지 연동 시 자동)</label>
+          <div class="rkw-url-row">
+            <input id="rkwUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
+            <button type="button" class="btn-ghost" id="btnRkwAuto">내 플레이스 리뷰 불러오기</button>
           </div>
-          <div id="rkwAutoState" class="mini-note">플레이스 링크를 넣으면 최근 리뷰 원문을 읽어 아래 칸에 채웁니다. 막히면 직접 붙여넣으면 됩니다.</div>
+          <div id="rkwAutoState" class="mini-note">마이페이지에 플레이스가 연동되어 있으면 이 화면을 열 때 최근 방문자 리뷰를 자동으로 읽어 분석합니다. 막히면 직접 붙여넣으면 됩니다.</div>
           <label class="lbl">리뷰 텍스트 (여러 개 · 줄바꿈으로 구분)</label>
           <textarea id="rkwBody" class="ta" style="min-height:230px;" placeholder="예: 유지력 좋고 자연스러워요&#10;원장님이 친절하시고 꼼꼼하게 해주세요"></textarea>
           <div class="btn-row">
@@ -2219,6 +2223,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     logTool(tabId, isLocked ? "locked_click" : "tab_open");
     if (tabId === "sns_agent" && typeof window.__saPrefetch === "function") window.__saPrefetch();
     if (tabId === "place_opt" && typeof window.__diaPoSync === "function") window.__diaPoSync();
+    if (tabId === "rev" && typeof window.__rkwAutoLoad === "function") { try { window.__rkwAutoLoad(); } catch (e) {} }
     if (tabId === "place_fullauto" && typeof window.__diaShareSync === "function") window.__diaShareSync();
   }
 
@@ -7588,7 +7593,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }).then(function(p){
       if (!p) return;
       if (stateId === "rkwAutoState") {
-        setVal("rkwBody", p.list.map(function(x){ return x.text; }).join("\n"));
+        var autoT = p.list.map(function(x){ return x.text; }).join("\n");
+        setVal("rkwBody", autoT);
+        window.__rkwAutoText = autoT;   /* 자동으로 채운 값 — 사용자가 고친 값과 구분한다 */
+        window.__rkwAutoUrl = String(url || "");
         txt(stateId, reviewStateText(p));
         var b = $("btnRkwRun"); if (b) { try { b.click(); } catch (e) {} }
       } else {
@@ -7599,9 +7607,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     });
     });
   }
+  window.__diaLoadReviews = loadReviews;
   if ($("btnRkwAuto")) $("btnRkwAuto").addEventListener("click", function(){
-    if (!val("rkwUrl")) { txt("rkwAutoState", "플레이스 링크를 먼저 넣어 주세요."); return; }
-    loadReviews(val("rkwUrl"), 20, "rkwAutoState");
+    var u = val("rkwUrl") || (window.__diaChannels && window.__diaChannels.placeUrl) || "";
+    if (!u) { txt("rkwAutoState", "연동된 플레이스가 없습니다. 마이페이지 → 내 채널 연동에서 플레이스 주소를 저장하거나, 위 칸에 링크를 넣어 주세요."); return; }
+    if (!val("rkwUrl")) setVal("rkwUrl", u);
+    loadReviews(u, 20, "rkwAutoState");
   });
   if ($("btnFkrAuto")) $("btnFkrAuto").addEventListener("click", function(){
     if (!val("fkrUrl")) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
@@ -7737,6 +7748,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   function apply(ch){
     if (!ch) return;
+    window.__diaChannels = ch;   /* 다른 스크립트(고객 언어 분석 자동 불러오기)가 같은 값을 쓸 수 있게 둔다 */
     var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + ch.ig + "/" : "");
     PLACE_IDS.forEach(function(id){ put(document.getElementById(id), ch.placeUrl); });
     BLOG_IDS.forEach(function(id){ put(document.getElementById(id), ch.blogUrl); });
@@ -7752,7 +7764,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       for (var i = 0; i < els.length; i++) put(els[i], pair[1]);
     });
     /* 플레이스 진단 올인원 탭이 주소를 받은 뒤 빈 칸 자동 채움을 다시 시도하게 알린다 */
-    try { document.dispatchEvent(new CustomEvent("dia:channels")); } catch(e){}
+    try { document.dispatchEvent(new CustomEvent("dia:channels", { detail: ch })); } catch(e){}
     /* 플레이스 주소가 있으면 버튼을 누르지 않아도 어느 탭을 먼저 열어도 빈칸 기본정보를 채운다 (2026-12-01) */
     if (ch.placeUrl && typeof window.__diaBasicAuto === "function") {
       try { window.__diaBasicAuto(ch.placeUrl); } catch(e){}
@@ -7804,6 +7816,103 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     setTimeout(function(){ if (local) apply(local); }, 1800);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+<script>
+/* 고객 언어 분석 — 내 플레이스 리뷰 자동 연동 (2026-12-02 · 커비)
+   마이페이지 '내 채널 연동'에 저장한 플레이스 주소가 있으면, 리뷰 키워드 추출 화면을 열 때
+   최근 방문자 리뷰 원문을 자동으로 읽어 입력칸을 채우고 분석 실행까지 돌립니다.
+   사용자가 직접 붙여넣은 리뷰는 덮치지 않고, 연동된 플레이스가 없을 때는 샘플·직접 입력을 안내합니다. */
+(function(){
+  var DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1";
+  var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+  var tried = {};        /* 이 페이지에서 자동으로 시도한 플레이스 주소 */
+  var fetching = false;
+  var NO_LINK = "마이페이지에 연동된 플레이스가 없습니다. 마이페이지 → 내 채널 연동에서 플레이스 주소를 저장하면 이 화면을 열 때 최근 방문자 리뷰를 자동으로 분석합니다. 지금은 아래 ‘샘플 리뷰 불러오기’로 예시를 보거나 리뷰를 직접 붙여넣어 주세요.";
+
+  function $(id){ return document.getElementById(id); }
+  function val(e){ return String((e && e.value) || "").trim(); }
+  function who(){
+    var a = "";
+    try { a = String(localStorage.getItem("dia_login_member") || "").trim(); } catch(e){}
+    return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
+  }
+  function panelOn(){ var p = $("tab-rev"); return !!(p && p.classList.contains("is-on")); }
+  function guide(msg){ var s = $("rkwAutoState"); if (s && msg) s.textContent = msg; }
+  /* 자동으로 채운 값이거나 빈 칸일 때만 건드린다. 사용자가 직접 쓴 리뷰는 그대로 둔다. */
+  function bodyFree(){
+    var b = $("rkwBody");
+    if (!b) return false;
+    var v = val(b);
+    return !v || v === window.__rkwAutoText;
+  }
+
+  /* 마이페이지 연동 플레이스 주소 — 이 기기에 저장된 값, 없으면 서버 문서 */
+  function linkedPlace(){
+    var ch = window.__diaChannels;
+    if (ch && ch.placeUrl) return Promise.resolve(ch.placeUrl);
+    var w = who();
+    if (!w) return Promise.resolve("");
+    try {
+      var lv = JSON.parse(localStorage.getItem("dia_channels_v1__" + w) || "null");
+      if (lv && lv.placeUrl) return Promise.resolve(lv.placeUrl);
+    } catch(e){}
+    if (fetching) return Promise.resolve("");
+    fetching = true;
+    return fetch(DOC + "?key=" + FKEY, { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        fetching = false;
+        var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
+        var e = f && f[w] && f[w].mapValue && f[w].mapValue.fields;
+        if (!e && f) {   /* 이름+아이디로 저장된 예전 기록(__n__…__i__…)도 찾는다 */
+          var best = null, bestAt = "";
+          Object.keys(f).forEach(function(k){
+            if (k.indexOf("__n__") !== 0 || k.indexOf(w) < 0) return;
+            var mf = f[k] && f[k].mapValue && f[k].mapValue.fields;
+            if (!mf) return;
+            var at = (mf.at && mf.at.stringValue) || "";
+            if (!best || at > bestAt) { best = mf; bestAt = at; }
+          });
+          e = best;
+        }
+        var url = (e && e.placeUrl && e.placeUrl.stringValue) || "";
+        if (url) window.__diaChannels = { placeUrl: url };
+        return url;
+      })
+      .catch(function(){ fetching = false; return ""; });
+  }
+
+  function run(){
+    if (!panelOn()) return;
+    if (!bodyFree()) return;   /* 사용자가 직접 붙여넣은 리뷰는 덮치지 않는다 */
+    var typed = val($("rkwUrl"));
+    var p = typed ? Promise.resolve(typed) : linkedPlace();
+    p.then(function(u){
+      if (!u) { guide(NO_LINK); return; }
+      if (!typed && $("rkwUrl")) $("rkwUrl").value = u;
+      if (tried[u]) return;    /* 같은 주소로 두 번 자동 실행하지 않는다 */
+      tried[u] = 1;
+      if (typeof window.__diaLoadReviews !== "function") return;
+      try { window.__diaLoadReviews(u, 20, "rkwAutoState"); } catch(e){}
+    });
+  }
+
+  window.__rkwAutoLoad = run;
+
+  function boot(){ run(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  /* 마이페이지 연동값이 서버에서 늦게 들어오면 그때 한 번 더 시도 */
+  document.addEventListener("dia:channels", function(){
+    if (!val($("rkwUrl"))) {
+      var ch = window.__diaChannels;
+      if (ch && ch.placeUrl && $("rkwUrl")) $("rkwUrl").value = ch.placeUrl;
+    }
+    run();
+  });
+  /* 리뷰 키워드 추출 하위 탭을 다시 누를 때도 같은 자동 방식을 따른다 */
+  var sub = document.querySelector('#tab-rev .allin-tab[data-sec="review_kw"]');
+  if (sub) sub.addEventListener("click", function(){ setTimeout(run, 60); });
 })();
 </script>
 <script src="dia-members.js?v=5"></script>
