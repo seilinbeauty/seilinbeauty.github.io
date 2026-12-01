@@ -4504,7 +4504,26 @@ window.창고읽기 = function(url){
         .rank-top{display:flex;align-items:center;gap:7px;}
         .mc-chat.is-on{background:#fdeef3;color:#c2456a;border-color:#f0c8d5;}
         .rank-t{font-size:13.5px;font-weight:800;color:#3c2b31;letter-spacing:-.2px;}
-        .rank-top{flex-wrap:wrap;}
+        .rank-top{flex-wrap:wrap;position:relative;padding-right:78px;}
+        .rank-prev{position:absolute;right:0;top:50%;transform:translateY(-50%);font-family:inherit;font-size:10.5px;font-weight:800;color:#b35172;background:#fdf1f5;border:1px solid #f3dae3;border-radius:999px;padding:3px 9px;line-height:1.05;letter-spacing:-.2px;white-space:nowrap;cursor:pointer;}
+        .rank-prev:active{background:#fbe4ec;}
+        .rankpv-bg{position:fixed;inset:0;z-index:9200;background:rgba(60,43,49,.42);display:flex;align-items:center;justify-content:center;padding:18px;}
+        .rankpv{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:15px 16px 13px;box-shadow:0 18px 40px rgba(60,30,45,.26);}
+        .rankpv-h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#3c2b31;letter-spacing:-.2px;}
+        .rankpv-h span{font-size:10.5px;font-weight:700;color:#b35172;background:#fdf1f5;padding:2px 7px;border-radius:999px;}
+        .rankpv-x{margin-left:auto;border:0;background:none;color:#c0aeb5;font-size:13px;font-weight:800;line-height:1;padding:2px 0 2px 8px;cursor:pointer;font-family:inherit;}
+        .rankpv-l{margin-top:11px;}
+        .rankpv-row{display:flex;align-items:center;gap:7px;padding:5px 0;}
+        .rankpv-i{flex:0 0 20px;text-align:center;font-size:11.5px;font-weight:900;color:#c9b3bb;line-height:1.05;}
+        .rankpv-i.gold{color:#c9a227;}
+        .rankpv-i.silver{color:#9aa0a8;}
+        .rankpv-i.bronze{color:#b06b3c;}
+        .rankpv-n{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;color:#4a3941;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .rankpv-p{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#b35172;white-space:nowrap;}
+        .rankpv-p.is-empty{visibility:hidden;}
+        .rankpv-s{flex:0 0 30px;text-align:right;font-size:10.5px;font-weight:800;color:#b35172;}
+        .rankpv-d{flex:0 0 26px;text-align:right;font-size:10.5px;font-weight:800;color:#b35172;}
+        .rankpv-f{margin-top:9px;padding-top:9px;border-top:1px solid #f7ecef;font-size:10.5px;color:#a98d97;line-height:1.35;}
         .rank-pass{flex:1 0 100%;margin:5px 0 0;font-size:10.5px;font-weight:800;color:#fff;
           background:linear-gradient(135deg,#e2668d 0%,#cf4a76 100%);
           padding:5px 10px;border-radius:8px;line-height:1.3;text-align:center;
@@ -4541,9 +4560,9 @@ window.창고읽기 = function(url){
         .rank-nm[data-q]:active{color:#c2456a;}
         .rank-nm[data-insta]{cursor:pointer;text-decoration:none;}
         .rank-nm[data-insta]:active{color:#c2456a;}
-        @media(min-width:881px){ .rank-pass{font-size:12px;padding:6px 12px;letter-spacing:-.1px;} .rank-card{padding:18px 20px 16px;} .rank-nm{flex:0 0 32%;font-size:14.5px;} .rank-t{font-size:16px;} .rank-row{padding:8px 0;gap:12px;} .rank-i{flex:0 0 26px;} .rank-i b{font-size:14px;} .rank-bar{height:13px;} .rank-day{flex:0 0 32px;font-size:12.5px;} .rank-list{display:flex;flex-direction:column;justify-content:space-around;flex:1 1 auto;min-height:196px;} /* PC 5×39.2px 고정 */ .rank-i .crown{width:12px;height:9px;margin-left:-6px;top:-10px;} }
+        @media(min-width:881px){ .rank-pass{font-size:12px;padding:6px 12px;letter-spacing:-.1px;} .rank-card{padding:18px 20px 16px;} .rank-nm{flex:0 0 32%;font-size:14.5px;} .rank-t{font-size:16px;} .rank-row{padding:8px 0;gap:12px;} .rank-i{flex:0 0 26px;} .rank-i b{font-size:14px;} .rank-bar{height:13px;} .rank-day{flex:0 0 32px;font-size:12.5px;} .rank-list{display:flex;flex-direction:column;justify-content:space-around;flex:1 1 auto;min-height:196px;} /* PC 5×39.2px 고정 */ .rank-i .crown{width:12px;height:9px;margin-left:-6px;top:-10px;} .rank-prev{font-size:11.5px;padding:4px 11px;} .rankpv{max-width:380px;padding:18px 20px 16px;} .rankpv-h{font-size:16px;} .rankpv-row{gap:10px;padding:7px 0;} .rankpv-i{flex:0 0 24px;font-size:14px;} .rankpv-n{font-size:14px;} .rankpv-p,.rankpv-s,.rankpv-d{font-size:12px;} }
       </style>
-      <div class="rank-card" id="rankCard" data-n="5"><div class="rank-top"><div class="rank-t">이번 달 참여왕</div></div><div class="rank-list"><div class="rank-empty">이번 달 참여 기록이 아직 없습니다.</div></div></div></div></div></div></div></div></div></div></div></div></div></div>
+      <div class="rank-card" id="rankCard" data-n="5"><div class="rank-top"><div class="rank-t">이번 달 참여왕</div><button class="rank-prev" id="rankPrev" type="button" data-prev="1" aria-label="2026년 11월 지난달 최종 순위 보기">지난달 순위</button></div><div class="rank-list"><div class="rank-empty">이번 달 참여 기록이 아직 없습니다.</div></div></div></div></div></div></div></div></div></div></div></div></div></div>
       </div>
       <script>
       (function(){
@@ -4625,6 +4644,59 @@ window.창고읽기 = function(url){
           h += '</div>';
           card.innerHTML = h;
         };
+      })();
+      </script>
+      <script>
+      /* 지난달 참여왕 — '이번 달 참여왕' 카드 헤더의 '지난달 순위' 버튼 → 11월 최종 순위 창 */
+      (function(){
+        var 명단 = [
+          { r: 1, n: 'nail_jiand', c: '네일', d: 16, s: 88, p: 3 },
+          { r: 2, n: '_soybrow', c: '반영구', d: 13, s: 69, p: 2 },
+          { r: 3, n: 'year.seoul', c: '반영구', d: 12, s: 65, p: 1 },
+          { r: 4, n: 'beu_ty_j', c: '토탈뷰티', d: 10, s: 56, p: 0 },
+          { r: 5, n: 'domely_beauty', c: '네일', d: 9, s: 51, p: 0 }
+        ];
+        var 열림 = null;
+        function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(ch){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+        function 엔터(e){ if(e.key === 'Escape') 닫기(); }
+        function 닫기(){
+          if(!열림) return;
+          열림.parentNode.removeChild(열림);
+          열림 = null;
+          document.removeEventListener('keydown', 엔터);
+          document.body.style.overflow = '';
+        }
+        function 열기(){
+          if(열림) return;
+          var 줄 = '';
+          명단.forEach(function(it){
+            var cls = it.r === 1 ? ' gold' : (it.r === 2 ? ' silver' : (it.r === 3 ? ' bronze' : ''));
+            줄 += '<div class="rankpv-row"><span class="rankpv-i' + cls + '">' + it.r + '</span>'
+              + '<span class="rankpv-n">' + esc(it.n) + (it.c ? '<span class="rank-cat">' + esc(it.c) + '</span>' : '') + '</span>'
+              + (it.p ? '<span class="rankpv-p">🎟️' + it.p + '장</span>' : '<span class="rankpv-p is-empty" aria-hidden="true">🎟️1장</span>')
+              + '<span class="rankpv-s">' + it.s + '점</span>'
+              + '<span class="rankpv-d">' + it.d + '일</span></div>';
+          });
+          var bg = document.createElement('div');
+          bg.className = 'rankpv-bg';
+          bg.innerHTML = '<div class="rankpv" role="dialog" aria-modal="true" aria-label="2026년 11월 지난달 참여왕 순위">'
+            + '<div class="rankpv-h">지난달 참여왕 <span>2026년 11월</span><button class="rankpv-x" type="button" aria-label="닫기">✕</button></div>'
+            + '<div class="rankpv-l">' + 줄 + '</div>'
+            + '<div class="rankpv-f">11월 1~30일 기록 기준 · 1등 완료패스 3장 · 2등 2장 · 3등 1장 지급</div>'
+            + '</div>';
+          document.body.appendChild(bg);
+          열림 = bg;
+          document.body.style.overflow = 'hidden';
+          bg.addEventListener('click', function(e){ if(e.target === bg) 닫기(); });
+          bg.querySelector('.rankpv-x').addEventListener('click', 닫기);
+          document.addEventListener('keydown', 엔터);
+        }
+        document.addEventListener('click', function(e){
+          var b = e.target && e.target.closest ? e.target.closest('.rank-prev') : null;
+          if(!b) return;
+          e.preventDefault();
+          열기();
+        });
       })();
       </script>
       <script>
