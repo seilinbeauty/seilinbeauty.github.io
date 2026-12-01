@@ -188,21 +188,27 @@
       <div class="mp-ch-acts"><button type="button" id="mpChSave">채널 저장</button></div>
     </section>
     <section class="mp-card" id="mpAdKeyCard">
-      <div class="mp-hd">네이버 검색광고 API 연동<span>플레이스 광고 탭이 이 키로 조회·최적화합니다</span></div>
-      <div class="mp-ch-row first">
-        <div class="mp-ch-top"><span class="mp-ch-nm">🅽 Customer ID</span><span class="mp-ch-st" id="mpAdSt">미연동</span></div>
-        <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdCustomer" inputmode="numeric" autocomplete="off" placeholder="예: 2909310"></div>
+      <div class="mp-hd">네이버 검색광고 API 연동<span class="mp-ch-st" id="mpAdSt">미연동</span></div>
+      <div id="mpAdSummary" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 4px;">
+        <div style="font-size:13px;color:#3f3035;font-weight:600;">연동 중 <span style="font-size:12px;font-weight:400;color:#8a7b81;">(Customer ID: <b id="mpAdSumCid" style="color:#3f3035;"></b>)</span></div>
+        <button type="button" id="mpAdEditBtn" style="padding:5px 11px;border:1px solid #ead8dd;border-radius:999px;background:#fff;color:#6e5b62;font-size:11.5px;font-weight:700;cursor:pointer;">키 변경</button>
       </div>
-      <div class="mp-ch-row">
-        <div class="mp-ch-top"><span class="mp-ch-nm">Access License</span></div>
-        <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdLic" autocomplete="off" placeholder="Access License 값"></div>
-      </div>
-      <div class="mp-ch-row">
-        <div class="mp-ch-top"><span class="mp-ch-nm">Secret Key</span></div>
-        <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdSecret" autocomplete="off" placeholder="Secret Key 값"></div>
+      <div id="mpAdFormWrap">
+        <div class="mp-ch-row first">
+          <div class="mp-ch-top"><span class="mp-ch-nm">🅽 Customer ID</span></div>
+          <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdCustomer" inputmode="numeric" autocomplete="off" placeholder="예: 2909310"></div>
+        </div>
+        <div class="mp-ch-row">
+          <div class="mp-ch-top"><span class="mp-ch-nm">Access License</span></div>
+          <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdLic" autocomplete="off" placeholder="Access License 값"></div>
+        </div>
+        <div class="mp-ch-row">
+          <div class="mp-ch-top"><span class="mp-ch-nm">Secret Key</span></div>
+          <div class="mp-ch-in"><input type="text" class="mp-ch-inp" id="mpAdSecret" autocomplete="off" placeholder="Secret Key 값"></div>
+        </div>
+        <div class="mp-ch-acts"><button type="button" id="mpAdSave">API 키 저장</button></div>
       </div>
       <div id="mpAdMsg" class="mp-ch-msg"></div>
-      <div class="mp-ch-acts"><button type="button" id="mpAdSave">API 키 저장</button></div>
     </section>
     <section class="mp-card" id="mpActCard"></section>
     <section class="mp-card" id="mpShopCard">
@@ -884,9 +890,15 @@
     el.style.color = ok ? '#15803d' : '#b91c1c';
     el.textContent = t;
   }
-  function paint(o){
+  function paint(o, editing){
     var on = !!(o && o.customer && o.lic && o.secret);
-    if (ST) { ST.textContent = on ? '연동됨' : '미연동'; ST.className = 'mp-ch-st' + (on ? ' on' : ''); }
+    if (ST) { ST.textContent = on ? '연동 중' : '미연동'; ST.className = 'mp-ch-st' + (on ? ' on' : ''); }
+    var sum = document.getElementById('mpAdSummary');
+    var wrap = document.getElementById('mpAdFormWrap');
+    var cid = document.getElementById('mpAdSumCid');
+    if (cid) cid.textContent = (o && o.customer) || '';
+    if (sum) sum.style.display = (on && !editing) ? 'flex' : 'none';
+    if (wrap) wrap.style.display = (on && !editing) ? 'none' : '';
   }
   function load(){
     var o = {};
@@ -894,7 +906,7 @@
     if (EL.customer) EL.customer.value = o.customer || '';
     if (EL.lic) EL.lic.value = o.lic || '';
     if (EL.secret) EL.secret.value = o.secret || '';
-    paint(o);
+    paint(o, false);
   }
   function toServer(payload){
     return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', body: JSON.stringify(payload) })
@@ -912,7 +924,7 @@
       if (has) localStorage.setItem(lsKey(), JSON.stringify(o));
       else localStorage.removeItem(lsKey());
     } catch(e){ say('이 기기에 저장하지 못했습니다.', false); return; }
-    paint(o);
+    paint(o, false);
 
     var nick = actor();
     if (!has) {
@@ -923,14 +935,21 @@
     say('저장하는 중…', true);
     toServer({ mode: 'naver_ad_save_key', nick: nick, customer: o.customer, lic: o.lic, secret: o.secret, agree: '1' })
       .then(function(j){
-        if (j && j.ok) { say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true); return; }
-        if (j && j.error === 'bad_key') { say('키가 동작하지 않아 확인이 필요합니다.', false); return; }
+        if (j && j.ok) { paint(o, false); say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true); return; }
+        if (j && j.error === 'bad_key') { paint(o, true); say('키가 동작하지 않아 확인이 필요합니다.', false); return; }
         say('저장에 실패했습니다.', false);
       })
       .catch(function(){ say('저장에 실패했습니다.', false); });
   }
   var b = document.getElementById('mpAdSave');
   if (b) b.addEventListener('click', save);
+  var eb = document.getElementById('mpAdEditBtn');
+  if (eb) eb.addEventListener('click', function(){
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ o = {}; }
+    paint(o, true);
+    say('', true);
+  });
   load();
 })();
 </script>
