@@ -115,4 +115,10 @@
   function paint(){ paintGames(); paintCourses(); paintPro(); }
   paint();
   setInterval(paint, 60000);
+  /* 운영센터 암호를 풀면 바로 채운다 (열려 있기 전에는 offsetParent가 없어 값을 못 넣는다) */
+  try{
+    new MutationObserver(function(){
+      if(document.body.classList.contains('ops-unlocked')) paint();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }catch(e){}
 })();
