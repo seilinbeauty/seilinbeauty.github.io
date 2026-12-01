@@ -3454,6 +3454,45 @@ document.addEventListener('DOMContentLoaded', function(){
               </div>
             </div>
           </div>
+          <script>
+          /* 다이아마케팅 프로 요약 숫자 — dia_tools_stats_v1 (상세 통계는 dia-pro-ops.html) */
+          (function(){
+            var t = document.getElementById('pgc-pro-today');
+            var w = document.getElementById('pgc-pro-7');
+            var a = document.getElementById('pgc-pro-all');
+            if (!t || !w || !a) return;
+            var URL = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_tools_stats_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+            function day(ago){ return new Date(Date.now() + 9 * 3600000 - ago * 86400000).toISOString().slice(0, 10); }
+            function readMap(node){
+              var out = {}, f = node && node.mapValue && node.mapValue.fields;
+              if (!f) return out;
+              Object.keys(f).forEach(function(k){ out[k] = parseInt((f[k] && f[k].integerValue) || "0", 10) || 0; });
+              return out;
+            }
+            function sum(m){ var s = 0; Object.keys(m).forEach(function(k){ s += m[k]; }); return s; }
+            function put(el, v){
+              el.innerHTML = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "<small>회</small>";
+            }
+            fetch(URL, { cache: "no-store" })
+              .then(function(r){ return r.ok ? r.json() : null; })
+              .then(function(doc){
+                var f = doc && doc.fields;
+                if (!f) return;
+                var tot = (f.totals && f.totals.mapValue && f.totals.mapValue.fields) || {};
+                var days = (f.days && f.days.mapValue && f.days.mapValue.fields) || {};
+                var dsum = function(d){
+                  var n = days[d] && days[d].mapValue && days[d].mapValue.fields;
+                  return n ? sum(readMap(n.actions)) : 0;
+                };
+                var week = 0;
+                for (var i = 0; i < 7; i++) week += dsum(day(i));
+                put(t, dsum(day(0)));
+                put(w, week);
+                put(a, sum(readMap(tot.actions)));
+              })
+              .catch(function(){});
+          })();
+          </script>
           <div class="ops-visit" id="ops-inactive-new" data-ops-sec="inactivenew" data-ops-title="미참여 · 신규 원장님" style="margin-top:14px;">
             <div class="ops-visit-hd">
               <span class="ops-visit-t">미참여 · 최근 60일 신규</span>
