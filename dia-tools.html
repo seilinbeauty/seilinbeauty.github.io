@@ -5327,14 +5327,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       }
 
       /* 링크 목록을 읽는다. 브라우저에서 플레이스 공개 페이지를 먼저 읽어(상호·방문자·블로그·쿠폰)
-         채우고, 그게 막힌 링크만 서버(GAS mode=place)로 한 번 더 시도한다. cb(결과맵, 실패맵) */
+         채우고, 그게 막힌 링크만 서버(GAS mode=place)로 한 번 더 시도한다. cb(결과맵, 실패맵)
+         캐시에 방문자·블로그 수가 없는 예전 기록은 이번 방문에 한 번 다시 읽어 채운다. */
+      var REFRESHED = {};
       function readPlaces(list, cb, onStep){
         var out = {}, err = {}, need = [];
         list.forEach(function(u){
           var k = placeKey(u) || String(u).trim();
           if (!k) { return; }
           var c = cacheGet(k);
-          if (c && c.shop) { out[k] = c; return; }
+          if (c && c.shop) {
+            out[k] = c;
+            var thin = (c.visitor == null || c.visitor < 0) && (c.blog == null || c.blog < 0);
+            if (!thin || REFRESHED[k]) { return; }
+            REFRESHED[k] = 1;
+          }
           if (need.indexOf(u) < 0) { need.push(u); }
         });
         if (!need.length) { cb(out, err); return; }
