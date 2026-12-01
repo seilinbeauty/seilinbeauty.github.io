@@ -1962,68 +1962,33 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         </div>
       </div>
 
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">비즈머니 잔액</div><div class="kpi-v" id="adKpiBiz">—</div><div class="kpi-d" id="adKpiBizSub">확인 중</div></div>
+        <div class="kpi"><div class="kpi-l">최근 7일 광고비</div><div class="kpi-v" id="adKpiSpend7">—</div><div class="kpi-d" id="adKpiSpend7Sub">분석 후 표시</div></div>
+        <div class="kpi"><div class="kpi-l">평균 클릭률(CTR)</div><div class="kpi-v" id="adKpiCtr">—</div><div class="kpi-d" id="adKpiCtrSub">분석 후 표시</div></div>
+        <div class="kpi"><div class="kpi-l">평균 CPC</div><div class="kpi-v" id="adKpiCpc">—</div><div class="kpi-d" id="adKpiCpcSub">분석 후 표시</div></div>
+      </div>
+
+      <section class="card" style="margin-top:14px;margin-bottom:14px;">
+        <div class="card-hd"><div><h2 class="card-t">캠페인 · 광고그룹 선택</h2><p class="card-sub">내 광고계정에서 바로 읽어옵니다. 플레이스 캠페인을 고르면 키워드·소재·통계를 한 번에 분석합니다.</p></div><span class="ad-state" id="adOverviewState"></span></div>
+        <div class="ad-flow">
+          <div><label class="lbl">캠페인</label><select id="adCamp" class="inp"><option value="">캠페인 선택</option></select></div>
+          <div><label class="lbl">광고그룹</label><select id="adGroup" class="inp"><option value="">캠페인을 먼저 선택</option></select></div>
+          <div style="flex:0 0 auto;"><label class="lbl">&nbsp;</label><button type="button" class="btn-primary ad-mini" id="adBtnAnalyze">분석 실행</button></div>
+        </div>
+        <div class="ad-help"><span class="ad-state" id="adGroupState"></span> <span class="ad-state" id="adAnalyzeState"></span></div>
+        <div class="ad-note is-warn" id="adKeyWarn" style="display:none;margin-top:10px;"><b>API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)</b> — 네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. <b>마이페이지 &gt; 네이버 검색광고 API 연동</b>에서 입력해 주세요.</div>
+      </section>
+
       <div class="allin-bar" role="tablist" aria-label="플레이스 광고 하위 도구">
-        <button type="button" class="allin-tab is-on" data-adsec="opt" role="tab" aria-selected="true">원클릭 최적화</button>
-        <button type="button" class="allin-tab" data-adsec="leak" role="tab" aria-selected="false">헛클릭 방어</button>
+        <button type="button" class="allin-tab is-on" data-adsec="leak" role="tab" aria-selected="true">헛클릭 방어</button>
         <button type="button" class="allin-tab" data-adsec="blue" role="tab" aria-selected="false">블루오션 키워드</button>
         <button type="button" class="allin-tab" data-adsec="time" role="tab" aria-selected="false">요일·시간대</button>
         <button type="button" class="allin-tab" data-adsec="ab" role="tab" aria-selected="false">소재 A/B</button>
       </div>
 
-      <!-- 원클릭 최적화 -->
-      <div class="ad-sec is-on" data-adsec-body="opt">
-        <div class="kpi-row">
-          <div class="kpi"><div class="kpi-l">비즈머니 잔액</div><div class="kpi-v" id="adKpiBiz">—</div><div class="kpi-d" id="adKpiBizSub">확인 중</div></div>
-          <div class="kpi"><div class="kpi-l">최근 7일 광고비</div><div class="kpi-v" id="adKpiSpend7">—</div><div class="kpi-d" id="adKpiSpend7Sub">분석 후 표시</div></div>
-          <div class="kpi"><div class="kpi-l">평균 클릭률(CTR)</div><div class="kpi-v" id="adKpiCtr">—</div><div class="kpi-d" id="adKpiCtrSub">분석 후 표시</div></div>
-          <div class="kpi"><div class="kpi-l">평균 CPC</div><div class="kpi-v" id="adKpiCpc">—</div><div class="kpi-d" id="adKpiCpcSub">분석 후 표시</div></div>
-        </div>
-
-        <section class="card" style="margin-top:14px;">
-          <div class="card-hd"><div><h2 class="card-t">캠페인 · 광고그룹 선택</h2><p class="card-sub">내 광고계정에서 바로 읽어옵니다. 플레이스 캠페인을 고르면 키워드·소재·통계를 한 번에 분석합니다.</p></div><span class="ad-state" id="adOverviewState"></span></div>
-          <div class="ad-flow">
-            <div><label class="lbl">캠페인</label><select id="adCamp" class="inp"><option value="">캠페인 선택</option></select></div>
-            <div><label class="lbl">광고그룹</label><select id="adGroup" class="inp"><option value="">캠페인을 먼저 선택</option></select></div>
-            <div style="flex:0 0 auto;"><label class="lbl">&nbsp;</label><button type="button" class="btn-primary ad-mini" id="adBtnAnalyze">분석 실행</button></div>
-          </div>
-          <div class="ad-help"><span class="ad-state" id="adGroupState"></span> <span class="ad-state" id="adAnalyzeState"></span></div>
-          <div class="ad-note is-warn" id="adKeyWarn" style="display:none;margin-top:10px;"><b>API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)</b> — 네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. <b>마이페이지 &gt; 네이버 검색광고 API 연동</b>에서 입력해 주세요.</div>
-        </section>
-
-        <section class="card" style="margin-top:14px;">
-          <div class="card-hd"><div><h2 class="card-t">원클릭 최적화하기</h2><p class="card-sub">누수 키워드 일시중지 · 황금 키워드 입찰 상향 · 과입찰 하향 · 패자 소재 OFF · 예약의도 기반 조정을 한 번에 계산합니다.</p></div></div>
-          <div id="adTrackNote" class="ad-note is-warn" style="display:none;"></div>
-          <div class="ad-sum">
-            <div><span>일시중지 대상</span><b id="adSumOff">0</b></div>
-            <div><span>입찰 하향</span><b id="adSumDown">0</b></div>
-            <div><span>입찰 상향</span><b id="adSumUp">0</b></div>
-            <div><span>패자 소재 OFF</span><b id="adSumAdOff">0</b></div>
-            <div><span>예상 월 절감</span><b id="adSumSave">—</b></div>
-            <div><span>순절감(상향 반영)</span><b id="adSumNet">—</b></div>
-          </div>
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>현재</th><th>변경</th><th>판정 근거</th><th>결과</th><th>30일 소진</th></tr></thead><tbody id="adPlanBody"><tr><td colspan="6" class="ad-empty">광고그룹을 고르고 [분석 실행]을 눌러 주세요.</td></tr></tbody></table></div>
-          <div class="btn-row" style="margin-top:12px;">
-            <button type="button" class="btn-primary" id="adBtnOptimize">원클릭 최적화하기</button>
-          </div>
-          <div class="ad-prev" id="adPreview" style="display:none;"></div>
-          <div class="ad-log" id="adApplyLog" style="display:none;"></div>
-          <div class="ad-rep" id="adReport"></div>
-        </section>
-
-        <section class="card" style="margin-top:14px;">
-          <div class="card-hd"><div><h2 class="card-t">방문·예약 의도 분류</h2><p class="card-sub">검색어를 방문·예약 의도 / 일반 / 정보성 / 헛클릭 위험으로 나눠 입찰가 판단에 씁니다.</p></div></div>
-          <div class="ad-sum" style="grid-template-columns:repeat(4,minmax(0,1fr));">
-            <div><span>방문·예약 의도</span><b id="adIntentHigh">0</b></div>
-            <div><span>일반</span><b id="adIntentMid">0</b></div>
-            <div><span>정보성</span><b id="adIntentLow">0</b></div>
-            <div><span>헛클릭 위험</span><b id="adIntentNeg">0</b></div>
-          </div>
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>의도</th><th>노출</th><th>클릭</th><th>CTR</th><th>CPC</th><th>소진</th><th>평균순위</th></tr></thead><tbody id="adIntentBody"><tr><td colspan="8" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
-        </section>
-      </div>
-
       <!-- 헛클릭 방어 -->
-      <div class="ad-sec" data-adsec-body="leak">
+      <div class="ad-sec is-on" data-adsec-body="leak">
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">제외 키워드 원클릭 차단</h2><p class="card-sub">셀프·재료·도매·수강생처럼 예약으로 이어지지 않는 검색어를 광고그룹 제외 키워드로 한 번에 등록합니다.</p></div><span class="ad-state" id="adLeakState"></span></div>
           <label class="lbl">제외할 단어 (쉼표로 구분 · 회원별 저장)</label>
