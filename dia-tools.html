@@ -153,6 +153,19 @@
   .btn-ghost{padding:10px 14px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .btn-ghost:hover{background:#f9fafb;}
 
+  /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 */
+  .nv-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .nv-row .inp{flex:1 1 190px;min-width:0;}
+  .kw-tbl.nv-tbl{min-width:0;table-layout:fixed;}
+  .kw-tbl.nv-tbl th,.kw-tbl.nv-tbl td{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding:8px;line-height:1.45;}
+  .kw-tbl.nv-tbl th:nth-child(1),.kw-tbl.nv-tbl td:nth-child(1){width:44px;white-space:nowrap;}
+  .kw-tbl.nv-tbl th:nth-child(2),.kw-tbl.nv-tbl td:nth-child(2){width:auto;}
+  .kw-tbl.nv-tbl th:nth-child(4),.kw-tbl.nv-tbl td:nth-child(4){width:44px;white-space:nowrap;text-align:center;}
+  .nv-cat{font-size:10.5px;color:#6b7280;font-weight:600;margin-top:2px;word-break:keep-all;}
+  .nv-map{color:var(--pk);font-weight:800;text-decoration:none;font-size:11.5px;}
+  .kw-tbl.nv-tbl tr.nv-mine td{background:var(--pk-soft);}
+  @media(max-width:560px){.kw-tbl.nv-tbl th,.kw-tbl.nv-tbl td{padding:7px 6px;font-size:11.5px;}.kw-tbl.nv-tbl th:nth-child(1),.kw-tbl.nv-tbl td:nth-child(1){width:38px;}.kw-tbl.nv-tbl th:nth-child(4),.kw-tbl.nv-tbl td:nth-child(4){width:34px;}}
+
   /* 품앗이 댓글 생성기 */
   .pm-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:16px;align-items:start;}
   @media(max-width:900px){.pm-grid{grid-template-columns:minmax(0,1fr);gap:12px;}}
@@ -1072,6 +1085,16 @@
           <div class="ex-box">※ <b>소상공인365 · 서울시 상권분석 체크 4원칙</b>: ① 유동인구보다 <b>2030 여성 주거·직장인구</b> 비중 확인 ② <b>신생 1~3년 생존율·평균영업기간</b>이 긴 동네가 단골 유지에 유리 ③ <b>개업률보다 폐업률</b>이 높으면 공급 과잉 주의 ④ 피크 요일·시간대에 맞춰 네이버 예약 슬롯 집중 배치</div>
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyArea" style="width:100%;">상권 리포트 복사</button></div>
         </section>
+        <section class="card" style="grid-column:1/-1;">
+          <div class="card-hd"><div><h2 class="card-t">이 동네 실제 네이버 상위 5곳</h2><p class="card-sub">위에 넣은 지역·업종 그대로, 네이버 플레이스에 실제 노출되는 상위 5곳입니다.</p></div></div>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn-ghost" id="btnNvArea">이 동네 상위 5곳 읽기</button>
+          </div>
+          <div id="nvAreaState" class="mini-note">‘실시간 상권 수요 분석’을 누르면 이 목록도 함께 읽습니다.</div>
+          <div class="kw-tbl-wrap" id="nvAreaWrap" style="display:none;">
+            <table class="kw-tbl nv-tbl"><thead><tr><th>순위</th><th>상호</th><th>주소</th><th>지도</th></tr></thead><tbody id="nvAreaBody"></tbody></table>
+          </div>
+        </section>
       </div>
       </div>
       <div class="allin-sec" data-sec="funnel">
@@ -1661,7 +1684,18 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
               <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
               <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
             </div>
-            <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단될 수 있습니다. 그래서 플레이스 링크의 공개 페이지를 읽어 지표를 채우고, 순위는 위 버튼으로 실제 네이버 검색 결과를 확인하세요.</div>
+            <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단될 수 있습니다. 그래서 플레이스 링크의 공개 페이지를 읽어 지표를 채우고, 순위는 아래 ‘네이버 실제 1~5위 매장’에서 바로 확인하세요.</div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">네이버 실제 1~5위 매장</h2><p class="card-sub">키워드 하나로 네이버 플레이스에 실제 노출되는 상위 5곳을 그대로 읽어 옵니다.</p></div></div>
+            <div class="nv-row">
+              <input id="nvRankKw" class="inp" placeholder="예: 화곡동 속눈썹펌 (비우면 위 검색 키워드 사용)">
+              <button type="button" class="btn-primary" id="btnNvRank" style="flex:0 0 auto;min-width:112px;">1~5위 확인</button>
+            </div>
+            <div id="nvRankState" class="mini-note">키워드를 넣고 누르면 실제 노출 순서대로 상위 5곳(상호·카테고리·주소·지도)과 내 매장 순위를 표시합니다.</div>
+            <div class="kw-tbl-wrap" id="nvRankWrap" style="display:none;">
+              <table class="kw-tbl nv-tbl"><thead><tr><th>순위</th><th>상호</th><th>주소</th><th>지도</th></tr></thead><tbody id="nvRankBody"></tbody></table>
+            </div>
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
@@ -1692,6 +1726,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
               <div class="card-hd"><div><h2 class="card-t">격차 · 실행 체크리스트</h2><p class="card-sub">격차가 큰 항목부터 실행 순서를 정합니다.</p></div></div>
               <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
               <div id="bncOut" class="out-box" style="min-height:120px;"></div>
+            </section>
+            <section class="card">
+              <div class="card-hd"><div><h2 class="card-t">지역별 영업·협업 리스트</h2><p class="card-sub">동네와 업종을 넣으면 실제 상위 5곳을 표로 뽑아 그대로 복사할 수 있습니다.</p></div></div>
+              <div class="nv-row">
+                <input id="nvListLoc" class="inp" placeholder="동네·역 (예: 화곡동)">
+                <input id="nvListBiz" class="inp" placeholder="업종 (예: 속눈썹펌)">
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn-primary" id="btnNvList">리스트 추출</button>
+                <button type="button" class="btn-ghost" id="btnNvListCopy" style="display:none;">표 복사</button>
+              </div>
+              <div id="nvListState" class="mini-note">추출한 목록은 상호·카테고리·주소·지도 링크 순서로 복사됩니다(한 줄에 한 곳).</div>
+              <div class="kw-tbl-wrap" id="nvListWrap" style="display:none;">
+                <table class="kw-tbl nv-tbl"><thead><tr><th>순위</th><th>상호</th><th>주소</th><th>지도</th></tr></thead><tbody id="nvListBody"></tbody></table>
+              </div>
             </section>
         </div>
       </div>
@@ -7792,6 +7841,124 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 </script>
+<script src="nv-local.js?v=1"></script>
 <script src="dia-ad.js?v=6"></script>
+<script>
+/* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
+   ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
+   ② 상권·입지: 이 동네 실제 네이버 상위 5곳
+   ③ 경쟁샵: 지역별 영업·협업 리스트(표 + 복사)
+   자료원은 nv-local.js가 맡는다. 키가 생기면 NV_LOCAL_ENDPOINT 한 줄로 공식 API로 먼저 조회한다. */
+(function(){
+  if (!window.NVLocal) return;
+  function $(id){ return document.getElementById(id); }
+  function v(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function setState(id, html){ var e = $(id); if (e) e.innerHTML = html; }
+  function show(id, on){ var e = $(id); if (e) e.style.display = on ? "" : "none"; }
+  function busy(btn, on, label){ if (!btn) return; btn.disabled = !!on; if (label) btn.textContent = label; }
+  function num(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function failText(r){
+    if (r.error === "badquery") return "검색어를 두 글자 이상 넣어 주세요.";
+    if (r.error === "empty") return "1~5위 목록을 읽지 못했습니다. 키워드를 조금 바꿔 다시 시도해 주세요.";
+    if (r.error === "blocked") return "차단됨 — 네이버가 자동 수집을 잠시 막았습니다. 1분 뒤 다시 눌러 주세요. 숫자를 지어내지 않았습니다.";
+    return "조회에 실패했습니다(" + esc(r.error || "unknown") + ").";
+  }
+  function rowsHtml(items, mineRank){
+    var h = "";
+    items.forEach(function(it){
+      h += "<tr" + (mineRank && it.rank === mineRank ? " class=\"nv-mine\"" : "") + ">"
+        + "<td>" + it.rank + "위</td>"
+        + "<td><a href=\"" + esc(it.link) + "\" target=\"_blank\" rel=\"noopener\" style=\"color:#111827;text-decoration:none;font-weight:700;\">" + esc(it.name) + "</a>"
+        + (it.category ? "<div class=\"nv-cat\">" + esc(it.category) + "</div>" : "") + "</td>"
+        + "<td>" + esc(it.address || it.road || "-") + "</td>"
+        + "<td><a class=\"nv-map\" href=\"" + esc(it.link) + "\" target=\"_blank\" rel=\"noopener\">지도</a></td>"
+        + "</tr>";
+    });
+    return h;
+  }
+  function copyText(t){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function(res, rej){
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) res(); else rej();
+    });
+  }
+  function mineInfo(){
+    return { id: NVLocal.placeId(v("plcMyUrl") || v("rdrMyUrl")), name: v("plcMyName") };
+  }
+
+  /* ① 네이버 실제 1~5위 + 내 매장 순위 */
+  var rankBtn = $("btnNvRank");
+  function runRank(){
+    var q = v("nvRankKw") || v("plcKw");
+    if (q.length < 2) { setState("nvRankState", "검색 키워드(지역+시술)를 먼저 넣어 주세요."); return; }
+    busy(rankBtn, true, "조회 중...");
+    setState("nvRankState", "네이버 플레이스 실제 노출 순서를 읽는 중입니다...");
+    NVLocal.search(q).then(function(r){
+      busy(rankBtn, false, "1~5위 확인");
+      if (!r.ok) { setState("nvRankState", failText(r)); return; }
+      var mine = mineInfo(), f = NVLocal.matchMine(r.items, mine);
+      $("nvRankBody").innerHTML = rowsHtml(r.items, f.rank);
+      show("nvRankWrap", true);
+      var head = "‘" + esc(q) + "’ · " + esc(r.at) + " 기준 · 전체 " + (r.total > 0 ? num(r.total) : "-") + "곳 중 상위 5곳";
+      if (f.rank) head += "<br>📍 내 매장 <b>" + esc(f.item.name) + "</b>이(가) <b>" + f.rank + "위</b>입니다.";
+      else if (mine.name || mine.id) head += "<br>📍 내 매장이 상위 5곳에 없습니다. 1~5위의 리뷰·사진·예약 항목 격차부터 채우세요.";
+      else head += "<br>📍 내 매장명(또는 플레이스 링크)을 넣으면 몇 위인지 바로 표시합니다.";
+      setState("nvRankState", head);
+    });
+  }
+  if (rankBtn) rankBtn.addEventListener("click", runRank);
+
+  /* ② 이 동네 실제 네이버 상위 5곳 (상권·입지) */
+  var areaBtn = $("btnNvArea");
+  function runArea(){
+    var loc = v("areaLoc"), biz = v("areaBiz");
+    var q = (loc + " " + biz).trim();
+    if (q.length < 2) { setState("nvAreaState", "지역/역명을 먼저 넣어 주세요."); return; }
+    busy(areaBtn, true, "읽는 중...");
+    setState("nvAreaState", "‘" + esc(q) + "’ 실제 상위 5곳을 읽는 중입니다...");
+    NVLocal.search(q).then(function(r){
+      busy(areaBtn, false, "이 동네 상위 5곳 읽기");
+      if (!r.ok) { setState("nvAreaState", failText(r)); return; }
+      $("nvAreaBody").innerHTML = rowsHtml(r.items, 0);
+      show("nvAreaWrap", true);
+      setState("nvAreaState", "‘" + esc(q) + "’ · " + esc(r.at) + " 기준 · 전체 " + (r.total > 0 ? num(r.total) : "-") + "곳 중 상위 5곳. 상호를 누르면 플레이스로 이동합니다.");
+    });
+  }
+  if (areaBtn) areaBtn.addEventListener("click", runArea);
+  var areaRun = $("btnAreaRun");
+  if (areaRun) areaRun.addEventListener("click", function(){ setTimeout(function(){ if (v("areaLoc")) runArea(); }, 400); });
+
+  /* ③ 지역별 영업·협업 리스트 */
+  var listBtn = $("btnNvList"), copyBtn = $("btnNvListCopy"), last = null;
+  function runList(){
+    var q = (v("nvListLoc") + " " + v("nvListBiz")).trim();
+    if (q.length < 2) { setState("nvListState", "동네와 업종을 넣어 주세요."); return; }
+    busy(listBtn, true, "추출 중...");
+    setState("nvListState", "‘" + esc(q) + "’ 상위 5곳을 추출하는 중입니다...");
+    NVLocal.search(q).then(function(r){
+      busy(listBtn, false, "리스트 추출");
+      if (!r.ok) { setState("nvListState", failText(r)); show("btnNvListCopy", false); return; }
+      last = { q: q, items: r.items, at: r.at, total: r.total };
+      $("nvListBody").innerHTML = rowsHtml(r.items, 0);
+      show("nvListWrap", true); show("btnNvListCopy", true);
+      setState("nvListState", "‘" + esc(q) + "’ · " + esc(r.at) + " 기준 상위 " + r.items.length + "곳. ‘표 복사’를 누르면 한 줄에 한 곳씩 복사됩니다.");
+    });
+  }
+  if (listBtn) listBtn.addEventListener("click", runList);
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    if (!last) return;
+    var head = last.q + " · 네이버 상위 " + last.items.length + "곳 · " + last.at + " 기준";
+    copyText(NVLocal.listText(last.items, head)).then(function(){
+      setState("nvListState", "복사했습니다. 카톡·DM·메모에 그대로 붙여 넣으세요.");
+    }).catch(function(){ setState("nvListState", "복사가 막혔습니다. 표의 상호·주소를 직접 선택해 복사해 주세요."); });
+  });
+})();
+</script>
 </body>
 </html>
