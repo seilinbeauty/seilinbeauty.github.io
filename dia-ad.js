@@ -2,7 +2,7 @@
    dia-ad.js (2026-12-01 · 커비) — 다이아 마케팅 프로 · '플레이스 광고' 탭
    네이버 검색광고 API(api.searchad.naver.com)를 창고 Apps Script 프록시
    (mode=naver_ad_proxy)로 불러 실제 광고 데이터만 다룬다.
-   · 조회(GET)는 매장 기본 키로도 가능, 광고를 바꾸는 요청은 회원 본인 키 필요
+   · 2026-12-01 본인 키 필수 잠금: 키가 없으면 프록시를 아예 부르지 않고 안내만 표시
    · 수동 계산기·가짜 시뮬레이터 없음. 못 읽은 값은 '확인 필요'로 표시
    ============================================================================ */
 (function () {
@@ -74,8 +74,12 @@
     for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] != null && o[k] !== '') parts.push(k + '=' + encodeURIComponent(o[k]));
     return parts.join('&');
   }
+  var NEED_KEY_GUIDE = 'API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)';
+
   function call(path, method, query, body, noCache) {
     method = method || 'GET';
+    /* 본인 키가 없으면 프록시(naver_ad_proxy)를 호출하지 않는다 — 매장 기본 키 폴백 없음 */
+    if (!hasOwnKeys()) return Promise.reject(new Error('NEED_KEY'));
     var ck = method + ' ' + path + '?' + (query || '') + '#' + JSON.stringify(body || '');
     if (method === 'GET' && !noCache && cache[ck] && (Date.now() - cache[ck].t < 5 * 60 * 1000)) {
       return Promise.resolve(cache[ck].v);
@@ -141,15 +145,40 @@
     var el = $('adKeyState');
     if (!el) return;
     if (hasOwnKeys()) { el.textContent = '내 키 연결됨'; el.className = 'ad-chip is-own'; }
-    else { el.textContent = '매장 기본 키로 조회 중'; el.className = 'ad-chip'; }
+    else { el.textContent = 'API 연동 필요'; el.className = 'ad-chip'; }
     var ow = !hasOwnKeys();
     document.querySelectorAll('[data-ad-needkey]').forEach(function (b) { b.disabled = false; b.setAttribute('title', ow ? '내 키를 등록해야 실제 반영됩니다' : ''); });
     var nk = $('adKeyWarn');
     if (nk) nk.style.display = ow ? 'block' : 'none';
   }
 
+  /* ---------- 키 없음 상태 ---------- */
+  function renderNoKey() {
+    S.biz = null; S.campaigns = []; S.groups = []; S.keywords = []; S.ads = []; S.negs = []; S.blue = [];
+    S.kwStats = {}; S.adStats = {}; S.pcMbl = null; S.dayw = null; S.hh24 = null; S.groupStats = null;
+    S.plan = []; S.report = null; S.est = {}; S.analyzed = false; S.campaignId = ''; S.adgroupId = ''; S.tracking = false;
+    renderCampaigns(); renderGroups();
+    try { renderAll(); } catch (e) {}
+    ['adKpiBiz', 'adKpiSpend7', 'adKpiCtr', 'adKpiCpc'].forEach(function (id) { setText(id, '-'); });
+    ['adKpiBizSub', 'adKpiSpend7Sub', 'adKpiCtrSub', 'adKpiCpcSub'].forEach(function (id) { setText(id, ''); });
+    ['adSumOff', 'adSumDown', 'adSumUp', 'adSumAdOff'].forEach(function (id) { setText(id, '-'); });
+    ['adSumSave', 'adSumNet'].forEach(function (id) { setText(id, '-'); });
+    ['adIntentHigh', 'adIntentMid', 'adIntentLow', 'adIntentNeg'].forEach(function (id) { setText(id, '-'); });
+    setText('adLeakCount', '-'); setText('adLeakSpend', '-');
+    var bt = $('adBlueBody'); if (bt) bt.innerHTML = '<tr><td colspan="6" class="ad-empty">API 키를 입력하면 표시됩니다.</td></tr>';
+    var warn = $('adKeyWarn');
+    if (warn) {
+      warn.style.display = 'block';
+      warn.innerHTML = '<b>' + NEED_KEY_GUIDE + '</b> — 네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. 위 <b>API 연동</b> 탭에서 입력해 주세요.';
+    }
+    state('adOverviewState', '');
+    state('adAnalyzeState', '');
+    state('adGroupState', '');
+  }
+
   /* ---------- 1) 현황 ---------- */
   function loadOverview() {
+    if (!hasOwnKeys()) { renderNoKey(); return Promise.resolve(); }
     state('adOverviewState', '불러오는 중…');
     var jobs = [];
     jobs.push(apiGet('/billing/bizmoney').then(function (b) { S.biz = b; }).catch(function () { S.biz = null; }));
@@ -231,6 +260,7 @@
 
   function analyze() {
     if (S.busy) return;
+    if (!hasOwnKeys()) { toast('API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)'); renderNoKey(); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     var cid = $('adCamp') ? $('adCamp').value : '';
     S.campaignId = cid; S.adgroupId = gid;
@@ -1015,7 +1045,7 @@
       saveKeys();
       renderKeyState();
       cache = {};
-      toast(hasOwnKeys() ? '내 키를 저장했습니다' : '키를 비웠습니다(매장 기본 키로 조회)');
+      toast(hasOwnKeys() ? '내 키를 저장했습니다' : '키를 비웠습니다 · 키를 입력해야 조회됩니다');
       loadOverview();
     });
     if ($('adKeyTest')) $('adKeyTest').addEventListener('click', function () {
@@ -1023,11 +1053,12 @@
       keys.lic = ($('adLic').value || '').trim();
       keys.secret = ($('adSecret').value || '').trim();
       cache = {};
+      if (!hasOwnKeys()) { state('adKeyState2', '고객 ID · Access License · Secret Key 세 가지를 모두 입력해 주세요', 'bad'); return; }
       state('adKeyState2', '연결 확인 중……');
       apiGet('/billing/bizmoney').then(function (b) {
         state('adKeyState2', '연결 성공 · 비즈머니 ' + won(b.bizmoney), 'ok');
       }).catch(function (e) {
-        state('adKeyState2', '연결 실패 · ' + e.message, 'bad');
+        state('adKeyState2', '연결 실패 · ' + (e.message === 'NEED_KEY' ? '세 키를 모두 입력해야 합니다' : e.message), 'bad');
       });
     });
     if ($('adKeyClear')) $('adKeyClear').addEventListener('click', function () {
