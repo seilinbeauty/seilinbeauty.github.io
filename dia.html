@@ -1733,6 +1733,33 @@
         100% { transform: translate3d(var(--dx, 14px), 175px, 0) rotate(180deg); opacity: 0; }
       }
 
+@media (max-width: 880px) {
+  body.sns-need-ig .dia-hero-in > *:not(.dia-hero-l):not(.pc-hero-snow-bg):not(.pc-hero-snow):not(#snsIgBanner) {
+    display: none !important;
+  }
+  body.sns-need-ig #snsIgBanner {
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px 0 0;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #f0dbe2;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(180, 90, 120, 0.08);
+  }
+  #snsIgBanner .ig-b-title { font-size: 15px; font-weight: 800; color: #2b1d22; margin: 0 0 4px; }
+  #snsIgBanner .ig-b-sub { font-size: 12px; color: #7a5c65; margin: 0 0 10px; line-height: 1.45; }
+  #snsIgBanner .ig-b-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #snsIgBanner input {
+    flex: 1 1 100%; width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px;
+    border: 1px solid #e6cfd6; border-radius: 10px; background: #fff; font-size: 13.5px; color: #222; outline: none;
+  }
+  #snsIgBanner button.ig-b-btn {
+    flex: 1 1 0; height: 40px; padding: 0 12px; border: 0; border-radius: 10px;
+    background: #1b1b1b; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+}
 @media (min-width: 881px) {
   body.sns-need-ig .dia-hero-in > *:not(.dia-hero-l):not(.pc-hero-snow-bg):not(.pc-hero-snow):not(#snsIgBanner) {
     display: none !important;
