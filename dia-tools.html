@@ -393,13 +393,11 @@
             <div><h2 class="card-t">블로그 원고 작성 · 실시간 검수</h2><p class="card-sub">입력하는 즉시 네이버 SEO 적정 분량과 뷰티 광고법 금칙어를 잡아냅니다.</p></div>
           </div>
           <div class="g2">
-            <div><label class="lbl">포스팅 제목</label><input id="seoTitle" class="inp" value="까치산 속눈썹펌 유지력 6주 가는 1:1 맞춤 롯드"></div>
-            <div><label class="lbl">목표 키워드 (쉼표 구분)</label><input id="seoKw" class="inp" value="까치산 속눈썹펌, 화곡동 속눈썹"></div>
+            <div><label class="lbl">포스팅 제목</label><input id="seoTitle" class="inp" placeholder="예: 까치산 속눈썹펌 유지력 6주 가는 1:1 맞춤 롯드"></div>
+            <div><label class="lbl">목표 키워드 (쉼표 구분)</label><input id="seoKw" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹"></div>
           </div>
           <label class="lbl">본문 원고</label>
-          <textarea id="seoBody" class="ta">까치산 속눈썹펌을 찾아오시는 고객님들 중 절반 이상이 이전 샵에서 컬이 금방 풀렸거나 끝이 꺾여서 오십니다.
-
-눈매와 모질 두께를 보지 않고 일괄적인 롯드를 쓰면 시술 직후에는 올라가 보여도 2주 만에 지저분해지기 쉽습니다. 저희 샵은 최고 100% 맞춤 상담으로 자극을 줄여 진행합니다.</textarea>
+          <textarea id="seoBody" class="ta" placeholder="작성한 원고를 붙여넣거나 아래 AI 버튼으로 초안을 만들 수 있습니다."></textarea>
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btnAiBlog">AI로 1,800자 SEO 원고 확장 작성</button>
           </div>
@@ -424,11 +422,11 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">블로그 상위노출 정밀 분석기</h2><p class="card-sub">글자수, 키워드 밀도, 문단, 사진 비율을 상위노출 기준과 비교 진단합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">타깃 키워드</label><input id="anaKw" class="inp" value="화곡동 속눈썹펌"></div>
+            <div><label class="lbl">타깃 키워드</label><input id="anaKw" class="inp" placeholder="예: 화곡동 속눈썹펌"></div>
             <div><label class="lbl">첨부 사진 수 (장)</label><input id="anaImg" type="number" class="inp" value="8"></div>
           </div>
           <label class="lbl">포스팅 제목</label>
-          <input id="anaTitle" class="inp" value="화곡동 속눈썹펌 유지력 오래가는 세이린뷰티 1:1 시술 후기">
+          <input id="anaTitle" class="inp" placeholder="예: 화곡동 속눈썹펌 6주 유지되는 1:1 맞춤 후기">
           <label class="lbl">본문 붙여넣기</label>
           <textarea id="anaBody" class="ta" rows="8" placeholder="작성한 블로그 본문을 그대로 붙여넣으세요."></textarea>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnAnaRun">정밀 분석 실행</button></div>
@@ -445,12 +443,12 @@
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">원클릭 5종 마케팅 풀패키지</h2><p class="card-sub">지역·매장·시술을 한 번 입력하면 5개 채널 문구를 동시에 만듭니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">매장명</label><input id="pkgShop" class="inp" value="세이린뷰티"></div>
-              <div><label class="lbl">지역 / 역명</label><input id="pkgLoc" class="inp" value="까치산"></div>
+              <div><label class="lbl">매장명</label><input id="pkgShop" class="inp" placeholder="예: 세이린뷰티"></div>
+              <div><label class="lbl">지역 / 역명</label><input id="pkgLoc" class="inp" placeholder="예: 까치산"></div>
             </div>
             <div class="g2">
-              <div><label class="lbl">주력 시술</label><input id="pkgSvc" class="inp" value="속눈썹펌"></div>
-              <div><label class="lbl">강점 / 차별점</label><input id="pkgPoint" class="inp" value="1:1 롯드 맞춤, 6주 유지력"></div>
+              <div><label class="lbl">주력 시술</label><input id="pkgSvc" class="inp" placeholder="예: 속눈썹펌"></div>
+              <div><label class="lbl">강점 / 차별점</label><input id="pkgPoint" class="inp" placeholder="예: 1:1 롯드 맞춤, 6주 유지력"></div>
             </div>
             <div class="btn-row"><button type="button" class="btn-primary" id="btnPkgRun">5종 패키지 생성</button></div>
             <div class="mini-note">블로그·플레이스·릴스·당근·해시태그 문구를 각 채널에 그대로 붙여넣어 사용하세요.</div>
@@ -473,7 +471,7 @@
             </div>
             <div id="qlAutoState" class="mini-note">링크를 넣으면 발행 제목·본문·이미지 수·링크 수·해시태그를 자동으로 읽어 옵니다.</div>
             <label class="lbl">글 제목</label>
-            <input id="qlTitle" class="inp" value="까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
+            <input id="qlTitle" class="inp" placeholder="예: 까치산 속눈썹펌 6주 유지되는 1:1 롯드 맞춤 후기">
             <label class="lbl">본문 (자동으로 채워집니다 · 직접 고쳐도 됩니다)</label>
             <textarea id="qlBody" class="ta" style="min-height:190px;" placeholder="본문을 붙여넣으세요."></textarea>
             <div class="g2">
@@ -491,7 +489,7 @@
             <div class="card-hd"><div><h2 class="card-t">블로그 링크 SEO 자동 분석</h2><p class="card-sub">글 링크 하나로 제목·글자 수·이미지·동영상·지도·소제목·해시태그·반복 키워드·링크·발행일을 읽어 통과/보완 표로 보여줍니다.</p></div></div>
             <div class="g2">
               <div><label class="lbl">분석할 글 링크</label><input id="blsUrl" class="inp" placeholder="https://blog.naver.com/…"></div>
-              <div><label class="lbl">목표 키워드 (노출 순위 확인)</label><input id="blsKw" class="inp" value="까치산 속눈썹펌"></div>
+              <div><label class="lbl">목표 키워드 (노출 순위 확인)</label><input id="blsKw" class="inp" placeholder="예: 까치산 속눈썹펌"></div>
             </div>
             <div class="btn-row">
               <button type="button" class="btn-primary" id="btnBlsRun">SEO 자동 분석</button>
@@ -527,7 +525,7 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">네이버 실시간 검색량 · 연관 키워드</h2><p class="card-sub">네이버 검색광고 공식 API를 통해 월간 PC/모바일 검색수와 경쟁정도를 실시간 조회합니다.</p></div></div>
           <label class="lbl">조회할 핵심 키워드 (띄어쓰기 없이 권장)</label>
-          <input id="kwLiveQuery" class="inp" value="속눈썹펌" placeholder="예: 속눈썹펌, 화곡동속눈썹, 젤네일">
+          <input id="kwLiveQuery" class="inp" placeholder="예: 속눈썹펌, 화곡동속눈썹, 젤네일">
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btnLiveKw">실시간 검색량 조회</button>
           </div>
@@ -543,8 +541,8 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">지역 × 업종 키워드 · 해시태그 조합</h2><p class="card-sub">블로그 제목과 인스타그램 해시태그를 한 번에 생성합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">지역 / 역 이름</label><input id="kwLoc" class="inp" value="까치산" placeholder="예: 화곡동, 강남역"></div>
-            <div><label class="lbl">업종 / 시술명</label><input id="kwBiz" class="inp" value="속눈썹펌" placeholder="예: 속눈썹펌, 네일"></div>
+            <div><label class="lbl">지역 / 역 이름</label><input id="kwLoc" class="inp" placeholder="예: 화곡동, 강남역"></div>
+            <div><label class="lbl">업종 / 시술명</label><input id="kwBiz" class="inp" placeholder="예: 속눈썹펌, 네일"></div>
           </div>
           <div class="btn-row"><button type="button" class="btn-ghost" id="btnGenKw" style="width:100%;">키워드 · 해시태그 생성</button></div>
           <label class="lbl">네이버 블로그 · 플레이스용 키워드 18선</label>
@@ -561,8 +559,8 @@
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">다음 달 급상승 키워드 · 수요 예측기</h2><p class="card-sub">계절·시기 규칙으로 다음 3개월 키워드와 선점 업로드 시기를 제안합니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">지역 / 역명</label><input id="trdLoc" class="inp" value="까치산"></div>
-              <div><label class="lbl">주력 시술</label><input id="trdSvc" class="inp" value="속눈썹펌"></div>
+              <div><label class="lbl">지역 / 역명</label><input id="trdLoc" class="inp" placeholder="예: 까치산"></div>
+              <div><label class="lbl">주력 시술</label><input id="trdSvc" class="inp" placeholder="예: 속눈썹펌"></div>
             </div>
             <label class="lbl">기준 월</label>
             <input id="trdMonth" type="month" class="inp">
@@ -607,7 +605,7 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">입찰·예산 조건</h2><p class="card-sub">키워드와 입찰가를 넣으면 예상 클릭·예약·매출과 손익분기 전환율을 즉시 계산합니다.</p></div></div>
           <label class="lbl">지역 + 시술 키워드</label>
-          <input id="pwKw" class="inp" value="까치산 속눈썹펌" placeholder="예: 화곡동 속눈썹펌">
+          <input id="pwKw" class="inp" placeholder="예: 화곡동 속눈썹펌">
           <div class="g2">
             <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
             <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
@@ -699,7 +697,7 @@
             </div>
             <div>
               <label class="lbl">매장 강점 / 시술명</label>
-              <input id="revMenu" class="inp" value="1:1 맞춤 속눈썹펌" placeholder="예: 듀얼펌, 젤네일">
+              <input id="revMenu" class="inp" placeholder="예: 듀얼펌, 젤네일">
             </div>
           </div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnGenRev">AI 맞춤 답글 3종 새로 생성</button></div>
@@ -746,9 +744,9 @@
             </div>
           </div>
           <label class="lbl">지역 + 주력 시술</label>
-          <input id="cpTopic" class="inp" value="화곡동 속눈썹펌" placeholder="예: 강남 반영구, 홍대 네일">
+          <input id="cpTopic" class="inp" placeholder="예: 강남 반영구, 홍대 네일">
           <label class="lbl">강조하고 싶은 포인트 (선택)</label>
-          <input id="cpPoint" class="inp" value="눈매별 1:1 롯드 맞춤, 6주 유지력, 눈 시림 최소화" placeholder="예: 2시간 꼼꼼 케어, 주차 가능">
+          <input id="cpPoint" class="inp" placeholder="예: 눈매별 1:1 롯드 맞춤, 주차 가능">
           <div class="btn-row"><button type="button" class="btn-primary" id="btnGenCopy">AI 대본 · 카피 새로 생성</button></div>
         </section>
         <section class="card">
@@ -763,9 +761,9 @@
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">릴스·쇼츠 초단위 촬영 콘티</h2><p class="card-sub">0~3초 후킹 구도부터 시술 컷까지 촬영 순서를 초 단위로 만듭니다.</p></div></div>
             <label class="lbl">주력 시술</label>
-            <input id="cntSvc" class="inp" value="속눈썹펌">
+            <input id="cntSvc" class="inp" placeholder="예: 속눈썹펌">
             <label class="lbl">후킹 포인트 (고객 고민)</label>
-            <input id="cntHook" class="inp" value="유지력이 금방 풀리는 속눈썹">
+            <input id="cntHook" class="inp" placeholder="예: 유지력이 금방 풀리는 속눈썹">
             <label class="lbl">영상 길이 (초)</label>
             <input id="cntLen" type="number" class="inp" value="15">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnCntRun">콘티 생성</button></div>
@@ -789,7 +787,7 @@
 3주 만에 풀리던 분들도 6주 갑니다
 프로필 링크에서 예약하세요</textarea>
             <label class="lbl">내 매장 시술</label>
-            <input id="vrlSvc" class="inp" value="속눈썹펌">
+            <input id="vrlSvc" class="inp" placeholder="예: 속눈썹펌">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnVrlRun">내 버전 대본 만들기</button></div>
           </section>
           <section class="card">
@@ -804,8 +802,8 @@
   <section class="card">
     <div class="card-hd"><div><h2 class="card-t">해시태그 20선 생성기</h2><p class="card-sub">지역과 업종을 넣으면 인스타그램 게시물에 붙일 해시태그 20개를 만듭니다.</p></div></div>
     <div class="g2">
-      <div><label class="lbl">지역 / 역 이름</label><input id="igTagLoc" class="inp" value="까치산" placeholder="예: 화곡동, 강남역"></div>
-      <div><label class="lbl">업종 / 시술명</label><input id="igTagBiz" class="inp" value="속눈썹펌" placeholder="예: 속눈썹펌, 네일"></div>
+      <div><label class="lbl">지역 / 역 이름</label><input id="igTagLoc" class="inp" placeholder="예: 화곡동, 강남역"></div>
+      <div><label class="lbl">업종 / 시술명</label><input id="igTagBiz" class="inp" placeholder="예: 속눈썹펌, 네일"></div>
     </div>
     <div class="btn-row"><button type="button" class="btn-primary" id="btnIgTag">해시태그 생성</button></div>
   </section>
@@ -827,14 +825,14 @@
           </div>
           <div id="iglAutoState" class="mini-note">공개 수치를 읽어 옵니다. 인스타가 막으면 ‘차단됨’으로 알려 주고 아래 칸에 보이는 숫자를 넣으면 나머지 계산은 자동으로 됩니다.</div>
           <div class="g2">
-            <div><label class="lbl">팔로워 수</label><input id="iglFollowers" type="number" class="inp" value="8200"></div>
-            <div><label class="lbl">팔로잉 수</label><input id="iglFollowing" type="number" class="inp" value="3400"></div>
+            <div><label class="lbl">팔로워 수</label><input id="iglFollowers" type="number" class="inp" placeholder="예: 8200"></div>
+            <div><label class="lbl">팔로잉 수</label><input id="iglFollowing" type="number" class="inp" placeholder="예: 3400"></div>
           </div>
           <div class="g2">
-            <div><label class="lbl">게시물 수</label><input id="iglPosts" type="number" class="inp" value="420"></div>
-            <div><label class="lbl">최근 글 평균 좋아요</label><input id="iglLikes" type="number" class="inp" value="180"></div>
+            <div><label class="lbl">게시물 수</label><input id="iglPosts" type="number" class="inp" placeholder="예: 420"></div>
+            <div><label class="lbl">최근 글 평균 좋아요</label><input id="iglLikes" type="number" class="inp" placeholder="예: 180"></div>
           </div>
-          <div><label class="lbl">최근 글 평균 댓글</label><input id="iglComments" type="number" class="inp" value="9"></div>
+          <div><label class="lbl">최근 글 평균 댓글</label><input id="iglComments" type="number" class="inp" placeholder="예: 9"></div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnIglRun">계정 분석</button></div>
           <div class="mini-note">공개된 수치만 사용합니다. 비공개 계정은 분석할 수 없습니다.</div>
         </section>
@@ -854,7 +852,7 @@
             <div><label class="lbl">After 사진</label><input type="file" id="baFile2" accept="image/*" class="inp"></div>
           </div>
           <div class="g2">
-            <div><label class="lbl">샵 워터마크 (인스타 ID)</label><input id="baWm" class="inp" value="@seilin_beauty"></div>
+            <div><label class="lbl">샵 워터마크 (인스타 ID)</label><input id="baWm" class="inp" placeholder="예: @내샵아이디"></div>
             <div><label class="lbl">상단 제목 문구</label><input id="baCap" class="inp" value="BEFORE & AFTER"></div>
           </div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnBaMake">이미지 만들기</button><button type="button" class="btn-ghost" id="btnBaDown">PNG 저장</button></div>
@@ -879,7 +877,7 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">CRM 자동 문자 · AI 다듬기</h2><p class="card-sub">노쇼를 줄이고 재방문율을 높이는 시점별 고객 안내 문구입니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">매장 이름</label><input id="crmShop" class="inp" value="세이린뷰티" placeholder="매장명"></div>
+            <div><label class="lbl">매장 이름</label><input id="crmShop" class="inp" placeholder="매장명"></div>
             <div>
               <label class="lbl">발송 시점</label>
               <select id="crmWhen" class="sel">
@@ -891,7 +889,7 @@
             </div>
           </div>
           <label class="lbl">추가 안내 사항 / 혜택 (선택)</label>
-          <input id="crmExtra" class="inp" value="재방문 시 영양 케어 서비스" placeholder="예: 건물 뒤편 주차 가능, 첫방문 할인">
+          <input id="crmExtra" class="inp" placeholder="예: 재방문 시 영양 케어, 첫방문 할인">
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btnGenCrmAi">AI 맞춤 문자 생성</button>
             <button type="button" class="btn-ghost" id="btnGenCrm">기본 템플릿</button>
@@ -910,7 +908,7 @@
           <div class="card-hd"><div><h2 class="card-t">리터치 · 재방문 D-Day 고객 등록</h2><p class="card-sub">시술일을 등록하면 오늘 연락해야 할 고객을 D-Day로 자동 분류합니다.</p></div></div>
           <div class="g2">
             <div><label class="lbl">고객명 (또는 닉네임)</label><input id="retName" class="inp" placeholder="예: 김민지 님"></div>
-            <div><label class="lbl">시술 항목</label><input id="retSvc" class="inp" value="속눈썹펌"></div>
+            <div><label class="lbl">시술 항목</label><input id="retSvc" class="inp" placeholder="예: 속눈썹펌"></div>
           </div>
           <div class="g2">
             <div><label class="lbl">시술일</label><input id="retDate" type="date" class="inp"></div>
@@ -933,7 +931,7 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">매장 예약 · 인스타 QR코드 생성</h2><p class="card-sub">네이버 예약, 인스타, 카톡 채널 링크를 고화질 QR 이미지로 만듭니다.</p></div></div>
           <label class="lbl">연결할 주소 (URL)</label>
-          <input id="qrUrl" class="inp" value="https://seilinbeauty.github.io/">
+          <input id="qrUrl" class="inp" placeholder="예: https://내매장주소">
           <label class="lbl">하단 안내 문구 (선택)</label>
           <input id="qrLabel" class="inp" value="예약 · 안내 바로가기">
           <div class="btn-row"><button type="button" class="btn-primary" id="btnQrGen">QR코드 생성</button><button type="button" class="btn-ghost" id="btnQrDown">이미지 저장</button></div>
@@ -966,8 +964,8 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">광고 ROAS 계산 · UTM 링크</h2><p class="card-sub">집행 중인 광고 효율과 채널별 유입 추적 주소를 계산합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">월 광고비 (원)</label><input id="roasCost" type="number" class="inp" value="300000"></div>
-            <div><label class="lbl">신규 예약 × 객단가 (원)</label><div style="display:flex;gap:6px;"><input id="roasCnt" type="number" class="inp" value="15"><input id="roasPrice" type="number" class="inp" value="60000"></div></div>
+            <div><label class="lbl">월 광고비 (원)</label><input id="roasCost" type="number" class="inp" placeholder="예: 300000"></div>
+            <div><label class="lbl">신규 예약 × 객단가 (원)</label><div style="display:flex;gap:6px;"><input id="roasCnt" type="number" class="inp" placeholder="예: 15"><input id="roasPrice" type="number" class="inp" placeholder="예: 60000"></div></div>
           </div>
           <div id="roasOut" class="out-box"></div>
           <div class="ex-box">
@@ -978,10 +976,10 @@
 
           <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;">
           <div class="g2">
-            <div><label class="lbl">대상 URL</label><input id="utmUrl" class="inp" value="https://seilinbeauty.github.io/"></div>
-            <div><label class="lbl">유입 매체 (source / medium)</label><input id="utmSrc" class="inp" value="instagram / profile"></div>
+            <div><label class="lbl">대상 URL</label><input id="utmUrl" class="inp" placeholder="예: https://내매장주소"></div>
+            <div><label class="lbl">유입 매체 (source / medium)</label><input id="utmSrc" class="inp" placeholder="예: instagram / profile"></div>
           </div>
-          <div id="utmOut" class="out-box"></div>
+          <div id="utmOut" class="out-box">대상 URL을 입력하면 UTM 추적 링크가 만들어집니다.</div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnGenUtm">UTM 생성</button><button type="button" class="btn-ghost" id="btnCopyUtm">링크 복사</button></div>
           <div class="ex-box">
             <b>💡 UTM 링크 사용 예시</b>
@@ -1003,7 +1001,7 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">지역 · 상권 실제 검색 수요 조회</h2><p class="card-sub">네이버 검색광고 API로 해당 지역의 실시간 시술 검색량과 경쟁 강도를 분석합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">지역 / 역명</label><input id="areaLoc" class="inp" value="화곡동" placeholder="예: 화곡동, 까치산역, 강남"></div>
+            <div><label class="lbl">지역 / 역명</label><input id="areaLoc" class="inp" placeholder="예: 화곡동, 까치산역, 강남"></div>
             <div><label class="lbl">주력 업종</label>
               <select id="areaBiz" class="sel">
                 <option value="속눈썹펌" selected>속눈썹펌</option>
@@ -1065,14 +1063,14 @@
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" value="12000"></div>
-              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" value="420"></div>
+              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" placeholder="예: 12000"></div>
+              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" placeholder="예: 420"></div>
             </div>
             <div class="g2">
-              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" value="68"></div>
-              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" value="24"></div>
+              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" placeholder="예: 68"></div>
+              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" placeholder="예: 24"></div>
             </div>
-            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" value="6"></div>
+            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" placeholder="예: 6"></div>
             <div class="btn-row"><button type="button" class="btn-primary" id="btnFnlRun">퍼널 진단</button></div>
           </section>
           <section class="card">
@@ -1099,15 +1097,15 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">체험단 · 협찬 모집 &amp; 가이드라인 생성기</h2><p class="card-sub">모집 공고문, 촬영 컷 리스트, 해시태그, 공정위 문구까지 한 번에 만듭니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">지역 + 매장명</label><input id="expShop" class="inp" value="화곡동 세이린뷰티"></div>
-            <div><label class="lbl">체험 시술명</label><input id="expSvc" class="inp" value="듀얼 속눈썹펌 + 케라틴"></div>
+            <div><label class="lbl">지역 + 매장명</label><input id="expShop" class="inp" placeholder="예: 화곡동 ○○뷰티"></div>
+            <div><label class="lbl">체험 시술명</label><input id="expSvc" class="inp" placeholder="예: 속눈썹펌 + 케라틴"></div>
           </div>
           <div class="g2">
             <div><label class="lbl">채널</label><select id="expCh" class="sel"><option value="네이버 블로그">네이버 블로그</option><option value="인스타 릴스/피드">인스타 릴스/피드</option><option value="블로그 + 인스타 동시">블로그 + 인스타 동시</option></select></div>
-            <div><label class="lbl">모집 인원 · 제공 혜택</label><input id="expOffer" class="inp" value="5명 · 시술 무료 제공 (7만원 상당)"></div>
+            <div><label class="lbl">모집 인원 · 제공 혜택</label><input id="expOffer" class="inp" placeholder="예: 5명 · 시술 1회 무료 제공"></div>
           </div>
           <label class="lbl">필수 요청 사항 (선택)</label>
-          <input id="expReq" class="inp" value="시술 전후 사진 8장 이상, 지도·예약링크 첨부, 3일 이내 업로드">
+          <input id="expReq" class="inp" placeholder="예: 시술 전후 사진 8장 이상, 예약링크 첨부, 3일 이내 업로드">
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btnGenExp">AI 체험단 공고 · 가이드 생성</button>
           </div>
@@ -1128,7 +1126,7 @@
 daily_kki, 31000, 1800, 강서구, 일상
 lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             <label class="lbl">체험단 1인 예산 (원)</label>
-            <input id="infBudget" type="number" class="inp" value="80000">
+            <input id="infBudget" type="number" class="inp" placeholder="예: 80000 (내부 예산)">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnInfRun">매칭 점수 계산</button></div>
           </section>
           <section class="card">
@@ -1165,7 +1163,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">시술 원가 · 시간당 수익 계산</h2><p class="card-sub">시술 가격, 재료비, 소요시간, 월 고정비를 입력하면 즉시 손익분기점과 목표 건수를 계산합니다.</p></div></div>
           <div class="g2">
-            <div><label class="lbl">주력 시술명</label><input id="mgName" class="inp" value="속눈썹펌"></div>
+            <div><label class="lbl">주력 시술명</label><input id="mgName" class="inp" placeholder="예: 속눈썹펌"></div>
             <div><label class="lbl">시술 판매가 (원)</label><input id="mgPrice" type="number" class="inp" value="50000"></div>
           </div>
           <div class="g2">
@@ -1218,11 +1216,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <label class="lbl" style="margin-top:16px;">회원권 안내 카드 만들기 (고객 전달용 이미지)</label>
           <div class="g3">
             <div><select id="memCardRounds" class="sel" aria-label="카드 회차"><option value="3">3회권</option><option value="5">5회권</option><option value="10" selected>10회권</option></select></div>
-            <div><input id="memCardShop" class="inp" value="세이린뷰티" placeholder="매장명" aria-label="카드 매장명"></div>
+            <div><input id="memCardShop" class="inp" placeholder="매장명" aria-label="카드 매장명"></div>
             <div><input id="memCardValid" class="inp" value="결제일로부터 6개월" placeholder="유효기간" aria-label="카드 유효기간"></div>
           </div>
           <label class="lbl">혜택 문구</label>
-          <input id="memCardBenefit" class="inp" value="예약 우선 배정 · 리터치 무료 1회" placeholder="예: 예약 우선 배정">
+          <input id="memCardBenefit" class="inp" placeholder="예: 예약 우선 배정">
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btnMemCard">카드 이미지 생성</button>
             <button type="button" class="btn-ghost" id="btnMemDown">PNG 다운로드</button>
@@ -1291,22 +1289,23 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           </div>
           <div id="poUrlInfo" class="mini-note">아직 진단 전입니다. 주소나 매장명을 넣고 진단 버튼을 눌러 주세요.</div>
           <div class="g2">
-            <div><label class="lbl">매장명</label><input id="poShop" class="inp" value="세이린뷰티"></div>
-            <div><label class="lbl">지역 / 역명</label><input id="poLoc" class="inp" value="까치산"></div>
+            <div><label class="lbl">매장명</label><input id="poShop" class="inp" placeholder="예: 세이린뷰티"></div>
+            <div><label class="lbl">지역 / 역명</label><input id="poLoc" class="inp" placeholder="예: 까치산"></div>
           </div>
           <label class="lbl">주력 시술 (쉼표로 복수 입력)</label>
-          <input id="poSvc" class="inp" value="속눈썹펌, 속눈썹연장" placeholder="예: 속눈썹펌, 반영구">
+          <input id="poSvc" class="inp" placeholder="예: 속눈썹펌, 반영구">
           <label class="lbl">매장 강점 / 차별점</label>
-          <textarea id="poStrong" class="ta ta-sm" placeholder="예: 눈매별 1:1 롯드 맞춤, 6주 유지력">눈매별 1:1 롯드 맞춤, 6주 유지력, 눈 시림 최소화, 1:1 단독 시술</textarea>
+          <textarea id="poStrong" class="ta ta-sm" placeholder="예: 눈매별 1:1 롯드 맞춤, 6주 유지력"></textarea>
           <div class="g2">
             <div><label class="lbl">주차 안내</label>
               <select id="poPark" class="sel">
+                <option value="" selected>선택 안 함</option>
                 <option value="free">건물·매장 주차 가능</option>
-                <option value="public" selected>근처 공영주차장</option>
+                <option value="public">근처 공영주차장</option>
                 <option value="none">주차 불가 (대중교통 안내)</option>
               </select>
             </div>
-            <div><label class="lbl">운영시간</label><input id="poHours" class="inp" value="평일 10:00~20:00 · 일요일 휴무"></div>
+            <div><label class="lbl">운영시간</label><input id="poHours" class="inp" placeholder="예: 평일 10:00~20:00 · 일요일 휴무"></div>
           </div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnPoGen">대표키워드·소개글·길안내 생성</button></div>
           <div class="mini-note">진단 체크리스트 (10개 항목 · 각 10점) — 대표키워드·소개글·찾아오는 길·기본정보는 입력값으로 자동 채점되고, 아래 6개 항목은 플레이스 관리자에서 설정했는지 직접 체크해 주세요.</div>
@@ -1373,15 +1372,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 매장 추천 세팅</h2><p class="card-sub">AI 검색이 읽기 쉬운 구조화 데이터와 소개 문장을 만듭니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">매장명</label><input id="geoShop" class="inp" value="세이린뷰티"></div>
-              <div><label class="lbl">지역</label><input id="geoArea" class="inp" value="서울 강서구 화곡동"></div>
+              <div><label class="lbl">매장명</label><input id="geoShop" class="inp" placeholder="예: 세이린뷰티"></div>
+              <div><label class="lbl">지역</label><input id="geoArea" class="inp" placeholder="예: 서울 강서구 화곡동"></div>
             </div>
             <div class="g2">
-              <div><label class="lbl">전화</label><input id="geoTel" class="inp" value="02-000-0000"></div>
-              <div><label class="lbl">운영시간</label><input id="geoHours" class="inp" value="평일 10:00-20:00"></div>
+              <div><label class="lbl">전화</label><input id="geoTel" class="inp" placeholder="예: 02-000-0000"></div>
+              <div><label class="lbl">운영시간</label><input id="geoHours" class="inp" placeholder="예: 매일 10:00-20:00"></div>
             </div>
             <label class="lbl">주력 시술 (쉼표 구분)</label>
-            <input id="geoSvc" class="inp" value="속눈썹펌, 속눈썹연장">
+            <input id="geoSvc" class="inp" placeholder="예: 속눈썹펌, 속눈썹연장">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">GEO 세팅 생성</button></div>
           </section>
           <section class="card">
@@ -1549,10 +1548,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">플레이스 TOP 5 풀오토 관리 비서</h2><p class="card-sub">매장 정보를 넣으면 주간 실행표와 이번 주 문구를 자동으로 만듭니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">매장명</label><input id="pauShop" class="inp" value="세이린뷰티"></div>
-              <div><label class="lbl">지역</label><input id="pauLoc" class="inp" value="까치산"></div>
+              <div><label class="lbl">매장명</label><input id="pauShop" class="inp" placeholder="예: 세이린뷰티"></div>
+              <div><label class="lbl">지역</label><input id="pauLoc" class="inp" placeholder="예: 까치산"></div>
             </div>
-            <div><label class="lbl">주력 시술</label><input id="pauSvc" class="inp" value="속눈썹펌"></div>
+            <div><label class="lbl">주력 시술</label><input id="pauSvc" class="inp" placeholder="예: 속눈썹펌"></div>
             <div class="btn-row"><button type="button" class="btn-primary" id="btnPauRun">주간 관리표 생성</button></div>
             <label class="lbl" style="margin-top:16px;">프로그램 (스마트플레이스 자동 입력)</label>
             <div class="btn-row">
@@ -1570,7 +1569,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <section class="card" style="grid-column:1 / -1;">
             <div class="card-hd"><div><h2 class="card-t">다이아 회원 플레이스 품엣이 공유</h2><p class="card-sub">프로그램을 설치한 뒤 내 네이버 플레이스 주소를 등록하면, 다이아 회원끼리 서로 플레이스 주소를 공유해 품엣이 방문·상단 노출 관리를 함께 진행할 수 있습니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">내 매장명</label><input id="pauShopName" class="inp" value="세이린뷰티"></div>
+              <div><label class="lbl">내 매장명</label><input id="pauShopName" class="inp" placeholder="예: 세이린뷰티"></div>
               <div><label class="lbl">네이버 플레이스 주소(URL)</label><input id="pauPlaceUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567/home"></div>
             </div>
             <div class="btn-row">
@@ -1612,7 +1611,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 B샵, 268, N, 14
 C샵, 155, Y, 30</textarea>
             <label class="lbl">우리 매장 리뷰 수</label>
-            <input id="rdrMine" type="number" class="inp" value="120">
+            <input id="rdrMine" type="number" class="inp" placeholder="리뷰 수">
             <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
             <div class="rdr-shopbox">
               <label class="lbl" for="rdrMyUrl">내 매장 플레이스 링크 (한 번만 등록하면 다음부터 자동)</label>
@@ -1633,12 +1632,12 @@ C샵, 155, Y, 30</textarea>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
             <div class="g2">
-              <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" value="화곡동 속눈썹펌"></div>
-              <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" value="세이린뷰티"></div>
+              <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" placeholder="예: 화곡동 속눈썹펌"></div>
+              <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" placeholder="매장명"></div>
             </div>
             <div class="g2">
-              <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" value="120" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" value="45" placeholder="블로그"></div></div>
-              <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" value="350" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" value="110" placeholder="블로그"></div></div>
+              <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" placeholder="블로그"></div></div>
+              <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" placeholder="블로그"></div></div>
             </div>
             <div class="btn-row">
               <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
@@ -1654,20 +1653,20 @@ C샵, 155, Y, 30</textarea>
             <section class="card">
               <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
               <div class="g2">
-                <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" value="5"></div>
-                <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" value="3"></div>
+                <div><label class="lbl">1등 샵 대표키워드 수</label><input id="bncTopKw" type="number" class="inp" placeholder="1등"></div>
+                <div><label class="lbl">우리 대표키워드 수</label><input id="bncMyKw" type="number" class="inp" placeholder="우리"></div>
               </div>
               <div class="g2">
-                <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" value="86"></div>
-                <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" value="24"></div>
+                <div><label class="lbl">1등 샵 사진 수</label><input id="bncTopPhoto" type="number" class="inp" placeholder="1등"></div>
+                <div><label class="lbl">우리 사진 수</label><input id="bncMyPhoto" type="number" class="inp" placeholder="우리"></div>
               </div>
               <div class="g2">
-                <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" value="420"></div>
-                <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" value="120"></div>
+                <div><label class="lbl">1등 샵 리뷰 수</label><input id="bncTopRev" type="number" class="inp" placeholder="1등"></div>
+                <div><label class="lbl">우리 리뷰 수</label><input id="bncMyRev" type="number" class="inp" placeholder="우리"></div>
               </div>
               <div class="g2">
-                <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" value="7"></div>
-                <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" value="30"></div>
+                <div><label class="lbl">1등 샵 새소식 주기(일)</label><input id="bncTopNews" type="number" class="inp" placeholder="1등"></div>
+                <div><label class="lbl">우리 새소식 주기(일)</label><input id="bncMyNews" type="number" class="inp" placeholder="우리"></div>
               </div>
               <div class="btn-row"><button type="button" class="btn-primary" id="btnBncRun">격차 분석</button></div>
             </section>
@@ -1714,10 +1713,10 @@ C샵, 155, Y, 30</textarea>
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">오늘 순위 기록</h2><p class="card-sub">키워드별로 매일 순위를 남기면 추이 그래프와 전일 대비 변화가 자동으로 그려집니다.</p></div></div>
           <label class="lbl">키워드</label>
-          <input id="rkKw" class="inp" value="까치산 속눈썹펌" placeholder="예: 까치산 속눈썹펌">
+          <input id="rkKw" class="inp" placeholder="예: 까치산 속눈썹펌">
           <div class="g3">
             <div><label class="lbl">날짜</label><input id="rkDate" type="date" class="inp"></div>
-            <div><label class="lbl">내 매장 순위</label><input id="rkRank" type="number" min="1" class="inp" value="7" placeholder="숫자"></div>
+            <div><label class="lbl">내 매장 순위</label><input id="rkRank" type="number" min="1" class="inp" placeholder="숫자"></div>
             <div><label class="lbl">메모</label><input id="rkMemo" class="inp" placeholder="예: 리뷰 3건 작업"></div>
           </div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAdd">순위 기록 추가</button></div>
@@ -1745,7 +1744,7 @@ C샵, 155, Y, 30</textarea>
           <label class="lbl">내 매장 플레이스 링크</label>
           <input id="rkUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
           <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 8개)</label>
-          <input id="rkKwList" class="inp" value="까치산 속눈썹펌, 화곡동 속눈썹펌" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
+          <input id="rkKwList" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
           <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button></div>
           <div id="rkAutoState" class="mini-note">순위를 확정할 수 없으면 ‘확인 필요’, 네이버가 막으면 ‘차단됨’으로 남기고 숫자를 지어내지 않습니다. 수동 입력칸은 그대로 쓸 수 있습니다.</div>
         </section>
@@ -1835,6 +1834,47 @@ C샵, 155, Y, 30</textarea>
       if (su && (su.name || su.email || su.id)) return String(su.name || su.email || su.id).replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
     } catch (e) {}
     return "guest";
+  }
+  /* 회원별 저장 키 — 같은 기기에서 다른 원장님이 로그인해도 내 매장·진단 값이 섞이지 않게 한다 */
+  function scopedKey(base){
+    var a = "";
+    try { a = String(getActor() || ""); } catch (e) {}
+    a = a.replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32) || "guest";
+    return base + "__" + a;
+  }
+  /* 한국어 조사 — 받침 유무에 따라 을/를 · 은/는 · 이/가 · 으로/로 */
+  function hasJong(word){
+    var t = String(word == null ? "" : word).replace(/\s+$/, "");
+    if (!t) return false;
+    var c = t.charCodeAt(t.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) !== 0;
+    var ch = t.charAt(t.length - 1);
+    if (/[0-9]/.test(ch)) return "0136780".indexOf(ch) >= 0;
+    if (/[a-zA-Z]/.test(ch)) return /[lmnr]/i.test(ch);
+    return false;
+  }
+  function hasRieul(word){
+    var t = String(word == null ? "" : word).replace(/\s+$/, "");
+    if (!t) return false;
+    var c = t.charCodeAt(t.length - 1);
+    return (c >= 0xAC00 && c <= 0xD7A3) && ((c - 0xAC00) % 28) === 8;
+  }
+  function jEul(w){ return String(w) + (hasJong(w) ? "을" : "를"); }
+  function jEun(w){ return String(w) + (hasJong(w) ? "은" : "는"); }
+  function jI(w){ return String(w) + (hasJong(w) ? "이" : "가"); }
+  function jEuro(w){ return String(w) + ((hasJong(w) && !hasRieul(w)) ? "으로" : "로"); }
+  /* 생성 문구의 조사 오류 교정. '먹는·있는' 같은 동사 활용은 건드리지 않도록
+     표시형(을(를))과 조사 위치가 분명한 경우만 고친다. */
+  function fixJosa(t){
+    var s = String(t == null ? "" : t);
+    s = s.replace(/([가-힣]{1,12})을\(를\)/g, function(m, w){ return jEul(w); });
+    s = s.replace(/([가-힣]{1,12})은\(는\)/g, function(m, w){ return jEun(w); });
+    s = s.replace(/([가-힣]{1,12})이\(가\)/g, function(m, w){ return jI(w); });
+    s = s.replace(/([가-힣]{1,12})으로\(로\)/g, function(m, w){ return jEuro(w); });
+    s = s.replace(/펌는(?=[\s.,!?~)\]·]|$)/g, "펌은");
+    s = s.replace(/([가-힣]{1,12})(을|를)(?=[\s.,!?~)\]·]|$)/g, function(m, w){ return jEul(w); });
+    s = s.replace(/([가-힣]{1,12})(으로|로)(?=[\s.,!?~)\]·]|$)/g, function(m, w){ return jEuro(w); });
+    return s;
   }
   function logTool(tab, action, queryWord){
     try {
@@ -2004,8 +2044,13 @@ C샵, 155, Y, 30</textarea>
 
   // 해시태그 20선 생성기 (인스타·릴스 올인원)
   if (document.getElementById("btnIgTag")) document.getElementById("btnIgTag").addEventListener("click", function(){
-    var loc = (document.getElementById("igTagLoc").value || "까치산").trim();
-    var biz = (document.getElementById("igTagBiz").value || "속눈썹펌").trim();
+    var loc = (document.getElementById("igTagLoc").value || "").trim();
+    var biz = (document.getElementById("igTagBiz").value || "").trim();
+    if (!loc || !biz) {
+      document.getElementById("igTagOut").textContent = "지역과 업종·시술명을 입력하면 해시태그가 만들어집니다.";
+      toast("지역과 업종·시술명을 입력해 주세요");
+      return;
+    }
     var tails = ["추천","잘하는곳","유지력","후기","예약","1인샵","자연스러운","수강","원데이클래스","단골","재방문","주차","야간","주말","꼼꼼한"];
     var kws = tails.map(function(t){ return loc + " " + biz + " " + t; });
     kws.unshift(loc + " " + biz, loc + "역 " + biz, loc + " 근처 " + biz);
@@ -2179,8 +2224,8 @@ C샵, 155, Y, 30</textarea>
 
   // 2. 황금키워드 · 실시간 네이버 검색량 API
   function loadLiveKw(){
-    var q = (document.getElementById("kwLiveQuery").value || "속눈썹펌").replace(/\s+/g, "").trim();
-    if (!q) return;
+    var q = (document.getElementById("kwLiveQuery").value || "").replace(/\s+/g, "").trim();
+    if (!q) { toast("검색할 키워드를 입력해 주세요"); return; }
     logTool("kw", "kw_live_search", q);
     var btn = document.getElementById("btnLiveKw");
     var st = document.getElementById("kwLiveStatus");
@@ -2219,8 +2264,13 @@ C샵, 155, Y, 30</textarea>
   document.getElementById("btnLiveKw").addEventListener("click", loadLiveKw);
 
   function genKw(){
-    var loc = (document.getElementById("kwLoc").value || "까치산").trim();
-    var biz = (document.getElementById("kwBiz").value || "속눈썹펌").trim();
+    var loc = (document.getElementById("kwLoc").value || "").trim();
+    var biz = (document.getElementById("kwBiz").value || "").trim();
+    if (!loc || !biz) {
+      document.getElementById("kwOut").textContent = "지역과 업종·시술명을 입력하면 키워드 조합이 만들어집니다.";
+      document.getElementById("tagOut").textContent = "";
+      return false;
+    }
     var tails = ["추천","잘하는곳","유지력","후기","예약","1인샵","자연스러운","수강","원데이클래스","단골","재방문","주차","야간","주말","꼼꼼한"];
     var kws = tails.map(function(t){ return loc + " " + biz + " " + t; });
     kws.unshift(loc + " " + biz, loc + "역 " + biz, loc + " 근처 " + biz);
@@ -2228,8 +2278,9 @@ C샵, 155, Y, 30</textarea>
     tags.push("#" + loc + "뷰티", "#" + biz + "맛집", "#" + biz + "추천", "#뷰티스타그램", "#일상뷰티");
     document.getElementById("kwOut").textContent = kws.join(" · ");
     document.getElementById("tagOut").textContent = tags.join(" ");
+    return true;
   }
-  document.getElementById("btnGenKw").addEventListener("click", function(){ logTool("kw", "kw_combo_gen"); genKw(); });
+  document.getElementById("btnGenKw").addEventListener("click", function(){ logTool("kw", "kw_combo_gen"); if (genKw() === false) { toast("지역과 업종·시술명을 입력해 주세요"); } });
   document.getElementById("btnCopyKw").addEventListener("click", function(){ cpTxt(document.getElementById("kwOut").textContent); });
   document.getElementById("btnCopyTag").addEventListener("click", function(){ cpTxt(document.getElementById("tagOut").textContent); });
   genKw();
@@ -2354,16 +2405,34 @@ C샵, 155, Y, 30</textarea>
     "시술 30일 후 재방문 CRM 발송"
   ];
   var dl = document.getElementById("diagList");
+  var DIAG_KEY = scopedKey("dia_diag_chk_v1");   /* 회원별 분리 */
   CHECKS.forEach(function(txt, idx){
     var lb = document.createElement("label");
     lb.className = "chk-it";
     lb.innerHTML = "<input type=\"checkbox\" data-idx=\"" + idx + "\"><span>" + txt + "</span>";
     dl.appendChild(lb);
   });
-  dl.addEventListener("change", function(){
+  function diagBox(){
     var cnt = dl.querySelectorAll("input:checked").length;
     document.getElementById("diagScoreBox").innerHTML = "현재 매장 세팅 점수: <b>" + (cnt * 10) + " / 100점</b> (" + cnt + " / " + CHECKS.length + " 항목 완료)";
-  });
+  }
+  function diagSave(){
+    try {
+      var on = [];
+      dl.querySelectorAll("input:checked").forEach(function(e){ on.push(Number(e.getAttribute("data-idx"))); });
+      localStorage.setItem(DIAG_KEY, JSON.stringify(on));
+    } catch (e) {}
+  }
+  try {
+    var diagSaved = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+    if (Array.isArray(diagSaved) && diagSaved.length) {
+      dl.querySelectorAll("input").forEach(function(e){
+        if (diagSaved.indexOf(Number(e.getAttribute("data-idx"))) >= 0) e.checked = true;
+      });
+    }
+  } catch (e) {}
+  diagBox();
+  dl.addEventListener("change", function(){ diagBox(); diagSave(); });
 
   function calcRoas(){
     var c = Number(document.getElementById("roasCost").value) || 0;
@@ -2372,22 +2441,40 @@ C샵, 155, Y, 30</textarea>
     var rev = n * p;
     var roas = c > 0 ? Math.round((rev / c) * 100) : 0;
     var net = rev - c;
-    document.getElementById("roasOut").textContent =
-      "예상 매출: " + rev.toLocaleString() + "원 · 순수익: " + net.toLocaleString() + "원 · 광고수익률(ROAS): " + roas + "%";
+    document.getElementById("roasOut").textContent = (!c && !n && !p)
+      ? "월 광고비·신규 예약·객단가를 입력하면 예상 매출과 ROAS가 계산됩니다."
+      : (c > 0
+        ? ("예상 매출: " + rev.toLocaleString() + "원 · 순수익: " + net.toLocaleString() + "원 · 광고수익률(ROAS): " + roas + "%")
+        : ("예상 매출: " + rev.toLocaleString() + "원 · 광고비를 입력하면 ROAS가 계산됩니다."));
   }
   ["roasCost","roasCnt","roasPrice"].forEach(function(id){ document.getElementById(id).addEventListener("input", calcRoas); });
   calcRoas();
 
   function genUtm(){
+    var outEl = document.getElementById("utmOut");
     var base = (document.getElementById("utmUrl").value || "").trim();
-    var sm = (document.getElementById("utmSrc").value || "instagram / profile").split("/");
-    var src = encodeURIComponent((sm[0] || "instagram").trim());
-    var med = encodeURIComponent((sm[1] || "social").trim());
+    var raw = (document.getElementById("utmSrc").value || "").trim();
+    if (!base) {
+      outEl.textContent = "대상 URL을 입력하면 UTM 추적 링크가 만들어집니다.";
+      return false;
+    }
+    if (!/^https?:\/\//i.test(base)) base = "https://" + base.replace(/^\/+/, "");
+    if (/\s/.test(base)) {
+      outEl.textContent = "URL에 공백이 있습니다. 주소를 확인해 주세요.";
+      return false;
+    }
+    var sm = raw.split("/");
+    var src = encodeURIComponent((sm[0] || "").trim() || "instagram");
+    var med = encodeURIComponent((sm[1] || "").trim() || "social");
     var sep = base.indexOf("?") >= 0 ? "&" : "?";
-    document.getElementById("utmOut").textContent = base + sep + "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=dia_promo";
+    outEl.textContent = base + sep + "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=dia_promo";
+    return true;
   }
-  document.getElementById("btnGenUtm").addEventListener("click", genUtm);
-  document.getElementById("btnCopyUtm").addEventListener("click", function(){ cpTxt(document.getElementById("utmOut").textContent); });
+  document.getElementById("btnGenUtm").addEventListener("click", function(){ genUtm(); });
+  document.getElementById("btnCopyUtm").addEventListener("click", function(){
+    if (!genUtm()) { toast("대상 URL을 먼저 입력해 주세요"); return; }
+    cpTxt(document.getElementById("utmOut").textContent);
+  });
   genUtm();
 
   // 7. 비포·애프터 Canvas 생성
@@ -2429,7 +2516,7 @@ C샵, 155, Y, 30</textarea>
     ctx.fillStyle = "#fff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
     ctx.fillText((document.getElementById("baCap").value || "BEFORE & AFTER").trim(), 540, 58);
     ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "bold 26px sans-serif";
-    ctx.fillText((document.getElementById("baWm").value || "@seilin_beauty").trim(), 540, 1064);
+    ctx.fillText((document.getElementById("baWm").value || "").trim(), 540, 1064);
   }
   var f1 = document.getElementById("baFile1"), f2 = document.getElementById("baFile2");
   if (f1) f1.addEventListener("change", function(){ loadFileImg(f1, function(im){ baImg1 = im; }); });
@@ -2458,8 +2545,24 @@ C샵, 155, Y, 30</textarea>
   if (bQrD) bQrD.addEventListener("click", function(){
     logTool("qr", "qr_down");
     var u = (document.getElementById("qrUrl").value || "").trim();
-    if (!u) return;
-    window.open("https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&download=1&data=" + encodeURIComponent(u), "_blank");
+    if (!u) { toast("QR로 만들 주소를 입력해 주세요"); return; }
+    var api = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&data=" + encodeURIComponent(u);
+    fetch(api).then(function(r){
+      if (!r.ok) throw new Error("fail");
+      return r.blob();
+    }).then(function(b){
+      var url = URL.createObjectURL(b);
+      var a = document.createElement("a");
+      a.href = url; a.download = "reserve-qr.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+      toast("QR 이미지를 저장했습니다");
+    }).catch(function(){
+      var a = document.createElement("a");
+      a.href = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&download=1&data=" + encodeURIComponent(u);
+      a.download = "reserve-qr.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
   });
   genQr();
 
@@ -2467,20 +2570,22 @@ C샵, 155, Y, 30</textarea>
   var btnExp = document.getElementById("btnGenExp");
   var expOut = document.getElementById("expOut");
   function genExp(){
-    var shop = (document.getElementById("expShop").value || "화곡동 세이린뷰티").trim();
-    var svc = (document.getElementById("expSvc").value || "속눈썹펌").trim();
+    var shop = (document.getElementById("expShop").value || "").trim();
+    var svc = (document.getElementById("expSvc").value || "").trim();
+    if (!shop) { toast("지역·매장명을 입력해 주세요"); expOut.textContent = "지역·매장명을 입력하면 공고문을 만들 수 있습니다."; return; }
+    if (!svc) { toast("체험 시술명을 입력해 주세요"); expOut.textContent = "체험 시술명을 입력하면 공고문을 만들 수 있습니다."; return; }
     var ch = document.getElementById("expCh").value;
-    var off = (document.getElementById("expOffer").value || "시술 무료 제공").trim();
+    var off = (document.getElementById("expOffer").value || "").trim();
     var req = (document.getElementById("expReq").value || "").trim();
     var fb = "[모집 공고] " + shop + " " + ch + " 체험단 모집\n"
-      + "• 제공 내역: " + svc + " (" + off + ")\n"
+      + "• 제공 내역: " + svc + (off ? " (" + off + ")" : "") + "\n"
       + "• 조건: " + req + "\n\n"
       + "[체험단 전달 가이드라인]\n"
       + "1. 필수 촬영 컷: ① 매장 외부/인테리어 ② 시술 전(비포) ③ 시술 직후 정면/측면(애프터) ④ 원장님 1:1 상담 모습\n"
       + "2. 필수 키워드: " + shop.split(" ")[0] + " " + svc + ", " + shop + "\n"
       + "3. 필수 표기(공정위): 본 포스팅은 소정의 시술을 제공받아 솔직하게 작성되었습니다.";
     expOut.textContent = "AI가 체험단 모집글과 가이드라인을 생성하고 있습니다...";
-    var pr = "한국 뷰티샵 체험단 모집 공고문과 당첨자용 가이드라인을 작성해줘.\n매장: " + shop + "\n시술: " + svc + "\n채널: " + ch + "\n제공: " + off + "\n조건: " + req + "\n모집 공고, 촬영 컷 리스트(5가지), 필수 해시태그 8개, 공정위 문구까지 바로 복사해 쓸 수 있게 깔끔하게 정리해줘.";
+    var pr = "한국 뷰티샵 체험단 모집 공고문과 당첨자용 가이드라인을 작성해줘.\n매장: " + shop + "\n시술: " + svc + "\n채널: " + ch + "\n제공: " + off + "\n조건: " + req + "\n모집 공고, 촬영 컷 리스트(5가지), 필수 해시태그 8개, 공정위 문구까지 바로 복사해 쓸 수 있게 깔끔하게 정리해줘.\n중요: 위에 적힌 정보 외에 지하철역·출구·도로명·건물명·주차 가능 여부·전화번호·가격·현금 협찬 금액을 새로 만들어 넣지 마. 제공 내역은 '제공'에 적힌 그대로만 쓰고, 금액이나 혜택을 임의로 추가하지 마.";
     callAi(pr, function(txt){ expOut.textContent = txt; }, function(){ expOut.textContent = fb; });
   }
   if (btnExp) btnExp.addEventListener("click", function(){ logTool("exp", "exp_ai_gen"); genExp(); });
@@ -2590,7 +2695,8 @@ C샵, 155, Y, 30</textarea>
   var plcOut = document.getElementById("plcOut");
   var btnPlcOpen = document.getElementById("btnPlcOpen");
   if (btnPlcOpen) btnPlcOpen.addEventListener("click", function(){
-    var q = (document.getElementById("plcKw").value || "화곡동 속눈썹펌").trim();
+    var q = (document.getElementById("plcKw").value || "").trim();
+    if (!q) { toast("검색 키워드를 입력해 주세요"); return; }
     logTool("plc", "plc_open_naver", q);
     window.open("https://m.search.naver.com/search.naver?query=" + encodeURIComponent(q), "_blank");
   });
@@ -2624,15 +2730,18 @@ C샵, 155, Y, 30</textarea>
   var areaOut = document.getElementById("areaOut");
   var btnAreaMap = document.getElementById("btnAreaMap");
   if (btnAreaMap) btnAreaMap.addEventListener("click", function(){
-    var loc = (document.getElementById("areaLoc").value || "화곡동").trim();
-    var biz = (document.getElementById("areaBiz").value || "속눈썹펌").trim();
+    var loc = (document.getElementById("areaLoc").value || "").trim();
+    var biz = (document.getElementById("areaBiz").value || "").trim();
+    if (!loc) { toast("지역·역명을 입력해 주세요"); return; }
     logTool("area", "area_open_map", loc + " " + biz);
     window.open("https://map.naver.com/p/search/" + encodeURIComponent(loc + " " + biz), "_blank");
   });
   function runAreaAnalysis(){
-    var loc = (document.getElementById("areaLoc").value || "화곡동").trim();
-    var biz = (document.getElementById("areaBiz").value || "속눈썹펌").trim();
+    var loc = (document.getElementById("areaLoc").value || "").trim();
+    var biz = (document.getElementById("areaBiz").value || "").trim();
     var tp = (document.getElementById("areaType").value || "주거·동네 상권").trim();
+    var areaStatEl = document.getElementById("areaStat");
+    if (!loc) { if (areaStatEl) areaStatEl.textContent = "지역·역명을 입력해 주세요."; toast("지역·역명을 입력해 주세요"); return; }
     var q = (loc + biz).replace(/\s+/g, "");
     var btn = document.getElementById("btnAreaRun");
     var st = document.getElementById("areaStat");
@@ -2961,12 +3070,14 @@ C샵, 155, Y, 30</textarea>
     }
     function guessInd(txt){
       var s = String(txt || "").toLowerCase();
+      /* 업종 판별 순서: 네일을 '연장'보다 먼저 본다.
+         ("열손가락연장" 같은 네일 게시물이 "속눈썹 연장"으로 오판되지 않게) */
       if (/smp|두피|스칼프|scalp|지오잉크/.test(s)) return "SMP";
       if (/반영구|잉크|ink|문신|아이라인|입술|pmu|타투|tattoo|눈썹문신|브로우|brow/.test(s)) return "반영구";
       if (/붙임머리|헤어|hair/.test(s)) return "헤어";
+      if (/네일|손톱|젤네일|패디|pedi|nail|인조손톱/.test(s)) return "네일";
       if (/연장|extension|ext_|ext\b/.test(s)) return "속눈썹 연장";
       if (/속눈썹|속펌|lash|lashlift|래쉬|lifting/.test(s)) return "속눈썹펌";
-      if (/네일|nail|젤네일|패디|pedi/.test(s)) return "네일";
       if (/왁싱|wax/.test(s)) return "왁싱";
       if (/피부|에스테|esthe|skin/.test(s)) return "피부";
       if (/토탈|total/.test(s)) return "토탈뷰티";
@@ -3055,7 +3166,7 @@ C샵, 155, Y, 30</textarea>
           "궁금한 점이 하나 있습니다.\n{ind} 하실 때 어느 시간대가 제일 편하세요? 예약 잡을 때 참고하려고요.",
           "사진 보다가 생각난 질문이에요.\n이번 시술은 어떤 고객님께 특히 잘 맞았는지 궁금합니다!",
           "저도 비슷한 부분을 고민 중이라 여쭤봅니다.\n{region} 쪽은 요즘 어떤 시술이 가장 많이 들어오시나요?",
-          "한 가지만 확인하고 싶어요.\n사진에 쓰신 조명 세팅도 궁금해요. 손으로 들고 찍으신 건가요?",
+          "한 가지만 확인하고 싶어요.\n이번 작업은 어떤 손님께 특히 잘 맞았는지 궁금해요?",
           "이런 부분이 늘 궁금했습니다.\n오늘 하루 중 가장 뿌듯했던 순간은 언제였나요?",
           "시간 되실 때 한 말씀 부탁드려요.\n{region} 쪽 날씨는 요즘 어떠신가요? 작업하기 편한가요?",
           "저희 고객님께도 알려 주고 싶어서요.\n손님 칭찬 들으실 때 어떤 말이 가장 힘이 되시나요?",
@@ -3137,7 +3248,7 @@ C샵, 155, Y, 30</textarea>
           "포즈랑 배경까지 고객님 눈높이에 맞춰 잡으신 게 느껴져요.\n디테일 챙기시는 게 결과물에서 그대로 드러납니다. 오늘도 수고하셨어요!",
           "라인마다 강도를 다르게 잡으신 게 사진에서 보여요.\n{ind}은 세기 하나로 인상이 달라지는데, 이번 컷은 특히 자연스럽습니다.\n기준이 확실하신 것 같아요.",
           "마무리 컷까지 남겨 주시는 습관이 참 좋습니다.\n{region} 원장님들 작업을 자주 보는데, 이번엔 손질 단계까지 보여 주셔서 도움이 됐어요.\n수고하셨어요!",
-          "사진 구도와 조명이 결과물을 더 잘 보여 주네요.\n{ind}은 같은 시술도 각도에 따라 느낌이 달라지는데, 이건 정말 계산해서 찍으신 것 같아요.\n배우고 갑니다.",
+          "라인마다 힘을 다르게 주신 게 결과에서 그대로 보입니다.\n{ind}은 그 배분이 쉬운 일이 아닌데, 정말 세심하게 잡으셨어요.\n배우고 갑니다.",
           "경계 부분 처리가 특히 깔끔합니다.\n{ind}은 그 부분에서 티가 나기 마련인데, 사진에서 전혀 어색하지 않아요.\n손끝이 세심하신 게 느껴집니다.",
           "색 잡는 기준이 확실하셔서 사진마다 결과가 고르네요.\n{region} 원장님 작업 중에서도 안정감이 있어요.\n다음 컷도 기대하겠습니다.",
           "고객님 얼굴형에 맞춰 길이를 다르게 배분하신 게 보여요.\n{ind}은 그 균형이 어려운데, 이번 라인은 비율이 참 좋습니다.\n좋은 기준 하나 배워 갑니다.",
@@ -3151,7 +3262,7 @@ C샵, 155, Y, 30</textarea>
         quest: [
           "여쭤보고 싶은 게 있어요.\n이 라인 잡을 때 롯드 사이즈는 어떻게 나누시나요? 늘 고민되는 부분이라 여쭤봅니다.",
           "궁금한 점이 하나 있습니다.\n{ind} 작업 시간은 보통 어느 정도 잡으세요? 상담할 때 참고하려고요.",
-          "사진 보다가 생각난 질문이에요.\n사진 보정은 어디까지 하시는 편인가요? 색감이 참 좋아서 궁금합니다.",
+          "사진 보다가 생각난 질문이에요.\n이번 시술에서 손님이 가장 만족하신 부분은 어디였는지 궁금합니다.",
           "저도 비슷한 부분을 고민 중이라 여쭤봅니다.\n이번 시술에서 가장 중점 둔 부분이 어디였는지 궁금해요!",
           "한 가지만 확인하고 싶어요.\n고객님 모질별로 다르게 잡으실 때 기준이 있으실까요?",
           "이런 부분이 늘 궁금했습니다.\n롯드 고정할 때 신경 쓰시는 부분이 있으신가요?",
@@ -3162,10 +3273,10 @@ C샵, 155, Y, 30</textarea>
           "여쭤보고 싶은 게 있어요.\n작업 중간에 확인은 몇 번 정도 하시나요?",
           "궁금한 점이 하나 있습니다.\n컬 방향은 어떤 기준으로 정하시나요?",
           "사진 보다가 생각난 질문이에요.\n고객님 눈매에 맞춰 두께를 어떻게 배분하시나요?",
-          "저도 비슷한 부분을 고민 중이라 여쭤봅니다.\n촬영할 때 즐겨 쓰시는 앱이 있으신가요?",
+          "저도 비슷한 부분을 고민 중이라 여쭤봅니다.\n이 라인은 어떤 모질의 손님께 잘 맞았는지 궁금해요.",
           "한 가지만 확인하고 싶어요.\n손놀림 속도를 높이신 계기가 있으신가요?",
           "이런 부분이 늘 궁금했습니다.\n경계 부분은 어떤 도구로 다듬으시나요?",
-          "시간 되실 때 한 말씀 부탁드려요.\n시술대 조명은 어디에 두시나요?",
+          "시간 되실 때 한 말씀 부탁드려요.\n시술 전 상담에서 가장 오래 보시는 부분은 어디인가요?",
           "저희 고객님께도 알려 주고 싶어서요.\n손님 모질이 다를 때 대기 시간도 바꾸시나요?",
           "혹시 저만 궁금한 건가 싶지만요.\n포인트 디자인을 넣으실 때 기준이 있으신가요?",
           "조심스럽게 하나 여쭤봅니다.\n라인 시작점은 어디로 잡으시나요?",
@@ -3173,14 +3284,14 @@ C샵, 155, Y, 30</textarea>
           "궁금한 점이 하나 있습니다.\n손님 얼굴형을 볼 때 가장 먼저 보시는 부분은 어디인가요?",
           "사진 보다가 생각난 질문이에요.\n완성 후 길이 점검은 어떻게 하시나요?",
           "저도 비슷한 부분을 고민 중이라 여쭤봅니다.\n사진 배경은 어떤 기준으로 고르시나요?",
-          "한 가지만 확인하고 싶어요.\n작업 순서를 정리해 두신 게 있으신가요?"
+          "한 가지만 확인하고 싶어요.\n손님 응대에서 가장 중요하게 보시는 건 무엇인가요?"
         ]
       },
       "질문·소통 유도형": {
         short: [
           "사진을 유심히 봤어요.\n이 라인 유지가 오래 가는 비결이 따로 있으실까요?",
           "라인을 보다 보니 궁금한 게 생겼습니다.\n{region} 쪽은 요즘 어떤 시술이 제일 많이 들어오시나요?",
-          "이런 스타일을 보면 늘 배우고 싶어져요.\n사진 속 조명 세팅도 궁금합니다. 어떻게 잡으셨어요?",
+          "이런 스타일을 보면 늘 배우고 싶어져요.\n이 컬은 어떤 롤드로 잡으신 건지 궁금합니다.",
           "작업 사진을 오래 봤습니다.\n이번 시술에서 포인트로 잡으신 부분이 궁금해요!",
           "요즘 저도 비슷한 고민을 하고 있어요.\n{ind}은 고객님 모질에 따라 달라지던데, 기준이 있으실까요?",
           "결과물이 참 편안해 보입니다.\n첫 시술이랑 리터치 때 다르게 잡으시는 편인가요?",
@@ -3190,22 +3301,22 @@ C샵, 155, Y, 30</textarea>
           "이번 컷도 참 잘 나왔네요.\n이번 컷은 어디서 영감을 받으셨어요?",
           "사진을 유심히 봤어요.\n이 라인은 어떤 롯드로 잡으셨는지 궁금해요.",
           "라인을 보다 보니 궁금한 게 생겼습니다.\n{region} 쪽은 요즘 예약이 어느 시간대에 몰리시나요?",
-          "이런 스타일을 보면 늘 배우고 싶어져요.\n사진 촬영은 보통 시술 직후에 하시나요?",
+          "이런 스타일을 보면 늘 배우고 싶어져요.\n이번 시술은 어떤 요청에서 시작됐는지 궁금합니다.",
           "작업 사진을 오래 봤습니다.\n고객님 모질 상담은 어떻게 시작하시는지 궁금합니다.",
           "요즘 저도 비슷한 고민을 하고 있어요.\n리터치 주기는 보통 몇 주로 안내하시나요?",
           "결과물이 참 편안해 보입니다.\n작업 전 사진은 어떤 각도로 남기시나요?",
           "이런 글은 한참 들여다보게 되네요.\n이번 컷에서 가장 신경 쓰신 부분은 어디였나요?",
           "저도 같은 업이라 더 궁금합니다.\n사용하시는 제품 라인도 궁금합니다.",
-          "사진마다 분위기가 좋아서 눈이 갑니다.\n{ind} 하실 때 조명은 어떻게 세팅하시나요?",
-          "이번 컷도 참 잘 나왔네요.\n첫 방문 고객님께는 어떤 순서로 설명하시나요?",
+          "사진마다 분위기가 좋아서 눈이 갑니다.\n{ind} 하실 때 가장 신경 쓰는 부분은 어디인가요?",
+          "이번 컷도 참 잘 나왔네요.\n첫 방문 고객님께는 어떤 점을 가장 먼저 확인하시나요?",
           "사진을 유심히 봤어요.\n손님 컨디션에 따라 강도를 바꾸시는 편인가요?",
           "라인을 보다 보니 궁금한 게 생겼습니다.\n이 디자인은 어떤 계기로 시작하셨어요?",
           "이런 스타일을 보면 늘 배우고 싶어져요.\n작업 시간은 평균 어느 정도 걸리시나요?",
-          "작업 사진을 오래 봤습니다.\n사진 보정 툴은 주로 무엇을 쓰시나요?",
+          "작업 사진을 오래 봤습니다.\n이번 시술에서 가장 시간이 걸린 부분은 어디였나요?",
           "요즘 저도 비슷한 고민을 하고 있어요.\n예약 간격은 몇 분 정도 두시나요?",
           "결과물이 참 편안해 보입니다.\n이 라인 유지 팁을 손님께 어떻게 알려 주시나요?",
           "이런 글은 한참 들여다보게 되네요.\n계절별로 인기 있는 스타일이 달라지나요?",
-          "저도 같은 업이라 더 궁금합니다.\n샵 내부 조명은 어떤 색온도로 맞추셨나요?",
+          "저도 같은 업이라 더 궁금합니다.\n요즘 손님들이 가장 많이 찾으시는 스타일은 무엇인가요?",
           "사진마다 분위기가 좋아서 눈이 갑니다.\n이번 시술에서 가장 오래 걸린 부분은 어디였나요?",
           "이번 컷도 참 잘 나왔네요.\n{region} 근처에 추천하실 만한 곳이 있으실까요?",
           "사진을 유심히 봤어요.\n손님께 홈케어는 어떻게 안내하시나요?",
@@ -3237,13 +3348,13 @@ C샵, 155, Y, 30</textarea>
           "{region} 쪽은 겨울에 손님 반응이 어떻게 달라지던가요?\n시술 후 관리 안내도 계절마다 바꾸시는지 궁금합니다.\n여유 되실 때 알려 주세요!",
           "라인이 참 단정해서 여쭤봅니다.\n작업 시간은 보통 어느 정도로 잡으시나요?\n예약 간격을 정할 때 참고하고 싶어서요.",
           "이번 컷에서 가장 공들인 부분이 어디인지 궁금해요.\n{ind}은 손님마다 다르게 잡으실 텐데, 기준이 있으신지도요.\n한 말씀 부탁드립니다!",
-          "첫 방문 고객님께는 어떤 순서로 설명하시나요?\n{region} 원장님들과는 상담 방식이 또 다를 것 같아서요.\n저도 정리해 두고 싶습니다.",
-          "사진 조명이 참 고르게 잡혀 있어요.\n혹시 스탠드 조명을 따로 쓰시는지, 폰 설정을 만지시는지 궁금합니다.\n팁 있으면 알려 주세요!",
+          "첫 방문 고객님께는 어떤 점을 가장 먼저 확인하시나요?\n{region} 원장님들과는 상담 방식이 또 다를 것 같아서요.\n저도 정리해 두고 싶습니다.",
+          "라인이 참 고르게 잡혀 있어요.\n손님마다 길이를 다르게 배분하실 때 기준이 있으신지 궁금합니다.\n팁 있으면 알려 주세요!",
           "{ind} 후에 홈케어는 어떻게 안내하시나요?\n저희 손님들께도 같은 방식으로 알려 드리고 싶어서요.\n자세히 듣고 싶습니다.",
           "리터치 때는 처음과 다르게 잡으시는 편인가요?\n{region} 손님들은 주기를 어떻게 가져가시는지도 궁금해요.\n여유 되실 때 답 주세요!",
           "이 디자인 이름은 어떻게 붙이셨는지 궁금합니다.\n이름에 따라 손님 반응도 달라지던가요?\n{ind} 하시면서 느끼신 점이 있으실까요?",
           "새로 준비 중인 스타일이 있으신가요?\n{ind}은 계절마다 유행이 달라서 늘 배우게 되네요.\n요즘 관심 있는 방향이 궁금합니다.",
-          "작업 공간 조명은 어떤 색온도로 맞추셨나요?\n사진 색이 참 편안해서 여쭤봅니다.\n{region} 쪽은 채광도 달라서 궁금해요.",
+          "작업 공간은 어떻게 꾸미셨는지 궁금합니다.\n{region} 쪽은 손님층이 달라서 그런지 늘 배우게 돼요.\n여유 되실 때 알려 주세요!",
           "이번 손님은 어떤 요청이 가장 컸나요?\n{ind}으로 풀어내실 때 우선순위를 어떻게 두시는지 궁금합니다.\n경험담 들려주시면 큰 도움 될 것 같아요."
         ],
         quest: [
@@ -3524,6 +3635,12 @@ C샵, 155, Y, 30</textarea>
           a2[fi].postFetched = true;
           var gi = guessInd((a2[fi].user || "") + " " + cap);
           if (gi) a2[fi].ind = gi;
+          /* AI로 다시 쓴 댓글은 덮어쓰지 않는다 — 다시 쓰려면 '이 내용으로 다시 쓰기'를 누른다 */
+          if (a2[fi].ai && a2[fi].comment) {
+            saveQ(a2); renderQ();
+            toast("게시물 내용만 반영했습니다. 댓글을 새로 쓰려면 '이 내용으로 다시 쓰기'를 눌러 주세요");
+            return;
+          }
           delete a2[fi].comment; delete a2[fi].set;
           SA_BOOT = false;
           ensureComments(a2);
@@ -3972,7 +4089,7 @@ C샵, 155, Y, 30</textarea>
         elUrlInfo = g("poUrlInfo"), elKwOut = g("poKwOut"), elWayOut = g("poWayOut"),
         elCnt = g("poIntroCnt"), elIntroFlags = g("poIntroFlags"),
         elTbl = g("poTblBody"), elFlags = g("poFlags"), elTip = g("poTip");
-    var KEY = "dia_place_opt_v1";
+    var KEY = scopedKey("dia_place_opt_v1");   /* 회원별 분리 */
     var CHK = ["chk_reserve","chk_menu","chk_photo","chk_news","chk_review","chk_link"];
     var CHK_NAME = { chk_reserve:"예약·톡톡 연동", chk_menu:"메뉴·가격표 등록", chk_photo:"업체 사진 30장 이상", chk_news:"최근 7일 새소식·쿠폰", chk_review:"영수증·예약자 리뷰 답글", chk_link:"홈페이지·SNS 링크" };
     var CHK_CAT = { chk_reserve:"C", chk_menu:"C", chk_photo:"B", chk_news:"B", chk_review:"B", chk_link:"C" };
@@ -3998,10 +4115,11 @@ C샵, 155, Y, 30</textarea>
     function bannedIn(t){ var out = []; var full = String(t || ""); BANNED.forEach(function(p){ if (full.indexOf(p[0]) >= 0) out.push(p); }); return out; }
 
     function parkText(){
-      var v = elPark ? elPark.value : "public";
+      var v = elPark ? elPark.value : "";
       if (v === "free") return "주차: 건물·매장 주차가 가능합니다. 방문 전 주차 자리 여부를 문의해 주세요.";
       if (v === "none") return "주차: 전용 주차 공간이 없어 대중교통 이용을 권장합니다.";
-      return "주차: 매장 전용 주차는 어렵고, 도보 2분 거리 공영주차장을 이용하실 수 있습니다.";
+      if (v === "public") return "주차: 매장 전용 주차는 어렵고, 가까운 공영주차장을 이용하실 수 있습니다.";
+      return "";   /* 선택 전에는 주차 문구를 만들지 않는다 */
     }
     function makeKeywords(){
       var loc = val(elLoc) || "우리동네";
@@ -4028,9 +4146,9 @@ C샵, 155, Y, 30</textarea>
       var main = list[0] || "속눈썹펌";
       var sub = list[1] || "";
       var st = strongs();
-      var hours = val(elHours) || "평일 10:00~20:00";
+      var hours = val(elHours);
       var t = [];
-      t.push(shop + "는 " + loc + "에서 " + main + "을(를) 전문으로 하는 1:1 맞춤 뷰티샵입니다.");
+      t.push(jEun(shop) + " " + loc + "에서 " + jEul(main) + " 전문으로 하는 1:1 맞춤 뷰티샵입니다.");
       t.push("예약제로 운영해 다른 손님과 시간이 겹치지 않고, 한 분씩 집중해서 시술합니다.");
       t.push("");
       t.push("■ 이런 점이 다릅니다");
@@ -4047,31 +4165,31 @@ C샵, 155, Y, 30</textarea>
       t.push("· 아침 화장 시간을 줄이고 싶은 분");
       t.push("");
       t.push("■ 예약 · 운영 안내");
-      t.push("· 운영시간: " + hours);
+      t.push("· 운영시간: " + (hours || "[운영시간]"));
       t.push("· 예약: 네이버 예약 또는 톡톡으로 문의 주시면 가능한 시간을 안내드립니다.");
-      t.push("· " + parkText());
+      if (parkText()) { t.push("· " + parkText()); }
       t.push("");
       t.push("■ 방문 전 확인");
       t.push("· 예약 변경·취소는 하루 전까지 알려 주세요.");
       t.push("· 시술 당일은 렌즈를 빼고 오시면 편합니다.");
       t.push("· 시술 후 관리 방법은 시술 당일 상담 때 자세히 안내드립니다.");
       t.push("");
-      t.push(loc + " " + main + "을(를) 찾고 계셨다면, " + shop + "에서 편하게 상담받아 보세요.");
-      return t.join("\n").slice(0, 2000);
+      t.push(loc + " " + jEul(main) + " 찾고 계셨다면, " + shop + "에서 편하게 상담받아 보세요.");
+      return fixJosa(t.join("\n")).slice(0, 2000);
     }
     function makeWay(){
-      var shop = val(elShop) || "매장";
-      var loc = val(elLoc) || "가까운 역";
-      var hours = val(elHours) || "평일 10:00~20:00";
-      var v = elPark ? elPark.value : "public";
+      var shop = val(elShop) || "[매장명]";
+      var loc = val(elLoc) || "[역명]";
+      var hours = val(elHours) || "[운영시간]";
+      var v = elPark ? elPark.value : "";
       var park = v === "free" ? "[건물명] 주차장을 이용하시면 됩니다. 만차 시 인근 공영주차장을 안내드립니다."
         : (v === "none" ? "전용 주차 공간이 없어 대중교통 이용을 권장합니다."
-        : "매장 전용 주차는 어렵고, 도보 2분 거리 공영주차장을 이용하실 수 있습니다.");
+        : (v === "public" ? "매장 전용 주차는 어렵고, 가까운 공영주차장을 이용하실 수 있습니다." : ""));
       var t = [];
       t.push("[도보] " + loc + "역 [출구 번호]번 출구에서 [큰길/골목] 방향으로 도보 [N]분, [건물명] [층]에 있습니다.");
       t.push("[버스] [정류장명] 정류장 하차 후 도보 [N]분 거리입니다.");
       t.push("[자가용] 내비게이션에 \"" + shop + "\" 또는 [도로명 주소]를 입력해 주세요.");
-      t.push("[주차] " + park);
+      if (park) { t.push("[주차] " + park); }
       t.push("[운영시간] " + hours);
       t.push("[연락] 방문 전 [전화번호]로 연락 주시면 길 안내를 도와드립니다.");
       return t.join("\n");
@@ -4096,12 +4214,13 @@ C샵, 155, Y, 30</textarea>
     }
     function diagnose(){
       var kws = kwLines(), intro = val(elIntro), way = txt(elWayOut), hours = val(elHours);
+      var parkOk = !!(elPark && elPark.value);
       var warns = bannedIn(intro);
       var items = [
         { name:"대표키워드 5개 등록", cat:"A", score: kws.length >= 5 ? 10 : (kws.length >= 3 ? 5 : 0), memo:"키워드 " + kws.length + "개 / 기준 5개", fix:"대표키워드 5개를 스마트플레이스에 그대로 등록하세요." },
         { name:"매장 소개글", cat:"A", score: (intro.length >= 500 && !warns.length) ? 10 : (intro.length >= 200 ? 5 : 0), memo:"소개글 " + fmt(intro.length) + "자 · 주의 표현 " + warns.length + "건", fix: warns.length ? "과장 표현을 안전한 문장으로 바꾸고 500자 이상 채우세요." : "소개글을 500자 이상으로 작성하세요." },
         { name:"찾아오는 길 안내", cat:"A", score: way.length >= 40 ? 10 : (way.length >= 15 ? 5 : 0), memo:"안내 문구 " + fmt(way.length) + "자", fix:"도보·주차·연락 안내를 넣어 길찾기 문구를 등록하세요." },
-        { name:"주차·운영시간 기본정보", cat:"C", score: hours.length >= 6 ? 10 : (hours.length > 0 ? 5 : 0), memo: hours || "운영시간 미입력", fix:"운영시간과 주차 안내를 플레이스 기본정보에 등록하세요." }
+        { name:"주차·운영시간 기본정보", cat:"C", score: (hours.length >= 6 && parkOk) ? 10 : ((hours.length > 0 || parkOk) ? 5 : 0), memo: (hours || "운영시간 미입력") + (parkOk ? "" : " · 주차 미선택"), fix:"운영시간과 주차 안내를 플레이스 기본정보에 등록하세요." }
       ];
       CHK.forEach(function(k){
         items.push({ name: CHK_NAME[k], cat: CHK_CAT[k], score: chkOn(k) ? 10 : 0, memo: chkOn(k) ? "설정 완료" : "미설정", fix: CHK_FIX[k] });
@@ -4214,16 +4333,25 @@ C샵, 155, Y, 30</textarea>
         elTip.textContent = "남은 항목 " + rest.length + "개를 채우면 100점입니다.";
       }
     }
+    function baseFilled(){
+      if (!val(elShop)) { toast("매장명을 입력해 주세요"); if (elShop) elShop.focus(); return false; }
+      if (!val(elLoc)) { toast("지역·역명을 입력해 주세요"); if (elLoc) elLoc.focus(); return false; }
+      if (!svcs().length) { toast("주력 시술을 입력해 주세요"); if (elSvc) elSvc.focus(); return false; }
+      return true;
+    }
     function genAll(silent){
+      if (!baseFilled()) return false;
       var kws = kwLines();
       if (kws.length < 5) elKwOut.textContent = makeKeywords().map(function(k, i){ return (i + 1) + ". " + k; }).join("\n");
       elWayOut.textContent = makeWay();
       if (!val(elIntro) || val(elIntro).length < 200) elIntro.value = makeIntro();
       diagnose(); saveState();
       if (!silent) { toast("대표키워드·소개글·길안내를 생성했습니다"); logTool("place_opt", "po_gen"); }
+      return true;
     }
 
     g("btnPoDiag").addEventListener("click", function(){
+      if (!baseFilled()) return;
       var p = parsePlace(val(elUrl));
       elUrlInfo.innerHTML = urlInfoHtml(p);
       diagnose(); saveState();
@@ -4254,9 +4382,9 @@ C샵, 155, Y, 30</textarea>
         toast(msg || "문구 자동 생성 완료");
       }
       var shop = val(elShop), loc = val(elLoc), list = svcs().join(", "), st = strongs().join(", "), hours = val(elHours);
-      var prompt = "뷰티샵 네이버 플레이스 소개글 작성 도우미입니다. 매장명: '" + shop + "', 지역: '" + loc + "', 주력 시술: '" + list + "', 강점: '" + st + "', 운영시간: '" + hours + "'. 모바일에서 읽기 좋게 소제목과 줄바꿈을 넣어 700~900자 분량의 플레이스 소개글을 작성하세요. '최고, 최초, 100%, 무조건, 영구, 완치, 부작용 없, 무통증, 유일, 보장, 1위, 기적' 같은 과장·의료광고법 금칙어는 절대 쓰지 마세요. 마크다운 기호 없이 순수 텍스트로만 출력하세요.";
+      var prompt = "뷰티샵 네이버 플레이스 소개글 작성 도우미입니다. 매장명: '" + shop + "', 지역: '" + loc + "', 주력 시술: '" + list + "', 강점: '" + st + "', 운영시간: '" + (hours || "미입력") + "'. 모바일에서 읽기 좋게 소제목과 줄바꿈을 넣어 700~900자 분량의 플레이스 소개글을 작성하세요. '최고, 최초, 100%, 무조건, 영구, 완치, 부작용 없, 무통증, 유일, 보장, 1위, 기적' 같은 과장·의료광고법 금칙어는 절대 쓰지 마세요. 위에 적힌 정보 외에 지하철역·도로명·건물명·전화번호·주차 가능 여부·가격·할인율을 새로 만들어 넣지 마세요. 운영시간이 '미입력'이면 운영시간을 쓰지 마세요. 마크다운 기호 없이 순수 텍스트로만 출력하세요.";
       callAi(prompt, function(res){
-        var t = String(res || "").replace(/^#{1,6}\s*/gm, "").replace(/\*\*/g, "").replace(/^\s*[*-]\s+/gm, "· ").replace(/^---+\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 2000);
+        var t = fixJosa(String(res || "").replace(/^#{1,6}\s*/gm, "").replace(/\*\*/g, "").replace(/^\s*[*-]\s+/gm, "· ").replace(/^---+\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim()).slice(0, 2000);
         if (t.length >= 500) elIntro.value = t;
         finish("문구 자동 생성 완료");
       }, function(){
@@ -4270,9 +4398,9 @@ C샵, 155, Y, 30</textarea>
     CHK.forEach(function(k){ var e = chkEl(k); if (e) e.addEventListener("change", function(){ diagnose(); saveState(); }); });
 
     if (!loadState()) {
-      elUrlInfo.innerHTML = "워크스페이스에 저장된 내 매장 프로필(매장명·지역·업종)을 자동으로 불러왔습니다. 플레이스 주소를 넣고 진단해 보세요.";
+      elUrlInfo.innerHTML = "아직 저장된 내 매장 세팅이 없습니다. 매장명·지역·주력 시술을 입력하고 플레이스 주소를 넣어 진단해 보세요. 입력값은 내 계정에만 저장됩니다.";
     } else {
-      g("poUrlInfo").textContent = "저장된 세팅값을 불러왔습니다. 주소를 바꾸고 다시 진단할 수 있습니다.";
+      g("poUrlInfo").textContent = "내 계정에 저장된 세팅값을 불러왔습니다. 주소를 바꾸고 다시 진단할 수 있습니다.";
     }
     window.__diaPoSync = function(){
       var has = false; try { has = !!localStorage.getItem(KEY); } catch(e){}
@@ -4364,16 +4492,16 @@ C샵, 155, Y, 30</textarea>
       var rows = calc();
       var pick = cardR ? parseInt(cardR.value, 10) || 10 : 10;
       var row = rows.filter(function(o){ return o.r === pick; })[0] || rows[2];
-      var shop = String(cardShop && cardShop.value ? cardShop.value : "세이린뷰티").trim();
+      var shop = String(cardShop && cardShop.value ? cardShop.value : "").trim();
       var valid = String(cardValid && cardValid.value ? cardValid.value : "6개월").trim();
-      var ben = String(cardBen && cardBen.value ? cardBen.value : "예약 우선 배정").trim();
+      var ben = String(cardBen && cardBen.value ? cardBen.value : "").trim();
       var grd = ctx.createLinearGradient(0, 0, W, H);
       grd.addColorStop(0, "#fff1f2"); grd.addColorStop(.55, "#ffffff"); grd.addColorStop(1, "#fdf2f8");
       ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 5; ctx.strokeRect(30, 30, W - 60, H - 60);
       ctx.textAlign = "center";
       ctx.fillStyle = "#be123c"; ctx.font = "bold 46px 'Cabin', 'Apple SD Gothic Neo', sans-serif";
-      ctx.fillText(shop, W / 2, 168);
+      ctx.fillText(shop || "매장명을 입력하세요", W / 2, 168);
       ctx.fillStyle = "#9ca3af"; ctx.font = "bold 26px 'Cabin', sans-serif";
       ctx.fillText("M E M B E R S H I P", W / 2, 214);
       ctx.fillStyle = "#111827"; ctx.font = "bold 88px 'Cabin', sans-serif";
@@ -4385,11 +4513,11 @@ C샵, 155, Y, 30</textarea>
       ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(150, 700); ctx.lineTo(W - 150, 700); ctx.stroke();
       ctx.fillStyle = "#374151"; ctx.font = "30px 'Cabin', sans-serif";
-      var y = wrapText(ctx, ben, W / 2, 780, W - 320, 46, 3);
+      var y = ben ? wrapText(ctx, ben, W / 2, 780, W - 320, 46, 3) : 780;
       ctx.fillStyle = "#9ca3af"; ctx.font = "26px 'Cabin', sans-serif";
       ctx.fillText("유효기간 · " + valid, W / 2, Math.max(y + 60, 960));
       ctx.fillStyle = "#be123c"; ctx.font = "bold 28px 'Cabin', sans-serif";
-      ctx.fillText("예약 문의 · 네이버 플레이스 '" + shop + "'", W / 2, 1210);
+      ctx.fillText(shop ? ("예약 문의 · 네이버 플레이스 '" + shop + "'") : "예약 문의 · 매장명을 입력하세요", W / 2, 1210);
       ctx.fillStyle = "#d1d5db"; ctx.font = "22px 'Cabin', sans-serif";
       ctx.fillText("본 회원권은 매장 사정에 따라 안내가 달라질 수 있습니다.", W / 2, 1256);
     }
@@ -4421,7 +4549,7 @@ C샵, 155, Y, 30</textarea>
     var g = function(id){ return document.getElementById(id); };
     var elKw = g("rkKw");
     if (!elKw) return;
-    var KEY = "dia_place_rank_v1";
+    var KEY = scopedKey("dia_place_rank_v1");   /* 회원별 분리 */
     var elDate = g("rkDate"), elRank = g("rkRank"), elMemo = g("rkMemo"), elFilter = g("rkFilter"),
         elTbl = g("rkTblBody"), elChart = g("rkChartWrap");
     /* 서버 저장(원장님별) — dia_place_rank_v1, 로그인 키(getActor) 기준 */
@@ -4663,14 +4791,15 @@ C샵, 155, Y, 30</textarea>
     function fmt2(n){ return (Math.round(n * 10) / 10).toLocaleString("ko-KR"); }
     function fit(s, n){ s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n).replace(/[\s,·]+$/, "") : s; }
     function splitKw(){
-      var raw = String(elKw.value || "까치산 속눈썹펌").trim();
+      var raw = String(elKw.value || "").trim();
       var parts = raw.split(/\s+/).filter(Boolean);
-      var loc = parts[0] || "우리동네";
-      var svc = parts.slice(1).join(" ") || "속눈썹펌";
-      return { raw: raw, loc: loc, svc: svc };
+      var loc = parts[0] || "";
+      var svc = parts.slice(1).join(" ") || "";
+      return { raw: raw, loc: loc, svc: svc, empty: !raw };
     }
     function ideas(){
       var k = splitKw();
+      if (k.empty) return [];
       var t = [
         fit(k.loc + " " + k.svc + " 전문", 15),
         fit(k.svc + " 잘하는 " + k.loc, 15),
@@ -4679,12 +4808,16 @@ C샵, 155, Y, 30</textarea>
       var d = [
         fit(k.loc + " " + k.svc + " 1:1 맞춤 시술. 눈매별 롯드로 자연스럽게, 상담 후 진행합니다.", 45),
         fit("첫 방문 상담 가능. " + k.svc + " 유지력·자연스러움 상담 후 진행. " + k.loc + " 매장.", 45),
-        fit("평일 10시~20시 운영, 주차 안내 가능. " + k.svc + " 궁금한 점은 톡톡으로 문의 주세요.", 45)
+        fit("상담 후 눈매에 맞춰 진행합니다. " + k.svc + " 궁금한 점은 톡톡으로 문의 주세요.", 45)
       ];
       return t.map(function(title, i){ return { title: title, desc: d[i] }; });
     }
     function renderAds(){
       var arr = ideas();
+      if (!arr.length || !String(elKw.value || "").trim()) {
+        elAds.innerHTML = '<div class="rank-empty">키워드를 입력하면 광고 제목·설명문 3안이 만들어집니다.</div>';
+        return [];
+      }
       var html = "";
       arr.forEach(function(a, i){
         var tc = a.title.length, dc = a.desc.length;
@@ -4925,8 +5058,8 @@ C샵, 155, Y, 30</textarea>
         var t = [];
         t.push("■ 1. 블로그 제목 · 도입 3줄");
         t.push(loc + " " + svc + " 유지력 고민, " + shop + "에서 상담부터");
-        t.push("· " + loc + "에서 " + svc + "를 찾는다면 눈매와 모질을 먼저 봐야 합니다.");
-        t.push("· " + (pick[0] || "1:1 맞춤 시술") + "로 진행해 " + (pick[1] || "자연스러운 결과") + "를 목표로 합니다.");
+        t.push("· " + loc + "에서 " + jEul(svc) + " 찾는다면 눈매와 모질을 먼저 봐야 합니다.");
+        t.push("· " + jEuro(pick[0] || "1:1 맞춤 시술") + " 진행해 " + jEul(pick[1] || "자연스러운 결과") + " 목표로 합니다.");
         t.push("· 상담 후 그날 눈 상태에 맞춰 강도와 롯드를 조정합니다.");
         t.push("");
         t.push("■ 2. 플레이스 대표키워드 5개");
@@ -4943,11 +5076,11 @@ C샵, 155, Y, 30</textarea>
         t.push("13~15초: \"" + shop + " 예약은 프로필 링크\"");
         t.push("");
         t.push("■ 4. 당근 동네 글");
-        t.push(loc + " " + svc + " 잘하는 곳 찾으시나요. " + shop + "는 " + (pick.slice(0, 2).join(", ") || "1:1 맞춤 시술") + "로 진행합니다. 예약 문의 주세요.");
+        t.push(loc + " " + svc + " 잘하는 곳 찾으시나요. " + jEun(shop) + " " + jEuro(pick.slice(0, 2).join(", ") || "1:1 맞춤 시술") + " 진행합니다. 예약 문의 주세요.");
         t.push("");
         t.push("■ 5. 해시태그 12선");
         t.push(["#" + loc.replace(/\s/g, "") + svc.replace(/\s/g, ""), "#" + loc.replace(/\s/g, "") + "뷰티", "#" + svc.replace(/\s/g, ""), "#속눈썹펌", "#자연스러운속눈썹", "#" + loc.replace(/\s/g, "") + "속눈썹펌", "#뷰티스타그램", "#" + shop.replace(/\s/g, ""), "#눈썹라인", "#속눈썹연장", "#" + loc.replace(/\s/g, "") + "역", "#셀프케어"].join(" "));
-        setTxt("pkgOut", t.join("\n"));
+        setTxt("pkgOut", fixJosa(t.join("\n")));
         logTool("pkg_lock", "pkg_run");
         toast("5종 패키지를 생성했습니다");
       });
@@ -4960,6 +5093,13 @@ C샵, 155, Y, 30</textarea>
       var b = g("btnFnlRun"); if (!b) return;
       b.addEventListener("click", function(){
         var imp = num("fnlImp"), view = num("fnlView"), clk = num("fnlClick"), vis = num("fnlVisit"), bk = num("fnlBook");
+        var bkZero = (imp <= 0);   /* 노출 0이면 예약 건수는 0으로 계산한다 */
+        if (bkZero) { bk = 0; }
+        if (!imp && !view && !clk && !vis && !num("fnlBook")) {
+          setHtml("fnlTbl", "");
+          setTxt("fnlOut", "플레이스 통계의 단계별 수치를 입력해 주세요. 노출수가 0이면 예약 건수는 0으로 계산합니다.");
+          return;
+        }
         var steps = [
           { n: "노출 → 조회", from: imp, to: view, base: 3, tip: "대표키워드·업체명이 검색에서 밀리고 있습니다. 대표키워드 5개 재설정과 사진·새소식 보강이 먼저입니다." },
           { n: "조회 → 클릭", from: view, to: clk, base: 15, tip: "프로필 첫 화면 이탈이 큽니다. 대표 사진 교체와 소개글 첫 두 줄을 손보세요." },
@@ -4974,7 +5114,7 @@ C샵, 155, Y, 30</textarea>
           html += "<tr><td>" + s.n + "</td><td>" + fmt(s.from) + " → " + fmt(s.to) + "</td><td><b>" + r.toFixed(1) + "%</b></td><td>" + s.base + "%</td><td>" + (ratio >= 1 ? '<span class="badge-st ok">양호</span>' : (ratio >= 0.6 ? '<span class="badge-st warn">개선</span>' : '<span class="badge-st bad">누수</span>')) + "</td></tr>";
         });
         setHtml("fnlTbl", html);
-        setTxt("fnlOut", "가장 큰 누수 구간: " + worst.s.n + " (" + worst.r.toFixed(1) + "% / 업종 기준 " + worst.s.base + "%)\n\n처방: " + worst.s.tip + "\n\n전체 예약 전환율: " + (imp > 0 ? ((bk / imp) * 100).toFixed(2) : "0") + "% · 예약 " + fmt(bk) + "건");
+        setTxt("fnlOut", "가장 큰 누수 구간: " + worst.s.n + " (" + worst.r.toFixed(1) + "% / 업종 기준 " + worst.s.base + "%)\n\n처방: " + worst.s.tip + "\n\n전체 예약 전환율: " + (imp > 0 ? ((bk / imp) * 100).toFixed(2) : "0") + "% · 예약 " + fmt(bk) + "건" + (bkZero ? "\n\n노출수가 0이라 예약 건수는 0으로 계산했습니다." : ""));
         logTool("funnel_lock", "fnl_run");
         toast("퍼널 진단 완료");
       });
@@ -4989,7 +5129,7 @@ C샵, 155, Y, 30</textarea>
         var beats = [
           ["0~3초", "얼굴 클로즈업 + 눈 클로즈", hook + " 고민 있으신가요?", "임팩트 사운드"],
           ["3~6초", "시술 전 눈 상태 정면", "이전 시술이 이렇게 무너졌다면", "잔잔한 비트"],
-          ["6~10초", "롯드 작업 손끝 클로즈", svc + "는 눈매를 보고 롯드를 고릅니다", "비트 유지"],
+          ["6~10초", "롯드 작업 손끝 클로즈", jEun(svc) + " 눈매를 보고 롯드를 고릅니다", "비트 유지"],
           ["10~" + Math.max(12, len - 2) + "초", "시술 전후 좌우 비교", "같은 눈인데 라인이 달라집니다", "고조"],
           [Math.max(12, len - 2) + "~" + len + "초", "매장 외관 + 로고", "예약은 프로필 링크", "마무리"]
         ];
@@ -5070,7 +5210,7 @@ C샵, 155, Y, 30</textarea>
       var b = g("btnRdrRun"); if (!b) return;
       var DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_radar_shops_v1";
       var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
-      var LKEY = "dia_radar_my_shop_v1";
+      var LKEY = scopedKey("dia_radar_my_shop_v1");   /* 회원별 분리 */
       var CKEY = "dia_radar_place_cache_v1";
       var MYSHOP = null;
 
@@ -5353,7 +5493,13 @@ C샵, 155, Y, 30</textarea>
         setHtml("infTbl", html);
         var top = arr[0];
         if (!top) { setTxt("infOut", "후보를 한 줄 이상 입력해 주세요."); return; }
-        setTxt("infOut", "추천 1순위: " + top.id + " (점수 " + top.score + ")\n\n[협찬 제안 문구]\n안녕하세요, 까치산 세이린뷰티입니다. " + (top.region || "우리 동네") + "에서 활동 중인 " + top.id + "님께 속눈썹펌 체험을 제안드립니다. 시술 1회 제공 + " + (budget > 0 ? fmt(budget) + "원" : "소정의") + " 협찬비로 진행하며, 부담 없이 일정 조율 가능하시면 답장 주세요.");
+        var shopName = "";
+        try {
+          var poSaved = JSON.parse(localStorage.getItem(scopedKey("dia_place_opt_v1")) || "null");
+          if (poSaved && poSaved.shop) shopName = String(poSaved.shop).trim();
+        } catch (e) {}
+        var offer = (g("expOffer") ? String(g("expOffer").value || "").trim() : "");
+        setTxt("infOut", "추천 1순위: " + top.id + " (점수 " + top.score + ")\n\n[협찬 제안 문구]\n안녕하세요, " + (shopName || "저희 매장") + "입니다. " + (top.region ? top.region + "에서 활동 중이신 " : "") + top.id + "님께 매장 체험을 제안드리고 싶습니다." + (offer ? " 제공 내역은 " + offer + "입니다." : "") + " 부담 없이 일정 조율 가능하시면 답장 주세요." + (budget > 0 ? "\n\n[내부 참고 — 발송 문구에 넣지 마세요] 후보 1인 예산 상한 " + fmt(budget) + "원. 현금 협찬을 걸지는 직접 정하고, 필요하면 문구에 직접 추가하세요." : ""));
         logTool("influencer_lock", "inf_run");
         toast("매칭 점수를 계산했습니다");
       });
@@ -5404,6 +5550,11 @@ C샵, 155, Y, 30</textarea>
           { n: "리뷰 수", t: num("bncTopRev"), m: num("bncMyRev"), act: "영수증 리뷰 요청을 주 5건씩 진행하세요." },
           { n: "새소식 주기(일)", t: num("bncTopNews"), m: num("bncMyNews"), act: "주 1회 새소식·쿠폰을 발행하세요." }
         ];
+        if (!rows.some(function(r){ return r.t > 0 || r.m > 0; })) {
+          setHtml("bncTbl", "");
+          setTxt("bncOut", "1등 샵과 우리 매장 수치를 입력해 주세요.");
+          return;
+        }
         rows.forEach(function(r){ r.gap = r.n.indexOf("주기") >= 0 ? r.m - r.t : r.t - r.m; });
         var sorted = rows.slice().sort(function(a, b){ return b.gap - a.gap; });
         var html = "";
@@ -5422,33 +5573,55 @@ C샵, 155, Y, 30</textarea>
     /* ---------- 10. AI 검색(GEO) 매장 추천 세팅 ---------- */
     (function(){
       var b = g("btnGeoRun"); if (!b) return;
+      /* 입력한 운영시간을 schema.org 형식(Mo-Su 10:00-20:00)으로 바꾼다. 요일을 알 수 없으면 비운다. */
+      function schemaHours(t){
+        var v = String(t || "");
+        var m = v.match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/);
+        if (!m) return "";
+        var days = /매일|연중/.test(v) ? "Mo-Su" : (/평일/.test(v) ? "Mo-Fr" : "");
+        if (!days) return "";
+        function pad(x){ var p = x.split(":"); return ("0" + p[0]).slice(-2) + ":" + p[1]; }
+        return days + " " + pad(m[1]) + "-" + pad(m[2]);
+      }
       function build(){
-        var shop = val("geoShop") || "우리 매장", area = val("geoArea") || "서울", tel = val("geoTel") || "",
-            hours = val("geoHours") || "", svcs = val("geoSvc").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
+        var shop = val("geoShop"), area = val("geoArea"), tel = val("geoTel"),
+            hours = val("geoHours"), svcs = val("geoSvc").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
+        if (!shop || !area) {
+          setTxt("geoCode", "");
+          setTxt("geoOut", "매장명과 지역을 입력해 주세요. 입력하지 않은 정보는 지어내지 않습니다.");
+          toast("매장명·지역을 입력해 주세요");
+          return false;
+        }
+        var addr = { "@type": "PostalAddress", "addressLocality": area };
+        if (/(로|길)\s*\d/.test(area)) { addr.streetAddress = area; }
         var ld = {
           "@context": "https://schema.org", "@type": "BeautySalon", "name": shop,
-          "address": { "@type": "PostalAddress", "addressLocality": area, "streetAddress": area },
-          "telephone": tel, "openingHours": hours,
-          "description": shop + "는 " + area + "에서 " + svcs.join(", ") + "을(를) 전문으로 하는 1:1 맞춤 뷰티샵입니다.",
+          "address": addr,
+          "description": jEun(shop) + " " + area + "에서 " + jEul(svcs.join(", ")) + " 전문으로 하는 1:1 맞춤 뷰티샵입니다.",
           "areaServed": area,
           "makesOffer": svcs.map(function(s){ return { "@type": "Offer", "itemOffered": { "@type": "Service", "name": s } }; })
         };
+        if (tel) { ld.telephone = tel; }
+        var oh = schemaHours(hours);
+        if (oh) { ld.openingHours = oh; }
         var open = "<" + "script type=\"application/ld+json\">";
         var close = "<" + "/script>";
-        setTxt("geoCode", open + "\n" + JSON.stringify(ld, null, 2) + "\n" + close);
+        setTxt("geoCode", fixJosa(open + "\n" + JSON.stringify(ld, null, 2) + "\n" + close));
         var q = [];
         q.push("[지역 시술 추천 질문 대응]");
-        q.push("· \"" + area + " " + (svcs[0] || "속눈썹펌") + " 잘하는 곳\" → " + shop + "는 " + area + "에서 " + (svcs[0] || "속눈썹펌") + "을 전문으로 하며, 눈매별 1:1 맞춤으로 진행합니다.");
-        q.push("· \"" + area + " " + (svcs[0] || "속눈썹펌") + " 가격\" → 시술 범위와 소요 시간을 상담 후 안내드리며, 예약제로 운영합니다.");
-        q.push("· \"" + area + " " + (svcs[0] || "속눈썹펌") + " 예약\" → 네이버 예약·톡톡으로 문의 주시면 가능한 시간을 안내드립니다. 운영시간 " + hours + ".");
+        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 잘하는 곳\" → " + jEun(shop) + " " + area + "에서 " + jEul(svcs[0] || "시술") + " 전문으로 하며, 눈매별 1:1 맞춤으로 진행합니다.");
+        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 가격\" → 시술 범위와 소요 시간을 상담 후 안내드리며, 예약제로 운영합니다.");
+        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 예약\" → 네이버 예약·톡톡으로 문의 주시면 가능한 시간을 안내드립니다." + (hours ? (" 운영시간 " + hours + ".") : ""));
         q.push("");
         q.push("[AI가 읽기 좋은 기본 정보]");
-        q.push("· 상호: " + shop + " / 지역: " + area + " / 연락처: " + tel);
-        q.push("· 시술: " + svcs.join(", ") + " / 운영시간: " + hours);
+        q.push("· 상호: " + shop + " / 지역: " + area + (tel ? " / 연락처: " + tel : ""));
+        q.push("· 시술: " + svcs.join(", ") + (hours ? " / 운영시간: " + hours : ""));
         q.push("· 특징: 예약제 1:1 시술, 눈매·모질 맞춤 진행");
-        setTxt("geoOut", q.join("\n"));
+        if (!oh) { q.push(""); q.push("· 참고: 운영시간을 '매일 10:00-20:00'처럼 요일+시간으로 입력하면 JSON-LD openingHours가 자동으로 채워집니다."); }
+        if (!tel) { q.push("· 참고: 전화번호를 입력하면 JSON-LD에 연락처가 들어갑니다. 입력 전에는 비워 둡니다."); }
+        setTxt("geoOut", fixJosa(q.join("\n")));
       }
-      b.addEventListener("click", function(){ build(); logTool("geo_lock", "geo_run"); toast("GEO 세팅을 만들었습니다"); });
+      b.addEventListener("click", function(){ if (build() !== false) { logTool("geo_lock", "geo_run"); toast("GEO 세팅을 만들었습니다"); } });
       var c1 = g("btnGeoCopyCode");
       if (c1) c1.addEventListener("click", function(){ cpTxt(String(g("geoCode").textContent || "").trim()); logTool("geo_lock", "geo_copy_code"); });
       var c2 = g("btnGeoCopyText");
@@ -5569,15 +5742,15 @@ C샵, 155, Y, 30</textarea>
     /* ---------- 14. 플레이스 풀오토 관리 비서 (+ 확장 프로그램 설정) ---------- */
     (function(){
       var b = g("btnPauRun"); if (!b) return;
-      var JSON_KEY = "dia_place_auto_json_v1";
+      var JSON_KEY = scopedKey("dia_place_auto_json_v1");   /* 회원별 분리 */
       function buildPayload(){
-        var shop = val("pauShop") || "세이린뷰티", loc = val("pauLoc") || "까치산", svc = val("pauSvc") || "속눈썹펌";
+        var shop = val("pauShop") || "[매장명]", loc = val("pauLoc") || "[지역]", svc = val("pauSvc") || "[시술명]";
         var kws = [loc + " " + svc, loc.replace(/역$/, "") + "역 " + svc, loc + " " + svc + " 잘하는곳", loc + " " + svc + " 예약", loc + " " + svc + " 후기"];
         return {
           shop: shop, loc: loc, svc: svc,
           keywords: kws,
-          intro: shop + "는 " + loc + "에서 " + svc + "을(를) 전문으로 하는 1:1 맞춤 뷰티샵입니다.\n\n■ 이런 점이 다릅니다\n· 눈매별 1:1 맞춤 시술\n\n■ 예약 · 운영 안내\n· 네이버 예약 또는 톡톡으로 문의 주세요.",
-          way: "[도보] " + loc + "역 [출구 번호]번 출구에서 도보 [N]분\n[주차] 도보 2분 거리 공영주차장 이용\n[연락] 방문 전 문의 주시면 길 안내 도와드립니다.",
+          intro: jEun(shop) + " " + loc + "에서 " + jEul(svc) + " 전문으로 하는 1:1 맞춤 뷰티샵입니다.\n\n■ 이런 점이 다릅니다\n· 눈매별 1:1 맞춤 시술\n\n■ 예약 · 운영 안내\n· 네이버 예약 또는 톡톡으로 문의 주세요.",
+          way: "[도보] " + loc + "역 [출구 번호]번 출구에서 도보 [N]분\n[주차] [주차 안내 입력]\n[연락] 방문 전 문의 주시면 길 안내 도와드립니다.",
           news: [
             "[" + loc + " " + svc + "] 이번 주 예약 가능 시간 안내드립니다. 상담 후 눈매에 맞춰 진행합니다.",
             "가을 시즌 " + svc + " 예약을 받고 있습니다. 첫 방문 상담 시 눈 상태를 확인해 드립니다.",

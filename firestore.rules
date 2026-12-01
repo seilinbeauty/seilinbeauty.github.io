@@ -334,6 +334,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── 다이아 마케팅 프로 사용 통계 (course_views/dia_tools_stats_v1)
+    //    탭·버튼 사용 횟수를 increment 트랜스폼으로만 쌓는다. 읽기는 공개, 항목은 days·totals 두 맵으로 제한.
+    match /course_views/dia_tools_stats_v1 {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['days', 'totals'])
+                            && (!('days' in request.resource.data) || request.resource.data.days is map)
+                            && (!('totals' in request.resource.data) || request.resource.data.totals is map);
+      allow delete: if false;
+    }
+
     // ── 알림장 글별 조회수 (board_views/{doc}) — views 맵에 글 ID별 횟수
     match /board_views/{doc} {
       allow read: if true;
