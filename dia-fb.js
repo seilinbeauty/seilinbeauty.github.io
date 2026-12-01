@@ -162,19 +162,19 @@
     if(!oldN) return Promise.resolve({ ok: false, error: 'NO_NICK' });
     if(!/^\d{4}$/.test(p)) return Promise.resolve({ ok: false, error: 'INVALID_PIN' });
     function verifyPin(){
-      return req('documents/pins/' + encodeURIComponent(safeId(oldN)), null, 'GET').then(function(doc){
-        var has = !!(doc && doc.name);
-        if(!has) return ensurePin(oldN, p);
-        var cid = rid('pc_');
-        return commit([createDoc('checks', cid, { op: 'pin', id: oldN, pin: p })]).then(function(){
-          tidy('checks', cid);
-          return { ok: true };
-        }, function(e){
-          tidy('checks', cid);
-          return { ok: false, error: errOf(e) || 'PIN_MISMATCH' };
-        });
+      var cid = rid('pc_');
+      return commit([createDoc('checks', cid, { op: 'pin', id: oldN, pin: p })]).then(function(){
+        tidy('checks', cid);
+        return { ok: true };
       }, function(){
-        return ensurePin(oldN, p);
+        tidy('checks', cid);
+        // pins 문서가 아직 없는 회원(최초 등록)이면 새로 만든다; 이미 있는 회원이면 create가 거절되어 PIN_MISMATCH 반환
+        return ensurePin(oldN, p).then(function(er){
+          if(er && er.ok) return { ok: true };
+          return { ok: false, error: 'PIN_MISMATCH' };
+        }, function(){
+          return { ok: false, error: 'PIN_MISMATCH' };
+        });
       });
     }
     return verifyPin().then(function(pr){
