@@ -1605,24 +1605,20 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       <div class="allin-sec is-on" data-sec="radar">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 이름과 리뷰 수를 적으면 우리 매장과 비교해 우선순위를 정합니다.</p></div></div>
-            <label class="lbl">경쟁샵 (샵명, 리뷰수, 쿠폰 Y/N, 새소식 주기(일))</label>
-            <textarea id="rdrRows" class="ta ta-sm" placeholder="A샵, 420, Y, 7">A샵, 420, Y, 7
-B샵, 268, N, 14
-C샵, 155, Y, 30</textarea>
-            <label class="lbl">우리 매장 리뷰 수</label>
-            <input id="rdrMine" type="number" class="inp" placeholder="리뷰 수">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
-            <div class="rdr-shopbox">
-              <label class="lbl" for="rdrMyUrl">내 매장 플레이스 링크 (한 번만 등록하면 다음부터 자동)</label>
-              <div class="rdr-inline">
-                <input id="rdrMyUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
-                <button type="button" class="btn-ghost" id="btnRdrMySave">내 매장 저장</button>
-                <button type="button" class="btn-ghost" id="btnRdrMyRead" style="display:none;">리뷰 수 새로 읽기</button>
-              </div>
-              <div class="rdr-state" id="rdrMyShopState">매장 링크를 등록하면 우리 매장 리뷰 수가 자동으로 채워집니다.</div>
-              <div class="rdr-state">경쟁샵 줄에도 플레이스 링크를 넣으면 그 리뷰 수로 분석합니다. (예: A샵, [플레이스 링크], Y, 7) 리뷰 수를 직접 적어도 됩니다.</div>
+            <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 플레이스 링크만 넣으면 상호명·리뷰 수를 자동으로 읽어 우리 매장과 비교합니다.</p></div></div>
+            <label class="lbl" for="rdrMyUrl">내 매장 플레이스 링크 (한 번만 등록하면 다음부터 자동)</label>
+            <div class="rdr-inline">
+              <input id="rdrMyUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
+              <button type="button" class="btn-ghost" id="btnRdrMySave">내 매장 저장</button>
+              <button type="button" class="btn-ghost" id="btnRdrMyRead" style="display:none;">리뷰 수 새로 읽기</button>
             </div>
+            <div class="rdr-state" id="rdrMyShopState">매장 링크를 등록하면 우리 매장 리뷰 수가 자동으로 채워집니다.</div>
+            <label class="lbl" for="rdrRows" style="margin-top:14px;">경쟁샵 플레이스 링크 (한 줄에 하나씩)</label>
+            <textarea id="rdrRows" class="ta ta-sm" placeholder="https://m.place.naver.com/place/1234567890/home&#10;https://m.place.naver.com/place/9876543210/home&#10;(예전 형식도 됩니다: A샵, 420, Y, 7)"></textarea>
+            <label class="lbl">우리 매장 리뷰 수 (링크에서 자동 · 직접 고칠 수 있습니다)</label>
+            <input id="rdrMine" type="number" class="inp" placeholder="자동으로 채워집니다">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnRdrRun">레이더 분석</button></div>
+            <div class="rdr-state">링크만 넣으면 상호명·방문자 리뷰·블로그 리뷰를 읽어 비교합니다. 쿠폰 여부는 자동으로 확인하고, 새소식 주기는 링크에서 읽을 수 없어 직접 적어 주세요. 읽지 못한 값은 비워 두고 알려 드립니다.</div>
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 비교 결과</h2><p class="card-sub">격차가 큰 항목부터 채우는 것이 가장 빠릅니다.</p></div></div>
@@ -1630,11 +1626,17 @@ C샵, 155, Y, 30</textarea>
             <div id="rdrOut" class="out-box" style="min-height:110px;"></div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">실제 네이버 검색으로 내 순위를 바로 열고, 상위 경쟁샵과 지표를 비교합니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">플레이스 순위 확인 · 경쟁샵 비교</h2><p class="card-sub">플레이스 링크만 넣으면 상호·방문자·블로그 리뷰 수를 읽고, 실제 네이버 검색으로 내 순위를 확인합니다.</p></div></div>
             <div class="g2">
               <div><label class="lbl">검색 키워드 (지역+시술)</label><input id="plcKw" class="inp" placeholder="예: 화곡동 속눈썹펌"></div>
               <div><label class="lbl">내 매장명</label><input id="plcMyName" class="inp" placeholder="매장명"></div>
             </div>
+            <div class="g2">
+              <div><label class="lbl">내 매장 플레이스 링크</label><input id="plcMyUrl" class="inp" placeholder="회원 프로필 매장 링크가 자동으로 채워집니다"></div>
+              <div><label class="lbl">상위 경쟁샵 플레이스 링크</label><input id="plcTopUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnPlcAuto">링크에서 자동 불러오기</button></div>
+            <div id="plcAutoState" class="mini-note">링크를 넣고 ‘링크에서 자동 불러오기’를 누르면 상호명·방문자 리뷰·블로그 리뷰를 아래 칸에 채웁니다. 읽지 못한 값은 비워 두고 알려 드립니다.</div>
             <div class="g2">
               <div><label class="lbl">내 방문자 리뷰 / 블로그 리뷰</label><div style="display:flex;gap:6px;"><input id="plcMyVis" type="number" class="inp" placeholder="방문자"><input id="plcMyBlog" type="number" class="inp" placeholder="블로그"></div></div>
               <div><label class="lbl">상위 경쟁샵 방문자 / 블로그</label><div style="display:flex;gap:6px;"><input id="plcTopVis" type="number" class="inp" placeholder="방문자"><input id="plcTopBlog" type="number" class="inp" placeholder="블로그"></div></div>
@@ -1643,7 +1645,7 @@ C샵, 155, Y, 30</textarea>
               <button type="button" class="btn-ghost" id="btnPlcOpen">네이버 실제 순위 바로 보기 ↗</button>
               <button type="button" class="btn-primary" id="btnPlcAi">AI 순위 공략 처방전</button>
             </div>
-            <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단되므로, 위 버튼으로 실제 네이버 검색 결과를 바로 확인하고 지표를 비교하세요.</div>
+            <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단될 수 있습니다. 그래서 플레이스 링크의 공개 페이지를 읽어 지표를 채우고, 순위는 위 버튼으로 실제 네이버 검색 결과를 확인하세요.</div>
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
@@ -1711,7 +1713,16 @@ C샵, 155, Y, 30</textarea>
       </div>
       <div class="bench">
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">오늘 순위 기록</h2><p class="card-sub">키워드별로 매일 순위를 남기면 추이 그래프와 전일 대비 변화가 자동으로 그려집니다.</p></div></div>
+          <div class="card-hd"><div><h2 class="card-t">자동 순위 조회 · 오늘 기록</h2><p class="card-sub">내 매장 플레이스 링크와 키워드를 넣으면 네이버 플레이스 검색 결과에서 순위를 찾아 오늘 날짜로 바로 기록합니다.</p></div></div>
+          <label class="lbl">내 매장 플레이스 링크 (회원 프로필에서 자동 채움)</label>
+          <input id="rkUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
+          <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 8개)</label>
+          <input id="rkKwList" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button></div>
+          <div id="rkAutoState" class="mini-note">순위를 확정할 수 없으면 ‘확인 필요’, 네이버가 막으면 ‘차단됨’으로 남기고 숫자를 지어내지 않습니다. 아래 수동 입력칸은 그대로 쓸 수 있습니다.</div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">오늘 순위 기록 (수동 입력)</h2><p class="card-sub">키워드별로 매일 순위를 남기면 추이 그래프와 전일 대비 변화가 자동으로 그려집니다.</p></div></div>
           <label class="lbl">키워드</label>
           <input id="rkKw" class="inp" placeholder="예: 까치산 속눈썹펌">
           <div class="g3">
@@ -1738,17 +1749,7 @@ C샵, 155, Y, 30</textarea>
               <tbody id="rkTblBody"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:18px;">기록이 없습니다. 예시 데이터를 불러와 확인해 보세요.</td></tr></tbody>
             </table>
           </div>
-        
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">자동 순위 조회 · 오늘 기록</h2><p class="card-sub">내 매장 플레이스 링크와 키워드를 넣으면 네이버 플레이스 검색 결과에서 순위를 찾아 오늘 날짜로 바로 기록합니다.</p></div></div>
-          <label class="lbl">내 매장 플레이스 링크</label>
-          <input id="rkUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
-          <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 8개)</label>
-          <input id="rkKwList" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button></div>
-          <div id="rkAutoState" class="mini-note">순위를 확정할 수 없으면 ‘확인 필요’, 네이버가 막으면 ‘차단됨’으로 남기고 숫자를 지어내지 않습니다. 수동 입력칸은 그대로 쓸 수 있습니다.</div>
         </section>
-</section>
       </div>
       </div>
 
@@ -2721,7 +2722,66 @@ C샵, 155, Y, 30</textarea>
     callAi(pr, function(txt){ plcOut.textContent = txt; }, function(){ plcOut.textContent = fb; });
   }
   var btnPlcAi = document.getElementById("btnPlcAi");
-  if (btnPlcAi) btnPlcAi.addEventListener("click", function(){ logTool("plc", "plc_ai_gen"); runPlcAi(); });
+  function plcSet(id, v){ var e = document.getElementById(id); if (e) { e.value = v; } }
+  function plcNum(n){ return Number(Math.max(0, n || 0)).toLocaleString("ko-KR"); }
+  /* 내 매장·경쟁샵 플레이스 링크에서 상호·방문자·블로그 리뷰 수를 각 칸에 채운다 */
+  function plcAutoLoad(){
+    var st = document.getElementById("plcAutoState");
+    function say(t){ if (st) { st.textContent = t; } }
+    var myEl = document.getElementById("plcMyUrl"), topEl = document.getElementById("plcTopUrl");
+    var myU = myEl ? String(myEl.value || "").trim() : "";
+    var topU = topEl ? String(topEl.value || "").trim() : "";
+    if (!myU && !topU) { say("내 매장 또는 상위 경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return Promise.resolve(false); }
+    var L = window.__diaPlaceLoad;
+    if (typeof L !== "function") { say("자동 불러오기를 준비하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요."); return Promise.resolve(false); }
+    var jobs = [];
+    if (myU) { jobs.push({ role: "my", url: myU }); }
+    if (topU) { jobs.push({ role: "top", url: topU }); }
+    say("플레이스 링크에서 상호·리뷰 수를 읽는 중입니다…");
+    var out = [], ok = 0, fail = 0;
+    function step(i){
+      if (i >= jobs.length) {
+        say(out.join("\n") + (fail ? "\n· " + fail + "곳은 네이버가 자동 수집을 막아 값을 비워 두었습니다. 숫자를 지어내지 않았으니 직접 확인해 넣어 주세요." : ""));
+        return Promise.resolve(ok > 0);
+      }
+      var j = jobs[i], who = (j.role === "my" ? "내 매장" : "경쟁샵");
+      return L(j.url).then(function(r){
+        if (!r) { fail++; out.push("· " + who + " → 차단됨 / 확인 필요"); return step(i + 1); }
+        ok++;
+        if (j.role === "my") {
+          if (r.shop) { plcSet("plcMyName", r.shop); }
+          if (r.visitor >= 0) { plcSet("plcMyVis", String(r.visitor)); }
+          if (r.blog >= 0) { plcSet("plcMyBlog", String(r.blog)); }
+          out.push("· " + (r.shop || who) + " → 방문자 " + plcNum(r.visitor) + " · 블로그 " + plcNum(r.blog));
+        } else {
+          if (r.visitor >= 0) { plcSet("plcTopVis", String(r.visitor)); }
+          if (r.blog >= 0) { plcSet("plcTopBlog", String(r.blog)); }
+          out.push("· " + (r.shop || who) + "(경쟁샵) → 방문자 " + plcNum(r.visitor) + " · 블로그 " + plcNum(r.blog));
+        }
+        return step(i + 1);
+      }, function(){ fail++; out.push("· " + who + " → 읽지 못했습니다"); return step(i + 1); });
+    }
+    return step(0);
+  }
+  var btnPlcAuto = document.getElementById("btnPlcAuto");
+  if (btnPlcAuto) btnPlcAuto.addEventListener("click", function(){
+    logTool("plc", "plc_auto_load");
+    plcAutoLoad().then(function(ok){
+      toast(ok ? "플레이스 지표를 불러왔습니다" : "불러온 값이 없습니다. 상태 안내를 확인해 주세요");
+    });
+  });
+  if (btnPlcAi) btnPlcAi.addEventListener("click", function(){
+    logTool("plc", "plc_ai_gen");
+    var hasUrl = false;
+    ["plcMyUrl", "plcTopUrl"].forEach(function(id){ var e = document.getElementById(id); if (e && String(e.value || "").trim()) { hasUrl = true; } });
+    var needVals = ["plcMyVis", "plcMyBlog", "plcTopVis", "plcTopBlog"].some(function(id){ var e = document.getElementById(id); return !e || String(e.value || "").trim() === ""; });
+    if (hasUrl && needVals) {
+      if (plcOut) { plcOut.textContent = "플레이스 링크에서 지표를 먼저 불러오는 중입니다..."; }
+      plcAutoLoad().then(function(){ runPlcAi(); });
+    } else {
+      runPlcAi();
+    }
+  });
   var btnCopyPlc = document.getElementById("btnCopyPlc");
   if (btnCopyPlc) btnCopyPlc.addEventListener("click", function(){ cpTxt(plcOut.textContent); });
   if (plcOut) plcOut.textContent = "'네이버 실제 순위 바로 보기'로 현재 순위를 확인한 뒤, 리뷰 수치를 넣고 'AI 순위 공략 처방전'을 눌러 주세요.";
@@ -5257,45 +5317,70 @@ C샵, 155, Y, 30</textarea>
       function cachePut(k, r){
         try {
           var all = cacheAll();
-          all[k] = { shop: r.shop || "", rev: r.rev || 0, visitor: r.visitor, blog: r.blog, at: r.at || "", ts: Date.now() };
+          all[k] = { shop: r.shop || "", rev: r.rev || 0, visitor: r.visitor, blog: r.blog, coupon: (typeof r.coupon === "boolean" ? r.coupon : null), at: r.at || "", ts: Date.now() };
           var ks = Object.keys(all);
           if (ks.length > 40) { ks.sort(function(x, y){ return (all[x].ts || 0) - (all[y].ts || 0); }); delete all[ks[0]]; }
           localStorage.setItem(CKEY, JSON.stringify(all));
         } catch (e) {}
       }
 
-      /* 링크 목록을 서버(GAS mode=place)에서 읽는다. cb(결과맵, 실패맵) */
-      function readPlaces(list, cb){
-        var out = {}, need = [];
+      /* 링크 목록을 읽는다. 브라우저에서 플레이스 공개 페이지를 먼저 읽어(상호·방문자·블로그·쿠폰)
+         채우고, 그게 막힌 링크만 서버(GAS mode=place)로 한 번 더 시도한다. cb(결과맵, 실패맵) */
+      function readPlaces(list, cb, onStep){
+        var out = {}, err = {}, need = [];
         list.forEach(function(u){
           var k = placeKey(u) || String(u).trim();
           if (!k) { return; }
           var c = cacheGet(k);
-          if (c) { out[k] = c; } else if (need.indexOf(u) < 0) { need.push(u); }
+          if (c && c.shop) { out[k] = c; return; }
+          if (need.indexOf(u) < 0) { need.push(u); }
         });
-        if (!need.length) { cb(out, {}); return; }
-        fetch(GAS + "?mode=place&urls=" + encodeURIComponent(need.join(",")))
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var err = {};
-            if (d && d.ok && d.list) {
-              d.list.forEach(function(x){
-                var k = placeKey(x.input || x.id || "") || String(x.input || "");
-                if (x.ok) {
-                  out[k] = { shop: cleanShop(x.shop), rev: Number(x.rev) || 0, visitor: (x.visitor === undefined ? -1 : Number(x.visitor)), blog: (x.blog === undefined ? -1 : Number(x.blog)), at: x.at || "" };
-                  cachePut(k, out[k]);
-                } else { err[k] = x.error || "fail"; }
-              });
-            } else {
-              need.forEach(function(u){ err[placeKey(u) || u] = "fail"; });
+        if (!need.length) { cb(out, err); return; }
+
+        var i = 0;
+        function finish(){
+          var left = [];
+          need.forEach(function(u){ var k = placeKey(u) || u; if (!out[k]) { left.push(u); } });
+          if (!left.length) { cb(out, err); return; }
+          fetch(GAS + "?mode=place&urls=" + encodeURIComponent(left.join(",")))
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+              if (d && d.ok && d.list) {
+                d.list.forEach(function(x){
+                  var k = placeKey(x.input || x.id || "") || String(x.input || "");
+                  if (!k) { return; }
+                  if (x.ok && x.shop && !out[k]) {
+                    var vis = (x.visitor === undefined ? -1 : Number(x.visitor));
+                    var bl = (x.blog === undefined ? -1 : Number(x.blog));
+                    var rec = { shop: cleanShop(x.shop), rev: Number(x.rev) || (Math.max(0, vis) + Math.max(0, bl)), visitor: vis, blog: bl, coupon: null, at: x.at || "" };
+                    out[k] = rec; cachePut(k, rec);
+                  } else if (!x.ok) { err[k] = x.error || "fail"; }
+                });
+              }
+              left.forEach(function(u){ var k = placeKey(u) || u; if (!out[k] && !err[k]) { err[k] = "fail"; } });
+              cb(out, err);
+            })
+            .catch(function(){
+              left.forEach(function(u){ var k = placeKey(u) || u; if (!out[k] && !err[k]) { err[k] = "net"; } });
+              cb(out, err);
+            });
+        }
+        function step(){
+          if (i >= need.length) { finish(); return; }
+          var u = need[i++];
+          var k = placeKey(u) || String(u);
+          if (typeof onStep === "function") { onStep(i, need.length); }
+          var L = window.__diaPlaceLoad;
+          if (typeof L !== "function") { step(); return; }
+          L(u).then(function(r){
+            if (r && r.shop) {
+              out[k] = { shop: cleanShop(r.shop), rev: Number(r.rev) || 0, visitor: r.visitor, blog: r.blog, coupon: (typeof r.coupon === "boolean" ? r.coupon : null), at: kstNow() };
+              cachePut(k, out[k]);
             }
-            cb(out, err);
-          })
-          .catch(function(){
-            var err = {};
-            need.forEach(function(u){ err[placeKey(u) || u] = "net"; });
-            cb(out, err);
-          });
+            step();
+          }, function(){ err[k] = err[k] || "net"; step(); });
+        }
+        step();
       }
 
       function state(t){ var e = g("rdrMyShopState"); if (e) e.textContent = t; }
@@ -5349,23 +5434,34 @@ C샵, 155, Y, 30</textarea>
         }).catch(function(){});
       }
 
+      /* 한 줄에 링크만 있어도 되고, '샵명, 리뷰수, 쿠폰 Y/N, 새소식 주기' 예전 형식도 받는다 */
       function parseRows(){
         return lines("rdrRows").map(function(l){
-          var p = l.split(/[,\t|]+/).map(function(x){ return x.trim(); });
-          if (!p.length || !p[0]) { return null; }
-          var url = "", rest = p.slice();
+          var p = l.split(/[,\t|]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x !== ""; });
+          if (!p.length) { return null; }
+          var url = "", rest = p;
           for (var i = 0; i < p.length; i++) {
             if (isPlaceInput(p[i])) { url = p[i]; rest = p.slice(0, i).concat(p.slice(i + 1)); break; }
           }
-          var revIn = parseFloat(String(rest[1] || "").replace(/,/g, ""));
-          return {
-            name: rest[0] || "",
-            url: url,
-            revIn: isNaN(revIn) ? -1 : revIn,
-            coupon: (rest[2] || "").toUpperCase().indexOf("Y") === 0,
-            news: parseFloat(rest[3]) || 0
-          };
-        }).filter(function(x){ return x && (x.name || x.url); });
+          var name = "", rev = -1, coupon = null, news = 0;
+          rest.forEach(function(x){
+            if (/^[YN]$/i.test(x)) { coupon = (x.toUpperCase() === "Y"); return; }
+            var n = parseFloat(String(x).replace(/,/g, ""));
+            if (!isNaN(n)) {
+              if (rev < 0) { rev = n; return; }
+              if (!news) { news = n; }
+              return;
+            }
+            if (!name) { name = x; }
+          });
+          if (!name && !url) { return null; }
+          return { name: name, url: url, revIn: rev, coupon: coupon, news: news };
+        }).filter(function(x){ return x; });
+      }
+
+      function shopLabel(o){
+        var m = String((o && o.url) || "").match(/(\d{6,})/);
+        return m ? "상호명 확인 필요 (" + m[1] + ")" : "상호명 확인 필요";
       }
 
       function render(mine, arr, note){
@@ -5374,19 +5470,22 @@ C샵, 155, Y, 30</textarea>
         arr.forEach(function(o){
           var gap = o.rev - mine;
           var verdict = gap <= 0 ? '<span class="badge-st ok">우리 우위</span>' : (gap <= 100 ? '<span class="badge-st warn">접근 중</span>' : '<span class="badge-st bad">격차 큼</span>');
-          html += "<tr><td>" + esc2(o.name || "이름 없는 샵") + "</td><td>" + fmt(o.rev) + "</td><td>" + (gap > 0 ? "+" + fmt(gap) : fmt(gap)) + "</td><td>" + (o.coupon ? "발행" : "-") + "</td><td>" + (o.news ? o.news + "일" : "-") + "</td><td>" + verdict + "</td></tr>";
+          var sub = (o.visitor >= 0 || o.blog >= 0) ? '<div style="font-size:10.5px;color:#6b7280;white-space:nowrap;">방문 ' + fmt(Math.max(0, o.visitor)) + ' · 블로그 ' + fmt(Math.max(0, o.blog)) + '</div>' : "";
+          var cpn = (o.coupon === true) ? "발행" : (o.coupon === false ? "없음" : "-");
+          html += "<tr><td>" + esc2(o.name || shopLabel(o)) + "</td><td>" + fmt(o.rev) + sub + "</td><td>" + (gap > 0 ? "+" + fmt(gap) : fmt(gap)) + "</td><td>" + cpn + "</td><td>" + (o.news ? o.news + "일" : "-") + "</td><td>" + verdict + "</td></tr>";
         });
         setHtml("rdrTbl", html || '<tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">경쟁샵 정보를 한 줄 이상 입력해 주세요.</td></tr>');
         var top = arr[0];
         if (!top) { setTxt("rdrOut", "경쟁샵 정보를 한 줄 이상 입력해 주세요."); return; }
         var need = Math.max(0, top.rev - mine);
-        setTxt("rdrOut", "1위 " + top.name + "(" + fmt(top.rev) + "건) 대비 우리 " + fmt(mine) + "건 — 격차 " + fmt(need) + "건\n\n· 주 5건씩 영수증 리뷰를 요청하면 " + Math.ceil(need / 5) + "주면 따라잡습니다.\n· 경쟁샵 쿠폰 발행 여부를 확인해 같은 시기에 맞춰 쿠폰을 내세요.\n· 새소식 주기가 7일 이하인 샵이 있으면 우리도 주 1회 발행을 유지하세요." + (note || ""));
+        setTxt("rdrOut", "1위 " + (top.name || shopLabel(top)) + "(" + fmt(top.rev) + "건) 대비 우리 " + fmt(mine) + "건 — 격차 " + fmt(need) + "건\n\n· 주 5건씩 영수증 리뷰를 요청하면 " + Math.ceil(need / 5) + "주면 따라잡습니다.\n· 경쟁샵 쿠폰 발행 여부를 확인해 같은 시기에 맞춰 쿠폰을 내세요.\n· 새소식 주기가 7일 이하인 샵이 있으면 우리도 주 1회 발행을 유지하세요." + (note || ""));
       }
 
       function run(){
         var arr = parseRows();
-        var mineKey = (MYSHOP && MYSHOP.url) ? MYSHOP.url : "";
-        if (!arr.length && !mineKey) { setTxt("rdrOut", "경쟁샵 정보를 한 줄 이상 입력해 주세요."); return; }
+        var typedMine = val("rdrMyUrl");
+        var mineKey = (MYSHOP && MYSHOP.url) ? MYSHOP.url : (isPlaceInput(typedMine) ? placeKey(typedMine) : "");
+        if (!arr.length && !mineKey) { setTxt("rdrOut", "경쟁샵 플레이스 링크를 한 줄 이상 입력해 주세요."); return; }
         var urls = [];
         if (mineKey) { urls.push(mineKey); }
         arr.forEach(function(o){
@@ -5403,29 +5502,35 @@ C샵, 155, Y, 30</textarea>
             if (mg && mg.rev > 0) {
               mine = mg.rev;
               var mm = g("rdrMine"); if (mm) { mm.value = mine; }
-              var rec = { url: mineKey, shop: mg.shop || (MYSHOP && MYSHOP.shop) || "", rev: mg.rev, visitor: mg.visitor, blog: mg.blog, at: mg.at || kstNow() };
+              var rec = { url: mineKey, shop: mg.shop || (MYSHOP && MYSHOP.shop) || "", rev: mg.rev, visitor: mg.visitor, blog: mg.blog, coupon: (typeof mg.coupon === "boolean" ? mg.coupon : null), at: mg.at || kstNow() };
               localSet(rec); fbWrite(rec); applyMyShop(rec);
             } else if (err[mineKey]) {
               note += "\n· 우리 매장 리뷰 수를 읽지 못해 입력값 " + fmt(mine) + "건으로 계산했습니다.";
             }
           }
-          var miss = 0;
+          var miss = 0, autoName = 0;
           arr.forEach(function(o){
             if (!o.url) { o.rev = o.revIn > 0 ? o.revIn : 0; return; }
             var k = placeKey(o.url) || o.url;
             var g1 = got[k];
             if (g1 && g1.rev > 0) {
               o.rev = g1.rev;
-              if (!o.name && g1.shop) { o.name = cleanShop(g1.shop); }
+              o.visitor = (g1.visitor == null ? -1 : g1.visitor);
+              o.blog = (g1.blog == null ? -1 : g1.blog);
+              if (typeof g1.coupon === "boolean") { o.coupon = g1.coupon; }
+              if (!o.name && g1.shop) { o.name = cleanShop(g1.shop); autoName++; }
             } else {
               o.rev = o.revIn > 0 ? o.revIn : 0;
               miss++;
             }
           });
+          if (autoName) { note += "\n· 링크만 넣은 경쟁샵 " + autoName + "곳의 상호명을 자동으로 채웠습니다."; }
           if (miss) { note += "\n· 경쟁샵 " + miss + "곳의 링크 리뷰 수를 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요."; }
           render(mine, arr, note);
           logTool("radar_lock", "rdr_run");
           toast("경쟁샵 비교 완료");
+        }, function(done, total){
+          setTxt("rdrOut", "플레이스 리뷰 수를 읽는 중입니다... (" + done + "/" + total + ")");
         });
       }
 
@@ -5437,11 +5542,12 @@ C샵, 155, Y, 30</textarea>
         state("플레이스 정보를 읽는 중입니다...");
         readPlaces([v], function(got, err){
           var g1 = got[key];
-          var rec = { url: key, shop: "", rev: 0, visitor: -1, blog: -1, at: kstNow() };
+          var rec = { url: key, shop: "", rev: 0, visitor: -1, blog: -1, coupon: null, at: kstNow() };
           if (g1) {
             rec.shop = g1.shop || ""; rec.rev = g1.rev || 0;
             rec.visitor = (g1.visitor == null ? -1 : g1.visitor);
             rec.blog = (g1.blog == null ? -1 : g1.blog);
+            rec.coupon = (typeof g1.coupon === "boolean" ? g1.coupon : null);
             rec.at = g1.at || rec.at;
           }
           localSet(rec); fbWrite(rec); applyMyShop(rec);
@@ -6188,10 +6294,25 @@ C샵, 155, Y, 30</textarea>
     out.road = road ? unesc(road[1]).replace(/\\n/g, " ").replace(/\s+/g, " ").trim() : "";
     var addr = seg.match(/"roadAddress":"((?:[^"\\]|\\.)*)"/);
     out.address = addr ? unesc(addr[1]) : "";
-    out.hasCoupon = /"couponCount":[1-9]/.test(h) || /"hasCoupon":true/.test(h);
+    out.hasCoupon = /"hasCoupon":\{[^}]*?"count":[1-9]/.test(h) || /"couponCount":[1-9]/.test(h) || /"hasCoupon":true/.test(h);
     out.hasNews = /"newsCount":[1-9]/.test(h) || /"hasNews":true/.test(h);
     return out;
   }
+
+  /* 플레이스 링크 하나를 읽어 상호·방문자 리뷰·블로그 리뷰·쿠폰을 돌려준다. 읽지 못하면 null. */
+  function loadPlace(url){
+    var id = placeId(url);
+    if (!id) return Promise.resolve(null);
+    return fetchPage("https://m.place.naver.com/place/" + id + "/home").then(function(h){
+      if (!h || h.indexOf("PlaceDetailBase:" + id) < 0) return null;
+      var i = placeParse(h, id);
+      if (!i || !i.shop) return null;
+      var v = (i.reviewVisitor == null ? -1 : Number(i.reviewVisitor));
+      var bl = (i.reviewBlog == null ? -1 : Number(i.reviewBlog));
+      return { id: id, url: i.url, shop: i.shop, visitor: v, blog: bl, rev: Math.max(0, v) + Math.max(0, bl), coupon: i.hasCoupon, news: i.hasNews };
+    }).catch(function(){ return null; });
+  }
+  window.__diaPlaceLoad = loadPlace;
 
   function revState(html){
     var i = html.indexOf("__APOLLO_STATE__");
@@ -6627,6 +6748,10 @@ C샵, 155, Y, 30</textarea>
       fill("plcKw", lastKw, true);
       fill("rkKw", lastKw, true);
       fill("rkUrl", prof.url, false);
+      if (prof.url) {
+        var pmu = $("plcMyUrl"); if (pmu && !pmu.value) { pmu.value = prof.url; }
+        var rmu = $("rdrMyUrl"); if (rmu && !rmu.value) { rmu.value = prof.url; }
+      }
       fill("kwLiveQuery", svc, true);
       fill("kwBiz", svc, true);
       fill("trdLoc", area, true);
