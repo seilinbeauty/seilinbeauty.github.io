@@ -1283,26 +1283,75 @@
     });
     return out.slice(0, 3);
   }
+  function memberCtx() {
+    var id = actor().toLowerCase(), reg = '', cat = '';
+    try {
+      var raw = localStorage.getItem('dia_login_member');
+      if (raw && raw.charAt(0) === '{') {
+        var obj = JSON.parse(raw);
+        if (obj) {
+          if (obj.r) reg = String(obj.r).trim();
+          if (obj.c) cat = String(obj.c).trim();
+          if (obj.i) id = String(obj.i).replace(/^@+/, '').toLowerCase();
+        }
+      }
+    } catch (e) {}
+    if ((!reg || !cat) && Array.isArray(window.DIA_MEMBERS) && id && id !== 'guest') {
+      for (var i = 0; i < window.DIA_MEMBERS.length; i++) {
+        var x = window.DIA_MEMBERS[i];
+        if (x && String(x.i || '').replace(/^@+/, '').toLowerCase() === id) {
+          if (!reg && x.r) reg = String(x.r).trim();
+          if (!cat && x.c) cat = String(x.c).trim();
+          break;
+        }
+      }
+    }
+    return { region: reg, category: cat };
+  }
   function aiPrompt(m) {
     var dom = m && m.dom;
+    var camp = currentCampaign();
+    var grpId = $('adGroup') ? $('adGroup').value : S.adgroupId;
+    var grp = (S.groups || []).filter(function (g) { return g.nccAdgroupId === grpId; })[0] || null;
+    var mc = memberCtx();
+    var kwSample = (S.keywords || []).slice(0, 10).map(function (k) { return k.keyword; }).filter(Boolean);
+    var contextHint = [
+      camp ? camp.name : '',
+      grp ? grp.name : '',
+      dom ? (dom.head + ' ' + dom.desc) : '',
+      kwSample.join(' ')
+    ].join(' ');
+    var isAcademy = /(수강|학원|아카데미|창업|교육|원데이|클래스|자격증|수료|트레이닝)/.test(contextHint);
     var L = [];
     L.push('너는 네이버 검색광고 소재 카피라이터다. 목표는 오직 클릭률(CTR)을 올리는 것이다. 지금 1등 우성 소재의 CTR(' + pct(dom ? dom.ctr : 0) + ')보다 더 높은 CTR을 내는 다음 세대 변이 3개를 쓴다.');
+    var sit = [];
+    if (mc.region) sit.push('지역: ' + mc.region);
+    if (mc.category) sit.push('업종: ' + mc.category);
+    if (camp && camp.name) sit.push('캠페인: ' + camp.name + (camp.campaignTp === 'PLACE' ? '(플레이스)' : camp.campaignTp === 'SHOPPING' ? '(쇼핑)' : '(파워링크)'));
+    sit.push('목적: ' + (isAcademy ? '아카데미 수강·창업 모집' : '매장 시술 예약 유도'));
+    if (kwSample.length) sit.push('주요 키워드: ' + kwSample.slice(0, 6).join(', '));
+    L.push('[광고주 상황] ' + sit.join(' · '));
     if (dom) {
       L.push('[우성 유전자 · 계승] 제목 "' + (dom.head || '') + '" / 설명 "' + (dom.desc || '') + '" — 노출 ' + num(dom.imp) + ', 클릭 ' + num(dom.clk) + ', CTR ' + pct(dom.ctr) + ', CPC ' + num(dom.cpc) + '원');
       if (dom.genes.length) L.push('[계승할 핵심 단어] ' + dom.genes.join(', '));
     } else {
-      L.push('[우성 유전자 · 계승] 제목 "까치산 속눈썹펌" / 설명 "1:1 맞춤 · 당일 예약"');
-      L.push('[계승할 핵심 단어] 까치산, 속눈썹펌, 1:1, 당일 예약');
+      var defTitle = ((mc.region ? mc.region + ' ' : '') + (mc.category || '뷰티') + (isAcademy ? ' 수강' : '')).trim();
+      var defDesc = isAcademy ? '1:1 맞춤 · 실전 창업 교육' : '1:1 맞춤 · 당일 예약 가능';
+      L.push('[기준 소재] 제목 "' + defTitle + '" / 설명 "' + defDesc + '"');
     }
     if (m && m.recs.length) {
       L.push('[열성 유전자 · 배제] ' + m.recs.slice(0, 3).map(function (r) {
         return '"' + (r.head || '') + '" (CTR ' + pct(r.ctr) + ', 우성 대비 ' + (Math.round((r.ctr - m.domCtr) * 100) / 100) + '%p)';
       }).join(' / ') + ' — 이 표현·구성은 쓰지 않는다.');
     }
-    L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 강조점을 하나씩 다르게 잡는다 — ①대상(초보·경력자 등) ②기간·속도(3~4일·단기 등 원문 수치) ③결과(실전매출·취업·창업 등). 같은 강조점을 두 번 쓰지 않는다.');
+    if (isAcademy) {
+      L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 수강/창업 고객 관점에서 강조점을 하나씩 다르게 잡는다 — ①대상(초보·직장인·경력자 등) ②기간·방식(원문 커리큘럼·1:1 등) ③결과(실전매출·취업·창업 등). 같은 강조점을 두 번 쓰지 않는다.');
+    } else {
+      L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 시술 예약 고객 관점에서 강조점을 하나씩 다르게 잡는다 — ①시술 결과·유지력(자연스러움·고정력·눈매맞춤 등) ②편의·예약(당일예약·1:1 맞춤 등 원문 기준) ③신뢰·리뷰(방문자 리뷰·꼼꼼함·재방문 등 원문 기준). 같은 강조점을 두 번 쓰지 않는다.');
+    }
     L.push('세 변이의 제목은 첫 단어부터 달라야 하고, 우성 제목을 그대로 복사하지 않는다. 세 설명도 같은 문장 구조를 반복하지 않는다. 과장·최상급(최고·1위·100%·보장·부작용없) 금지, 이모지·따옴표 금지.');
-    L.push('제목은 검색 결과에서 눈에 띄도록 대상·기간·시술명 같은 구체 단어를 넣되, 아래 사실 규칙을 반드시 지킨다.');
-    L.push('사실 규칙: 가격·할인·무료·이벤트·쿠폰·증정·거리(도보·몇 분)·역명·숫자(기간·인원·%)는 위 우성 소재 원문에 있는 것만 쓴다. 원문에 없으면 절대 쓰지 않는다. 새 사실을 만들지 않는다.');
+    L.push('제목은 검색 결과에서 눈에 띄도록 위 광고주 상황에 맞는 구체 단어를 넣되, 아래 사실 규칙을 반드시 지킨다.');
+    L.push('사실 규칙: 가격·할인·무료·이벤트·쿠폰·증정·거리(도보·몇 분)·역명·숫자(기간·인원·%)는 위 우성 소재 원문이나 캠페인/회원 정보에 있는 것만 쓴다. 원문에 없으면 절대 쓰지 않는다. 새 사실을 만들지 않는다.');
     L.push('출력: 정확히 3줄. 각 줄은 "제목|설명|후킹각도" 형식. 후킹각도는 네가 쓴 변이의 실제 각도를 8자 이내로 적는다. 번호·머리말·설명문 금지.');
     return L.join('\n');
   }
