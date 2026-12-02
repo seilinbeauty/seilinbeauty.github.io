@@ -405,10 +405,10 @@
     setText('adKpiSpend7', s7 != null ? won(s7) : '—');
     setText('adKpiSpend7Sub', s30 != null ? ('최근 30일 ' + won(s30)) : '분석 후 표시');
     var imp = S.kwStats.__imp30 || 0, clk = S.kwStats.__clk30 || 0;
-    setText('adKpiCtr', imp > 0 ? pct(clk / imp * 100) : '—');
-    setText('adKpiCtrSub', imp > 0 ? (num(clk) + '클릭 / ' + num(imp) + '노출') : '분석 후 표시');
-    setText('adKpiCpc', clk > 0 && s30 ? won(s30 / clk) : '—');
-    setText('adKpiCpcSub', clk > 0 ? (num(clk) + '클릭 기준') : '분석 후 표시');
+    setText('adKpiCtr', imp > 0 ? pct(clk / imp * 100) : (s30 > 0 ? '0.00%' : '—'));
+    setText('adKpiCtrSub', imp > 0 ? (num(clk) + '클릭 / ' + num(imp) + '노출') : (s30 > 0 ? '노출·클릭 0건' : '분석 후 표시'));
+    setText('adKpiCpc', clk > 0 && s30 ? won(s30 / clk) : (s30 > 0 ? '0원' : '—'));
+    setText('adKpiCpcSub', clk > 0 ? (num(clk) + '클릭 기준') : (s30 > 0 ? '클릭 0건' : '분석 후 표시'));
   }
 
   /* ---------- 광고그룹 선택 ---------- */
@@ -482,6 +482,10 @@
           }));
         });
       }
+      jobs.push(statsOne(gid, F_SMALL, 'last7days').then(function (r) {
+        var row = (r && r.data && r.data[0]) || {};
+        S.groupStats7 = row;
+      }).catch(function () { S.groupStats7 = null; }));
       jobs.push(statsOne(gid, F_SMALL, 'last30days').then(function (r) {
         var row = (r && r.data && r.data[0]) || {};
         S.groupStats = row;
@@ -518,12 +522,32 @@
       imp += +s.impCnt || 0; clk += +s.clkCnt || 0; spend += +s.salesAmt || 0;
       ccnt += +s.ccnt || 0; conv += +s.convAmt || 0;
     });
+    var g = S.groupStats || {};
+    var g7 = S.groupStats7 || {};
+    /* 플레이스 캠페인처럼 키워드가 없거나 키워드 통계가 0인데 그룹 30일 통계가 있는 경우 그룹 통계로 채움 */
+    if (imp === 0 && clk === 0 && (g.impCnt != null || g.salesAmt != null)) {
+      imp = +g.impCnt || 0;
+      clk = +g.clkCnt || 0;
+      spend = +g.salesAmt || 0;
+      ccnt = +g.ccnt || 0;
+      conv = +g.convAmt || 0;
+    }
+    /* 소재 30일 통계도 합산 대조 */
+    if (imp === 0 && clk === 0 && S.ads && S.ads.length) {
+      var aImp = 0, aClk = 0, aSpend = 0;
+      S.ads.forEach(function (a) {
+        var as = S.adStats[a.nccAdId] || {};
+        aImp += +as.impCnt || 0; aClk += +as.clkCnt || 0; aSpend += +as.salesAmt || 0;
+      });
+      if (aImp > 0 || aClk > 0 || aSpend > 0) {
+        imp = aImp; clk = aClk; spend = aSpend;
+      }
+    }
     S.kwStats.__imp30 = imp; S.kwStats.__clk30 = clk; S.kwStats.__spend30 = spend;
     S.kwStats.__ccnt30 = ccnt; S.kwStats.__conv30 = conv;
     S.tracking = ccnt > 0;
-    /* 7일 소진은 그룹 통계로 */
-    var g = S.groupStats || {};
-    S.kwStats.__spend7 = g.salesAmt != null ? +g.salesAmt : null;
+    /* 7일 소진: 7일 그룹 통계 우선, 없으면 30일 그룹 통계 또는 30일 소진 */
+    S.kwStats.__spend7 = g7.salesAmt != null ? +g7.salesAmt : (g.salesAmt != null ? +g.salesAmt : spend);
     renderKpis();
   }
 
