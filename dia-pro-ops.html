@@ -2649,9 +2649,9 @@ window.창고읽기 = function(url){
 .adm-date{flex:1 1 0;min-width:0;width:100%;height:30px;border:1px solid #e9cfd8;border-radius:8px;padding:0 6px;font-size:11px;font-family:inherit;color:#4a353c;background:#fff;box-sizing:border-box;}
 .adm-range-t{font-size:11px;color:#b39aa4;flex:0 0 auto;}
 .adm-fold{margin-top:10px;border:1px solid #f4dee6;border-radius:10px;background:#fffdfe;overflow:hidden;}
-.adm-fold>summary{list-style:none;cursor:pointer;font-size:11.5px;font-weight:800;color:#8a495f;padding:9px 12px;display:flex;align-items:center;gap:6px;}
+.adm-fold>summary{list-style:none;cursor:pointer;font-size:11.5px;font-weight:800;color:#8a495f;padding:9px 26px 9px 12px;position:relative;line-height:1.45;}
 .adm-fold>summary::-webkit-details-marker{display:none;}
-.adm-fold>summary::after{content:"▾";margin-left:auto;color:#c8a9b6;font-size:10px;}
+.adm-fold>summary::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#c8a9b6;font-size:10px;}
 .adm-fold[open]>summary{border-bottom:1px solid #f7e9ef;}
 .adm-fold-b{padding:9px 12px 11px;}
 .adm-lb{display:block;font-size:10.5px;font-weight:700;color:#a98d97;margin:0 0 4px;}
