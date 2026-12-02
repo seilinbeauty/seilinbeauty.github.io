@@ -1856,7 +1856,6 @@
       header.dia-header .nav-mobile-links { position: absolute; top: 50%; transform: translateY(-50%); right: 14px;
         flex: 0 0 auto; margin: 0; justify-content: flex-end; gap: 7px; max-width: 66%; }
       header.dia-header .nav-mobile-link { height: 35px; padding: 0 15px; font-size: 13px; font-weight: 700; border-radius: 18px; }
-      header.dia-header .nav-mobile-link.nav-mo-fav { width: 35px; height: 35px; padding: 0; border-radius: 50%; border: 1px solid #f0d7e0; background: #fff8fa; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(180,60,95,.08); }
       body.dia-page { padding-top: 0; }
     }
     /* PC 히어로 인스타 프로필 카드 */
@@ -2467,7 +2466,6 @@ window.창고읽기 = function(url){
     </nav>
     <div class="nav-mobile-links">
       <button type="button" id="moCatBtn" class="nav-mobile-link" aria-label="카테고리" title="카테고리" aria-expanded="false">☰ 카테고리</button>
-      <button type="button" id="moFavStarBtn" class="nav-mobile-link nav-mo-fav" aria-label="홈 화면에 추가" title="홈 화면에 추가">⭐</button>
     </div>
 
   </header>
@@ -11412,11 +11410,6 @@ window.창고읽기 = function(url){
       b.addEventListener('click', openShortcutGuide);
       if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
       hd.appendChild(b);
-    }
-    var mfb = document.getElementById('moFavStarBtn');
-    if (mfb && !mfb.dataset.bound) {
-      mfb.dataset.bound = '1';
-      mfb.addEventListener('click', openShortcutGuide);
     }
     // 2. 모바일: quick-links 바로 아래
     var hero = document.querySelector('.dia-hero-in');
