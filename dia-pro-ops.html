@@ -2906,10 +2906,13 @@ window.창고읽기 = function(url){
   function admPickCustom(){
     var f = document.getElementById("admFrom"), t = document.getElementById("admTo");
     var from = (f && f.value) || "", to = (t && t.value) || "";
-    if (from && to && from > to) { var x = from; from = to; to = x; admSetDates({ from: from, to: to }); }
+    if (!from || !to) { admMarkPicked(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return;
+    if (from > to) { var x = from; from = to; to = x; admSetDates({ from: from, to: to }); }
+    var days = Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000) + 1;
+    if (!(days > 0) || days > 366) { say("기간은 366일 이내로 지정해 주세요.", true); return; }
     ADM.per = { key: "custom", from: from, to: to };
     admMarkPicked();
-    if (!from || !to) { say("시작일과 종료일을 모두 지정한 뒤 [조회]를 누르세요.", true); return; }
     admAfterRange();
   }
   function admAfterRange(){
