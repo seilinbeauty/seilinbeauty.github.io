@@ -1919,6 +1919,56 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       #tab-place_ads .ad-key-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
       #tab-place_ads .ad-help{font-size:11.5px;line-height:1.7;color:#6b7280;margin-top:8px;}
       #tab-place_ads .ad-help code{background:#f3f4f6;border-radius:4px;padding:1px 5px;font-size:11px;}
+      #tab-place_ads .ad-evo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:2px 0 0;}
+      #tab-place_ads .ad-evo-l{display:flex;gap:8px;flex-wrap:wrap;}
+      #tab-place_ads .ad-evo-l > button{padding:10px 16px;font-size:13px;font-weight:800;white-space:nowrap;}
+      #tab-place_ads .ad-evo-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+      #tab-place_ads .ad-evo-r > label{font-size:11.5px;font-weight:800;color:#6b7280;white-space:nowrap;}
+      #tab-place_ads .ad-evo-r .inp{width:96px;min-width:0;padding:8px 10px;font-size:13px;font-weight:800;text-align:right;}
+      #tab-place_ads .ad-abmsg{margin:9px 0 2px;font-size:12.5px;line-height:1.6;font-weight:700;color:#6b7280;}
+      #tab-place_ads .ad-abmsg.is-ok{color:#166534;}
+      #tab-place_ads .ad-abmsg.is-bad{color:#b91c1c;}
+      #tab-place_ads .ad-dna{margin:12px 0 4px;}
+      #tab-place_ads .ad-dna-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+      #tab-place_ads .ad-dna-top b{font-size:13px;font-weight:900;color:#111827;letter-spacing:-.02em;}
+      #tab-place_ads .ad-dna-top span{font-size:11.5px;font-weight:600;color:#6b7280;line-height:1.5;}
+      #tab-place_ads .ad-dna-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+      #tab-place_ads .ad-dna-card{border:1px solid #e5e7eb;border-radius:13px;padding:12px 13px;background:#fff;min-width:0;}
+      #tab-place_ads .ad-dna-card.is-dom{background:linear-gradient(180deg,#f0fdf4,#fff);border-color:#bbf7d0;}
+      #tab-place_ads .ad-dna-card.is-rec{background:linear-gradient(180deg,#fef2f2,#fff);border-color:#fecaca;}
+      #tab-place_ads .ad-dna-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+      #tab-place_ads .ad-dna-head{font-size:13.5px;font-weight:900;color:#111827;letter-spacing:-.02em;line-height:1.45;word-break:break-all;}
+      #tab-place_ads .ad-dna-desc{font-size:11.5px;font-weight:600;color:#6b7280;line-height:1.5;margin-top:2px;word-break:break-all;}
+      #tab-place_ads .ad-dna-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px;}
+      #tab-place_ads .ad-dna-stats > div{background:#f8fafc;border-radius:8px;padding:6px 8px;min-width:0;}
+      #tab-place_ads .ad-dna-stats span{display:block;font-size:10px;font-weight:700;color:#6b7280;white-space:nowrap;}
+      #tab-place_ads .ad-dna-stats b{font-size:12.5px;font-weight:900;color:#111827;letter-spacing:-.02em;white-space:nowrap;}
+      #tab-place_ads .ad-dna-stats b.is-green{color:#166534;}
+      #tab-place_ads .ad-dna-stats b.is-red{color:#b91c1c;}
+      #tab-place_ads .ad-dna-stats b.is-amber{color:#92400e;}
+      #tab-place_ads .ad-dna-more{margin-top:8px;font-size:11.5px;font-weight:700;color:#374151;line-height:1.55;}
+      #tab-place_ads .ad-dna-more b.is-green{color:#166534;}
+      #tab-place_ads .ad-dna-more b.is-red{color:#b91c1c;}
+      #tab-place_ads .ad-dna-genes{margin-top:8px;font-size:11.5px;line-height:1.5;}
+      #tab-place_ads .ad-dna-rec{border-top:1px dashed #fca5a5;padding-top:9px;margin-top:9px;}
+      #tab-place_ads .ad-dna-hd + .ad-dna-rec{border-top:0;padding-top:0;margin-top:0;}
+      #tab-place_ads .ad-dna-gap{margin-top:7px;font-size:11px;font-weight:700;color:#b91c1c;line-height:1.55;}
+      #tab-place_ads .ad-dna-empty{font-size:11.5px;color:#6b7280;line-height:1.6;}
+      #tab-place_ads .ad-bvar{border-top:1px dashed #e5e7eb;padding-top:10px;margin-top:10px;}
+      #tab-place_ads .ad-bvar:first-child{border-top:0;padding-top:0;margin-top:0;}
+      #tab-place_ads .ad-bvar-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+      #tab-place_ads #adBidAmt{accent-color:#111827;}
+      @media(max-width:900px){
+        #tab-place_ads .ad-dna-grid{grid-template-columns:1fr;}
+      }
+      @media(max-width:560px){
+        #tab-place_ads .ad-evo-l{width:100%;}
+        #tab-place_ads .ad-evo-l > button{flex:1 1 auto;}
+        #tab-place_ads .ad-evo-r{width:100%;}
+        #tab-place_ads .ad-evo-r .inp{flex:1 1 auto;width:auto;}
+        #tab-place_ads .ad-dna-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+        #tab-place_ads .ad-dna-top{display:block;}
+      }
       @media(max-width:900px){
         #tab-place_ads .ad-sum{grid-template-columns:repeat(2,minmax(0,1fr));}
         #tab-place_ads .ad-rep-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -2024,25 +2074,39 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         <section class="card" style="margin-top:14px;">
           <div class="card-hd"><div><h2 class="card-t">PC vs 모바일 효율</h2><p class="card-sub">최근 7일 · 뷰티샵은 모바일 비중이 절대적입니다. 차이가 크면 [원클릭 최적화]가 기기 가중치 조정을 함께 제안합니다.</p></div></div>
           <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>기기</th><th>클릭</th><th>비용</th><th>CTR</th><th>클릭 비중</th></tr></thead><tbody id="adDevBody"><tr><td colspan="5" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
+          <div class="ad-dim" id="adDevNote" style="margin-top:6px;"></div>
         </section>
       </div>
 
-      <!-- 소재 A/B -->
+      <!-- 소재 A/B · 유전자 진화 -->
       <div class="ad-sec" data-adsec-body="ab">
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">소재 A/B 테스트</h2><p class="card-sub">광고그룹 안 소재별 실제 노출·클릭·CTR·CPC를 비교해 승자/패자를 가립니다.</p></div><span class="ad-state" id="adAbState"></span></div>
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>소재</th><th>판정</th><th>노출</th><th>클릭</th><th>CTR</th><th>CPC</th></tr></thead><tbody id="adAbBody"><tr><td colspan="6" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
+          <div class="card-hd"><div><h2 class="card-t">소재 A/B 테스트 · 유전자 진화</h2><p class="card-sub">클릭률(CTR) 1등 우성 소재를 기준으로 열성 소재를 가려내고, 우성 유전자를 계승한 다음 세대 문구를 AI로 만들어 클릭률을 끌어올립니다.</p></div><span class="ad-state" id="adAbState"></span></div>
+
+          <div class="ad-evo">
+            <div class="ad-evo-l">
+              <button type="button" class="btn-primary" id="adBtnEvo" data-ad-needkey>🚀 원클릭 진화 실행</button>
+              <button type="button" class="btn-ghost" id="adBtnEvoStop" data-ad-needkey>원클릭 중지</button>
+            </div>
+            <div class="ad-evo-r">
+              <label for="adBidAmt">입찰가(원)</label>
+              <input type="number" id="adBidAmt" class="inp" min="70" step="10" value="70" inputmode="numeric">
+              <button type="button" class="btn-ghost ad-mini" id="adBtnBid" data-ad-needkey>입찰가 적용</button>
+            </div>
+          </div>
+          <div class="ad-abmsg" id="adAbMsg">원클릭 진화 실행을 누르면 판정 → 열성 OFF → 다음 세대 AI 소재 등록까지 한 번에 진행합니다.</div>
+
+          <div id="adDnaPanel"></div>
+
+          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>소재</th><th>판정 · 표본</th><th>노출</th><th>클릭</th><th>CTR</th><th>CPC</th></tr></thead><tbody id="adAbBody"><tr><td colspan="6" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
+
           <div class="btn-row" style="margin-top:12px;">
             <button type="button" class="btn-ghost" id="adBtnAdB">AI로 B안 문구 만들기</button>
-            <button type="button" class="btn-ghost" id="adBtnAdOff" data-ad-needkey>패자 소재 OFF</button>
+            <button type="button" class="btn-ghost" id="adBtnAdOff" data-ad-needkey>열성 소재 OFF</button>
           </div>
           <div class="ad-form" id="adBForm" style="display:none;">
-            <div class="g2">
-              <div><label class="lbl">B안 제목 (15자 이내)</label><input id="adBHead" class="inp" maxlength="15"></div>
-              <div><label class="lbl">B안 설명 (30자 이내)</label><input id="adBDesc" class="inp" maxlength="30"></div>
-            </div>
-            <div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" id="adBtnAdCreate" data-ad-needkey>이 문구로 소재 등록</button></div>
-            <div class="ad-help">등록하면 심사 후 노출됩니다. 기존 최고 소재의 연결 주소(플레이스)를 그대로 씁니다.</div>
+            <div id="adBVars"></div>
+            <div class="ad-help">등록하면 심사 후 노출됩니다. 기존 소재의 연결 주소(플레이스)를 그대로 씁니다.</div>
           </div>
         </section>
       </div>
@@ -7921,7 +7985,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 <script src="dia-members.js?v=6"></script>
 <script src="dia-pin.js?v=3"></script>
 <script src="nv-local.js?v=1"></script>
-<script src="dia-ad.js?v=12"></script>
+<script src="dia-ad.js?v=13"></script>
 <script>
 /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
    ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
