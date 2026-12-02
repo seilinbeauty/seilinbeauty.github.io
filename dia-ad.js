@@ -1150,6 +1150,7 @@
 
   /* ---------- 9) 소재 A/B · 유전자 진화 (원클릭) ---------- */
   var evoBusy = false;
+  var lastModel = null;
   function abMsg(txt, kind) {
     var step = String(txt || '').match(/^(\d+\/\d+)/);
     var short = kind === 'bad' ? '실패' : (kind === 'ok' ? '완료' : (step ? step[1] + ' 진행 중' : '진행 중'));
@@ -1242,6 +1243,28 @@
     if (s.length <= n) return s;
     return s.slice(0, n).replace(/[\s,·\/]+$/, '');
   }
+  var RISK_WORDS = ['할인', '무료', '이벤트', '쿠폰', '증정', '선착순', '1위', '최저', '최고', '보장', '도보', '부작용'];
+  /* 우성 소재 원문에 없는 혜택·거리·숫자를 AI가 지어냈는지 확인 (지어낸 광고 문구는 등록 금지) */
+  function riskWords(text, base) {
+    var out = [], t = String(text || ''), b = String(base || '');
+    RISK_WORDS.forEach(function (w) { if (t.indexOf(w) >= 0 && b.indexOf(w) < 0) out.push(w); });
+    (t.match(/\d+/g) || []).forEach(function (n) { if (b.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n); });
+    return out;
+  }
+  var ANGLE_MAP = [['까치산', '지역'], ['화곡', '지역'], ['신정', '지역'], ['목동', '지역'], ['강서', '지역'], ['역앞', '지역'], ['근처', '지역'],
+    ['가성비', '가성비'], ['할인', '가성비'], ['무료', '가성비'],
+    ['1:1', '1:1 맞춤'], ['1인샵', '1인샵'], ['1인', '1인샵'], ['유지력', '유지력'],
+    ['당일', '당일예약'], ['예약', '예약'], ['창업', '창업'], ['학원', '수강'], ['수강', '수강'], ['아카데미', '수강'], ['실무', '실무'],
+    ['국비', '국비'], ['자격', '자격'], ['초보', '초보'], ['원데이', '원데이'], ['클래스', '클래스'], ['소수정예', '소수정예']];
+  function angleOf(text) {
+    var t = String(text || ''), out = [];
+    ANGLE_MAP.forEach(function (g) {
+      if (t.indexOf(g[0]) < 0) return;
+      for (var i = 0; i < out.length; i++) if (out[i] === g[1]) return;
+      if (out.length < 2) out.push(g[1]);
+    });
+    return out.join(' · ');
+  }
   function parseVariants(txt) {
     var out = [];
     String(txt || '').replace(/```[a-zA-Z]*/g, '').split(/\n+/).forEach(function (raw) {
@@ -1277,7 +1300,8 @@
       }).join(' / ') + ' — 이 표현·구성은 쓰지 않는다.');
     }
     L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 서로 다른 후킹 각도(지역·역세권 / 가성비·가격 / 1:1 맞춤·실무 / 유지력·지속 / 당일·예약)를 쓴다. 세 제목은 서로 달라야 하고 우성 제목을 그대로 복사하지 않는다. 과장·최상급(최고·1위·100%·보장·부작용없) 금지, 이모지·따옴표 금지, 지하철역·가격·시술명은 원문에 있을 때만 쓴다.');
-    L.push('제목은 검색 결과에서 눈에 띄도록 혜택·대상·기간 중 하나를 구체 단어로 넣는다(예: 3일 완성, 초보 가능, 소수정예).');
+    L.push('제목은 검색 결과에서 눈에 띄도록 대상·기간·시술명 같은 구체 단어를 넣되, 아래 사실 규칙을 반드시 지킨다.');
+    L.push('사실 규칙: 가격·할인·무료·이벤트·쿠폰·증정·거리(도보·몇 분)·역명·숫자(기간·인원·%)는 위 우성 소재 원문에 있는 것만 쓴다. 원문에 없으면 절대 쓰지 않는다. 새 사실을 만들지 않는다.');
     L.push('출력: 정확히 3줄. 각 줄은 "제목|설명|후킹각도" 형식. 후킹각도는 네가 쓴 변이의 실제 각도를 8자 이내로 적는다. 번호·머리말·설명문 금지.');
     return L.join('\n');
   }
@@ -1298,24 +1322,41 @@
     var c = currentCampaign();
     return !!(c && c.campaignTp === 'WEB_SITE');
   }
-  function renderVariants(vars) {
+  function renderVariants(vars, base) {
     var box = $('adBVars');
     if (!box) return;
     var reg = canRegister();
+    base = String(base || '');
+    box.setAttribute('data-base', base);
     box.innerHTML = vars.map(function (v, i) {
+      var txt = v.head + ' ' + v.desc;
+      var risk = riskWords(txt, base);
+      var angle = angleOf(txt) || v.angle || '';
       return '<div class="ad-bvar" data-i="' + i + '">' +
-        '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (v.angle ? ' · ' + esc(v.angle) : '') + '</span>' +
+        '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (angle ? ' · ' + esc(angle) : '') + '</span>' +
         '<span class="ad-dim">제목 15자 · 설명 30자 이내</span></div>' +
         '<div class="g2">' +
         '<div><label class="lbl">B안 제목</label><input class="inp ad-bv-head" maxlength="15" value="' + esc(v.head) + '"></div>' +
         '<div><label class="lbl">B안 설명</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(v.desc) + '"></div>' +
         '</div>' +
+        '<div class="ad-bvar-warn"' + (risk.length ? '' : ' style="display:none"') + '>' + (risk.length ? warnTxt(risk) : '') + '</div>' +
         '<div class="btn-row" style="margin-top:8px;">' +
         (reg ? '<button type="button" class="btn-primary ad-mini ad-bv-reg" data-i="' + i + '">이 문구로 소재 등록</button>' : '') +
         '<button type="button" class="btn-ghost ad-mini ad-bv-copy" data-i="' + i + '">문구 복사</button>' +
         '</div></div>';
     }).join('') + (reg ? '' : '<div class="ad-help">플레이스·쇼핑 캠페인은 네이버 API로 소재 등록이 지원되지 않습니다. [문구 복사] 후 검색광고 광고시스템에서 등록해 주세요.</div>');
     if ($('adBForm')) $('adBForm').style.display = 'block';
+    box.querySelectorAll('.ad-bvar').forEach(function (card) {
+      card.querySelectorAll('input').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var h = card.querySelector('.ad-bv-head').value, d = card.querySelector('.ad-bv-desc').value;
+          var risk = riskWords(h + ' ' + d, base);
+          var w = card.querySelector('.ad-bvar-warn');
+          card.removeAttribute('data-riskok');
+          if (w) { w.style.display = risk.length ? 'block' : 'none'; w.innerHTML = risk.length ? warnTxt(risk) : ''; }
+        });
+      });
+    });
     box.querySelectorAll('.ad-bv-reg').forEach(function (btn) {
       btn.addEventListener('click', function () { registerVariant(parseInt(btn.getAttribute('data-i'), 10), btn); });
     });
@@ -1332,6 +1373,9 @@
         else toast(txt);
       });
     });
+  }
+  function warnTxt(risk) {
+    return '⚠ 원문에 없는 표현: <b>' + esc(risk.join(', ')) + '</b> — 사실이 아니면 지우고, 사실이면 한 번 더 눌러 등록하세요';
   }
   function registerAd(gid, head, desc) {
     var base = null;
@@ -1358,6 +1402,13 @@
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { abMsg('광고그룹을 먼저 선택해 주세요', 'bad'); return; }
     if (!canRegister()) { abMsg('플레이스·쇼핑 캠페인은 API 소재 등록이 지원되지 않습니다', 'bad'); return; }
+    var base = box.getAttribute('data-base') || '';
+    var risk = riskWords(head + ' ' + desc, base);
+    if (risk.length && card.getAttribute('data-riskok') !== '1') {
+      card.setAttribute('data-riskok', '1');
+      abMsg('원문에 없는 표현(' + risk.join(', ') + ')이 있습니다. 사실이면 한 번 더 눌러 등록하세요', 'bad');
+      return;
+    }
     if (btn) btn.disabled = true;
     abMsg('소재 등록 중…');
     registerAd(gid, head, desc).then(function (id) {
@@ -1385,6 +1436,7 @@
       return ensureAds(gid).catch(function () { return true; });
     }).then(function () {
       var m = abModel();
+      lastModel = m;
       renderAb();
       if (!m.dom) throw new Error('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
       var losers = m.recs.filter(function (r) { return r.status === 'fixed' && !r.lock; });
@@ -1411,12 +1463,22 @@
         abMsg('4/5 · AI가 다음 세대 변이를 쓰는 중…');
         return makeVariants(m);
       }).then(function (vars) {
-        renderVariants(vars);
+        var baseTxt = m.dom ? (m.dom.head + ' ' + m.dom.desc) : '';
+        renderVariants(vars, baseTxt);
         if (!vars.length) throw new Error('AI 문구를 만들지 못했습니다');
         if (camp && camp.campaignTp === 'WEB_SITE') {
-          abMsg('5/5 · 변이 1 소재 등록 중…');
-          return registerAd(gid, vars[0].head, vars[0].desc).then(function (id) {
-            log.push('변이 1 등록' + (id ? ' (' + id + ')' : ''));
+          /* 원문에 없는 혜택·거리·숫자를 지어낸 변이는 자동 등록하지 않는다 */
+          var pick = -1;
+          for (var i = 0; i < vars.length; i++) {
+            if (!riskWords(vars[i].head + ' ' + vars[i].desc, baseTxt).length) { pick = i; break; }
+          }
+          if (pick < 0) {
+            log.push('AI 문구에 원문에 없는 표현이 있어 자동 등록은 멈춤 — 아래 변이를 확인해 직접 등록');
+            return true;
+          }
+          abMsg('5/5 · 변이 ' + (pick + 1) + ' 소재 등록 중…');
+          return registerAd(gid, vars[pick].head, vars[pick].desc).then(function (id) {
+            log.push('변이 ' + (pick + 1) + ' 등록' + (id ? ' (' + id + ')' : ''));
           }).catch(function (e) { log.push('등록 실패(' + e.message + ')'); });
         }
         log.push('플레이스·쇼핑 캠페인은 API 소재 등록 미지원 → 문구 복사 후 광고시스템 등록');
@@ -1507,11 +1569,13 @@
       return ensureAds(gid).catch(function () { return true; });
     }).then(function () {
       var m = abModel();
+      lastModel = m;
       renderAb();
       abMsg('AI가 ' + (m.dom ? '우성 소재(' + pct(m.dom.ctr) + ') 기준으로 ' : '') + '다음 세대 변이 3개를 쓰는 중…');
       return makeVariants(m);
     }).then(function (vars) {
-      renderVariants(vars);
+      var baseTxt = lastModel && lastModel.dom ? (lastModel.dom.head + ' ' + lastModel.dom.desc) : '';
+      renderVariants(vars, baseTxt);
       abMsg('B안 ' + vars.length + '개 생성 완료 — 확인하고 등록하세요', 'ok');
       if ($('adBForm')) { try { $('adBForm').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
     }).catch(function (e) {
