@@ -2514,7 +2514,6 @@ window.창고읽기 = function(url){
               .mc-b4{color:#5b7c99;background:#eef4f9;}
               .mc-b-top{color:#a86b18;background:#fef6e4;}
               .mc-b-fire{color:#c2456a;background:#fdeef3;}
-              .mc-b-seed{color:#2f7d4c;background:#ebf7ef;}
               .mc-b-pass{color:#5e4b8b;background:#f2eefc;}
               .mc-fortune-wrap{margin-top:4px;padding-top:4px;border-top:0;text-align:center;}
               .mc-game-toggle{width:100%;height:auto;padding:2px 0;border:0;border-radius:0;background:transparent;
@@ -2982,9 +2981,6 @@ window.창고읽기 = function(url){
                   }
                   if(m.b && m.b >= 3){
                     칭호 += '<span class="mc-badge mc-b-pass">🎟️ 패스 부자</span>';
-                  }
-                  if(m.nw){
-                    칭호 += '<span class="mc-badge mc-b-seed">🌱 새싹</span>';
                   }
                   var isHero = (dst && dst === heroStatus);
                   var topHtml = isHero
@@ -3763,7 +3759,6 @@ window.창고읽기 = function(url){
                   if(m.rk && m.rk >= 1 && m.rk <= 5 && String(m.o||'').indexOf('방장') < 0) badgeList.push('💎 TOP ' + m.rk);
                   if(m.sk && m.sk >= 2) badgeList.push('🔥 ' + m.sk + '일 연속');
                   if(m.b && m.b >= 3) badgeList.push('🎟️ 패스 부자');
-                  if(m.nw) badgeList.push('🌱 새싹');
                   var badgeTxt = badgeList.length ? ('<br>' + badgeList.join(' · ')) : '';
                   if(prCard){
                     prCard.innerHTML = 아바타HTML(m)
