@@ -3079,6 +3079,9 @@ window.창고읽기 = function(url){
     if (!cid) { sel.innerHTML = "<option value=\"\">광고그룹 선택</option>"; return; }
     say("광고그룹을 불러오는 중…", false);
     adm("GET", "/ncc/adgroups", "nccCampaignId=" + encodeURIComponent(cid)).then(function(list){
+      /* 캠페인을 빠르게 바꿨을 때 이전 응답이 덮어쓰지 않게 한다 */
+      var cur = document.getElementById("admCamp");
+      if (!cur || String(cur.value) !== String(cid)) return;
       ADM.groups = list || [];
       var h = "<option value=\"\">광고그룹 선택</option>";
       ADM.groups.forEach(function(g){
