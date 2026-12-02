@@ -974,7 +974,9 @@
     ['1:1', '1:1 맞춤'], ['1인샵', '1인샵'], ['1인', '1인샵'], ['유지력', '유지력'], ['가성비', '가성비'], ['직장인', '직장인'],
     ['당일', '당일'], ['예약', '예약'], ['무료', '무료'], ['할인', '할인'], ['이벤트', '이벤트'], ['첫방문', '첫방문'], ['재방문', '재방문'],
     ['자연', '자연스러움'], ['붙임', '붙임'], ['리프팅', '리프팅'], ['아이라인', '아이라인'], ['모질', '모질'], ['주차', '주차'],
-    ['수강', '수강'], ['국비', '국비'], ['실무', '실무'], ['자격증', '자격증'], ['30분', '소요시간'], ['역앞', '역앞'], ['근처', '접근성']
+    ['수강', '수강'], ['국비', '국비'], ['실무', '실무'], ['자격증', '자격증'], ['30분', '소요시간'], ['역앞', '역앞'], ['근처', '접근성'],
+    ['창업', '창업'], ['학원', '학원'], ['아카데미', '아카데미'], ['초보', '초보'], ['원데이', '원데이클래스'], ['클래스', '클래스'],
+    ['소수정예', '소수정예'], ['밀착', '밀착'], ['보수교육', '보수교육'], ['자격', '자격']
   ];
   function adGenes(txt) {
     var s = String(txt || '').toLowerCase(), out = [];
@@ -1050,7 +1052,7 @@
     /* 우성 */
     h += '<div class="ad-dna-card is-dom">';
     h += '<div class="ad-dna-hd"><span class="ad-badge is-green">👑 우성 유전자</span><span class="ad-badge is-' + (dom.status === 'fixed' ? 'green' : 'amber') + '">' + (dom.status === 'fixed' ? '유전자 판정 확정' : '표본 수집 중 · 판정 보류') + '</span></div>';
-    h += '<div class="ad-dna-head">' + esc(dom.head || dom.id) + '</div>';
+    h += '<div class="ad-dna-head">' + esc(dom.head || ('새 소재 (검수 중) · ' + String(dom.id).slice(-6))) + '</div>';
     if (dom.desc) h += '<div class="ad-dna-desc">' + esc(dom.desc) + '</div>';
     h += '<div class="ad-dna-stats">' + stCells(dom, 'is-green') + '</div>';
     h += '<div class="ad-dna-more">평균 CTR 대비 <b class="' + (vsAvg >= 0 ? 'is-green' : 'is-red') + '">' + (vsAvg >= 0 ? '+' : '') + Math.round(vsAvg) + '%</b>' +
@@ -1063,18 +1065,21 @@
     if (!m.recs.length) {
       h += '<div class="ad-dna-empty">지금은 우성 대비 떨어지는 열성 소재가 없습니다. 노출이 쌓이면 자동으로 판정합니다.</div>';
     } else {
-      m.recs.slice(0, 3).forEach(function (r) {
+      if (m.recs.length > 5) h += '<div class="ad-dna-empty" style="margin-bottom:8px;">열성 ' + m.recs.length + '개 중 5개만 표시합니다. 나머지는 아래 표에서 확인하세요.</div>';
+      m.recs.slice(0, 5).forEach(function (r) {
         var gap = r.ctr - dom.ctr;
         var mult = dom.ctr > 0 ? (r.ctr / dom.ctr) : 0;
         var cpcMult = (dom.cpc > 0 && r.cpc > 0) ? (r.cpc / dom.cpc) : 0;
         h += '<div class="ad-dna-rec">';
-        h += '<div class="ad-dna-head">' + esc(r.head || r.id) + '</div>';
+        h += '<div class="ad-dna-head">' + esc(r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6))) + '</div>';
         if (r.desc) h += '<div class="ad-dna-desc">' + esc(r.desc) + '</div>';
         h += '<div class="ad-dna-stats">' + stCells(r, 'is-red') + '</div>';
         h += '<div class="ad-dna-gap">우성 대비 CTR ' + (Math.round(gap * 100) / 100) + '%p (×' + (Math.round(mult * 100) / 100) + ')' +
           (cpcMult ? ' · 클릭당 비용 ×' + (Math.round(cpcMult * 10) / 10) : '') +
           ' · 같은 노출이면 클릭 ' + num(r.lostClk) + '건 손실</div>';
-        h += '<div class="ad-bvar-hd" style="margin-top:7px;">' + (r.genes.length ? '<span class="ad-dim">약점 표현: ' + esc(r.genes.join(', ')) + '</span>' : '<span></span>') +
+        var weak = r.genes.filter(function (g) { return dom.genes.indexOf(g) < 0; });
+        var weakTxt = weak.length ? '우성에 없는 표현: ' + weak.join(', ') : (r.genes.length ? '우성과 같은 단어만 사용 · 다른 후킹 각도 없음' : '추출된 핵심 단어 없음');
+        h += '<div class="ad-bvar-hd" style="margin-top:7px;">' + '<span class="ad-dim">' + esc(weakTxt) + '</span>' +
           '<button type="button" class="btn-ghost ad-mini ad-rec-off" data-id="' + esc(r.id) + '" data-head="' + esc(r.head || r.id) + '"' +
           (r.status === 'fixed' ? ' data-ad-needkey' : ' disabled title="표본 300회 미만은 조기 OFF 방지로 잠깁니다"') + '>' +
           (r.status === 'fixed' ? '이 소재 OFF' : '표본 수집 중') + '</button></div>';
@@ -1105,7 +1110,8 @@
       else if (r.rec) judge = r.status === 'fixed' ? ['열성 · 확정', 'red'] : ['열성 · 수집 중', 'amber'];
       else if (r.status === 'low') judge = ['표본 부족', 'gray'];
       else judge = ['비슷함', 'gray'];
-      return '<tr><td><b>' + esc(r.head || r.id) + '</b><div class="ad-dim">' + esc(r.desc) + '</div></td>' +
+      var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
+      return '<tr><td><b>' + esc(nm) + '</b><div class="ad-dim">' + esc(r.desc) + '</div></td>' +
         '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div></td>' +
         '<td class="ad-num">' + num(r.imp) + '</td><td class="ad-num">' + num(r.clk) + '</td>' +
         '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + won(r.cpc) + '</td></tr>';
@@ -1120,7 +1126,9 @@
   /* ---------- 9) 소재 A/B · 유전자 진화 (원클릭) ---------- */
   var evoBusy = false;
   function abMsg(txt, kind) {
-    state('adAbState', txt, kind);
+    var step = String(txt || '').match(/^(\d+\/\d+)/);
+    var short = kind === 'bad' ? '실패' : (kind === 'ok' ? '완료' : (step ? step[1] + ' 진행 중' : '진행 중'));
+    state('adAbState', short, kind);
     var el = $('adAbMsg');
     if (el) { el.textContent = txt || ''; el.className = 'ad-abmsg' + (kind ? ' is-' + kind : ''); }
   }
@@ -1243,7 +1251,8 @@
       }).join(' / ') + ' — 이 표현·구성은 쓰지 않는다.');
     }
     L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 서로 다른 후킹 각도(지역·역세권 / 가성비·가격 / 1:1 맞춤·실무 / 유지력·지속 / 당일·예약)를 쓴다. 세 제목은 서로 달라야 하고 우성 제목을 그대로 복사하지 않는다. 과장·최상급(최고·1위·100%·보장·부작용없) 금지, 이모지·따옴표 금지, 지하철역·가격·시술명은 원문에 있을 때만 쓴다.');
-    L.push('출력: 정확히 3줄. 각 줄은 "제목|설명|후킹각도" 형식. 번호·머리말·설명문 금지.');
+    L.push('제목은 검색 결과에서 눈에 띄도록 혜택·대상·기간 중 하나를 구체 단어로 넣는다(예: 3일 완성, 초보 가능, 소수정예).');
+    L.push('출력: 정확히 3줄. 각 줄은 "제목|설명|후킹각도" 형식. 후킹각도는 네가 쓴 변이의 실제 각도를 8자 이내로 적는다. 번호·머리말·설명문 금지.');
     return L.join('\n');
   }
   function makeVariants(m) {
@@ -1299,7 +1308,9 @@
     });
   }
   function registerAd(gid, head, desc) {
-    var base = (S.ads || [])[0];
+    var base = null;
+    (S.ads || []).forEach(function (a) { if (!base && a.ad && (a.ad.headline || a.ad.mobile || a.ad.pc)) base = a; });
+    base = base || (S.ads || [])[0];
     var bp = (base && base.ad && base.ad.pc) || {}, bm = (base && base.ad && base.ad.mobile) || {};
     var link = bm.final || 'https://m.place.naver.com/place/1216460388';
     var pc = { final: bp.final || link }, mo = { final: link };
