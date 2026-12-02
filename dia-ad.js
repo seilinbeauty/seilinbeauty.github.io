@@ -185,7 +185,7 @@
     biz: null, campaigns: [], groups: [], keywords: [], ads: [], negs: [], targets: [],
     kwStats: {}, adStats: {}, pcMbl: null, dayw: null, hh24: null, groupStats: null,
     est: {}, plan: [], report: null, tracking: false, analyzed: false,
-    campaignId: '', adgroupId: '', busy: false
+    campaignId: '', adgroupId: '', adsFor: '', busy: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -213,7 +213,7 @@
 
   /* ---------- 키 없음 상태 ---------- */
   function renderNoKey() {
-    S.biz = null; S.campaigns = []; S.groups = []; S.keywords = []; S.ads = []; S.negs = []; S.blue = [];
+    S.biz = null; S.campaigns = []; S.groups = []; S.keywords = []; S.ads = []; S.adsFor = ''; S.negs = []; S.blue = [];
     S.kwStats = {}; S.adStats = {}; S.pcMbl = null; S.dayw = null; S.hh24 = null; S.groupStats = null;
     S.plan = []; S.report = null; S.est = {}; S.analyzed = false; S.campaignId = ''; S.adgroupId = ''; S.tracking = false;
     renderCampaigns(); renderGroups();
@@ -458,13 +458,14 @@
     if (btn) { btn.disabled = true; btn.textContent = '분석 중…'; }
     state('adAnalyzeState', '키워드·통계를 읽는 중입니다 (10~20초)…');
 
-    S.keywords = []; S.ads = []; S.kwStats = {}; S.adStats = {}; S.plan = []; S.report = null; S.analyzed = false;
+    S.keywords = []; S.ads = []; S.adsFor = ''; S.kwStats = {}; S.adStats = {}; S.plan = []; S.report = null; S.analyzed = false;
 
     apiGet('/ncc/keywords', 'nccAdgroupId=' + encodeURIComponent(gid)).then(function (kws) {
       S.keywords = (kws || []).filter(function (k) { return !k.delFlag; });
       return apiGet('/ncc/ads', 'nccAdgroupId=' + encodeURIComponent(gid));
     }).then(function (ads) {
       S.ads = (ads || []).filter(function (a) { return !a.delFlag; });
+      S.adsFor = gid;
       state('adAnalyzeState', '통계를 집계하는 중입니다…');
       var kwIds = S.keywords.map(function (k) { return k.nccKeywordId; });
       var adIds = S.ads.map(function (a) { return a.nccAdId; });
@@ -1208,13 +1209,14 @@
   /* 분석 실행을 누르지 않아도 이 그룹의 소재·30일 통계만 읽어 온다 */
   function ensureAds(gid) {
     if (!gid) return Promise.reject(new Error('광고그룹 없음'));
-    if (S.adgroupId === gid && S.ads && S.ads.length && S.adStats && Object.keys(S.adStats).length) {
+    if (S.adsFor === gid && S.ads && S.ads.length && S.adStats && Object.keys(S.adStats).length) {
       return statsOne(gid, F_SMALL, 'last30days').then(function (r) { S.groupStats = (r && r.data && r.data[0]) || S.groupStats; return true; }).catch(function () { return true; });
     }
     if (!ready()) return Promise.reject(new Error('NEED_KEY'));
     S.adgroupId = gid;
     return apiGet('/ncc/ads', 'nccAdgroupId=' + encodeURIComponent(gid)).then(function (ads) {
       S.ads = (ads || []).filter(function (a) { return !a.delFlag; });
+      S.adsFor = gid;
       var ids = S.ads.map(function (a) { return a.nccAdId; });
       if (!ids.length) { S.adStats = {}; return true; }
       return statsFor(ids, F_SMALL, 'last30days').then(function (rows) {
@@ -1475,7 +1477,7 @@
   /* A/B 탭을 열면 그룹·소재·통계를 자동으로 읽어 유전자 패널을 바로 보여 준다 */
   function abAuto() {
     var gid = $('adGroup') ? $('adGroup').value : '';
-    if (S.ads && S.ads.length && S.adgroupId && S.adgroupId === gid) { renderAb(); return; }
+    if (S.ads && S.ads.length && gid && S.adsFor === gid) { renderAb(); return; }
     if (!ready()) { renderAb(); abMsg('API 연동이 필요합니다 (고객 ID · Access License · Secret Key)', 'bad'); return; }
     abMsg('이 광고그룹의 소재·30일 통계를 읽는 중…');
     ensureGroup().then(function (g) {
@@ -1789,7 +1791,9 @@
     if ($('adCamp')) $('adCamp').addEventListener('change', function () {
       S.campaignId = this.value; S.adgroupId = '';
       syncTabsByCampaign();
-      loadGroups(this.value);
+      loadGroups(this.value).then(function () {
+        if (document.querySelector('#tab-place_ads .allin-tab[data-adsec="ab"].is-on')) abAuto();
+      });
     });
     if ($('adGroup')) $('adGroup').addEventListener('change', function () {
       var v = this.value;
