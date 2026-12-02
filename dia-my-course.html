@@ -176,12 +176,23 @@ body{background:#fdf7f9;color:var(--tx);font-family:-apple-system,BlinkMacSystem
   function getMember(){
     var raw = '';
     try{ raw = localStorage.getItem(LG_KEY) || localStorage.getItem(LG_KEY + '_bak') || ''; }catch(e){}
-    if(!raw) return null;
-    try{
-      var o = JSON.parse(raw);
-      if(!o || !o.n) return null;
-      return { nick: String(o.n).trim(), insta: norm(o.i || '') };
-    }catch(e){ return null; }
+    var linkedIg = '';
+    try{ linkedIg = localStorage.getItem('dia_sns_linked_ig') || ''; }catch(e){}
+    if(raw){
+      try{
+        var o = JSON.parse(raw);
+        if(o && (o.n || o.i)) return { nick: String(o.n || o.i).trim(), insta: norm(o.i || '') };
+      }catch(e){}
+      var s = String(raw).trim();
+      var pts = s.split('/');
+      var ig = pts.length >= 2 ? norm(pts[1]) : norm(s);
+      return { nick: s, insta: ig || norm(linkedIg) };
+    }
+    if(linkedIg){
+      var igOnly = norm(linkedIg);
+      return { nick: igOnly, insta: igOnly };
+    }
+    return null;
   }
   function str(x){ return { stringValue: String(x || '') }; }
   function docName(coll, id){ return 'projects/seilindia/databases/(default)/documents/' + coll + '/' + String(id); }

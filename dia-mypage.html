@@ -664,6 +664,47 @@
 
     try { var lsv = JSON.parse(localStorage.getItem(LS) || 'null'); if (lsv && typeof lsv === 'object') CH = Object.assign(CH, lsv); } catch(e){}
     if (!CH.instaUrl && CH.ig) CH.instaUrl = 'https://www.instagram.com/' + CH.ig + '/';
+
+    /* 이미 알고 있는 채널 정보(로그인 인스타 ID, 본점 정보 등)는 자동으로 연결 (2026-12-02) */
+    function applyKnownDefaults(){
+      var changed = false;
+      var knowIg = String(m.i || linkedIg || '').trim().replace(/^@+/, '');
+      if (!CH.ig && knowIg) {
+        var parsedIg = normIg(knowIg);
+        if (parsedIg.id) {
+          CH.ig = parsedIg.id;
+          CH.instaUrl = parsedIg.url;
+          changed = true;
+        }
+      }
+      if (!CH.instaUrl && CH.ig) { CH.instaUrl = 'https://www.instagram.com/' + CH.ig + '/'; changed = true; }
+      var isSeilinMain = norm(CH.ig || knowIg) === 'seilin_beauty' || String(m.n || '').indexOf('세이린뷰티 본점') >= 0 || norm(m.n) === '세이린 뷰티';
+      if (isSeilinMain) {
+        if (!CH.placeUrl) { CH.placeUrl = 'https://m.place.naver.com/place/1216460388/home'; changed = true; }
+        if (!CH.blogUrl) { CH.blogUrl = 'https://blog.naver.com/sei_lin'; changed = true; }
+      }
+      if (changed) {
+        if (!CH.at) CH.at = kstNow();
+        try { localStorage.setItem(LS, JSON.stringify(CH)); } catch(_e){}
+      }
+      return changed;
+    }
+
+    function syncToServer(nw){
+      if (!nw || (!CH.placeUrl && !CH.blogUrl && !CH.ig)) return;
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[nw] = { mapValue: { fields: {
+        placeUrl: { stringValue: CH.placeUrl || '' },
+        blogUrl: { stringValue: CH.blogUrl || '' },
+        ig: { stringValue: CH.ig || '' },
+        at: { stringValue: CH.at || kstNow() }
+      } } };
+      fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + nw + '`') + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).catch(function(){});
+    }
+
+    applyKnownDefaults();
     fillInputs(); paint();
 
     /* 내 정보 수정으로 닉네임(지역/인스타/업종)이 바뀌면 채널도 새 이름 기준으로 옮겨 둡니다. */
@@ -686,33 +727,89 @@
 
     var w = chWho();
     if (w) {
+      var myIgNorm = norm(m.i || linkedIg || CH.ig || '');
       fetch(DOC + '?key=' + FKEY, { cache: 'no-store' })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
           var f = d && d.fields && d.fields.views && d.fields.views.mapValue && d.fields.views.mapValue.fields;
           var e = f && f[w] && f[w].mapValue && f[w].mapValue.fields;
-          /* 예전에 이름+아이디로 저장된 기록(__n__이름…__i__아이디)도 찾아 쓴다 (2026-12-02) */
+          /* 예전에 이름+아이디로 저장된 기록(__n__이름…__i__아이디)이나 인스타 ID 기준 기록도 찾아 쓴다 (2026-12-02) */
           if (!e && f) {
             var best = null, bestAt = '';
             Object.keys(f).forEach(function(k){
-              if (k.indexOf('__n__') !== 0 || k.indexOf(w) < 0) return;
               var mf = f[k] && f[k].mapValue && f[k].mapValue.fields;
               if (!mf) return;
+              var mfIg = norm((mf.ig && mf.ig.stringValue) || '');
+              var hit = (k.indexOf('__n__') === 0 && k.indexOf(w) >= 0) || (myIgNorm && (norm(k) === myIgNorm || mfIg === myIgNorm));
+              if (!hit) return;
               var at = (mf.at && mf.at.stringValue) || '';
               if (!best || at > bestAt) { best = mf; bestAt = at; }
             });
             e = best;
           }
-          if (!e) return;
-          CH = {
-            placeUrl: (e.placeUrl && e.placeUrl.stringValue) || '',
-            blogUrl: (e.blogUrl && e.blogUrl.stringValue) || '',
-            ig: (e.ig && e.ig.stringValue) || '',
-            at: (e.at && e.at.stringValue) || ''
-          };
-          CH.instaUrl = CH.ig ? 'https://www.instagram.com/' + CH.ig + '/' : '';
+          var srvPlace = (e && e.placeUrl && e.placeUrl.stringValue) || '';
+          var srvBlog = (e && e.blogUrl && e.blogUrl.stringValue) || '';
+          var srvIg = (e && e.ig && e.ig.stringValue) || '';
+          var srvAt = (e && e.at && e.at.stringValue) || '';
+          if (srvPlace) CH.placeUrl = srvPlace;
+          if (srvBlog) CH.blogUrl = srvBlog;
+          if (srvIg) CH.ig = srvIg;
+          if (srvAt && !CH.at) CH.at = srvAt;
+          if (CH.ig) CH.instaUrl = 'https://www.instagram.com/' + CH.ig + '/';
+          var defAdded = applyKnownDefaults();
           try { localStorage.setItem(LS, JSON.stringify(CH)); } catch(_e){}
           fillInputs(); paint();
+          if (defAdded || !e || (!srvIg && CH.ig) || (!srvPlace && CH.placeUrl) || (!srvBlog && CH.blogUrl)) {
+            syncToServer(w);
+          }
+          /* 플레이스나 블로그가 아직 비어 있으면 전국 뷰티수강 / 파이어스토어 수강 정보에서 자동 연결 */
+          if (!CH.placeUrl || !CH.blogUrl) {
+            var keys = [norm(m.n), norm(m.i), norm(linkedIg), norm(curMem)].filter(Boolean);
+            Promise.all([
+              fetch('https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/courses?pageSize=100&key=' + FKEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+              fetch('dia-course.html?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; })
+            ]).then(function(arr){
+              var added = false;
+              var fsDocs = (arr[0] && arr[0].documents) || [];
+              fsDocs.forEach(function(doc){
+                if (!doc || !doc.fields) return;
+                var fd = doc.fields;
+                var gv = function(k){ return fd[k] && fd[k].stringValue ? fd[k].stringValue : ''; };
+                var cands = [norm(gv('insta')), norm(gv('id')), norm(gv('name')), norm(gv('shop'))].filter(Boolean);
+                if (!keys.some(function(k){ return cands.indexOf(k) >= 0; })) return;
+                var nu = gv('naver_url');
+                var hu = gv('home_url');
+                if (!CH.placeUrl && nu && /place\.naver|map\.naver|naver\.me/i.test(nu)) { CH.placeUrl = normPlace(nu); added = true; }
+                if (!CH.blogUrl && hu && /blog\.naver\.com/i.test(hu)) { CH.blogUrl = normBlog(hu); added = true; }
+              });
+              if (arr[1] && (!CH.placeUrl || !CH.blogUrl)) {
+                try {
+                  var pdoc = new DOMParser().parseFromString(arr[1], 'text/html');
+                  var cards = pdoc.querySelectorAll('.crs-card');
+                  for (var ci = 0; ci < cards.length; ci++) {
+                    var cd = cards[ci];
+                    var cNick = (cd.querySelector('.crs-nick') && cd.querySelector('.crs-nick').textContent || '').trim();
+                    var dNick = cd.getAttribute('data-nick') || '';
+                    var igA = cd.querySelector('a[data-insta], .crs-act-ig, .crs-ig');
+                    var cIg = igA ? (igA.getAttribute('data-insta') || (igA.getAttribute('href') || '').replace(/.*instagram\.com\/([^\/?#]+).*/i, '$1')) : '';
+                    var cands2 = [norm(cNick), norm(dNick), norm(cIg)].filter(Boolean);
+                    if (!keys.some(function(k){ return cands2.indexOf(k) >= 0; })) continue;
+                    var mapEl = cd.querySelector('.crs-act-map');
+                    var homeEl = cd.querySelector('.crs-act-home');
+                    var mu = mapEl ? (mapEl.getAttribute('href') || '') : '';
+                    var hu2 = homeEl ? (homeEl.getAttribute('href') || '') : '';
+                    if (!CH.placeUrl && mu && /place\.naver|map\.naver|naver\.me/i.test(mu)) { CH.placeUrl = normPlace(mu); added = true; }
+                    if (!CH.blogUrl && hu2 && /blog\.naver\.com/i.test(hu2)) { CH.blogUrl = normBlog(hu2); added = true; }
+                  }
+                } catch(_e){}
+              }
+              if (added) {
+                try { localStorage.setItem(LS, JSON.stringify(CH)); } catch(_e){}
+                fillInputs(); paint();
+                syncToServer(w);
+              }
+            }).catch(function(){});
+          }
         }).catch(function(){});
     }
 
@@ -849,24 +946,79 @@
         }).catch(function(){});
     }
 
+    var keys = [norm(nick), norm(igId), norm(linkedIg), norm(curMem)].filter(Boolean);
     Promise.all([
       readDoc('course_approved', docId),
       readDoc('course_submissions', docId),
       readDoc('courses', igId ? encodeURIComponent(igId) : ''),
-      readDoc('courses', docId)
+      readDoc('courses', docId),
+      fetch(base + 'courses?pageSize=100&key=' + "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY", { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+      fetch('dia-course.html?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; })
     ]).then(function(res){
       var items = [], seen = {};
-      res.forEach(function(doc, idx){
-        if (!doc || !doc.fields) return;
-        var f = doc.fields;
-        var g = function(k){ return f[k] && f[k].stringValue ? f[k].stringValue : ''; };
-        var title = g('course') || g('title') || g('intro') || ((g('area') || g('region')) + ' ' + (g('job') || g('cat')) + ' 수강');
-        var st = (idx === 0 || idx >= 2) ? '노출 중' : (g('status') || '검토 중');
+      function addItem(title, area, job, benefit, st){
+        title = String(title || '').trim();
+        if (!title || title === '__DELETED__') return;
         var key = st + '|' + title;
         if (seen[key]) return;
         seen[key] = true;
-        items.push({ title: title, area: g('area') || g('region'), job: g('job') || g('cat'), benefit: g('benefit'), status: st });
+        items.push({ title: title, area: area || '', job: job || '', benefit: benefit || '', status: st });
+      }
+      res.slice(0, 4).forEach(function(doc, idx){
+        if (!doc || !doc.fields) return;
+        var f = doc.fields;
+        var g = function(k){ return f[k] && f[k].stringValue ? f[k].stringValue : ''; };
+        if (g('intro') === '__DELETED__') return;
+        var title = g('course') || g('title') || g('intro') || ((g('area') || g('region')) + ' ' + (g('job') || g('cat')) + ' 수강');
+        var st = (idx === 0 || idx >= 2) ? '노출 중' : (g('status') || '검토 중');
+        addItem(title, g('area') || g('region'), g('job') || g('cat'), g('benefit'), st);
       });
+      var listDoc = res[4];
+      var docsArr = (listDoc && listDoc.documents) ? listDoc.documents : [];
+      docsArr.forEach(function(doc){
+        if (!doc || !doc.fields) return;
+        var f = doc.fields;
+        var g = function(k){ return f[k] && f[k].stringValue ? f[k].stringValue : ''; };
+        if (g('intro') === '__DELETED__') return;
+        var cands = [norm(g('insta')), norm(g('id')), norm(g('name')), norm(g('shop'))].filter(Boolean);
+        if (!keys.some(function(k){ return cands.indexOf(k) >= 0; })) return;
+        var title = g('course') || g('title') || g('intro') || ((g('area') || g('region')) + ' ' + (g('job') || g('cat')) + ' 수강');
+        addItem(title, g('area') || g('region'), g('job') || g('cat'), g('benefit'), '노출 중');
+      });
+      var staticHtml = res[5];
+      if (staticHtml) {
+        try {
+          var pdoc = new DOMParser().parseFromString(staticHtml, 'text/html');
+          var cards = pdoc.querySelectorAll('.crs-card');
+          for (var ci = 0; ci < cards.length; ci++) {
+            var cd = cards[ci];
+            var cNick = (cd.querySelector('.crs-nick') && cd.querySelector('.crs-nick').textContent || '').trim();
+            var dNick = cd.getAttribute('data-nick') || '';
+            var igA = cd.querySelector('a[data-insta], .crs-act-ig, .crs-ig');
+            var cIg = igA ? (igA.getAttribute('data-insta') || (igA.getAttribute('href') || '').replace(/.*instagram\.com\/([^\/?#]+).*/i, '$1')) : '';
+            var cands2 = [norm(cNick), norm(dNick), norm(cIg)].filter(Boolean);
+            if (!keys.some(function(k){ return cands2.indexOf(k) >= 0; })) continue;
+            var region = cd.getAttribute('data-region') || '';
+            var tagsTxt = (cd.querySelector('.crs-tags') && cd.querySelector('.crs-tags').textContent || '').trim();
+            var job = (cd.getAttribute('data-cats') || '').split(',')[0].trim();
+            if (tagsTxt && tagsTxt.indexOf('·') > -1) {
+              var pts = tagsTxt.split('·');
+              if (!region) region = pts[0].trim();
+              if (!job && pts[1]) job = pts[1].trim();
+            }
+            var benEl = cd.querySelector('.crs-benefit-txt');
+            var benefit = benEl ? (benEl.textContent || '').trim() : '';
+            var courseEl = cd.querySelector('.crs-course');
+            var intro = '';
+            if (courseEl) {
+              var clone = courseEl.cloneNode(true);
+              var kd = clone.querySelector('.crs-kind'); if (kd) kd.remove();
+              intro = (clone.textContent || '').trim();
+            }
+            addItem(intro || (cNick + ' 수강'), region, job, benefit, '노출 중');
+          }
+        } catch(_e){}
+      }
       if (!items.length) {
         listEl.innerHTML = '<div style="font-size:12.5px;color:#9c9194;padding:8px 0;">아직 등록한 수강이 없습니다.</div>';
         return;
