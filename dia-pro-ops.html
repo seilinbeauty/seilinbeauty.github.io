@@ -3025,10 +3025,7 @@ window.창고읽기 = function(url){
       if (!ADM.kws.length && !ADM.gstats) { say("먼저 조회를 실행하세요.", true); return; }
       weekReport();
     });
-    mask.querySelector("#admAddKw").addEventListener("click", addKeywords);
-    mask.querySelector("#admAddNeg").addEventListener("click", addNegatives);
-    mask.querySelector("#admAddCamp").addEventListener("click", addCampaign);
-    mask.querySelector("#admAddGroup").addEventListener("click", addAdgroup);
+    /* 키워드·제외·캠페인·광고그룹·소재 버튼은 paintTools()가 캠페인 유형에 맞춰 그리고 이벤트도 연결한다 */
     admSetDates({ from: ADM.per.from, to: ADM.per.to });
     admMarkPicked();
     say("회원 광고계정을 불러오는 중…", false);
