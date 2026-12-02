@@ -1357,8 +1357,10 @@
   }
   function makeVariants(m) {
     var prompt = aiPrompt(m);
-    return fetch(GAS + '?mode=ai&prompt=' + encodeURIComponent(prompt))
-      .then(function (r) { return r.json(); })
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 25000) : null;
+    return fetch(GAS + '?mode=ai&prompt=' + encodeURIComponent(prompt), ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { if (timer) clearTimeout(timer); return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && (j.error || j.message)) || 'AI 응답 오류');
         var txt = String(j.text || j.result || j.answer || '').trim();
@@ -1366,6 +1368,11 @@
         var out = parseVariants(txt);
         if (!out.length) throw new Error('AI 문구를 읽지 못했습니다 · ' + txt.slice(0, 60));
         return out;
+      })
+      .catch(function (e) {
+        if (timer) clearTimeout(timer);
+        if (e && e.name === 'AbortError') throw new Error('AI 응답 시간 초과 — 다시 눌러 주세요');
+        throw e;
       });
   }
   function canRegister() {
