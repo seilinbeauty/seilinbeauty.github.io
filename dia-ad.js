@@ -1487,7 +1487,7 @@
     }).then(function (g) {
       renderAb();
       if (S.ads && S.ads.length) abMsg('소재 ' + S.ads.length + '개 · 30일 통계를 읽었습니다', 'ok');
-      else abMsg('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요', 'bad');
+      else abMsg('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
     }).catch(function (e) {
       renderAb();
       abMsg('소재를 읽지 못했습니다 · ' + e.message, 'bad');
