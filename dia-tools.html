@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script data-dia-pc="1">(function(){if(!/(?:\?|&)pc=1(?:&|$)/.test(location.search))return;var vp=document.querySelector("meta[name=viewport]");if(vp)vp.setAttribute("content","width=1280, initial-scale=0.3");document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||/^(?:#|javascript:|mailto:|tel:|http)/i.test(h))return;if(/[?&]pc=1(?:&|$)/.test(h))return;a.setAttribute("href",h+(h.indexOf("?")>=0?"&":"?")+"pc=1");},true);})();</script>
 <title>다이아 마케팅 프로 — DIA MARKETING PRO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/dia-apple-touch-icon.png?v=1">
 <meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="dia-sub-header.css?v=2">
@@ -48,7 +50,7 @@
   .side-card p{margin:0;font-size:11.5px;color:#6b7280;line-height:1.5;}
 
   /* 모바일 1행 대분류 탭 (PC에서는 숨김) */
-  .cat-row1{display:none;}
+  .cat-row1-bar,.cat-row1{display:none;}
 
   /* 대분류 헤더 + 아코디언 본문 */
   .side-folder{margin:0;padding:2px 0 7px;border-top:1px solid #f1f2f4;}
@@ -68,8 +70,12 @@
   @media(max-width:960px){
     .side{position:static;padding:0;border-radius:14px;overflow:hidden;}
     .side-sec,.side-card{display:none;}
-    .cat-row1{display:flex;gap:18px;overflow-x:auto;padding:0 14px;border-bottom:1px solid #eef0f3;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .cat-row1-bar{display:flex;align-items:stretch;border-bottom:1px solid #eef0f3;background:#fff;}
+    .cat-row1{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;padding:0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
     .cat-row1::-webkit-scrollbar{display:none;}
+    .cat-fav-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;border:0;border-left:1px solid #eef0f3;background:#fff;color:#f59e0b;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .cat-fav-btn:active{background:#fffbeb;}
+    .cat-fav-btn svg{width:18px;height:18px;display:block;}
     .ct-tab{position:relative;flex:0 0 auto;padding:13px 0 11px;border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:600;color:#9aa1ab;white-space:nowrap;cursor:pointer;letter-spacing:-.02em;line-height:1;}
     .ct-tab.is-on{color:#111827;font-weight:800;}
     .ct-tab.is-on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#111827;}
@@ -353,12 +359,17 @@
 
 <div class="app-shell" id="tlAppShell" style="display:none;">
   <aside class="side">
-    <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
-      <button type="button" class="ct-tab is-on" data-group="f_diag" role="tab" aria-selected="true" aria-expanded="true">매장·진단</button>
-      <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">네이버 플레이스</button>
-      <button type="button" class="ct-tab" data-group="f_blog" role="tab" aria-selected="false" aria-expanded="false">블로그</button>
-      <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타</button>
-      <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM</button>
+    <div class="cat-row1-bar">
+      <div class="cat-row1" role="tablist" aria-label="대분류 카테고리">
+        <button type="button" class="ct-tab is-on" data-group="f_diag" role="tab" aria-selected="true" aria-expanded="true">매장·진단</button>
+        <button type="button" class="ct-tab" data-group="f_place" role="tab" aria-selected="false" aria-expanded="false">네이버 플레이스</button>
+        <button type="button" class="ct-tab" data-group="f_blog" role="tab" aria-selected="false" aria-expanded="false">블로그</button>
+        <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타</button>
+        <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM</button>
+      </div>
+      <button type="button" class="cat-fav-btn" id="tlFavHomeBtn" aria-label="홈 화면에 추가" title="홈 화면에 추가">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>
+      </button>
     </div>
     <div class="side-folder is-mo-on" data-folder="f_diag">
       <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
@@ -8172,6 +8183,49 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       setTimeout(function(){ runTop(true); }, 500);
     }
   }, true);
+})();
+</script>
+<div id="tlShortcutModal" hidden style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.52);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:340px;background:#fff;border-radius:18px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(15,23,42,.22);text-align:center;">
+    <div style="font-size:26px;line-height:1;margin-bottom:8px;">⭐</div>
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:800;color:#111827;">홈 화면에 추가하기</h3>
+    <p id="tlShortcutBody" style="margin:0 0 16px;font-size:13.5px;line-height:1.6;color:#4b5563;"></p>
+    <button type="button" id="tlShortcutClose" style="width:100%;padding:11px 14px;border:0;border-radius:11px;background:#111827;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">확인</button>
+  </div>
+</div>
+<script>
+(function(){
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  var btn = document.getElementById("tlFavHomeBtn");
+  var modal = document.getElementById("tlShortcutModal");
+  var body = document.getElementById("tlShortcutBody");
+  var closeBtn = document.getElementById("tlShortcutClose");
+  if (btn) {
+    btn.addEventListener("click", function(){
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+        return;
+      }
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      if (isIOS) {
+        body.innerHTML = '하단 공유 버튼(<b>□↑</b>)을 누른 뒤<br><b>"홈 화면에 추가"</b>를 누르세요.';
+      } else {
+        body.innerHTML = '브라우저 오른쪽 위 <b>⋮ 메뉴</b>에서<br><b>"홈 화면에 추가"</b>를 누르세요.';
+      }
+      if (modal) { modal.hidden = false; modal.style.display = "flex"; }
+    });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", function(){ modal.hidden = true; modal.style.display = "none"; });
+    modal.addEventListener("click", function(e){ if (e.target === modal) { modal.hidden = true; modal.style.display = "none"; } });
+  }
 })();
 </script>
 </body>
