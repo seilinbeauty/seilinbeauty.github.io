@@ -2640,7 +2640,26 @@ window.창고읽기 = function(url){
 .adm-bid{width:64px;height:26px;border:1px solid #e9cfd8;border-radius:7px;padding:0 5px;font-size:11px;font-family:inherit;text-align:right;color:#4a353c;background:#fff;box-sizing:border-box;}
 .adm-mini.del{color:#b03a5e;border-color:#efc9d6;}
 .adm-scroll{width:100%;overflow-x:auto;}
-.adm-scroll .adm-tb{min-width:520px;}@media (max-width:600px){.adm-kpi{grid-template-columns:repeat(2,minmax(0,1fr));}.adm-body{padding:11px 12px 14px;}.adm-tb{font-size:10.5px;}.adm-mini{padding:3px 5px;}}</style>
+.adm-scroll .adm-tb{min-width:520px;}@media (max-width:600px){.adm-kpi{grid-template-columns:repeat(2,minmax(0,1fr));}.adm-body{padding:11px 12px 14px;}.adm-tb{font-size:10.5px;}.adm-mini{padding:3px 5px;}}
+.adm-range{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px;padding:8px 10px;border:1px solid #f4dee6;border-radius:10px;background:#fffdfe;}
+.adm-range-q{display:flex;gap:4px;flex:0 0 auto;}
+.adm-qp{border:1px solid #e9cfd8;background:#fff;color:#8a495f;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.adm-qp.on{background:linear-gradient(90deg,#ef9ab4,#d55576);color:#fff;border-color:transparent;}
+.adm-range-d{display:flex;align-items:center;gap:5px;flex:1 1 210px;min-width:0;}
+.adm-date{flex:1 1 0;min-width:0;width:100%;height:30px;border:1px solid #e9cfd8;border-radius:8px;padding:0 6px;font-size:11px;font-family:inherit;color:#4a353c;background:#fff;box-sizing:border-box;}
+.adm-range-t{font-size:11px;color:#b39aa4;flex:0 0 auto;}
+.adm-fold{margin-top:10px;border:1px solid #f4dee6;border-radius:10px;background:#fffdfe;overflow:hidden;}
+.adm-fold>summary{list-style:none;cursor:pointer;font-size:11.5px;font-weight:800;color:#8a495f;padding:9px 12px;display:flex;align-items:center;gap:6px;}
+.adm-fold>summary::-webkit-details-marker{display:none;}
+.adm-fold>summary::after{content:"▾";margin-left:auto;color:#c8a9b6;font-size:10px;}
+.adm-fold[open]>summary{border-bottom:1px solid #f7e9ef;}
+.adm-fold-b{padding:9px 12px 11px;}
+.adm-lb{display:block;font-size:10.5px;font-weight:700;color:#a98d97;margin:0 0 4px;}
+.adm-cnt{font-size:10px;color:#b39aa4;text-align:right;margin-top:3px;}
+.adm-err{font-size:10.5px;color:#c2547a;margin-top:5px;line-height:1.5;}
+.adm-okline{font-size:10.5px;color:#15803d;margin-top:5px;line-height:1.5;}
+@media (max-width:600px){.adm-fold-b{padding:8px 10px 10px;}}
+@media (max-width:600px){.adm-range{padding:7px 8px;gap:5px;}.adm-range-q{flex:1 1 100%;justify-content:space-between;}.adm-qp{flex:1 1 0;padding:5px 6px;font-size:10.5px;}.adm-range-d{flex:1 1 100%;}.adm-date{height:29px;font-size:10.5px;padding:0 4px;}}</style>
 <script>
 (function(){
   var box = document.getElementById("ops-ad-members-body");
@@ -2792,7 +2811,7 @@ window.창고읽기 = function(url){
   }
 
   /* ── 운영센터 관리자 대리 관리 ───────────────────────────────────────────── */
-  var ADM = { nick: "", mem: null, biz: null, camps: [], groups: [], kws: [], ads: [], stat: {}, adStat: {}, stat7: null, gstats: null, plan: null, busy: false, el: null };
+  var ADM = { nick: "", mem: null, biz: null, camps: [], groups: [], kws: [], ads: [], stat: {}, adStat: {}, stat7: null, gstats: null, gstats7: null, gid: "", per: null, plan: null, busy: false, el: null, channels: null, adTpl: null, wantCamp: "" };
 
   function adm(method, path, query, body, logopt){
     var payload = {
@@ -2823,12 +2842,119 @@ window.창고읽기 = function(url){
     el.textContent = t || "";
   }
 
+  /* ── 통계 기간 선택 — 오늘·어제·7일·30일 프리셋 + 시작일~종료일 직접 지정 ──────
+     네이버 /stats 는 프리셋(datePreset) 또는 timeRange({"since","until"}) 로 기간을 받는다.
+     당일 지표는 timeRange로는 나오지 않아(익일 확정) datePreset=today 로만 받는다. */
+  function admToday(){ return kstDate(0); }
+  function admRangeEnc(f, t){ return encodeURIComponent(JSON.stringify({ since: f, until: t })); }
+  function admStatQuery(){
+    var p = ADM.per || { key: "last30days" };
+    var today = admToday();
+    if (p.key === "today") return { main: "datePreset=today", today: false };
+    if (p.key === "yesterday") return { main: "datePreset=yesterday", today: false };
+    if (p.key === "last7days" || p.key === "last30days") return { main: "datePreset=" + p.key, today: false };
+    var f = String(p.from || ""), t = String(p.to || "");
+    if (!f || !t || f > t) return { main: "datePreset=last30days", today: false };
+    if (f === t) return { main: (t === today ? "datePreset=today" : "timeRange=" + admRangeEnc(f, t)), today: false };
+    if (t === today) return { main: "timeRange=" + admRangeEnc(f, kstDate(1)), today: true };
+    return { main: "timeRange=" + admRangeEnc(f, t), today: false };
+  }
+  function admRangeLabel(){
+    var p = ADM.per || { key: "last30days" };
+    if (p.key === "today") return "오늘";
+    if (p.key === "yesterday") return "어제";
+    if (p.key === "last7days") return "최근 7일";
+    if (p.key === "last30days") return "최근 30일";
+    var f = String(p.from || ""), t = String(p.to || "");
+    if (!f || !t) return "최근 30일";
+    if (f.slice(0, 4) === t.slice(0, 4)) return f.slice(5).replace("-", ".") + "~" + t.slice(5).replace("-", ".");
+    return f + "~" + t;
+  }
+  function admRangeShort(){
+    var p = ADM.per || { key: "last30days" };
+    if (p.key === "today") return "오늘";
+    if (p.key === "yesterday") return "어제";
+    if (p.key === "last7days") return "7일";
+    if (p.key === "last30days") return "30일";
+    return admRangeLabel();
+  }
+  function admPresetDates(key){
+    if (key === "today") return { from: kstDate(0), to: kstDate(0) };
+    if (key === "yesterday") return { from: kstDate(1), to: kstDate(1) };
+    if (key === "last7days") return { from: kstDate(6), to: kstDate(0) };
+    return { from: kstDate(29), to: kstDate(0) };
+  }
+  function admSetDates(d){
+    var f = document.getElementById("admFrom"), t = document.getElementById("admTo");
+    if (f) { f.value = (d && d.from) || ""; f.max = admToday(); }
+    if (t) { t.value = (d && d.to) || ""; t.max = admToday(); }
+  }
+  function admMarkPicked(){
+    var key = (ADM.per && ADM.per.key) || "last30days";
+    document.querySelectorAll("#admRangeQ .adm-qp").forEach(function(b){
+      if (b.getAttribute("data-p") === key) b.classList.add("on");
+      else b.classList.remove("on");
+    });
+  }
+  function admPickPreset(key){
+    var d = admPresetDates(key);
+    ADM.per = { key: key, from: d.from, to: d.to };
+    admSetDates(d);
+    admMarkPicked();
+    admAfterRange();
+  }
+  function admPickCustom(){
+    var f = document.getElementById("admFrom"), t = document.getElementById("admTo");
+    var from = (f && f.value) || "", to = (t && t.value) || "";
+    if (from && to && from > to) { var x = from; from = to; to = x; admSetDates({ from: from, to: to }); }
+    ADM.per = { key: "custom", from: from, to: to };
+    admMarkPicked();
+    if (!from || !to) { say("시작일과 종료일을 모두 지정한 뒤 [조회]를 누르세요.", true); return; }
+    admAfterRange();
+  }
+  function admAfterRange(){
+    /* 이미 읽어 둔 광고그룹이 있으면 새 기간으로 바로 다시 읽는다 */
+    if (ADM.gid && (ADM.kws.length || ADM.ads.length)) { loadKeywords(ADM.gid); return; }
+    paintKpi();
+    say("통계 기간 " + admRangeLabel() + " · 광고그룹을 고른 뒤 [조회]를 누르세요.", false);
+  }
+  /* 기간 통계 응답 여러 개(기간 + 오늘)를 id 기준으로 합산한다 */
+  function admRowsMerge(list){
+    var map = {}, order = [];
+    (list || []).forEach(function(r){
+      ((r && r.data) || []).forEach(function(row){
+        if (!row || !row.id) return;
+        var t = map[row.id];
+        if (!t) { t = map[row.id] = { id: row.id }; order.push(row.id); }
+        ["impCnt", "clkCnt", "salesAmt", "ccnt"].forEach(function(f){
+          if (row[f] !== undefined && row[f] !== null && row[f] !== "") t[f] = (+t[f] || 0) + (+row[f] || 0);
+        });
+      });
+    });
+    return order.map(function(id){
+      var t = map[id];
+      if (t.impCnt != null) t.ctr = t.impCnt > 0 ? ((t.clkCnt || 0) / t.impCnt * 100) : 0;
+      if (t.clkCnt) t.cpc = Math.round((t.salesAmt || 0) / t.clkCnt);
+      return t;
+    });
+  }
+  /* 한 배치 통계 — 기간이 오늘까지면 오늘 몫을 따로 받아 합친다 */
+  function admStatBatch(ids, fields, key){
+    var q = admStatQuery();
+    var head = (key === "id" ? "id=" + encodeURIComponent(ids[0]) : "ids=" + ids.join(",")) +
+      "&fields=" + encodeURIComponent(fields) + "&timeIncrement=allDays";
+    var jobs = [adm("GET", "/stats", head + "&" + q.main).catch(function(){ return null; })];
+    if (q.today && ids.length) jobs.push(adm("GET", "/stats", head + "&datePreset=today").catch(function(){ return null; }));
+    return Promise.all(jobs).then(function(res){ return admRowsMerge(res); }, function(){ return []; });
+  }
+
   function openAdm(i){
     var m = MEM[i];
     if (!m) return;
     ADM.nick = m.nick;
     ADM.mem = m;
-    ADM.camps = []; ADM.groups = []; ADM.kws = []; ADM.ads = []; ADM.stat = {}; ADM.adStat = {}; ADM.stat7 = null; ADM.gstats = null; ADM.plan = null;
+    ADM.camps = []; ADM.groups = []; ADM.kws = []; ADM.ads = []; ADM.stat = {}; ADM.adStat = {}; ADM.stat7 = null; ADM.gstats = null; ADM.gstats7 = null; ADM.gid = ""; ADM.plan = null; ADM.channels = null; ADM.adTpl = null; ADM.wantCamp = "";
+    ADM.per = { key: "last30days", from: kstDate(29), to: kstDate(0) };
     closeAdm();
     var mask = document.createElement("div");
     mask.className = "adm-mask";
@@ -2836,6 +2962,19 @@ window.창고읽기 = function(url){
       "<div class=\"adm-panel\">" +
       "<div class=\"adm-hd\"><b>" + esc(memName(m.nick)) + "</b><span>광고 관리 대리 · 운영센터</span><button type=\"button\" class=\"adm-x\">닫기</button></div>" +
       "<div class=\"adm-body\">" +
+      "<div class=\"adm-range\">" +
+      "<div class=\"adm-range-q\" id=\"admRangeQ\">" +
+      "<button type=\"button\" class=\"adm-qp\" data-p=\"today\">오늘</button>" +
+      "<button type=\"button\" class=\"adm-qp\" data-p=\"yesterday\">어제</button>" +
+      "<button type=\"button\" class=\"adm-qp\" data-p=\"last7days\">7일</button>" +
+      "<button type=\"button\" class=\"adm-qp\" data-p=\"last30days\">30일</button>" +
+      "</div>" +
+      "<div class=\"adm-range-d\">" +
+      "<input type=\"date\" id=\"admFrom\" class=\"adm-date\" aria-label=\"통계 시작일\">" +
+      "<span class=\"adm-range-t\">~</span>" +
+      "<input type=\"date\" id=\"admTo\" class=\"adm-date\" aria-label=\"통계 종료일\">" +
+      "</div>" +
+      "</div>" +
       "<div class=\"adm-kpi\" id=\"admKpi\"></div>" +
       "<div class=\"adm-row\">" +
       "<select id=\"admCamp\" class=\"adm-sel\"><option value=\"\">캠페인 선택</option></select>" +
@@ -2849,32 +2988,28 @@ window.창고읽기 = function(url){
       "<div id=\"admReport\"></div>" +
       "<div id=\"admAds\"></div>" +
       "<div id=\"admKw\"></div>" +
-      "<div id=\"admTools\">" +
-      "<div class=\"adm-tool\"><div class=\"adm-tool-h\">키워드 추가</div>" +
-      "<textarea id=\"admNewKw\" class=\"adm-ta\" placeholder=\"한 줄에 하나 또는 쉼표로 구분 (예: 까치산속눈썹펌, 화곡동속눈썹펌)\"></textarea>" +
-      "<div class=\"adm-row2\"><input id=\"admNewBid\" class=\"adm-in\" inputmode=\"numeric\" value=\"700\" placeholder=\"입찰가(원)\"><button type=\"button\" class=\"adm-btn p\" id=\"admAddKw\">키워드 추가</button></div>" +
-      "</div>" +
-      "<div class=\"adm-tool\"><div class=\"adm-tool-h\">제외 키워드 추가</div>" +
-      "<input id=\"admNegKw\" class=\"adm-in w100\" placeholder=\"제외할 단어 (쉼표로 구분, 예: 셀프, 재료, 자격증)\">" +
-      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn\" id=\"admAddNeg\">제외 등록</button><span class=\"adm-dim\" id=\"admNegInfo\"></span></div>" +
-      "</div>" +
-      "<div class=\"adm-tool\"><div class=\"adm-tool-h\">새 캠페인 · 광고그룹</div>" +
-      "<div class=\"adm-row2\"><input id=\"admCampName\" class=\"adm-in\" placeholder=\"캠페인 이름\"><select id=\"admCampTp\" class=\"adm-sel2\"><option value=\"PLACE\">플레이스</option><option value=\"WEB_SITE\">파워링크</option></select><input id=\"admCampBudget\" class=\"adm-in\" inputmode=\"numeric\" value=\"5000\" placeholder=\"일 예산(원)\"><button type=\"button\" class=\"adm-btn\" id=\"admAddCamp\">캠페인 생성</button></div>" +
-      "<div class=\"adm-row2\"><input id=\"admGroupName\" class=\"adm-in\" placeholder=\"광고그룹 이름\"><input id=\"admGroupBid\" class=\"adm-in\" inputmode=\"numeric\" value=\"700\" placeholder=\"기본 입찰가(원)\"><button type=\"button\" class=\"adm-btn\" id=\"admAddGroup\">광고그룹 생성</button></div>" +
-      "<div class=\"adm-dim\">광고그룹은 위에서 고른 캠페인 안에 만들어집니다. 만든 뒤 [조회]를 다시 눌러 확인하세요.</div>" +
-      "</div>" +
-      "</div>" +
+      "<div id=\"admTools\"><div class=\"adm-dim\" style=\"margin-top:10px;\">캠페인 정보를 불러오는 중…</div></div>" +
       "</div></div>";
     document.body.appendChild(mask);
     ADM.el = mask;
     mask.addEventListener("click", function(e){ if (e.target === mask) closeAdm(); });
     mask.querySelector(".adm-x").addEventListener("click", closeAdm);
+    mask.querySelectorAll("#admRangeQ .adm-qp").forEach(function(b){
+      b.addEventListener("click", function(){ admPickPreset(b.getAttribute("data-p")); });
+    });
+    ["admFrom", "admTo"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", admPickCustom);
+    });
     mask.querySelector("#admCamp").addEventListener("change", function(){
       ADM.groups = [];
+      ADM.gid = ""; ADM.kws = []; ADM.ads = []; ADM.adTpl = null;
       document.getElementById("admKw").innerHTML = "";
       document.getElementById("admPrev").innerHTML = "";
       var adsEl = document.getElementById("admAds");
       if (adsEl) adsEl.innerHTML = "";
+      ADM.plan = null;
+      paintTools();
       loadGroups(this.value);
     });
     mask.querySelector("#admLoad").addEventListener("click", function(){
@@ -2894,6 +3029,8 @@ window.창고읽기 = function(url){
     mask.querySelector("#admAddNeg").addEventListener("click", addNegatives);
     mask.querySelector("#admAddCamp").addEventListener("click", addCampaign);
     mask.querySelector("#admAddGroup").addEventListener("click", addAdgroup);
+    admSetDates({ from: ADM.per.from, to: ADM.per.to });
+    admMarkPicked();
     say("회원 광고계정을 불러오는 중…", false);
     loadCamps();
   }
@@ -2910,13 +3047,19 @@ window.창고읽기 = function(url){
       paintKpi();
       var sel = document.getElementById("admCamp");
       if (!sel) return;
+      var keep = ADM.wantCamp || sel.value || "";
+      ADM.wantCamp = "";
       var h = "<option value=\"\">캠페인 선택</option>";
       ADM.camps.forEach(function(c){
         var st = c.userLock ? "OFF" : (c.status === "ELIGIBLE" ? "ON" : c.status);
         h += "<option value=\"" + esc(c.nccCampaignId) + "\">" + esc(c.name) + " · " + esc(st) + " · 일 " + won(c.dailyBudget) + "</option>";
       });
       sel.innerHTML = h;
+      if (keep) sel.value = keep;
+      if (!sel.value && ADM.camps.length) sel.value = ADM.camps[0].nccCampaignId;
+      paintTools();
       say(ADM.camps.length ? "캠페인을 고르고 광고그룹을 선택한 뒤 [조회]를 누르세요." : "캠페인을 읽지 못했습니다.", !ADM.camps.length);
+      if (ADM.camps.length && sel.value) loadGroups(sel.value);
     }).catch(function(e){ say(e.message, true); });
   }
   function paintKpi(){
@@ -2925,12 +3068,13 @@ window.창고읽기 = function(url){
     var b = ADM.biz || {};
     var g = ADM.gstats || {};
     var imp = +g.impCnt || 0, clk = +g.clkCnt || 0;
-    var ctr = imp > 0 ? (clk / imp * 100) : null;
+    var ctr = (g.ctr != null && g.ctr !== "") ? +g.ctr : (imp > 0 ? (clk / imp * 100) : null);
+    var lb = admRangeLabel(), sb = admRangeShort();
     el.innerHTML =
       "<div class=\"adm-k\"><span>비즈머니</span><b>" + (b.bizmoney != null ? won(b.bizmoney) : "-") + "</b></div>" +
-      "<div class=\"adm-k\"><span>최근 7일 광고비</span><b>" + (g.salesAmt != null ? won(g.salesAmt) : "-") + "</b></div>" +
-      "<div class=\"adm-k\"><span>CTR (7일)</span><b>" + (ctr != null ? pctv(ctr) : "-") + "</b></div>" +
-      "<div class=\"adm-k\"><span>클릭 (7일)</span><b>" + (clk ? clk.toLocaleString("ko-KR") : "-") + "</b></div>";
+      "<div class=\"adm-k\"><span>" + esc(lb) + " 광고비</span><b>" + (g.salesAmt != null ? won(g.salesAmt) : "-") + "</b></div>" +
+      "<div class=\"adm-k\"><span>CTR (" + esc(sb) + ")</span><b>" + (ctr != null ? pctv(ctr) : "-") + "</b></div>" +
+      "<div class=\"adm-k\"><span>클릭 (" + esc(sb) + ")</span><b>" + (clk ? clk.toLocaleString("ko-KR") : "-") + "</b></div>";
   }
   function loadGroups(cid){
     var sel = document.getElementById("admGroup");
@@ -2950,6 +3094,7 @@ window.창고읽기 = function(url){
   function loadKeywords(gid){
     if (ADM.busy) return;
     ADM.busy = true;
+    ADM.gid = gid || "";
     ADM.kws = []; ADM.ads = []; ADM.stat = {}; ADM.adStat = {}; ADM.stat7 = null; ADM.gstats = null;
     var pv = document.getElementById("admPrev");
     var kwEl = document.getElementById("admKw");
@@ -2972,28 +3117,28 @@ window.창고읽기 = function(url){
       var jobs = [];
       for (var i = 0; i < ids.length; i += 30){
         (function(part){
-          jobs.push(adm("GET", "/stats", "ids=" + part.join(",") + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\",\"ccnt\"]") + "&datePreset=last30days&timeIncrement=allDays").then(function(r){
-            ((r && r.data) || []).forEach(function(row){ ADM.stat[row.id] = row; });
-          }).catch(function(){}));
+          jobs.push(admStatBatch(part, "[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\",\"ccnt\"]", "ids").then(function(rows){
+            (rows || []).forEach(function(row){ ADM.stat[row.id] = row; });
+          }));
         })(ids.slice(i, i + 30));
       }
       for (var n = 0; n < aids.length; n += 30){
         (function(part){
-          jobs.push(adm("GET", "/stats", "ids=" + part.join(",") + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\",\"cpc\"]") + "&datePreset=last30days&timeIncrement=allDays").then(function(r){
-            ((r && r.data) || []).forEach(function(row){ ADM.adStat[row.id] = row; });
-          }).catch(function(){}));
+          jobs.push(admStatBatch(part, "[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\",\"cpc\"]", "ids").then(function(rows){
+            (rows || []).forEach(function(row){ ADM.adStat[row.id] = row; });
+          }));
         })(aids.slice(n, n + 30));
       }
-      jobs.push(adm("GET", "/stats", "id=" + encodeURIComponent(gid) + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\"]") + "&datePreset=last7days&timeIncrement=allDays").then(function(r){
-        ADM.gstats = (r && r.data && r.data[0]) || null;
-      }).catch(function(){ ADM.gstats = null; }));
+      jobs.push(admStatBatch([gid], "[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\"]", "id").then(function(rows){
+        ADM.gstats = (rows && rows[0]) || null;
+      }));
       return Promise.all(jobs);
     }).then(function(){
       paintKpi();
       paintAds(adErr);
       paintKw();
       if (kwErr) say("✗ 키워드 · " + errMsg(kwErr), true);
-      else say("키워드 " + ADM.kws.length + "개 · 소재 " + ADM.ads.length + "개 · 30일 통계 기준", false);
+      else say("키워드 " + ADM.kws.length + "개 · 소재 " + ADM.ads.length + "개 · " + admRangeLabel() + " 통계 기준", false);
       ADM.busy = false;
     }).catch(function(e){ ADM.busy = false; say(e.message, true); });
   }
@@ -3066,9 +3211,10 @@ window.창고읽기 = function(url){
       return;
     }
     var onN = ADM.ads.filter(function(a){ return !a.userLock; }).length;
+    var place = (admType() === "PLACE");
     var h = "<div style=\"margin-top:12px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;\">" +
-      "<b style=\"font-size:11.5px;font-weight:800;color:#8a495f;\">광고 소재 " + ADM.ads.length + "개</b>" +
-      "<span style=\"font-size:10.5px;color:#b39aa4;\">노출 " + onN + " · OFF " + (ADM.ads.length - onN) + " · 30일 통계</span></div>";
+      "<b style=\"font-size:11.5px;font-weight:800;color:#8a495f;\">" + (place ? "플레이스 소재 " : "광고 소재 ") + ADM.ads.length + "개</b>" +
+      "<span style=\"font-size:10.5px;color:#b39aa4;\">노출 " + onN + " · OFF " + (ADM.ads.length - onN) + " · " + esc(admRangeLabel()) + " 통계</span></div>";
     h += "<div class=\"adm-scroll\"><table class=\"adm-tb\" style=\"margin-top:4px;\"><colgroup><col style=\"width:30%\"><col style=\"width:13%\"><col style=\"width:10%\"><col style=\"width:8%\"><col style=\"width:11%\"><col style=\"width:8%\"><col style=\"width:10%\"><col style=\"width:10%\"></colgroup>";
     h += "<thead><tr><th>소재</th><th>유형</th><th>노출</th><th>클릭</th><th>비용</th><th>CTR</th><th>상태</th><th>동작</th></tr></thead><tbody>";
     ADM.ads.map(function(a){ return { a: a, s: ADM.adStat[a.nccAdId] || {} }; })
@@ -3084,13 +3230,18 @@ window.창고읽기 = function(url){
         h += "<td>" + (s.salesAmt != null ? won(s.salesAmt) : "-") + "</td>";
         h += "<td>" + (s.ctr != null ? pctv(s.ctr) : "-") + "</td>";
         h += "<td><span style=\"color:" + st.c + ";font-weight:800;\" title=\"" + esc(String(a.statusReason || a.status || "")) + "\">" + esc(st.t) + "</span></td>";
-        h += "<td><button type=\"button\" class=\"adm-mini\" data-act=\"ad\" data-aid=\"" + esc(a.nccAdId) + "\">" + (a.userLock ? "켜기" : "중지") + "</button></td>";
+        h += "<td style=\"white-space:nowrap;\">" +
+          "<button type=\"button\" class=\"adm-mini\" data-act=\"adcopy\" data-aid=\"" + esc(a.nccAdId) + "\">복사</button>" +
+          "<button type=\"button\" class=\"adm-mini" + (a.userLock ? "" : " del") + "\" data-act=\"ad\" data-aid=\"" + esc(a.nccAdId) + "\">" + (a.userLock ? "켜기" : "중지") + "</button></td>";
         h += "</tr>";
       });
     h += "</tbody></table></div>";
     el.innerHTML = h;
     el.querySelectorAll("button[data-act=\"ad\"]").forEach(function(b){
       b.addEventListener("click", function(){ applyAd(b); });
+    });
+    el.querySelectorAll("button[data-act=\"adcopy\"]").forEach(function(b){
+      b.addEventListener("click", function(){ admAdCopy(b.getAttribute("data-aid")); });
     });
   }
   function applyAd(btn){
@@ -3112,6 +3263,10 @@ window.창고읽기 = function(url){
   function paintKw(){
     var el = document.getElementById("admKw");
     if (!el) return;
+    if (admType() === "PLACE"){
+      el.innerHTML = "<div class=\"adm-dim\" style=\"margin-top:10px;\">플레이스 캠페인은 키워드 대신 <b>업종·테마 태그</b>로 노출됩니다. 위 소재의 홍보문구를 바꾸면 노출 문구가 바뀝니다.</div>";
+      return;
+    }
     if (!ADM.kws.length){
       el.innerHTML = "<div style=\"font-size:11.5px;color:#b39aa4;\">키워드가 없습니다." +
         (ADM.ads.length ? " 플레이스·쇼핑 캠페인은 위 소재로 노출됩니다." : "") + "</div>";
@@ -3186,75 +3341,470 @@ window.창고읽기 = function(url){
   }
   function errMsg(e){ return e && e.message ? e.message : "실패"; }
 
-  /* ── 관리 도구: 키워드 추가 · 제외 등록 · 캠페인/광고그룹 생성 ─────────────── */
+  /* ── 관리 도구 — 캠페인 유형(플레이스/파워링크)에 맞춰 섹션을 나눠 그린다 ────── */
   function splitWords(v, max) {
     var out = String(v || "").split(/[\n,]+/).map(function(x){ return x.trim(); }).filter(Boolean);
     if (max && out.length > max) out = out.slice(0, max);
     return out;
   }
-  function addKeywords(){
-    var gid = document.getElementById("admGroup").value;
-    if (!gid) { say("광고그룹을 먼저 선택하세요.", true); return; }
-    var words = splitWords(document.getElementById("admNewKw").value, 100);
-    if (!words.length) { say("추가할 키워드를 넣어 주세요.", true); return; }
-    var bid = Math.round(Number(document.getElementById("admNewBid").value || 0));
-    if (!bid || bid < 70) { say("입찰가는 70원 이상으로 넣어 주세요.", true); return; }
-    var body = words.map(function(w){ return { nccAdgroupId: gid, keyword: w.slice(0, 50), bidAmt: bid, useGroupBidAmt: false }; });
-    say("키워드 " + body.length + "개 추가 중…", false);
-    adm("POST", "/ncc/keywords", "", body, true).then(function(){
-      say("✓ 키워드 " + body.length + "개 추가 완료 (심사 후 노출)", false);
-      document.getElementById("admNewKw").value = "";
+  var TP_KO = { PLACE: "플레이스", WEB_SITE: "파워링크", SHOPPING: "쇼핑검색", POWER_CONTENTS: "파워컨텐츠", BRAND_SEARCH: "브랜드검색" };
+  function tpKo(t){ return TP_KO[t] || "광고"; }
+  function admCampId(){
+    var s = document.getElementById("admCamp");
+    return (s && s.value) || "";
+  }
+  function admCampObj(){
+    var id = admCampId();
+    for (var i = 0; i < ADM.camps.length; i++) {
+      if (String(ADM.camps[i].nccCampaignId) === String(id)) return ADM.camps[i];
+    }
+    return null;
+  }
+  function admType(){
+    var c = admCampObj();
+    return c ? String(c.campaignTp || "") : "";
+  }
+  function admGrpObj(){
+    var s = document.getElementById("admGroup");
+    var id = (s && s.value) || "";
+    for (var i = 0; i < ADM.groups.length; i++) {
+      if (String(ADM.groups[i].nccAdgroupId) === String(id)) return ADM.groups[i];
+    }
+    return null;
+  }
+  function admVal(id){ var el = document.getElementById(id); return el ? String(el.value || "") : ""; }
+  function admNum(id){ return Math.round(Number(admVal(id) || 0)); }
+  function admSay(id, t, bad){
+    var el = document.getElementById(id);
+    if (!el) { say(t, bad); return; }
+    el.className = bad ? "adm-err" : "adm-okline";
+    el.textContent = t || "";
+  }
+
+  function paintTools(){
+    var el = document.getElementById("admTools");
+    if (!el) return;
+    var tp = admType(), place = (tp === "PLACE"), web = (tp === "WEB_SITE");
+    if (!tp) {
+      el.innerHTML = "<div class=\"adm-dim\" style=\"margin-top:10px;\">캠페인을 고르면 그 유형에 맞는 등록 도구가 열립니다.</div>";
+      return;
+    }
+    var h = "";
+    /* ① 소재 등록 — 플레이스는 홍보문구, 파워링크는 제목·설명·URL */
+    h += "<details class=\"adm-fold\" id=\"admFoldAd\" open><summary>새 " + (place ? "플레이스 소재" : "파워링크 소재") + " 등록" +
+      (place ? " · 홍보문구" : " · 제목·설명") + "</summary><div class=\"adm-fold-b\">" + admAdForm(place) + "</div></details>";
+    /* ② 키워드 — 파워링크만 (플레이스는 키워드 개념이 없다) */
+    if (web) {
+      h += "<details class=\"adm-fold\" id=\"admFoldKw\"><summary>키워드 추가</summary><div class=\"adm-fold-b\">" +
+        "<label class=\"adm-lb\">키워드 · 한 줄에 하나 또는 쉼표로 구분</label>" +
+        "<textarea id=\"admNewKw\" class=\"adm-ta\" placeholder=\"예: 까치산속눈썹펌, 화곡동속눈썹펌\"></textarea>" +
+        "<div class=\"adm-row2\"><span class=\"adm-lb\" style=\"margin:0;\">기본 입찰가</span>" +
+        "<input id=\"admNewBid\" class=\"adm-in\" inputmode=\"numeric\" value=\"700\"><span class=\"adm-dim\">원 (70원 이상)</span></div>" +
+        "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admAddKw\">키워드 추가</button></div>" +
+        "<div class=\"adm-dim\">추가한 키워드는 심사를 거쳐 노출됩니다.</div>" +
+        "</div></details>";
+    }
+    /* ③ 제외 검색어 — 플레이스도 사용 */
+    h += "<details class=\"adm-fold\" id=\"admFoldNeg\"><summary>" + (place ? "제외 검색어 추가" : "제외 키워드 추가") + "</summary><div class=\"adm-fold-b\">" +
+      "<label class=\"adm-lb\">" + (place ? "이 단어가 들어간 검색어에는 광고를 내보내지 않습니다" : "제외할 단어") + "</label>" +
+      "<input id=\"admNegKw\" class=\"adm-in w100\" placeholder=\"쉼표로 구분 (예: 셀프, 재료, 자격증)\">" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn\" id=\"admAddNeg\">제외 등록</button>" +
+      "<span class=\"adm-dim\" id=\"admNegInfo\"></span></div>" +
+      "</div></details>";
+    /* ④ 광고그룹 설정 변경 */
+    h += "<details class=\"adm-fold\" id=\"admFoldGrp\"><summary>광고그룹 입찰가 · 하루예산 변경</summary><div class=\"adm-fold-b\">" +
+      "<label class=\"adm-lb\">기본 입찰가 (원)</label>" +
+      "<input id=\"admGrpBid\" class=\"adm-in w100\" inputmode=\"numeric\" placeholder=\"예: 300\">" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">광고그룹 하루예산 (원) · 0이면 사용 안 함</label>" +
+      "<input id=\"admGrpBudget\" class=\"adm-in w100\" inputmode=\"numeric\" placeholder=\"예: 10000\">" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admGrpSave\">변경 적용</button></div>" +
+      "<div class=\"adm-dim\">광고그룹을 고른 뒤 값을 넣으면 지금 값이 채워집니다.</div>" +
+      "</div></details>";
+    /* ⑤ 캠페인 복사 */
+    h += "<details class=\"adm-fold\" id=\"admFoldCopy\"><summary>캠페인 복사</summary><div class=\"adm-fold-b\">" +
+      "<label class=\"adm-lb\">복사할 원본 캠페인</label>" +
+      "<select id=\"admCopySrc\" class=\"adm-sel2\" style=\"flex:1 1 100%;width:100%;max-width:none;\"></select>" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">새 캠페인 이름</label>" +
+      "<input id=\"admCopyName\" class=\"adm-in w100\" placeholder=\"예: 세이린뷰티 (복사)\">" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">하루 예산 (원)</label>" +
+      "<input id=\"admCopyBudget\" class=\"adm-in w100\" inputmode=\"numeric\" placeholder=\"예: 10000\">" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admCopyGo\">캠페인 복사 실행</button></div>" +
+      "<div class=\"adm-dim\">광고그룹·키워드·소재까지 함께 복제합니다. 복사한 캠페인은 <b>일시중지(OFF)</b> 상태로 만들어집니다. 반응형(RSA) 소재는 복사하지 않습니다.</div>" +
+      "<div id=\"admCopyMsg\"></div>" +
+      "</div></details>";
+    /* ⑥ 새 캠페인 */
+    h += "<details class=\"adm-fold\" id=\"admFoldCamp\"><summary>새 캠페인 만들기</summary><div class=\"adm-fold-b\">" +
+      "<label class=\"adm-lb\">캠페인 이름</label>" +
+      "<input id=\"admCampName\" class=\"adm-in w100\" placeholder=\"예: 세이린뷰티 플레이스\">" +
+      "<div class=\"adm-row2\"><select id=\"admCampTp\" class=\"adm-sel2\"><option value=\"PLACE\">플레이스</option><option value=\"WEB_SITE\">파워링크</option></select>" +
+      "<select id=\"admCampDm\" class=\"adm-sel2\"><option value=\"ACCELERATED\">빠른 소진</option><option value=\"STANDARD\">균등 소진</option></select>" +
+      "<input id=\"admCampBudget\" class=\"adm-in\" inputmode=\"numeric\" value=\"5000\" placeholder=\"하루 예산(원)\"></div>" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admAddCamp\">캠페인 생성</button></div>" +
+      "<div id=\"admCampMsg\"></div>" +
+      "</div></details>";
+    /* ⑦ 새 광고그룹 */
+    h += "<details class=\"adm-fold\" id=\"admFoldNewGrp\"><summary>새 광고그룹 만들기</summary><div class=\"adm-fold-b\">" +
+      "<div class=\"adm-dim\" style=\"margin-bottom:6px;\">위에서 고른 캠페인(<b>" + esc((admCampObj() || {}).name || "-") + "</b> · " + esc(tpKo(tp)) + ") 안에 만듭니다.</div>" +
+      "<label class=\"adm-lb\">광고그룹 이름</label>" +
+      "<input id=\"admGroupName\" class=\"adm-in w100\" placeholder=\"예: " + (place ? "세이린뷰티 본점" : "속눈썹펌") + "\">" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">연결할 비즈채널</label>" +
+      "<select id=\"admGroupCh\" class=\"adm-sel2\" style=\"width:100%;max-width:none;flex:1 1 100%;\"><option value=\"\">비즈채널 불러오는 중…</option></select>" +
+      "<div class=\"adm-dim\">목록에 없는 사이트는 네이버 광고관리 → 도구 → 비즈채널에서 URL로 먼저 등록해야 여기에 나옵니다.<br>" +
+      "지역 타겟은 네이버 API가 광고그룹 생성 때 받지 않습니다(2022.4 변경). " + (place ? "플레이스 그룹은 비즈채널 주소에서 가까운 동 5개가 자동으로 붙습니다." : "") + "</div>" +
+      "<div class=\"adm-row2\"><span class=\"adm-lb\" style=\"margin:0;\">기본 입찰가</span><input id=\"admGroupBid\" class=\"adm-in\" inputmode=\"numeric\" value=\"" + (place ? "300" : "700") + "\">" +
+      "<span class=\"adm-lb\" style=\"margin:0;\">하루예산</span><input id=\"admGroupBudget\" class=\"adm-in\" inputmode=\"numeric\" value=\"0\"></div>" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admAddGroup\">광고그룹 생성</button></div>" +
+      "<div id=\"admGroupMsg\"></div>" +
+      "</div></details>";
+    el.innerHTML = h;
+
+    /* 이벤트 연결 */
+    var btns = {
+      admAddKw: addKeywords, admAddNeg: addNegatives, admAddCamp: addCampaign,
+      admAddGroup: addAdgroup, admGrpSave: saveGroup, admCopyGo: copyCampaign,
+      admAdSubmit: submitAd, admAdClear: clearAdForm
+    };
+    Object.keys(btns).forEach(function(id){
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", btns[id]);
+    });
+    var desc = document.getElementById("admAdDesc");
+    if (desc) desc.addEventListener("input", function(){ admAdCount(); });
+    var src = document.getElementById("admCopySrc");
+    if (src) {
+      var h2 = "";
+      ADM.camps.forEach(function(c){
+        h2 += "<option value=\"" + esc(c.nccCampaignId) + "\">" + esc(c.name) + " · " + esc(tpKo(c.campaignTp)) + "</option>";
+      });
+      src.innerHTML = h2 || "<option value=\"\">캠페인 없음</option>";
+      if (admCampId()) src.value = admCampId();
+      var nm = document.getElementById("admCopyName");
+      var srcName = "";
+      ADM.camps.forEach(function(c){ if (c.nccCampaignId === src.value) srcName = c.name; });
+      if (nm) nm.value = srcName ? srcName + " (복사)" : "";
+      var bg = document.getElementById("admCopyBudget");
+      var sc = null;
+      ADM.camps.forEach(function(c){ if (c.nccCampaignId === src.value) sc = c; });
+      if (bg) bg.value = sc && sc.dailyBudget ? sc.dailyBudget : 5000;
+      src.addEventListener("change", function(){
+        var c2 = null;
+        ADM.camps.forEach(function(c){ if (c.nccCampaignId === src.value) c2 = c; });
+        var n2 = document.getElementById("admCopyName");
+        if (n2) n2.value = c2 ? c2.name + " (복사)" : "";
+        var b2 = document.getElementById("admCopyBudget");
+        if (b2) b2.value = c2 && c2.dailyBudget ? c2.dailyBudget : 5000;
+      });
+    }
+    var gb = document.getElementById("admGrpBid");
+    if (gb) {
+      var g = admGrpObj();
+      if (g) {
+        gb.value = g.bidAmt != null ? g.bidAmt : "";
+        var bud = document.getElementById("admGrpBudget");
+        if (bud) bud.value = g.useDailyBudget ? (g.dailyBudget || 0) : 0;
+      }
+    }
+    paintChannels(tp);
+    if (ADM.adTpl) admAdFill(ADM.adTpl);
+  }
+
+  /* ── 소재 등록 폼 ─────────────────────────────────────────────────────────── */
+  function admAdForm(place){
+    if (place) {
+      return "<label class=\"adm-lb\">홍보문구 <span id=\"admAdSrc\" class=\"adm-dim\"></span></label>" +
+        "<input id=\"admAdDesc\" class=\"adm-in w100\" maxlength=\"30\" placeholder=\"예: 네이버 예약 무조건 만원 할인\">" +
+        "<div class=\"adm-cnt\"><span id=\"admAdCnt\">0</span>/30자</div>" +
+        "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admAdSubmit\">소재 등록</button>" +
+        "<button type=\"button\" class=\"adm-btn\" id=\"admAdClear\">초기화</button></div>" +
+        "<div class=\"adm-dim\">등록하면 심사를 거쳐 노출됩니다. 아래 소재 목록의 [복사]를 누르면 그 문구를 불러와 고쳐서 바로 등록할 수 있습니다.</div>";
+    }
+    return "<label class=\"adm-lb\">제목 · 최대 15자 <span id=\"admAdSrc\" class=\"adm-dim\"></span></label>" +
+      "<input id=\"admAdTitle\" class=\"adm-in w100\" maxlength=\"15\" placeholder=\"예: 까치산 속눈썹펌 세이린\">" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">설명 · 최대 45자</label>" +
+      "<input id=\"admAdDesc\" class=\"adm-in w100\" maxlength=\"45\" placeholder=\"예: 원데이클래스 1:1 맞춤 시술 A TO Z\">" +
+      "<div class=\"adm-cnt\"><span id=\"admAdCnt\">0</span>/45자</div>" +
+      "<label class=\"adm-lb\" style=\"margin-top:6px;\">연결 URL</label>" +
+      "<input id=\"admAdUrl\" class=\"adm-in w100\" inputmode=\"url\" placeholder=\"https://...\">" +
+      "<div class=\"adm-row2\"><button type=\"button\" class=\"adm-btn p\" id=\"admAdSubmit\">소재 등록</button>" +
+      "<button type=\"button\" class=\"adm-btn\" id=\"admAdClear\">초기화</button></div>" +
+      "<div class=\"adm-dim\">아래 소재 목록의 [복사]로 기존 문구를 불러와 고쳐 등록할 수 있습니다.</div>";
+  }
+  function admAdCount(){
+    var d = document.getElementById("admAdDesc"), c = document.getElementById("admAdCnt");
+    if (d && c) c.textContent = String((d.value || "").length);
+  }
+  function clearAdForm(){
+    ADM.adTpl = null;
+    ["admAdTitle", "admAdDesc", "admAdUrl"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    var s = document.getElementById("admAdSrc");
+    if (s) s.textContent = "";
+    admAdCount();
+  }
+  function admAdFill(a){
+    var place = (admType() === "PLACE");
+    var t = document.getElementById("admAdTitle"), d = document.getElementById("admAdDesc"), u = document.getElementById("admAdUrl");
+    var src = document.getElementById("admAdSrc");
+    if (place) {
+      if (d) d.value = String((a && a.ad && a.ad.description) || "");
+      if (src) src.textContent = "· 기존 문구에서 복사";
+    } else {
+      var ad = (a && a.ad) || {};
+      if (t) t.value = String(ad.headline || "");
+      if (d) d.value = String(ad.description || "");
+      if (u) u.value = String((ad.pc && (ad.pc.final || ad.pc.display)) || (ad.mobile && (ad.mobile.final || ad.mobile.display)) || "");
+      if (src) src.textContent = "· 기존 소재에서 복사";
+    }
+    ADM.adTpl = a || null;
+    admAdCount();
+    var fold = document.getElementById("admFoldAd");
+    if (fold && !fold.open) fold.open = true;
+    var box = document.getElementById("admFoldAd");
+    if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+  }
+  function admAdCopy(aid){
+    var a = null;
+    ADM.ads.forEach(function(x){ if (String(x.nccAdId) === String(aid)) a = x; });
+    if (!a) return;
+    admAdFill(a);
+    say((admType() === "PLACE" ? "기존 홍보문구를 불러왔습니다. 고친 뒤 [소재 등록]을 누르세요." : "기존 소재 문구를 불러왔습니다. 고친 뒤 [소재 등록]을 누르세요."), false);
+  }
+  function submitAd(){
+    var gid = admGrpObj() ? admGrpObj().nccAdgroupId : "";
+    if (!gid) { say("광고그룹을 먼저 선택하고 [조회]를 누르세요.", true); return; }
+    var tp = admType(), place = (tp === "PLACE");
+    var desc = admVal("admAdDesc").trim();
+    if (!desc) { say(place ? "홍보문구를 넣어 주세요." : "설명을 넣어 주세요.", true); return; }
+    var ad = {}, type = "";
+    if (place) {
+      if (desc.length > 30) { say("홍보문구는 30자까지 넣을 수 있습니다.", true); return; }
+      type = "LOCAL_AD";
+      ad = { description: desc };
+      if (ADM.adTpl && ADM.adTpl.ad) {
+        if (ADM.adTpl.ad.images) ad.images = ADM.adTpl.ad.images;
+        if (ADM.adTpl.ad.info) ad.info = ADM.adTpl.ad.info;
+      }
+    } else {
+      var title = admVal("admAdTitle").trim(), url = admVal("admAdUrl").trim();
+      if (!title) { say("제목을 넣어 주세요.", true); return; }
+      if (title.length > 15) { say("제목은 15자까지 넣을 수 있습니다.", true); return; }
+      if (desc.length > 45) { say("설명은 45자까지 넣을 수 있습니다.", true); return; }
+      if (!url || url.indexOf("http") !== 0) { say("연결 URL을 http(s):// 로 넣어 주세요.", true); return; }
+      type = "TEXT_45";
+      ad = { headline: title, description: desc, pc: { final: url }, mobile: { final: url } };
+    }
+    var body = [{ nccAdgroupId: gid, type: type, ad: ad, adAttr: {} }];
+    say("소재를 등록하는 중…", false);
+    adm("POST", "/ncc/ads", "", body, true).then(function(){
+      say("✓ 소재 등록 완료 · 심사 후 노출됩니다", false);
+      clearAdForm();
       loadKeywords(gid);
     }).catch(function(e){ say("✗ " + errMsg(e), true); });
   }
+
+  /* ── 비즈채널 ─────────────────────────────────────────────────────────────── */
+  function paintChannels(tp){
+    var sel = document.getElementById("admGroupCh");
+    if (!sel) return;
+    if (!ADM.channels) {
+      sel.innerHTML = "<option value=\"\">비즈채널 불러오는 중…</option>";
+      loadChannels(tp);
+      return;
+    }
+    var want = (tp === "PLACE") ? ["PLACE", "BOOKING"] : ["SITE"];
+    var h = "<option value=\"\">비즈채널 선택</option>";
+    ADM.channels.forEach(function(c){
+      if (want.indexOf(String(c.channelTp)) < 0) return;
+      h += "<option value=\"" + esc(c.nccBusinessChannelId) + "\">" + esc(c.name) + " · " + esc(c.channelTp) + " · " + esc(c.channelKey || "") + "</option>";
+    });
+    sel.innerHTML = h;
+  }
+  function loadChannels(tp){
+    adm("GET", "/ncc/channels").then(function(list){
+      ADM.channels = list || [];
+      paintChannels(tp || admType());
+    }).catch(function(e){
+      ADM.channels = [];
+      var sel = document.getElementById("admGroupCh");
+      if (sel) sel.innerHTML = "<option value=\"\">비즈채널을 읽지 못했습니다</option>";
+    });
+  }
+  /* ── 키워드 · 제외 검색어 ─────────────────────────────────────────────────── */
+  function addKeywords(){
+    var g = admGrpObj();
+    if (!g) { say("광고그룹을 먼저 선택하세요.", true); return; }
+    if (admType() !== "WEB_SITE") { say("키워드는 파워링크 캠페인에서만 추가합니다.", true); return; }
+    var words = splitWords(admVal("admNewKw"), 100);
+    if (!words.length) { say("추가할 키워드를 넣어 주세요.", true); return; }
+    var bid = admNum("admNewBid");
+    if (!bid || bid < 70) { say("입찰가는 70원 이상으로 넣어 주세요.", true); return; }
+    var body = words.map(function(w){ return { nccAdgroupId: g.nccAdgroupId, keyword: w.slice(0, 50), bidAmt: bid, useGroupBidAmt: false }; });
+    say("키워드 " + body.length + "개 추가 중…", false);
+    adm("POST", "/ncc/keywords", "", body, true).then(function(){
+      say("✓ 키워드 " + body.length + "개 추가 완료 (심사 후 노출)", false);
+      var box = document.getElementById("admNewKw");
+      if (box) box.value = "";
+      loadKeywords(g.nccAdgroupId);
+    }).catch(function(e){ say("✗ " + errMsg(e), true); });
+  }
   function addNegatives(){
-    var gid = document.getElementById("admGroup").value;
-    if (!gid) { say("광고그룹을 먼저 선택하세요.", true); return; }
-    var words = splitWords(document.getElementById("admNegKw").value, 100);
+    var g = admGrpObj();
+    if (!g) { say("광고그룹을 먼저 선택하세요.", true); return; }
+    var words = splitWords(admVal("admNegKw"), 100);
     if (!words.length) { say("제외할 단어를 넣어 주세요.", true); return; }
     var body = words.map(function(w){ return { keyword: w.slice(0, 50) }; });
-    say("제외 키워드 " + body.length + "개 등록 중…", false);
-    adm("POST", "/ncc/adgroups/" + encodeURIComponent(gid) + "/restricted-keywords", "", body, true).then(function(){
-      say("✓ 제외 키워드 " + body.length + "개 등록 완료", false);
-      document.getElementById("admNegKw").value = "";
-    }).catch(function(e){ say("✗ " + errMsg(e), true); });
-  }
-  function addCampaign(){
-    var name = (document.getElementById("admCampName").value || "").trim();
-    var tp = document.getElementById("admCampTp").value;
-    var budget = Math.round(Number(document.getElementById("admCampBudget").value || 0));
-    if (!name) { say("캠페인 이름을 넣어 주세요.", true); return; }
-    if (!budget || budget < 1000) { say("일 예산은 1,000원 이상으로 넣어 주세요.", true); return; }
-    var body = [{ name: name.slice(0, 30), campaignTp: tp, dailyBudget: budget }];
-    say("캠페인을 만드는 중…", false);
-    adm("POST", "/ncc/campaigns", "", body, true).then(function(){
-      say("✓ 캠페인 \"" + name + "\" 생성 완료 · 캠페인 목록을 다시 불러옵니다", false);
-      loadCamps();
-    }).catch(function(e){ say("✗ " + errMsg(e), true); });
-  }
-  function addAdgroup(){
-    var cid = document.getElementById("admCamp").value;
-    if (!cid) { say("캠페인을 먼저 선택하세요.", true); return; }
-    var name = (document.getElementById("admGroupName").value || "").trim();
-    var bid = Math.round(Number(document.getElementById("admGroupBid").value || 0));
-    if (!name) { say("광고그룹 이름을 넣어 주세요.", true); return; }
-    if (!bid || bid < 70) { say("기본 입찰가는 70원 이상으로 넣어 주세요.", true); return; }
-    var body = [{ nccCampaignId: cid, name: name.slice(0, 30), bidAmt: bid, useGroupBidAmt: false }];
-    say("광고그룹을 만드는 중…", false);
-    adm("POST", "/ncc/adgroups", "", body, true).then(function(){
-      say("✓ 광고그룹 \"" + name + "\" 생성 완료 · 광고그룹 목록을 다시 불러옵니다", false);
-      loadGroups(cid);
+    say("제외 " + body.length + "개 등록 중…", false);
+    adm("POST", "/ncc/adgroups/" + encodeURIComponent(g.nccAdgroupId) + "/restricted-keywords", "", body, true).then(function(){
+      say("✓ 제외 검색어 " + body.length + "개 등록 완료", false);
+      admSay("admNegInfo", words.join(", ") + " 등록됨", false);
+      var box = document.getElementById("admNegKw");
+      if (box) box.value = "";
     }).catch(function(e){ say("✗ " + errMsg(e), true); });
   }
 
+  /* ── 광고그룹 입찰가 · 하루예산 ───────────────────────────────────────────── */
+  function saveGroup(){
+    var g = admGrpObj();
+    if (!g) { say("광고그룹을 먼저 선택하세요.", true); return; }
+    var bid = admNum("admGrpBid"), bud = admNum("admGrpBudget");
+    if (!bid || bid < 70) { say("기본 입찰가는 70원 이상으로 넣어 주세요.", true); return; }
+    var body = [{ nccAdgroupId: g.nccAdgroupId, nccCampaignId: g.nccCampaignId, bidAmt: bid, dailyBudget: bud || 0, useDailyBudget: bud > 0 }];
+    say("광고그룹 설정을 바꾸는 중…", false);
+    adm("PUT", "/ncc/adgroups", "fields=bidAmt,dailyBudget,useDailyBudget", body, true).then(function(){
+      say("✓ " + (g.name || "광고그룹") + " 입찰 " + won(bid) + (bud > 0 ? " · 하루예산 " + won(bud) : " · 하루예산 사용 안 함"), false);
+      loadGroups(g.nccCampaignId);
+    }).catch(function(e){ say("✗ " + errMsg(e), true); });
+  }
+
+  /* ── 새 캠페인 ────────────────────────────────────────────────────────────── */
+  function addCampaign(){
+    var name = admVal("admCampName").trim();
+    var tp = admVal("admCampTp") || "PLACE";
+    var dm = admVal("admCampDm") || "ACCELERATED";
+    var budget = admNum("admCampBudget");
+    if (!name) { admSay("admCampMsg", "캠페인 이름을 넣어 주세요.", true); return; }
+    if (!budget || budget < 1000) { admSay("admCampMsg", "하루 예산은 1,000원 이상으로 넣어 주세요.", true); return; }
+    var body = [{ name: name.slice(0, 30), campaignTp: tp, dailyBudget: budget, useDailyBudget: true, deliveryMethod: dm }];
+    admSay("admCampMsg", "캠페인을 만드는 중…", false);
+    adm("POST", "/ncc/campaigns", "", body, true).then(function(r){
+      var c0 = (r && r[0]) || r;
+      if (c0 && c0.nccCampaignId) ADM.wantCamp = c0.nccCampaignId;
+      admSay("admCampMsg", "✓ \"" + name + "\" 캠페인을 만들었습니다. 캠페인 목록을 다시 불러옵니다.", false);
+      loadCamps();
+    }).catch(function(e){ admSay("admCampMsg", "✗ " + errMsg(e), true); });
+  }
+
+  /* ── 새 광고그룹 ──────────────────────────────────────────────────────────── */
+  function addAdgroup(){
+    var cid = admCampId();
+    if (!cid) { admSay("admGroupMsg", "캠페인을 먼저 선택하세요.", true); return; }
+    var name = admVal("admGroupName").trim();
+    var ch = admVal("admGroupCh");
+    var bid = admNum("admGroupBid"), bud = admNum("admGroupBudget");
+    if (!name) { admSay("admGroupMsg", "광고그룹 이름을 넣어 주세요.", true); return; }
+    if (!ch) { admSay("admGroupMsg", "연결할 비즈채널을 고르세요.", true); return; }
+    if (!bid || bid < 70) { admSay("admGroupMsg", "기본 입찰가는 70원 이상으로 넣어 주세요.", true); return; }
+    var tp = admType();
+    var body = [{
+      nccCampaignId: cid, name: name.slice(0, 30), pcChannelId: ch, mobileChannelId: ch,
+      bidAmt: bid, useGroupBidAmt: false, dailyBudget: bud || 0, useDailyBudget: bud > 0,
+      adgroupType: (tp === "PLACE" ? "LOCAL_AD" : (tp === "SHOPPING" ? "SHOPPING" : "WEB_SITE"))
+    }];
+    admSay("admGroupMsg", "광고그룹을 만드는 중…", false);
+    adm("POST", "/ncc/adgroups", "", body, true).then(function(){
+      admSay("admGroupMsg", "✓ \"" + name + "\" 광고그룹을 만들었습니다. 목록을 다시 불러옵니다.", false);
+      var box = document.getElementById("admGroupName");
+      if (box) box.value = "";
+      loadGroups(cid);
+    }).catch(function(e){ admSay("admGroupMsg", "✗ " + errMsg(e), true); });
+  }
+
+  /* ── 캠페인 복사 (광고그룹 · 키워드 · 소재까지) ───────────────────────────── */
+  function copyCampaign(){
+    var srcId = admVal("admCopySrc");
+    var src = null;
+    ADM.camps.forEach(function(c){ if (String(c.nccCampaignId) === String(srcId)) src = c; });
+    if (!src) { admSay("admCopyMsg", "복사할 원본 캠페인을 고르세요.", true); return; }
+    var name = admVal("admCopyName").trim();
+    var budget = admNum("admCopyBudget");
+    if (!name) { admSay("admCopyMsg", "새 캠페인 이름을 넣어 주세요.", true); return; }
+    if (!budget || budget < 1000) { admSay("admCopyMsg", "하루 예산은 1,000원 이상으로 넣어 주세요.", true); return; }
+    var btn = document.getElementById("admCopyGo");
+    if (btn) btn.disabled = true;
+    admSay("admCopyMsg", "① 새 캠페인을 만드는 중…", false);
+    var newId = "", stat = { groups: 0, kws: 0, ads: 0, skipAds: 0 };
+    adm("POST", "/ncc/campaigns", "", [{
+      name: name.slice(0, 30), campaignTp: src.campaignTp, dailyBudget: budget, useDailyBudget: true,
+      deliveryMethod: src.deliveryMethod || "ACCELERATED", trackingMode: src.trackingMode || "TRACKING_DISABLED",
+      userLock: true
+    }], true).then(function(created){
+      var c0 = (created && created[0]) || created;
+      newId = (c0 && c0.nccCampaignId) || "";
+      if (!newId) throw new Error("새 캠페인 ID를 받지 못했습니다.");
+      admSay("admCopyMsg", "② 원본 광고그룹을 읽는 중…", false);
+      return adm("GET", "/ncc/adgroups", "nccCampaignId=" + encodeURIComponent(srcId));
+    }).then(function(groups){
+      var srcGroups = (groups || []).filter(function(g){ return !g.delFlag; });
+      if (!srcGroups.length) return Promise.resolve();
+      var chain = Promise.resolve();
+      srcGroups.forEach(function(sg){
+        chain = chain.then(function(){
+          admSay("admCopyMsg", "③ 광고그룹 \"" + sg.name + "\" 복사 중…", false);
+          return adm("POST", "/ncc/adgroups", "", [{
+            nccCampaignId: newId, name: sg.name, pcChannelId: sg.pcChannelId, mobileChannelId: sg.mobileChannelId,
+            bidAmt: sg.bidAmt, useGroupBidAmt: false,
+            dailyBudget: sg.useDailyBudget ? (sg.dailyBudget || 0) : 0, useDailyBudget: !!sg.useDailyBudget,
+            adgroupType: sg.adgroupType
+          }], true);
+        }).then(function(res){
+          var ng = (res && res[0]) || res;
+          var ngid = (ng && ng.nccAdgroupId) || "";
+          if (!ngid) return;
+          stat.groups++;
+          return adm("GET", "/ncc/keywords", "nccAdgroupId=" + encodeURIComponent(sg.nccAdgroupId)).then(function(kws){
+            var live = (kws || []).filter(function(k){ return !k.delFlag; });
+            if (!live.length) return;
+            var body = live.map(function(k){
+              return { nccAdgroupId: ngid, keyword: k.keyword, bidAmt: k.bidAmt, useGroupBidAmt: !!k.useGroupBidAmt };
+            });
+            return adm("POST", "/ncc/keywords", "", body, true).then(function(){ stat.kws += body.length; });
+          }).then(function(){
+            return adm("GET", "/ncc/ads", "nccAdgroupId=" + encodeURIComponent(sg.nccAdgroupId));
+          }).then(function(ads){
+            var live = (ads || []).filter(function(a){ return !a.delFlag && a.type !== "RSA_AD"; });
+            stat.skipAds += (ads || []).filter(function(a){ return !a.delFlag && a.type === "RSA_AD"; }).length;
+            if (!live.length) return;
+            var body = live.map(function(a){
+              return { nccAdgroupId: ngid, type: a.type, ad: a.ad, adAttr: a.adAttr || {} };
+            });
+            return adm("POST", "/ncc/ads", "", body, true).then(function(){ stat.ads += body.length; });
+          });
+        });
+      });
+      return chain;
+    }).then(function(){
+      admSay("admCopyMsg", "✓ 복사 완료 — 광고그룹 " + stat.groups + "개 · 키워드 " + stat.kws + "개 · 소재 " + stat.ads + "개" +
+        (stat.skipAds ? " (반응형 소재 " + stat.skipAds + "개는 복사 안 함)" : "") + " · 새 캠페인은 OFF 상태입니다.", false);
+      say("✓ 캠페인 \"" + name + "\" 복사 완료 (OFF 상태 · 켜면 노출됩니다)", false);
+      if (newId) ADM.wantCamp = newId;
+      loadCamps();
+    }).catch(function(e){
+      if (btn) btn.disabled = false;
+      admSay("admCopyMsg", "✗ " + errMsg(e) + (newId ? " — 새 캠페인은 만들어졌습니다. 목록에서 확인하세요." : ""), true);
+      if (newId) loadCamps();
+    });
+  }
   function judge(k, s, avgCtr){
     var spend = +s.salesAmt || 0, clk = +s.clkCnt || 0, ctr = +s.ctr || 0, cc = +s.ccnt || 0;
     var w = String(k.keyword || ""), neg = false;
     for (var i = 0; i < NEG.length; i++){ if (w.indexOf(NEG[i]) >= 0) { neg = true; break; } }
     if (cc >= 1) return { v: "protect" };
-    if (neg && spend >= 3000 && clk >= 3) return { v: "off", save: spend, why: "헛클릭 단어 · 30일 " + won(spend) };
-    if (spend >= 5000 && clk >= 5 && ctr < avgCtr * 0.6) return { v: "off", save: spend, why: "30일 " + won(spend) + " · CTR " + pctv(ctr) + " (평균 " + pctv(avgCtr) + ")" };
-    if (spend >= 3000 && clk >= 3 && ctr < avgCtr * 0.8) return { v: "down", save: Math.round(spend * 0.3), why: "30일 " + won(spend) + " · CTR " + pctv(ctr) };
+    var per = admRangeShort();
+    if (neg && spend >= 3000 && clk >= 3) return { v: "off", save: spend, why: "헛클릭 단어 · " + per + " " + won(spend) };
+    if (spend >= 5000 && clk >= 5 && ctr < avgCtr * 0.6) return { v: "off", save: spend, why: per + " " + won(spend) + " · CTR " + pctv(ctr) + " (평균 " + pctv(avgCtr) + ")" };
+    if (spend >= 3000 && clk >= 3 && ctr < avgCtr * 0.8) return { v: "down", save: Math.round(spend * 0.3), why: per + " " + won(spend) + " · CTR " + pctv(ctr) };
     return { v: "keep" };
   }
   /* ── 주간 성적표 (최근 7일 실데이터 → 카톡·DM 발송용 문구) ───────────────── */
@@ -3279,14 +3829,14 @@ window.창고읽기 = function(url){
   function weekReport(){
     say("주간 데이터를 모으는 중…", false);
     var jobs = [fetch7()];
-    if (!ADM.gstats) {
+    if (!ADM.gstats7) {
       var gid = document.getElementById("admGroup").value;
       jobs.push(adm("GET", "/stats", "id=" + encodeURIComponent(gid) + "&fields=" + encodeURIComponent("[\"impCnt\",\"clkCnt\",\"salesAmt\",\"ctr\"]") + "&datePreset=last7days&timeIncrement=allDays").then(function(r){
-        ADM.gstats = (r && r.data && r.data[0]) || null;
+        ADM.gstats7 = (r && r.data && r.data[0]) || null;
       }).catch(function(){}));
     }
     Promise.all(jobs).then(function(){
-      var g = ADM.gstats || {};
+      var g = ADM.gstats7 || {};
       var imp = +g.impCnt || 0, clk = +g.clkCnt || 0, cost = +g.salesAmt || 0;
       if (!imp && !clk) {
         var s7 = ADM.stat7 || {};
@@ -3378,7 +3928,7 @@ window.창고읽기 = function(url){
     ADM.plan = { off: off, down: down };
     var save = off.reduce(function(a, x){ return a + x.j.save; }, 0) + down.reduce(function(a, x){ return a + x.j.save; }, 0);
     var h = "<div class=\"adm-prev\">";
-    h += "<div class=\"adm-prev-hd\">대리 최적화 미리보기 · 30일 통계 기준</div>";
+    h += "<div class=\"adm-prev-hd\">대리 최적화 미리보기 · " + esc(admRangeLabel()) + " 통계 기준</div>";
     h += "<div class=\"adm-prev-line\">일시중지 <b>" + off.length + "개</b> · 입찰 하향 <b>" + down.length + "개</b> · 예상 월 절감 <b>" + won(save) + "</b></div>";
     if (!off.length && !down.length) h += "<div class=\"adm-prev-line\" style=\"color:#15803d;\">지금은 손댈 키워드가 없습니다 (전환 있는 키워드는 건드리지 않습니다).</div>";
     if (off.length) {
