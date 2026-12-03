@@ -1,0 +1,438 @@
+/* 세이린뷰티 아카데미 SEO 서브페이지 공통 스타일
+   curriculum.html 의 인라인 스타일을 그대로 옮겨 화면을 맞춥니다. */
+    /* PC 헤더: beauty-news.html · salon-info.html 과 같은 고정 45px 띠 */
+    @media (min-width: 881px) {
+      header.dia-header {
+        position: fixed !important; top: 0; left: 0; right: 0;
+        height: 45px !important; min-height: 45px !important; z-index: 120;
+      }
+      body, body.dia-page { padding-top: 45px !important; }
+    }
+
+    :root {
+      --bn-pink: #e88295;
+      --bn-pink-deep: #be465e;
+      --bn-pink-soft: #fdf2f5;
+      --bn-line: rgba(232, 130, 149, .22);
+      --bn-text: #242229;
+      --bn-muted: #6a6674;
+      --bn-dim: #9692a0;
+      --bn-bg: #fbf8f9;
+      --bn-card: #ffffff;
+      --bn-shadow: 0 6px 22px rgba(210, 140, 155, .09);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body.dia-page {
+      margin: 0;
+      background: var(--bn-bg);
+      color: var(--bn-text);
+      font-family: 'Cabin', -apple-system, BlinkMacSystemFont, system-ui, Roboto, '맑은 고딕', 'Malgun Gothic', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .sn-main {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 22px 18px 56px;
+    }
+    .sn-main a { color: inherit; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* 현재 위치 */
+    .sn-crumb {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 12px; color: var(--bn-dim); margin: 2px 2px 14px;
+    }
+    .sn-crumb a { color: var(--bn-muted); text-decoration: none; }
+    .sn-crumb a:hover { color: var(--bn-pink-deep); }
+
+    /* 소개 */
+    .sn-hero {
+      background: var(--bn-card);
+      border: 1px solid var(--bn-line);
+      border-radius: 20px;
+      padding: 26px 24px 24px;
+      box-shadow: var(--bn-shadow);
+    }
+    .sn-kicker {
+      display: inline-block;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .18em;
+      color: var(--bn-pink-deep); background: var(--bn-pink-soft);
+      border-radius: 999px; padding: 4px 11px; margin: 0 0 10px;
+    }
+    .sn-hero h1 {
+      margin: 0 0 12px;
+      font-size: 24px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em;
+      word-break: keep-all;
+    }
+    .sn-def {
+      margin: 0 0 12px; padding: 13px 15px;
+      background: var(--bn-pink-soft);
+      border-left: 3px solid var(--bn-pink);
+      border-radius: 0 10px 10px 0;
+      font-size: 14px; line-height: 1.75; font-weight: 700; color: #554c55;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-lead {
+      margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--bn-muted);
+      word-break: keep-all;
+    }
+    .sn-updated { margin: 14px 0 0; font-size: 11.5px; color: var(--bn-dim); }
+
+    /* 직장 탈출 · 1인샵 자유 후킹 */
+    .sn-hook {
+      margin: 14px 0 0;
+      background: linear-gradient(180deg, #fff7f9 0%, var(--bn-pink-soft) 100%);
+      border: 1px solid var(--bn-line);
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: var(--bn-shadow);
+    }
+    .sn-hook-kicker {
+      display: inline-block; margin: 0 0 8px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+      color: #fff; background: var(--bn-pink-deep);
+      border-radius: 999px; padding: 4px 11px;
+    }
+    .sn-hook h2 {
+      margin: 0 0 10px; font-size: 18px; line-height: 1.45; font-weight: 800;
+      letter-spacing: -.02em; color: var(--bn-text); word-break: keep-all;
+    }
+    .sn-hook-lead {
+      margin: 0 0 13px; font-size: 13px; line-height: 1.8; color: #554c55;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-hook-list {
+      list-style: none; margin: 0 0 13px; padding: 0;
+      display: grid; gap: 8px;
+    }
+    .sn-hook-list li {
+      display: flex; gap: 9px; align-items: flex-start;
+      background: #fff; border: 1px solid #f6e3e9; border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 12.5px; line-height: 1.7; color: var(--bn-muted);
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-hook-list li::before {
+      content: ""; flex: 0 0 6px; width: 6px; height: 6px; margin-top: 8px;
+      border-radius: 50%; background: var(--bn-pink);
+    }
+    .sn-hook-list li > span { flex: 1 1 auto; min-width: 0; }
+    .sn-hook-list strong { display: block; color: var(--bn-text); font-size: 13px; margin-bottom: 1px; }
+    .sn-hook-close {
+      margin: 0; font-size: 12.5px; font-weight: 700; color: var(--bn-pink-deep);
+      line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+    }
+
+    /* 섹션 공통 */
+    .sn-sec { margin: 26px 0 0; }
+    .sn-sec-head {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+      padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--bn-line);
+    }
+    .sn-sec-head h2 {
+      margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em;
+      word-break: keep-all;
+    }
+    .sn-sec-note { font-size: 11.5px; color: var(--bn-dim); font-weight: 600; }
+
+    /* 기본 정보 */
+    .sn-info {
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 16px;
+      padding: 6px 18px; box-shadow: var(--bn-shadow);
+    }
+    .sn-info dl { margin: 0; }
+    .sn-info-row {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 12px 0; border-bottom: 1px dashed #f0e2e7;
+    }
+    .sn-info-row:last-child { border-bottom: 0; }
+    .sn-info-row dt {
+      flex: 0 0 84px; font-size: 12.5px; font-weight: 800; color: var(--bn-pink-deep);
+      padding-top: 1px;
+    }
+    .sn-info-row dd {
+      margin: 0; flex: 1 1 auto; min-width: 0;
+      font-size: 13px; line-height: 1.7; color: #4a4148;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-info-row dd a { color: var(--bn-pink-deep); text-decoration: none; font-weight: 700; }
+    .sn-info-row dd a:hover { text-decoration: underline; }
+
+    /* 본문 글 */
+    .sn-prose {
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 16px;
+      padding: 20px 20px 18px; box-shadow: var(--bn-shadow);
+    }
+    .sn-prose p {
+      margin: 0 0 12px; font-size: 13.5px; line-height: 1.85; color: #4a4148;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-prose p:last-child { margin-bottom: 0; }
+    .sn-prose strong { color: var(--bn-text); }
+
+    /* 커리큘럼 표 */
+    .sn-table-wrap {
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 16px;
+      padding: 4px 6px 6px; box-shadow: var(--bn-shadow); overflow: hidden;
+    }
+    .sn-table {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-size: 13px;
+    }
+    .sn-table caption {
+      caption-side: top; text-align: left;
+      padding: 14px 12px 8px; font-size: 12px; color: var(--bn-dim); font-weight: 600;
+    }
+    .sn-table th, .sn-table td {
+      padding: 12px 10px; text-align: left; vertical-align: top;
+      border-bottom: 1px solid #f4e9ed;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-table thead th {
+      font-size: 11.5px; font-weight: 800; color: var(--bn-pink-deep);
+      background: #fff8fa; border-bottom: 1px solid var(--bn-line);
+      letter-spacing: .01em;
+    }
+    .sn-table tbody tr:last-child td,
+    .sn-table tbody tr:last-child th { border-bottom: 0; }
+    .sn-table .sn-course-name { font-weight: 800; color: var(--bn-text); font-size: 13.5px; }
+    .sn-table .sn-course-name span {
+      display: block; margin-top: 3px;
+      font-size: 11px; font-weight: 700; color: var(--bn-pink-deep);
+      letter-spacing: .02em;
+    }
+    .sn-table .sn-course-target { font-size: 12.5px; line-height: 1.7; color: var(--bn-muted); }
+    .sn-table .sn-course-skill { font-size: 12.5px; line-height: 1.7; color: #4a4148; }
+    .sn-table .sn-course-include { font-size: 12.5px; line-height: 1.7; color: var(--bn-muted); }
+    .sn-col-course { width: 21%; }
+    .sn-col-target { width: 22%; }
+    .sn-col-skill { width: 27%; }
+    .sn-col-include { width: 30%; }
+
+    /* 추가·심화 클래스 안내 */
+    .sn-addon {
+      margin: 12px 0 0; padding: 13px 15px;
+      background: var(--bn-pink-soft); border: 1px dashed #f0d7e0; border-radius: 12px;
+      font-size: 12.5px; line-height: 1.8; color: #554c55;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-addon strong { color: var(--bn-pink-deep); }
+
+    /* 수업 진행 순서 */
+    .sn-steps {
+      list-style: none; margin: 0; padding: 0; counter-reset: step;
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 16px;
+      box-shadow: var(--bn-shadow); overflow: hidden;
+    }
+    .sn-steps li {
+      position: relative; counter-increment: step;
+      display: flex; gap: 13px; align-items: flex-start;
+      padding: 14px 18px; border-bottom: 1px dashed #f0e2e7;
+      font-size: 13px; line-height: 1.75; color: #4a4148;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-steps li:last-child { border-bottom: 0; }
+    .sn-steps li::before {
+      content: counter(step, decimal-leading-zero);
+      flex: 0 0 auto; margin-top: 1px;
+      font-size: 11px; font-weight: 800; color: var(--bn-pink-deep);
+      background: var(--bn-pink-soft); border-radius: 6px; padding: 2px 7px;
+      letter-spacing: .04em;
+    }
+    .sn-steps strong { display: block; color: var(--bn-text); margin-bottom: 2px; }
+
+    /* 이용 안내 목록 */
+    .sn-list {
+      list-style: none; margin: 0; padding: 0;
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 16px;
+      box-shadow: var(--bn-shadow); overflow: hidden;
+    }
+    .sn-list li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 12px 18px; border-bottom: 1px dashed #f0e2e7;
+      font-size: 13px; line-height: 1.75; color: #4a4148;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-list li:last-child { border-bottom: 0; }
+    .sn-list li::before {
+      content: ""; flex: 0 0 6px; width: 6px; height: 6px; margin-top: 9px;
+      border-radius: 50%; background: var(--bn-pink);
+    }
+    .sn-list strong { color: var(--bn-text); }
+
+    /* 수강 후기 */
+    .sn-reviews { display: grid; gap: 10px; }
+    .sn-review {
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 14px;
+      padding: 16px 18px; box-shadow: var(--bn-shadow);
+    }
+    .sn-review-stars {
+      font-size: 12px; letter-spacing: 2px; color: var(--bn-pink); margin: 0 0 6px;
+    }
+    .sn-review p {
+      margin: 0 0 9px; font-size: 13px; line-height: 1.8; color: #4a4148;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .sn-review-by {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline;
+      font-size: 11.5px; color: var(--bn-dim);
+    }
+    .sn-review-by strong { color: var(--bn-muted); font-weight: 800; }
+    .sn-review-link { margin: 12px 0 0; font-size: 12px; color: var(--bn-dim); line-height: 1.8; word-break: keep-all; }
+    .sn-review-link a { color: var(--bn-pink-deep); text-decoration: none; font-weight: 700; }
+    .sn-review-link a:hover { text-decoration: underline; }
+
+    /* FAQ */
+    .sn-faq { display: grid; gap: 10px; }
+    .sn-faq details {
+      background: var(--bn-card); border: 1px solid #efe4e8; border-radius: 14px;
+      box-shadow: var(--bn-shadow); padding: 0 18px;
+    }
+    .sn-faq details[open] { border-color: var(--bn-line); }
+    .sn-faq summary {
+      display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+      list-style: none; padding: 15px 0;
+      font-size: 13.5px; font-weight: 800; color: var(--bn-text); line-height: 1.6;
+      word-break: keep-all;
+    }
+    .sn-faq summary::-webkit-details-marker { display: none; }
+    .sn-faq summary::before {
+      content: "Q"; flex: 0 0 auto; font-size: 12px; font-weight: 800;
+      color: var(--bn-pink-deep); background: var(--bn-pink-soft);
+      border-radius: 6px; padding: 1px 7px; margin-top: 2px;
+    }
+    .sn-faq summary::after {
+      content: "+"; margin-left: auto; flex: 0 0 auto;
+      font-size: 16px; font-weight: 700; color: var(--bn-pink-deep); line-height: 1.3;
+    }
+    .sn-faq details[open] summary::after { content: "–"; }
+    .sn-faq .sn-a {
+      margin: 0 0 16px; padding: 0 0 0 24px;
+      font-size: 13px; line-height: 1.85; color: var(--bn-muted);
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+
+    /* 예약 · 링크 */
+    .sn-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+    .sn-cta a {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 46px; padding: 0 20px;
+      font-size: 13.5px; font-weight: 800; text-decoration: none;
+      border-radius: 999px; flex: 1 1 200px;
+    }
+    .sn-cta .sn-cta-primary {
+      background: var(--bn-pink-deep); color: #fff !important;
+      box-shadow: 0 8px 20px rgba(190, 70, 94, .22);
+    }
+    .sn-cta .sn-cta-primary:hover { background: #a93b50; }
+    .sn-cta .sn-cta-ghost {
+      background: #fff; color: var(--bn-pink-deep) !important;
+      border: 1px solid rgba(232, 130, 149, .5);
+    }
+    .sn-cta .sn-cta-ghost:hover { background: var(--bn-pink-soft); }
+
+    /* 아카데미 홈 버튼 */
+    .sn-home-cta { margin: 26px 0 0; text-align: center; }
+    .sn-home-cta a {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 48px; padding: 0 26px;
+      background: var(--bn-pink-deep); color: #fff !important;
+      font-size: 14px; font-weight: 800; text-decoration: none;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(190, 70, 94, .22);
+    }
+    .sn-home-cta a:hover { background: #a93b50; }
+
+    /* 푸터 (salon-info.html 과 같은 톤) */
+    .bn-footer {
+      background: #f1eaed; color: var(--bn-dim);
+      padding: 26px 18px 28px; text-align: center; font-size: 11.5px; line-height: 1.7;
+    }
+    .bn-footer strong {
+      display: block; font-size: 13px; font-weight: 800; color: var(--bn-pink-deep);
+      letter-spacing: .04em; margin-bottom: 6px;
+    }
+    .bn-footer p { margin: 2px 0; word-break: keep-all; }
+    .bn-footer a { color: var(--bn-muted); text-decoration: none; }
+    .bn-footer a:hover { color: var(--bn-pink-deep); }
+
+    /* 모바일 홈 링크 */
+    .bn-mo-home {
+      display: none;
+      align-items: center; height: 34px; padding: 0 13px;
+      border: 1px solid #dcc4bf; border-radius: 18px;
+      background: #fff; color: #323232 !important;
+      font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    @media (max-width: 880px) {
+      .bn-mo-home { display: inline-flex; }
+    }
+
+    /* 반응형 */
+    @media (min-width: 700px) {
+      .sn-hero { padding: 30px 30px 26px; }
+      .sn-hero h1 { font-size: 28px; }
+      .sn-def { font-size: 15px; }
+      .sn-prose { padding: 24px 26px 22px; }
+      .sn-reviews { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 700px) {
+      /* 커리큘럼 표 → 카드형으로 쌓기 (가로 스크롤 없이 한 폭에) */
+      .sn-table { table-layout: auto; font-size: 12.5px; }
+      .sn-table thead { display: none; }
+      .sn-table, .sn-table tbody, .sn-table tr, .sn-table td { display: block; width: 100%; }
+      .sn-table caption { display: block; width: 100%; padding: 12px 10px 4px; }
+      .sn-table tbody tr {
+        border: 1px solid #f2e4e9; border-radius: 12px;
+        margin: 4px 2px 10px; padding: 2px 0; background: #fffdfd;
+      }
+      .sn-table tbody tr:last-child { margin-bottom: 2px; }
+      .sn-table th, .sn-table td { padding: 8px 12px; border-bottom: 1px dashed #f4e9ed; }
+      .sn-table tbody tr td:last-child { border-bottom: 0; }
+      .sn-table td::before {
+        content: attr(data-label); display: block;
+        font-size: 10.5px; font-weight: 800; color: var(--bn-pink-deep);
+        letter-spacing: .02em; margin-bottom: 2px;
+      }
+      .sn-table .sn-course-name { font-size: 14px; margin-bottom: 2px; }
+      .sn-table .sn-course-name::before { display: none; }
+    }
+    @media (max-width: 560px) {
+      .sn-main { padding: 16px 13px 46px; }
+      .sn-hero { padding: 20px 17px 18px; border-radius: 16px; }
+      .sn-hero h1 { font-size: 21px; }
+      .sn-def { font-size: 13px; padding: 11px 13px; }
+      .sn-hook { padding: 17px 15px 15px; border-radius: 16px; }
+      .sn-hook h2 { font-size: 16px; }
+      .sn-hook-lead { font-size: 12.5px; }
+      .sn-hook-list li { padding: 9px 11px; font-size: 12px; }
+      .sn-hook-list strong { font-size: 12.5px; }
+      .sn-hook-close { font-size: 12px; }
+      .sn-lead { font-size: 13px; }
+      .sn-sec-head h2 { font-size: 16px; }
+      .sn-info { padding: 4px 14px; }
+      .sn-info-row { flex-direction: column; gap: 2px; padding: 10px 0; }
+      .sn-info-row dt { flex: none; }
+      .sn-prose { padding: 17px 15px 15px; border-radius: 14px; }
+      .sn-prose p { font-size: 13px; }
+      .sn-table-wrap { padding: 2px 2px 4px; }
+      .sn-list li { padding: 11px 14px; font-size: 12.5px; }
+      .sn-steps li { padding: 12px 14px; font-size: 12.5px; }
+      .sn-review { padding: 14px 15px; }
+      .sn-review p { font-size: 12.5px; }
+      .sn-faq details { padding: 0 14px; }
+      .sn-faq summary { font-size: 13px; padding: 13px 0; }
+      .sn-faq .sn-a { font-size: 12.5px; padding-left: 0; }
+      .sn-cta a { flex: 1 1 100%; }
+      .sn-home-cta a { width: 100%; height: 46px; }
+    }
