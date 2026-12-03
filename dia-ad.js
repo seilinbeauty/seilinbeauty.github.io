@@ -153,7 +153,18 @@
       try { j = JSON.parse(t); } catch (e) { throw new Error('프록시 응답을 읽지 못했습니다'); }
       if (j.ok === false) {
         if (j.error === 'need_key') throw new Error('NEED_KEY');
-        throw new Error(j.error === 'unauthorized' ? '프록시 인증 실패' : (j.message || j.error || 'API 오류'));
+        if (j.error === 'unauthorized') throw new Error('프록시 인증 실패');
+        /* 네이버 오류는 ok:false + code/body 로 온다 — body의 detail·message·title을 그대로 보여 준다 */
+        var emsg0 = '';
+        try {
+          var eb0 = typeof j.body === 'string' ? JSON.parse(j.body) : j.body;
+          emsg0 = (eb0 && (eb0.detail || eb0.message || eb0.title || eb0.errorMessage)) || '';
+        } catch (e3) { emsg0 = ''; }
+        if (!emsg0) emsg0 = String(j.message || j.error || 'API 오류');
+        var e0 = new Error(((j.code || '') + ' ' + emsg0).trim());
+        e0.code = j.code;
+        e0.body = j.body;
+        throw e0;
       }
       if (!j.ok) {
         var msg = '';
@@ -2051,6 +2062,9 @@
   }
   function registerAd(gid, head, desc) {
     var place = isPlaceCamp();
+    /* 네이버 제한 — 제목 15자, 설명 45자(파워링크) / 홍보문구 30자(플레이스) */
+    head = clip(head, 15);
+    desc = clip(desc, place ? 30 : 45);
     var base = null;
     (S.ads || []).forEach(function (a) {
       if (!base && a.ad && (place ? (a.ad.images || a.ad.info || a.ad.description) : (a.ad.headline || a.ad.mobile || a.ad.pc))) base = a;
@@ -2063,18 +2077,19 @@
         if (base.ad.images) ad.images = base.ad.images;
         if (base.ad.info) ad.info = base.ad.info;
       }
-      body = [{ nccAdgroupId: gid, type: 'LOCAL_AD', ad: ad, adAttr: {} }];
+      body = { nccAdgroupId: gid, type: 'LOCAL_AD', ad: ad, adAttr: {} };
     } else {
       var bp = (base && base.ad && base.ad.pc) || {}, bm = (base && base.ad && base.ad.mobile) || {};
       var link = bm.final || 'https://m.place.naver.com/place/1216460388';
       var pc = { final: bp.final || link }, mo = { final: link };
       if (bp.display) pc.display = bp.display;
       if (bm.display) mo.display = bm.display;
-      body = [{ nccAdgroupId: gid, type: (base && base.type) || 'TEXT_45', ad: { headline: head, description: desc, pc: pc, mobile: mo } }];
+      body = { nccAdgroupId: gid, type: (base && base.type) || 'TEXT_45', ad: { headline: head, description: desc, pc: pc, mobile: mo }, adAttr: {} };
     }
+    /* POST /ncc/ads 는 배열이 아니라 단일 소재 객체를 받는다 (배열을 보내면 400 JSON parse error) */
     return apiSend('/ncc/ads', 'POST', '', body).then(function (r) {
       cache = {};
-      return (r && r[0] && r[0].nccAdId) || '';
+      return (r && (r.nccAdId || (r[0] && r[0].nccAdId))) || '';
     });
   }
   function registerVariant(i, btn) {
@@ -2106,7 +2121,7 @@
       ensureAds(gid, true).then(function () { renderAb(); }).catch(function () {});
     }).catch(function (e) {
       if (btn) { btn.disabled = false; btn.textContent = '이 문구로 소재 등록'; }
-      abMsg('등록 실패 · ' + e.message, 'bad');
+      abMsg(('등록 실패 · ' + e.message).slice(0, 200), 'bad');
     });
   }
   /* 원클릭 진화: 판정 → ON → 표본 확정 열성 OFF → 입찰가(지정 시) → 다음 세대 AI 생성·등록 */
@@ -2175,7 +2190,7 @@
           abMsg('5/5 · 변이 ' + (pick + 1) + ' 소재 등록 중…');
           return registerAd(gid, vars[pick].head, vars[pick].desc).then(function (id) {
             log.push('변이 ' + (pick + 1) + ' 등록' + (id ? ' (' + id + ')' : ''));
-          }).catch(function (e) { log.push('등록 실패(' + e.message + ')'); });
+          }).catch(function (e) { log.push('등록 실패(' + String(e.message).slice(0, 120) + ')'); });
         }
         log.push('쇼핑 캠페인은 API 소재 등록 미지원 → 문구 복사 후 광고시스템 등록');
         return true;
