@@ -8131,9 +8131,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       }
       var miss = "확인 필요";
       function fill(id, v, blankWhenMissing){
-        if (v) { setVal(id, v); return; }
-        if (blankWhenMissing) { setVal(id, ""); setPh(id, miss); }
-        else { setPh(id, miss); }
+        var e = $(id);
+        var cur = e ? String(e.value || "").trim() : "";
+        if (v) {
+          /* 빈 칸이거나, 지난번에 이 자동 채움으로 넣은 값일 때만 바꿉니다 (직접 고친 값은 그대로) */
+          if (!cur || e.__pgf === cur) { setVal(id, v); e.__pgf = String(v); }
+          return;
+        }
+        /* 읽지 못한 값은 직접 넣은 값을 지우지 않고 안내 문구만 남깁니다 */
+        if (!cur) setPh(id, miss);
       }
       fill("plcMyName", prof.shop, true);
       fill("poShop", prof.shop, true);
@@ -8155,8 +8161,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       fill("kwLoc", area, true);
       fill("plcMyVis", prof.visitor >= 0 ? String(prof.visitor) : "", false);
       fill("plcMyBlog", prof.blog >= 0 ? String(prof.blog) : "", false);
-      if (prof.rev > 0) setVal("rdrMine", String(prof.rev));
-      if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
+      if (prof.rev > 0) fill("rdrMine", String(prof.rev), false);
+      if (kws.length) fill("rkKwList", kws.slice(-5).join(", "), false);
       /* 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
       fillShopBasic({ shop: prof.shop, loc: area, svc: svc, url: prof.url });
       /* 플레이스 세팅(운영시간·주차·소개글) 카드의 매장명·지역·시술도 같은 값으로 채운다.
