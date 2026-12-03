@@ -3317,8 +3317,27 @@ document.addEventListener('click', function(e){
     }
 
     var prevPh = prevCard && prevCard.querySelector('.crs-photos');
+    var EXTRA_PHOTOS = {
+      'meriel_lash': ['img/course/meriel_lash-1.png', 'img/course/meriel_lash-2.png', 'img/course/meriel_lash-3.png']
+    };
+    var extraArr = EXTRA_PHOTOS[String(insta || '').toLowerCase()] || (Array.isArray(it.photos) && it.photos.length ? it.photos : (it.photo ? [String(it.photo).trim()] : null));
     if(prevPh){
       card.appendChild(prevPh.cloneNode(true));
+    } else if(extraArr && extraArr.length){
+      var eph = el('div', 'crs-photos');
+      extraArr.forEach(function(src, idx){
+        var ea = el('a', 'crs-ph');
+        ea.href = igUrl || '#';
+        ea.target = '_blank'; ea.rel = 'noopener';
+        if(insta) ea.setAttribute('data-insta', insta);
+        var eimg = document.createElement('img');
+        eimg.loading = 'lazy'; eimg.decoding = 'async';
+        eimg.alt = name + ' 작품 ' + (idx + 1);
+        eimg.src = src;
+        ea.appendChild(eimg);
+        eph.appendChild(ea);
+      });
+      card.appendChild(eph);
     } else if(it._list){
       // 전국 수강처 목록 카드: 인스타 프로필 사진(photo) 또는 분야별 대표 그림
       var LCATS = ['속눈썹펌','속눈썹연장','브로우','반영구','네일','왁싱','피부'];
@@ -3340,13 +3359,23 @@ document.addEventListener('click', function(e){
       lph.appendChild(lbox);
       card.appendChild(lph);
     } else {
+      var LCATS2 = ['속눈썹펌','속눈썹연장','브로우','반영구','네일','왁싱','피부'];
+      var c2 = String(cats.split(',')[0] || '').trim();
+      if(c2 === '속눈썹') c2 = '속눈썹펌';
+      if(LCATS2.indexOf(c2) < 0) c2 = '속눈썹펌';
+      var catSrc2 = 'img/course/cat-' + c2 + '.svg';
       var ph = el('div', 'crs-photos');
-      var empty = el('a', 'crs-ph crs-ph-empty');
-      empty.href = igUrl || '#';
-      empty.target = '_blank'; empty.rel = 'noopener';
-      if(insta) empty.setAttribute('data-insta', insta);
-      empty.textContent = '인스타그램에서 작품 보기';
-      ph.appendChild(empty);
+      var aBox = el('a', 'crs-ph crs-ph-list');
+      aBox.href = igUrl || '#';
+      aBox.target = '_blank'; aBox.rel = 'noopener';
+      if(insta) aBox.setAttribute('data-insta', insta);
+      var aImg = document.createElement('img');
+      aImg.loading = 'lazy'; aImg.decoding = 'async';
+      aImg.alt = name + ' 대표 이미지';
+      aImg.src = insta ? ('img/course/' + insta + '.jpg') : catSrc2;
+      aImg.onerror = function(){ this.onerror = null; this.src = catSrc2; };
+      aBox.appendChild(aImg);
+      ph.appendChild(aBox);
       card.appendChild(ph);
     }
     return card;
