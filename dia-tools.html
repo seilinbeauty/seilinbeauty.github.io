@@ -7415,6 +7415,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (ab.options[i].value === info.svc) { ab.value = info.svc; break; }
       }
     }
+    /* 상권 카드의 서울시 실측값은 지역·업종이 바뀔 때 다시 계산된다. 자동으로 넣었을 때도 돌려 준다. */
+    if (typeof window.__diaAreaFill === "function" && (info.loc || info.svc)) {
+      try { window.__diaAreaFill(); } catch (e) {}
+    }
   }
   window.__diaFillShopBasic = fillShopBasic;
   /* 플레이스 홈 페이지를 읽는다. 캐시가 잘려 매장 정보가 빠져 있거나 차단 응답이면 한 번 새로 읽는다. */
