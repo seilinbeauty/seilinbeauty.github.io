@@ -7358,9 +7358,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
      이미 손으로 넣은 값은 건드리지 않는다. */
   /* 자동 채움 대상 — 모든 탭에서 같은 기준(매장명·지역·주력 시술·강점·운영시간·전화)으로 빈 칸을 채운다. */
   var SHOP_FIELDS = {
-    shop: ["pkgShop", "geoShop", "plcMyName", "crmShop"],
-    loc: ["pkgLoc", "kwLoc", "igTagLoc", "trdLoc", "areaLoc"],
-    svc: ["pkgSvc", "kwBiz", "igTagBiz", "geoSvc", "cntSvc", "vrlSvc", "retSvc", "expSvc", "mgName"],
+    shop: ["pkgShop", "geoShop", "plcMyName", "crmShop", "memCardShop", "pauShop", "pauShopName"],
+    loc: ["pkgLoc", "kwLoc", "igTagLoc", "trdLoc", "areaLoc", "pauLoc", "nvListLoc"],
+    svc: ["pkgSvc", "kwBiz", "igTagBiz", "geoSvc", "cntSvc", "vrlSvc", "retSvc", "expSvc", "mgName",
+          "trdSvc", "pauSvc", "revMenu"],
     strong: ["pkgPoint", "cpPoint"],
     hours: ["geoHours"],
     tel: ["geoTel"],
@@ -7372,6 +7373,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     return arr[0] || "";
   }
   function fillShopBasic(info){
+    /* 오늘 날짜·현재 월은 회원 정보가 없어도 바로 넣는다 */
+    var tm = $("trdMonth");
+    if (tm && !String(tm.value || "").trim()) tm.value = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7);
     if (!info) return;
     function put(id, v){
       var e = $(id);
@@ -7380,6 +7384,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       e.value = String(v);
       e.__pfv = String(v);
     }
+    /* 다른 스크립트(광고 관리)가 같은 매장 정보를 쓸 수 있게 모아 둔다 */
+    var SP = window.__diaShopProfile || (window.__diaShopProfile = {});
+    ["shop", "loc", "svc", "url", "tel", "hours", "strong"].forEach(function(k){ if (info[k] && !SP[k]) SP[k] = String(info[k]); });
+    try { document.dispatchEvent(new CustomEvent("dia:shopinfo", { detail: SP })); } catch(e){}
     SHOP_FIELDS.shop.forEach(function(id){ put(id, info.shop); });
     SHOP_FIELDS.loc.forEach(function(id){ put(id, info.loc); });
     SHOP_FIELDS.svc.forEach(function(id){ put(id, info.svc); });
@@ -7392,6 +7400,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     SHOP_FIELDS.topic.forEach(function(id){ put(id, topic); });
     /* 체험단 — 지역 + 매장명 */
     put("expShop", [info.loc, info.shop].filter(Boolean).join(" "));
+    /* 매장 주소·지역+시술 검색어 — 플레이스 주소를 아는 칸에 그대로 넣는다 */
+    put("pauPlaceUrl", info.url);
+    put("nvRankKw", [info.loc, firstSvc(info.svc)].filter(Boolean).join(" "));
+    /* 지역별 영업 리스트는 검색어로 쓰이므로 대표 시술 하나만 넣는다 */
+    put("nvListBiz", firstSvc(info.svc));
     /* 업종 선택 칸은 고른 값이 비어 있을 때만 바꾼다 */
     var ab = $("areaBiz");
     if (ab && info.svc && !ab.value) {
@@ -7987,6 +8000,24 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!val("fkrUrl")) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
     loadReviews(val("fkrUrl"), 20, "fkrAutoState");
   });
+  /* 경쟁샵 링크가 자동으로 채워졌으면 '가짜 리뷰 감별' 탭을 열 때 리뷰도 한 번 읽어 채운다.
+     리뷰 칸을 직접 고쳤다면 덮어쓰지 않고, 같은 링크로는 한 번만 읽는다. */
+  var fkrDefault = $("fkrRows") ? String($("fkrRows").value || "") : "";
+  var fkrTried = "";
+  window.__diaAutoFkr = function(){
+    var el = $("fkrUrl");
+    if (!el || el.__diaAutoFkr !== "1") return;
+    var u = String(el.value || "").trim();
+    if (!u || fkrTried === u) return;
+    if ($("fkrRows") && String($("fkrRows").value || "") !== fkrDefault) return;   /* 직접 고친 리뷰는 그대로 둔다 */
+    fkrTried = u;
+    loadReviews(u, 20, "fkrAutoState");
+  };
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.allin-tab[data-sec="fkr"]')) setTimeout(function(){ try { window.__diaAutoFkr(); } catch(e){} }, 400);
+  }, true);
 
   /* ---------- 5. 인스타 링크 분석 ---------- */
   function igUser(url){
@@ -8076,13 +8107,17 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       fill("kwBiz", svc, true);
       fill("trdLoc", area, true);
       fill("kwLoc", area, true);
-      fill("seoTitle", "", true);
       fill("plcMyVis", prof.visitor >= 0 ? String(prof.visitor) : "", false);
       fill("plcMyBlog", prof.blog >= 0 ? String(prof.blog) : "", false);
       if (prof.rev > 0) setVal("rdrMine", String(prof.rev));
       if (kws.length) setVal("rkKwList", kws.slice(-5).join(", "));
       /* 매장명·지역·주력 시술을 5종 패키지·키워드·해시태그·상권 카드의 빈 칸에도 넣는다 */
-      fillShopBasic({ shop: prof.shop, loc: area, svc: svc });
+      fillShopBasic({ shop: prof.shop, loc: area, svc: svc, url: prof.url });
+      /* 플레이스 세팅(운영시간·주차·소개글) 카드의 매장명·지역·시술도 같은 값으로 채운다.
+         손으로 넣은 값은 po 쪽 규칙(__poauto)이 그대로 지킨다. */
+      if (typeof window.__diaPoApplyFill === "function" && (prof.shop || area || svc)) {
+        try { window.__diaPoApplyFill({ shop: prof.shop, loc: area, svc: svc }); } catch(e){}
+      }
       /* 플레이스 주소가 저장돼 있으면 공개 페이지를 읽어 강점·운영시간·전화까지 채운다 */
       if (prof.url && typeof window.__diaBasicAuto === "function") {
         try { window.__diaBasicAuto(prof.url); } catch(e){}
@@ -8099,7 +8134,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 (function(){
   var DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1";
   var FKEY = "AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
-  var PLACE_IDS = ["qlpUrl", "rkwUrl", "rdrMyUrl", "rkUrl", "poUrl", "plcMyUrl", "plcUrl", "plcMyPlaceUrl"];
+  var PLACE_IDS = ["qlpUrl", "rkwUrl", "rdrMyUrl", "rkUrl", "poUrl", "plcMyUrl", "plcUrl", "plcMyPlaceUrl", "pauPlaceUrl"];
   var BLOG_IDS = ["qlUrl", "blsUrl"];
   var SET = {};   /* 이 스크립트가 넣은 값 — 이 값일 때만 새 값으로 바꿉니다 */
 
@@ -8285,7 +8320,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 <script src="dia-members.js?v=6"></script>
 <script src="dia-pin.js?v=3"></script>
 <script src="nv-local.js?v=1"></script>
-<script src="dia-ad.js?v=27"></script>
+<script src="dia-ad.js?v=28"></script>
 <script>
 /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
    ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
@@ -8504,6 +8539,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (c.rev >= 0) { putNum("bncTopRev", c.rev); got.push("리뷰 " + num(c.rev)); } else miss.push("리뷰");
         /* '플레이스 순위 확인' 카드의 상위 경쟁샵 칸도 같이 맞춘다 (비어 있을 때만) */
         if (blank("plcTopUrl") && top.link) { var u = $("plcTopUrl"); if (u) u.value = top.link; }
+        /* 가짜 리뷰 감별기의 경쟁샵 링크도 이 1등 매장으로 채운다 (비어 있을 때만, 자동으로 넣은 값임을 표시) */
+        if (blank("fkrUrl") && top.link) {
+          var fu = $("fkrUrl");
+          if (fu) { fu.value = top.link; fu.__diaAutoFkr = "1"; }
+        }
         putNum("plcTopVis", c.visit);
         putNum("plcTopBlog", c.blog);
         var msg = "📍 네이버 ‘" + esc(q) + "’ 1위 " + esc(f.shop || top.name) + " 기준" + (at ? " · " + esc(at) + " 조회" : "") + " · " + (got.length ? got.join(" · ") : "읽은 값 없음") + " → 1등 샵 칸에 넣었습니다.";

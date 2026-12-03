@@ -2660,16 +2660,23 @@
   }
 
   /* ---------- 시작 ---------- */
+  /* 씨앗 키워드: 회원이 저장한 내 매장 지역·시술로만 채운다. 모르면 비워 두고 지어내지 않는다. */
+  function fillSeed() {
+    var seed = $('adBlueSeed');
+    if (!seed || seed.value) return;
+    var svc = '';
+    try { svc = String(localStorage.getItem(scoped('dia_ad_svc')) || ''); } catch (e) {}
+    var prof = window.__diaShopProfile || {};
+    var loc = REGIONS[0] || String(prof.loc || '').split(/[,\s]/).filter(Boolean)[0] || '';
+    if (!svc && prof.svc) svc = String(prof.svc).split(/[,\/·]/)[0].trim();
+    var v = (loc + ' ' + svc).trim();
+    if (v) seed.value = v;
+  }
   function start() {
     loadKeys(); loadRegions(); fillKeyForm(); renderKeyState(); bind();
     /* 페이지 기본값: 매장·지역·시술이 있으면 블루오션 시드로 넣어 준다 */
-    var seed = $('adBlueSeed');
-    if (seed && !seed.value) {
-      var svc = '';
-      try { svc = String(localStorage.getItem(scoped('dia_ad_svc')) || ''); } catch (e) {}
-      var loc = REGIONS[0] || '까치산';
-      seed.value = (loc + ' ' + (svc || '속눈썹펌')).trim();
-    }
+    fillSeed();
+    document.addEventListener('dia:shopinfo', fillSeed);
     /* 내 키가 없으면 서버 연동을 먼저 확인하고 바로 통계를 불러온다 (기기 상관없이) */
     if (hasOwnKeys()) loadOverview();
     else checkLink().then(function () { renderKeyState(); loadOverview(); });
