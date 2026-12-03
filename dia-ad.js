@@ -1108,8 +1108,168 @@
   }
 
   /* 소재 A/B · 유전자 진화 */
-  var SAMPLE_LO = 100;      /* 유전자 관찰 최소 노출 */
-  var SAMPLE_OK = 300;      /* 유전자 판정 확정 노출 */
+  /* ── 판정 파라미터 (창고 abauto.gs v43 과 동일) ─────────────────────────── */
+  var ST_PRIOR = 0.5;        /* Jeffreys 사전분포 Beta(0.5,0.5) */
+  var ST_SIMPSON = 48;       /* 초기 심슨 구간 수 */
+  var ST_EPS = 1e-11;        /* 적응 심슨 허용오차 */
+  var ST_DEPTH = 22;         /* 최대 재귀 깊이 */
+  var ST_ALPHA = 0.05;       /* 1종 오류 */
+  var ST_SIG = 0.95;         /* 베이지안 패배 확률 임계 */
+  var ST_EL_MIN = 0.001;     /* 기대손실 임계 (CTR 0.1%p) */
+  var ST_PROTECT = 50;       /* 신생 소재 보호 — 이 노출 미만은 절대 OFF 금지 */
+  var ST_LO = 100;           /* 조기 판정 최소 노출 */
+  var ST_ZERO = 150;         /* 무반응(클릭 0) 교체 노출 */
+  var ST_HOLD = 500;         /* 접전 최대 보류 */
+  var SAMPLE_LO = ST_LO;     /* (기존 이름 호환) */
+  var SAMPLE_OK = ST_HOLD;
+
+  /* ---- 수리통계 엔진 (외부 라이브러리 없음 · 서버와 동일 구현) ---------- */
+  var ST_LANCZOS = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+    9.9843695780195716e-6, 1.5056327351493116e-7];
+  function stLgamma(x) {
+    if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - stLgamma(1 - x);
+    x -= 1;
+    var a = 0.99999999999980993, t = x + 7.5;
+    for (var i = 0; i < 8; i++) a += ST_LANCZOS[i] / (x + i + 1);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  function stLnBeta(a, b) { return stLgamma(a) + stLgamma(b) - stLgamma(a + b); }
+  function stBetacf(a, b, x) {
+    var MAXIT = 300, EPS = 3e-14, FPMIN = 1e-300;
+    var qab = a + b, qap = a + 1, qam = a - 1;
+    var c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    var h = d;
+    for (var m = 1; m <= MAXIT; m++) {
+      var m2 = 2 * m;
+      var aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      var del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  }
+  /* 정규화 불완전 베타 I_x(a,b) */
+  function stIbeta(a, b, x) {
+    if (!(x > 0)) return 0;
+    if (x >= 1) return 1;
+    var bt = Math.exp(stLgamma(a + b) - stLgamma(a) - stLgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * stBetacf(a, b, x) / a;
+    return 1 - bt * stBetacf(b, a, 1 - x) / b;
+  }
+  function stPost(k, n) {
+    k = Math.max(0, +k || 0);
+    n = Math.max(k, +n || 0);
+    var a = k + ST_PRIOR, b = (n - k) + ST_PRIOR;
+    return { a: a, b: b, lnB: stLnBeta(a, b), mean: a / (a + b) };
+  }
+  function stPdf(x, p) {
+    if (!(x > 0) || !(x < 1)) return 0;
+    return Math.exp((p.a - 1) * Math.log(x) + (p.b - 1) * Math.log(1 - x) - p.lnB);
+  }
+  /* P(θbest > θi) · 기대손실 E[max(θbest-θi,0)]
+     코사인 변환 + 사후 평균±3sd 분할 + 적응 심슨(1e-11) — 서버와 동일 */
+  function stSimp(f, a, b, fa, fm, fb) { return (b - a) / 6 * (fa + 4 * fm + fb); }
+  function stAdapt(f, a, b, eps, whole, fa, fm, fb, depth) {
+    var m = (a + b) / 2, lm = (a + m) / 2, rm = (m + b) / 2;
+    var flm = f(lm), frm = f(rm);
+    var left = stSimp(f, a, m, fa, flm, fm), right = stSimp(f, m, b, fm, frm, fb);
+    if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps) {
+      return left + right + (left + right - whole) / 15;
+    }
+    return stAdapt(f, a, m, eps / 2, left, fa, flm, fm, depth - 1) +
+           stAdapt(f, m, b, eps / 2, right, fm, frm, fb, depth - 1);
+  }
+  function stUof(x) {
+    x = Math.min(1, Math.max(0, x));
+    return Math.acos(1 - 2 * x) / Math.PI;
+  }
+  function stCrit(pb, pc) {
+    var pts = [0, 0.5, 1], ps = [pb, pc];
+    for (var i = 0; i < 2; i++) {
+      var p = ps[i], a = p.a, b = p.b, mean = a / (a + b);
+      var sd = Math.sqrt(a * b / ((a + b) * (a + b) * (a + b + 1)));
+      var ks = [-3, -1, 0, 1, 3];
+      for (var j = 0; j < ks.length; j++) pts.push(stUof(mean + ks[j] * sd));
+    }
+    pts.sort(function (x, y) { return x - y; });
+    var out = [];
+    for (var k = 0; k < pts.length; k++) {
+      var v = pts[k];
+      if (v < 0 || v > 1) continue;
+      if (!out.length || v - out[out.length - 1] > 1e-9) out.push(v);
+    }
+    return out;
+  }
+  function stCompare(best, chal) {
+    var pb = stPost(best.clk, best.imp), pc = stPost(chal.clk, chal.imp);
+    var pts = stCrit(pb, pc);
+    function px(u) { return (1 - Math.cos(Math.PI * u)) / 2; }
+    function jac(u) { return (Math.PI / 2) * Math.sin(Math.PI * u); }
+    var fP = function (u) {
+      var x = px(u);
+      return stPdf(x, pb) * stIbeta(pc.a, pc.b, x) * jac(u);
+    };
+    var fL = function (u) {
+      var x = px(u);
+      var Fc = stIbeta(pc.a, pc.b, x);
+      var Gc = pc.mean * stIbeta(pc.a + 1, pc.b, x);
+      var el = x * Fc - Gc;
+      if (el < 0) el = 0;
+      return stPdf(x, pb) * el * jac(u);
+    };
+    function run(f) {
+      var tot = 0;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1];
+        var fa = f(a), fm = f((a + b) / 2), fb = f(b);
+        tot += stAdapt(f, a, b, ST_EPS, stSimp(f, a, b, fa, fm, fb), fa, fm, fb, ST_DEPTH);
+      }
+      return tot;
+    }
+    var P = run(fP), EL = run(fL);
+    if (!(P >= 0)) P = 0;
+    if (P > 1) P = 1;
+    if (!(EL >= 0)) EL = 0;
+    return { p: P, el: EL };
+  }
+  /* Wilson 95% 신뢰구간 */
+  function stWilson(k, n, z) {
+    z = z || 1.959963984540054;
+    k = Math.max(0, +k || 0);
+    n = Math.max(0, +n || 0);
+    if (!n) return { lo: 0, hi: 0 };
+    var p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
+    var s = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+    return { lo: Math.max(0, (c - s) / d), hi: Math.min(1, (c + s) / d) };
+  }
+  function stErfc(x) {
+    var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    var ans = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+      t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+        t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? ans : 2 - ans;
+  }
+  /* 합동(pooled) 단측 Z검정 p-value — H1: CTRbest > CTRi */
+  function stZP(kb, nb, ki, ni) {
+    kb = +kb || 0; nb = +nb || 0; ki = +ki || 0; ni = +ni || 0;
+    if (!nb || !ni) return 1;
+    var p = (kb + ki) / (nb + ni);
+    var se = Math.sqrt(p * (1 - p) * (1 / nb + 1 / ni));
+    if (!(se > 0)) return 1;
+    return 0.5 * stErfc(((kb / nb - ki / ni) / se) / Math.SQRT2);
+  }
+  function fmtP(p) { return (+p < 0.0001) ? '<0.0001' : String(Math.round(+p * 10000) / 10000); }
+  function fmtA(a) { return String(Math.round(+a * 10000) / 10000); }
   var GENE_LEX = [
     ['속눈썹펌', '시술'], ['까치산역', '역세권'], ['까치산', '지역'], ['화곡', '지역'], ['신정', '지역'], ['목동', '지역'], ['강서', '지역'],
     ['1:1', '1:1 맞춤'], ['1인샵', '1인샵'], ['1인', '1인샵'], ['유지력', '유지력'], ['가성비', '가성비'], ['직장인', '직장인'],
@@ -1188,25 +1348,69 @@
       imgs: adImgs(a)
     };
   }
-  /* 우성 = 표본(노출 100회↑) 있는 소재 중 CTR 최고. 동률이면 CPC 낮은 쪽. */
+  /* 우성 = 노출 100회↑ 중 CTR 최고(동률이면 CPC 낮은 쪽).
+     열성 = ① 무반응 교체(노출 150↑·클릭 0·우성 클릭 3↑)
+            ② 조기 확정(노출 100↑ · p < α_adj · 패배확률 95%↑ · 기대손실 0.1%p↑)
+            ③ 500회 확정(접전 보류 후 CTR 70% 미만 또는 CPC 1.4배 초과)
+     신생 소재(노출 < 50)는 절대 끄지 않는다. */
   function abModel() {
     var rows = (S.ads || []).map(abRow);
     var judged = rows.filter(function (r) { return r.imp >= 1; });
-    var cand = judged.filter(function (r) { return r.imp >= SAMPLE_LO; });
+    var cand = judged.filter(function (r) { return r.imp >= ST_LO; });
     var pool = (cand.length ? cand : judged).slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc); });
     var dom = pool[0] || null;
     var totImp = 0, totClk = 0;
     judged.forEach(function (r) { totImp += r.imp; totClk += r.clk; });
     var avgCtr = totImp > 0 ? (totClk / totImp * 100) : (+((S.groupStats || {}).ctr) || 0);
     var domCtr = dom ? dom.ctr : 0;
+    var rivals = dom ? rows.filter(function (r) { return r.id !== dom.id; }) : [];
+    var m = rivals.length;
+    var alphaAdj = ST_ALPHA / Math.max(1, m);
     rows.forEach(function (r) {
-      r.status = (r.imp >= SAMPLE_OK) ? 'fixed' : (r.imp >= SAMPLE_LO ? 'collect' : 'low');
-      r.isDom = !!(dom && r.id === dom.id);
-      r.rec = !!(dom && !r.isDom && domCtr > 0 && r.imp >= SAMPLE_LO && (r.ctr < domCtr * 0.7 || (dom.cpc > 0 && r.cpc > dom.cpc * 1.4)));
+      r.ci = stWilson(r.clk, r.imp);
+      r.protect = r.imp < ST_PROTECT;
+      r.zero = !!(r.imp >= ST_ZERO && r.clk === 0);
+      r.pLose = 0; r.pv = 1; r.el = 0; r.sig = false;
+      r.offReady = false; r.why = ''; r.isDom = !!(dom && r.id === dom.id);
+      r.holm = '';
+      if (dom && !r.isDom && r.imp > 0) {
+        var c = stCompare(dom, r);
+        r.pLose = c.p;
+        r.el = c.el;
+        r.pv = stZP(dom.clk, dom.imp, r.clk, r.imp);
+        r.sig = (r.pv < alphaAdj);
+      }
       r.lostClk = (dom && r.imp > 0) ? Math.max(0, Math.round(domCtr / 100 * r.imp) - r.clk) : 0;
     });
+    if (dom) {
+      dom.why = '우성 · 기준 (패배확률 0%)';
+      rivals.forEach(function (r) {
+        if (r.lock) { r.why = '이미 OFF'; }
+        else if (r.zero) {
+          if (dom.clk >= 3) { r.offReady = true; r.why = '무반응 교체 · 노출 ' + num(r.imp) + '회 클릭 0'; }
+          else r.why = '무반응 후보 · 우성 클릭 3건 미만이라 대기';
+        }
+        else if (r.protect) { r.why = '신생 보호 · 노출 ' + num(r.imp) + '회 (<' + ST_PROTECT + ')'; }
+        else if (r.imp >= ST_LO && dom.imp >= ST_LO && r.sig && r.pLose >= ST_SIG && r.el >= ST_EL_MIN) {
+          r.offReady = true;
+          r.why = '조기 확정 · 패배 ' + (Math.round(r.pLose * 1000) / 10) + '% · p ' + fmtP(r.pv) + ' < α ' + fmtA(alphaAdj) + ' · 기대손실 ' + (Math.round(r.el * 10000) / 100) + '%p';
+        }
+        else if (r.imp >= ST_HOLD) {
+          if (r.ctr < domCtr * 0.7 || (dom.cpc > 0 && r.cpc > dom.cpc * 1.4)) {
+            r.offReady = true;
+            r.why = '500회 확정 · CTR ' + pct(r.ctr) + ' (우성 ' + pct(domCtr) + ')';
+          } else r.why = '접전 · 500회 판정 종료 (비슷함)';
+        }
+        else r.why = '접전 · 보류 (노출 ' + num(r.imp) + '/' + ST_HOLD + ') · p ' + fmtP(r.pv);
+      });
+    }
+    rows.forEach(function (r) {
+      r.status = r.offReady ? 'fixed' : (r.imp >= ST_LO ? 'collect' : 'low');
+      r.rec = !!(dom && !r.isDom && r.imp >= 1 && (r.offReady || r.sig));
+    });
     var recs = rows.filter(function (r) { return r.rec; }).sort(function (x, y) { return (x.ctr - y.ctr) || (y.cpc - x.cpc); });
-    return { rows: rows, dom: dom, recs: recs, avgCtr: avgCtr, domCtr: domCtr, judged: judged };
+    var losers = rows.filter(function (r) { return r.offReady; }).sort(function (x, y) { return (x.ctr - y.ctr) || (y.pLose - x.pLose); });
+    return { rows: rows, dom: dom, recs: recs, losers: losers, avgCtr: avgCtr, domCtr: domCtr, judged: judged, alphaAdj: alphaAdj, comparisons: m };
   }
   function stCell(label, val, cls) {
     return '<div><span>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
@@ -1223,12 +1427,62 @@
   function geneChips(list) {
     return (list || []).map(function (g) { return '<span class="ad-tag">' + esc(g) + '</span>'; }).join('') || '<span class="ad-dim">추출된 핵심 단어 없음</span>';
   }
+  /* ---------- 예측 CTR 시뮬레이션 (실측 기반 · 하드코딩 없음) ---------- */
+  function simHtml(m) {
+    if (!m || !m.rows || !m.rows.length) return '';
+    var rows = m.rows, totImp = 0, totClk = 0;
+    rows.forEach(function (r) { totImp += r.imp; totClk += r.clk; });
+    var avg = totImp > 0 ? (totClk / totImp * 100) : 0;
+    var dom = m.dom;
+    var surv = rows.filter(function (r) { return !r.lock && !r.offReady; });
+    var newN = Math.max(0, 3 - surv.length);
+    function gen2(lam) {
+      var sum = 0, n = 0;
+      surv.forEach(function (r) { sum += r.ctr; n++; });
+      if (dom && newN > 0) { sum += lam * dom.ctr * newN; n += newN; }
+      return n ? (sum / n) : 0;
+    }
+    var wait = '노출 대기 중 · 1세대 수집 후 산출';
+    var g1 = totImp > 0
+      ? ('<b>' + pct(avg) + '</b> <span class="ad-dim">(실측 평균 · 표본 ' + num(totImp) + '회)</span>')
+      : ('<span class="ad-dim">' + wait + '</span>');
+    var g2;
+    if (totImp > 0 && surv.length && dom) {
+      g2 = '<b>' + pct(gen2(0.65)) + ' ~ ' + pct(gen2(0.85)) + '</b> <span class="ad-dim">(남는 소재 ' + surv.length + '개 실측' +
+        (newN > 0 ? ' + 신생 ' + newN + '개 × 우성의 0.65~0.85' : ' · 교체 없음') + ')</span>';
+    } else {
+      g2 = '<span class="ad-dim">' + (totImp > 0 ? '우성 판정 후 산출' : wait) + '</span>';
+    }
+    var g3;
+    if (dom) {
+      var mult = (avg > 0 && dom.ctr > 0) ? (dom.ctr / avg) : 0;
+      g3 = '<b>' + pct(dom.ci.lo * 100) + ' ~ ' + pct(dom.ci.hi * 100) + '</b> <span class="ad-dim">(우성 ' + pct(dom.ctr) + ' · Wilson 95% CI' +
+        (mult ? ' · 동일 노출 기준 클릭 ×' + (Math.round(mult * 100) / 100) : '') + ')</span>';
+    } else {
+      g3 = '<span class="ad-dim">' + (totImp > 0 ? '우성 판정 후 산출' : wait) + '</span>';
+    }
+    var h = '<div class="ad-dna-card" style="margin-top:10px;">';
+    h += '<div class="ad-dna-hd"><span class="ad-badge is-violet">📈 예측 CTR 시뮬레이션</span><span class="ad-dim">이 그룹 실측값 기준 · 가짜 숫자 없음</span></div>';
+    h += '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;">';
+    h += '<tr style="color:#9c7a85;font-size:11px;"><th style="text-align:left;padding:3px 6px;font-weight:600;">세대</th><th style="text-align:left;padding:3px 6px;font-weight:600;">예상 평균 CTR</th></tr>';
+    h += '<tr><td style="padding:6px;border-top:1px solid #f1e7ea;white-space:nowrap;"><b>1세대</b> 현재</td><td style="padding:6px;border-top:1px solid #f1e7ea;">' + g1 + '</td></tr>';
+    h += '<tr><td style="padding:6px;border-top:1px solid #f1e7ea;white-space:nowrap;"><b>2세대</b> 열성 OFF + 교차·돌연</td><td style="padding:6px;border-top:1px solid #f1e7ea;">' + g2 + '</td></tr>';
+    h += '<tr><td style="padding:6px;border-top:1px solid #f1e7ea;white-space:nowrap;"><b>3세대</b> 수렴 구간</td><td style="padding:6px;border-top:1px solid #f1e7ea;">' + g3 + '</td></tr>';
+    h += '</table>';
+    if (dom && m.losers && m.losers.length) {
+      h += '<div class="ad-dim" style="font-size:11.5px;margin-top:5px;">지금 세대에서 OFF 예정 ' + m.losers.length + '개 — 2세대 계산에서 제외했습니다.</div>';
+    }
+    h += '<div class="ad-note is-ok" style="margin:8px 0 0;font-size:11.5px;">산출 근거: 현재 실측 평균 <b>' + (totImp > 0 ? pct(avg) : '—') + '</b> · 우성 <b>' + (dom ? pct(dom.ctr) : '—') +
+      '</b> 기준 추정입니다. 표본이 적으면 변동폭이 큽니다. 비즈머니·노출이 부족하면 실제 도달 표본이 작아 예측 오차가 커집니다.</div>';
+    h += '</div>';
+    return h;
+  }
   function dnaHtml(m) {
     if (!m || !m.rows || !m.rows.length) {
       return '<div class="ad-note is-warn">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b> 또는 <b>[AI로 B안 문구 만들기]</b>를 누르면 이 광고그룹의 소재와 30일 통계를 자동으로 읽어 옵니다.</div>';
     }
     if (!m.dom) {
-      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>';
+      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>' + simHtml(m);
     }
     var dom = m.dom, avg = m.avgCtr;
     var vsAvg = avg > 0 ? (dom.ctr / avg - 1) * 100 : 0;
@@ -1239,7 +1493,7 @@
     var gid = $('adGroup') ? $('adGroup').value : '';
     (S.groups || []).forEach(function (x) { if (x.nccAdgroupId === gid) g = x; });
     var h = '';
-    h += '<div class="ad-dna-top"><b>유전자 상세 분석</b><span>그룹 평균 CTR ' + pct(avg) + ' · 판정 확정 ' + fixedN + '개 · 수집 중 ' + collectN + '개' + (lowN ? ' · 표본 부족 ' + lowN + '개' : '') + (g ? ' · 그룹 ' + (g.userLock ? 'OFF' : 'ON') : '') + '</span></div>';
+    h += '<div class="ad-dna-top"><b>유전자 상세 분석</b><span>그룹 평균 CTR ' + pct(avg) + ' · 판정 확정 ' + fixedN + '개 · 수집 중 ' + collectN + '개' + (lowN ? ' · 표본 부족 ' + lowN + '개' : '') + (g ? ' · 그룹 ' + (g.userLock ? 'OFF' : 'ON') : '') + ' · 다중비교 α ' + fmtA(m.alphaAdj) + '</span></div>';
     h += '<div class="ad-dna-grid">';
     /* 우성 */
     h += '<div class="ad-dna-card is-dom">';
@@ -1247,13 +1501,14 @@
     h += '<div class="ad-dna-head">' + adThumbHtml(dom.imgs, 44) + esc(dom.head || ('새 소재 (검수 중) · ' + String(dom.id).slice(-6))) + '</div>';
     if (dom.desc) h += '<div class="ad-dna-desc">' + esc(dom.desc) + '</div>';
     h += '<div class="ad-dna-stats">' + stCells(dom, 'is-green') + '</div>';
+    h += '<div class="ad-dim" style="font-size:11.5px;margin-top:5px;">CTR 95% 신뢰구간(Wilson) <b>' + pct(dom.ci.lo * 100) + ' ~ ' + pct(dom.ci.hi * 100) + '</b></div>';
     h += '<div class="ad-dna-more">평균 CTR 대비 <b class="' + (vsAvg >= 0 ? 'is-green' : 'is-red') + '">' + (vsAvg >= 0 ? '+' : '') + Math.round(vsAvg) + '%</b>' +
-      (dom.status === 'fixed' ? ' · 이 소재의 표현·구성을 다음 세대에 계승합니다' : ' · 노출 300회가 쌓이면 판정이 확정됩니다') + (dom.lock ? ' · 현재 OFF' : '') + '</div>';
+      (dom.status === 'fixed' ? ' · 이 소재의 표현·구성을 다음 세대에 계승합니다' : ' · 노출이 쌓이면 판정이 확정됩니다') + (dom.lock ? ' · 현재 OFF' : '') + '</div>';
     h += '<div class="ad-dna-genes"><span class="ad-dim">계승할 핵심 유전자</span><br>' + geneChips(dom.genes) + '</div>';
     h += '</div>';
     /* 열성 */
     h += '<div class="ad-dna-card is-rec">';
-    h += '<div class="ad-dna-hd"><span class="ad-badge is-red">열성 유전자</span><span class="ad-dim">노출 100회↑ · 우성 CTR의 70% 미만 또는 CPC 1.4배 초과</span></div>';
+    h += '<div class="ad-dna-hd"><span class="ad-badge is-red">열성 유전자</span><span class="ad-dim">노출 50회 미만 보호 · 100회↑에서 p&lt;α · 패배확률 95%↑ · 기대손실 0.1%p↑ 이면 조기 OFF · 접전은 500회까지 보류</span></div>';
     if (!m.recs.length) {
       h += '<div class="ad-dna-empty">지금은 우성 대비 떨어지는 열성 소재가 없습니다. 노출이 쌓이면 자동으로 판정합니다.</div>';
     } else {
@@ -1269,12 +1524,18 @@
         h += '<div class="ad-dna-gap">우성 대비 CTR ' + (Math.round(gap * 100) / 100) + '%p (×' + (Math.round(mult * 100) / 100) + ')' +
           (cpcMult ? ' · 클릭당 비용 ×' + (Math.round(cpcMult * 10) / 10) : '') +
           ' · 같은 노출이면 클릭 ' + num(r.lostClk) + '건 손실</div>';
+        h += '<div class="ad-dna-stat2" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:11.5px;">' +
+          '<span class="ad-badge is-red">패배확률 ' + (Math.round(r.pLose * 1000) / 10) + '%</span>' +
+          '<span class="ad-badge is-gray">p ' + fmtP(r.pv) + ' / α ' + fmtA(m.alphaAdj) + '</span>' +
+          '<span class="ad-badge is-gray">95% CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100) + '</span>' +
+          '<span class="ad-badge is-gray">기대손실 ' + (Math.round(r.el * 10000) / 100) + '%p</span></div>';
+        h += '<div class="ad-dim" style="font-size:11px;margin-top:4px;">' + esc(r.why) + '</div>';
         var weak = r.genes.filter(function (g) { return dom.genes.indexOf(g) < 0; });
         var weakTxt = weak.length ? '우성에 없는 표현: ' + weak.join(', ') : (r.genes.length ? '우성과 같은 단어만 사용 · 다른 후킹 각도 없음' : '추출된 핵심 단어 없음');
         h += '<div class="ad-bvar-hd" style="margin-top:7px;">' + '<span class="ad-dim">' + esc(weakTxt) + '</span>' +
           '<button type="button" class="btn-ghost ad-mini ad-rec-off" data-id="' + esc(r.id) + '" data-head="' + esc(r.head || r.id) + '"' +
-          (r.status === 'fixed' ? ' data-ad-needkey' : ' disabled title="표본 300회 미만은 조기 OFF 방지로 잠깁니다"') + '>' +
-          (r.status === 'fixed' ? '이 소재 OFF' : '표본 수집 중') + '</button></div>';
+          (r.offReady ? ' data-ad-needkey' : ' disabled title="' + esc(r.why || '통계적으로 확정되지 않아 잠깁니다') + '"') + '>' +
+          (r.offReady ? '이 소재 OFF' : '판정 보류') + '</button></div>';
         h += '</div>';
       });
     }
@@ -1282,9 +1543,9 @@
     if (m.recs.length) {
       var lost = 0, cost = 0;
       m.recs.forEach(function (r) { lost += r.lostClk; cost += r.cost; });
-      h += '<div class="ad-note is-warn" style="margin:10px 0 0;">열성 ' + m.recs.length + '개가 30일 동안 우성 CTR(' + pct(dom.ctr) + ') 기준보다 <b>클릭 ' + num(lost) + '건</b> 적게 받았습니다. 이 소재들에 쓴 비용은 ' + won(cost) + '입니다. [원클릭 진화 실행]을 누르면 표본 확정된 열성만 자동으로 꺼집니다.</div>';
+      h += '<div class="ad-note is-warn" style="margin:10px 0 0;">열성 ' + m.recs.length + '개가 30일 동안 우성 CTR(' + pct(dom.ctr) + ') 기준보다 <b>클릭 ' + num(lost) + '건</b> 적게 받았습니다. 이 소재들에 쓴 비용은 ' + won(cost) + '입니다. [원클릭 진화 실행]을 누르면 통계적으로 확정된 열성만 자동으로 꺼집니다.</div>';
     }
-    return h;
+    return h + simHtml(m);
   }
   function renderAb() {
     var t = $('adAbBody'), box = $('adDnaPanel');
@@ -1299,14 +1560,22 @@
     t.innerHTML = sorted.map(function (r) {
       var judge;
       if (r.isDom) judge = r.status === 'fixed' ? ['우성 · 확정', 'green'] : ['우성 · 수집 중', 'amber'];
-      else if (r.rec) judge = r.status === 'fixed' ? ['열성 · 확정', 'red'] : ['열성 · 수집 중', 'amber'];
-      else if (r.status === 'low') judge = ['표본 부족', 'gray'];
+      else if (r.offReady) judge = ['열성 · 확정', 'red'];
+      else if (r.rec) judge = ['열성 · 보류', 'amber'];
+      else if (r.protect) judge = ['표본 부족', 'gray'];
       else judge = ['비슷함', 'gray'];
       var stB = adStateBadge(r);
       var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
       var thumb = adThumbHtml(r.imgs, 42);
+      var stat = '';
+      if (!r.isDom && r.imp > 0) {
+        stat = '패배 ' + (Math.round(r.pLose * 1000) / 10) + '% · p ' + fmtP(r.pv) + ' · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
+      } else if (r.isDom) {
+        stat = '기준 · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
+      }
       return '<tr><td><div style="display:flex;align-items:flex-start;gap:2px;">' + thumb + '<div style="min-width:0;"><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></div></div></td>' +
-        '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div></td>' +
+        '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div>' +
+        (stat ? '<div class="ad-dim" style="font-size:10.5px;line-height:1.35;">' + stat + '</div>' : '') + '</td>' +
         '<td class="ad-num">' + num(r.imp) + '</td><td class="ad-num">' + num(r.clk) + '</td>' +
         '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + won(r.cpc) + '</td></tr>';
     }).join('');
@@ -1317,7 +1586,7 @@
     }
   }
 
-  /* ---------- 9-0) 자동 진화 상태 배지 (창고 Apps Script · 하루 1회) ---------- */
+  /* ---------- 9-0) 자동 진화 상태 배지 (창고 Apps Script · 6시간마다) ---------- */
   var autoState = { on: '0', lastRunAt: '', lastLog: '', busy: false, checked: false };
   function autoBadge(kind, txt, title) {
     var el = $('adAutoBadge');
@@ -1334,9 +1603,9 @@
     if (autoState.busy) { autoBadge('amber', '진화 실행 중…', autoState.lastLog || ''); return; }
     if (String(autoState.on) === '1') {
       var w = autoWhen(autoState.lastRunAt);
-      autoBadge('green', '🟢 자동 진화 중' + (w ? ' · 최근 ' + w : ''), autoState.lastLog || '매일 오전 9시에 자동으로 진화합니다');
+      autoBadge('green', '🟢 자동 진화 중' + (w ? ' · 최근 ' + w : ''), autoState.lastLog || '6시간마다 자동으로 진화합니다 (00·06·12·18시)');
     } else {
-      autoBadge('gray', '자동 진화 대기', autoState.lastLog || '원클릭 진화 실행을 누르면 매일 자동 진화가 켜집니다');
+      autoBadge('gray', '자동 진화 대기', autoState.lastLog || '원클릭 진화 실행을 누르면 6시간마다 자동 진화가 켜집니다');
     }
   }
   /* 창고에 본인 PIN 으로 묻는다 — 키는 서버 안에서만 쓰인다 */
@@ -1532,9 +1801,15 @@
         var mh = s.match(/제목\s*[:：]\s*([^\/|]+)/), md = s.match(/설명\s*[:：]\s*([^\/|]+)/);
         if (mh && md) parts = [mh[1], md[1]]; else return;
       }
+      var kind = '';
+      var k0 = String(parts[0] || '').trim();
+      if (/^(교차|돌연|변이|CROSS|MUT)/i.test(k0) && parts.length >= 3) {
+        kind = /^돌연|^MUT/i.test(k0) ? '돌연' : '교차';
+        parts = parts.slice(1);
+      }
       var head = clip(parts[0], 15), desc = clip(parts[1], 30), angle = String(parts[2] || '').replace(/[()]/g, '').trim();
       if (!head || !desc) return;
-      out.push({ head: head, desc: desc, angle: angle });
+      out.push({ head: head, desc: desc, angle: angle, kind: kind });
     });
     return out.slice(0, 3);
   }
@@ -1578,7 +1853,7 @@
     ].join(' ');
     var isAcademy = /(수강|학원|아카데미|창업|교육|원데이|클래스|자격증|수료|트레이닝)/.test(contextHint);
     var L = [];
-    L.push('너는 네이버 검색광고 소재 카피라이터다. 목표는 오직 클릭률(CTR)을 올리는 것이다. 지금 1등 우성 소재의 CTR(' + pct(dom ? dom.ctr : 0) + ')보다 더 높은 CTR을 내는 다음 세대 변이 3개를 쓴다.');
+    L.push('너는 네이버 검색광고 소재 카피라이터이자 유전 알고리즘 운영자다. 목표는 오직 클릭률(CTR)이다. 지금 1등 우성 소재의 CTR(' + pct(dom ? dom.ctr : 0) + ')보다 높은 CTR을 내는 다음 세대 변이 3개를 만든다.');
     var sit = [];
     if (mc.region) sit.push('지역: ' + mc.region);
     if (mc.category) sit.push('업종: ' + mc.category);
@@ -1599,15 +1874,13 @@
         return '"' + (r.head || '') + '" (CTR ' + pct(r.ctr) + ', 우성 대비 ' + (Math.round((r.ctr - m.domCtr) * 100) / 100) + '%p)';
       }).join(' / ') + ' — 이 표현·구성은 쓰지 않는다.');
     }
-    if (isAcademy) {
-      L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 수강/창업 고객 관점에서 강조점을 하나씩 다르게 잡는다 — ①대상(초보·직장인·경력자 등) ②기간·방식(원문 커리큘럼·1:1 등) ③결과(실전매출·취업·창업 등). 같은 강조점을 두 번 쓰지 않는다.');
-    } else {
-      L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함). 세 변이는 시술 예약 고객 관점에서 강조점을 하나씩 다르게 잡는다 — ①시술 결과·유지력(자연스러움·고정력·눈매맞춤 등) ②편의·예약(당일예약·1:1 맞춤 등 원문 기준) ③신뢰·리뷰(방문자 리뷰·꼼꼼함·재방문 등 원문 기준). 같은 강조점을 두 번 쓰지 않는다.');
-    }
+    L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함).');
+    L.push('변이 1·2는 교차(Crossover): 우성 소재의 핵심 단어·표현·문장 구조를 계승하되, 제목의 첫 단어와 설명의 어순을 서로 다르게 재조합해 새 조합을 만든다. 우성 제목을 그대로 복사하지 않는다. 두 변이는 각각 ①' + (isAcademy ? '대상(초보·직장인·경력자)' : '시술 결과·유지력') + ' ②' + (isAcademy ? '기간·방식(원문 커리큘럼·1:1)' : '편의·예약') + ' 강조점을 맡는다.');
+    L.push('변이 3은 돌연변이(Mutation): 우성에 없는 설득 각도를 하나 골라 완전히 다른 프레임으로 쓴다 — 손실회피(지금 미루면 놓치는 것), 사회적 증거(많이 찾음·재방문·후기), 희소성(자리·시간), 권위(전문가·자격) 중 택1. 단, 손실회피·희소성 표현이라도 원문에 없는 혜택·기간·인원·숫자를 절대 만들지 않는다.');
     L.push('세 변이의 제목은 첫 단어부터 달라야 하고, 우성 제목을 그대로 복사하지 않는다. 세 설명도 같은 문장 구조를 반복하지 않는다. 과장·최상급(최고·1위·100%·보장·부작용없) 금지, 이모지·따옴표 금지.');
     L.push('제목은 검색 결과에서 눈에 띄도록 위 광고주 상황에 맞는 구체 단어를 넣되, 아래 사실 규칙을 반드시 지킨다.');
     L.push('사실 규칙: 가격·할인·무료·이벤트·쿠폰·증정·거리(도보·몇 분)·역명·숫자(기간·인원·%)는 위 우성 소재 원문이나 캠페인/회원 정보에 있는 것만 쓴다. 원문에 없으면 절대 쓰지 않는다. 새 사실을 만들지 않는다.');
-    L.push('출력: 정확히 3줄. 각 줄은 "제목|설명|후킹각도" 형식. 후킹각도는 네가 쓴 변이의 실제 각도를 8자 이내로 적는다. 번호·머리말·설명문 금지.');
+    L.push('출력: 정확히 3줄. 1~2번째 줄은 "교차|제목|설명|후킹각도", 3번째 줄은 "돌연|제목|설명|후킹각도". 후킹각도는 네가 쓴 변이의 실제 각도를 8자 이내로 적는다. 번호·머리말·설명문 금지.');
     return L.join('\n');
   }
   function makeVariants(m) {
@@ -1649,7 +1922,7 @@
       var risk = riskWords(txt, base);
       var angle = angleOf(txt) || v.angle || '';
       return '<div class="ad-bvar" data-i="' + i + '">' +
-        '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (angle ? ' · ' + esc(angle) : '') + '</span>' +
+        '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (v.kind ? ' · ' + esc(v.kind === '돌연' ? '돌연변이' : '교차') : '') + (angle ? ' · ' + esc(angle) : '') + '</span>' +
         '<span class="ad-dim">' + (place ? '플레이스 홍보문구 30자 이내' : '제목 15자 · 설명 30자 이내') + '</span></div>' +
         (place
           ? '<div><label class="lbl">B안 홍보문구 (30자)</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(clip(v.desc || v.head, 30)) + '"><input type="hidden" class="ad-bv-head" value="' + esc(v.head) + '"></div>'
@@ -1771,7 +2044,7 @@
       renderAb();
       if (!m.rows || !m.rows.length) throw new Error('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
       var refAd = m.dom || m.rows[0];
-      var losers = m.recs.filter(function (r) { return r.status === 'fixed' && !r.lock; });
+      var losers = (m.losers || []).filter(function (r) { return !r.lock; });
       abMsg(m.dom
         ? ('3/5 · 우성 CTR ' + pct(m.dom.ctr) + ' · 열성 확정 ' + losers.length + '개 정리 중…')
         : ('3/5 · 소재 ' + m.rows.length + '개 노출 대기 중 · 기준 소재로 다음 세대 준비 중…'));
@@ -1823,10 +2096,10 @@
         toast('원클릭 진화 완료');
         return ensureAds(gid, true).then(function () { renderAb(); }).catch(function () {});
       }).then(function () {
-        /* 성공하면 창고에 '매일 자동 진화' 등록 — 하루 1회 알아서 진화한다 */
+        /* 성공하면 창고에 '6시간 자동 진화' 등록 — 6시간마다 알아서 진화한다 */
         autoState.busy = false;
         autoSet(1, true).then(function (j) {
-          if (j && j.ok) abMsg('진화 완료 · 매일 자동 진화 ON · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
+          if (j && j.ok) abMsg('진화 완료 · 6시간마다 자동 진화 ON · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
           else autoFailNote();
         });
       });
@@ -1936,9 +2209,9 @@
     }).then(function (g) {
       var m = abModel();
       renderAb();
-      var cand = m.recs.filter(function (r) { return r.status === 'fixed' && !r.lock; });
+      var cand = (m.losers || []).filter(function (r) { return !r.lock; });
       if (!cand.length) {
-        abMsg(m.recs.length ? '열성 소재가 있지만 노출 300회 미만이라 아직 끄지 않습니다 (조기 OFF 방지)' : '지금은 끌 만한 열성 소재가 없습니다', 'bad');
+        abMsg(m.recs.length ? '열성 후보는 있지만 통계적으로 아직 확정되지 않아 끄지 않습니다 (조기 OFF 방지)' : '지금은 끌 만한 열성 소재가 없습니다', 'bad');
         return;
       }
       var r = cand[0];
