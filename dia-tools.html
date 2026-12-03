@@ -3310,7 +3310,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (o.cl !== null) p.push("폐업 " + trimNum(o.cl) + "%");
         parts.push(p.join("·"));
       }
-      if (o.day || o.hour) parts.push("매출피크 " + [o.day, o.hour].filter(Boolean).join(" "));
+      var dy = "", m = String(o.day || "").match(/^([월화수목금토일])/);
+      if (m) dy = m[1];
+      var hr = String(o.hour || "").replace(/\s+/g, "");
+      if (dy || hr) parts.push("피크 " + [dy, hr].filter(Boolean).join(" "));
       return parts.join(" · ");
     }
 
@@ -3347,7 +3350,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (o.pop === null) miss.push("유동인구");
       if (!o.day && !o.hour) miss.push("피크");
       note("<b>서울시 상권분석 실측값 · " + D.meta.q + "</b> · " + o.label + " · " + (BIZNM[mid] || mid) + " 기준" +
-        (res.alias ? " · '" + res.alias.replace(/</g, "&") + "' → " + D.d[res.codes[0]].nm : "") +
+        (res.alias ? " · 입력 '" + String(loc).replace(/</g, "&") + "' → " + D.d[res.codes[0]].nm : "") +
         (miss.length ? " · <span style='color:#b45309'>표본 부족으로 비운 칸: " + miss.join(", ") + "</span>" : ""));
     }
 
