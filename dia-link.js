@@ -243,6 +243,40 @@
       .observe(hs, { childList: true, attributes: true, attributeFilter: ['hidden'] });
   }
 
+  function passCount(nick){
+    var b = 0;
+    try{
+      var ms = window.DIA_MEMBERS || [];
+      for(var i = 0; i < ms.length; i++){
+        if(ms[i] && ms[i].n === nick){
+          b = Number(ms[i].b || 0) || 0;
+          break;
+        }
+      }
+    }catch(_e){}
+    return b;
+  }
+  function syncPassCount(nick){
+    var el = document.getElementById('dlPassCnt');
+    if(!el) return;
+    el.textContent = passCount(nick) + '개';
+    if(window.DiaFB && DiaFB.getMeta){
+      DiaFB.getMeta('members').then(function(meta){
+        if(!meta || !meta.patch) return;
+        var pt = meta.patch[nick];
+        if(!pt){
+          var keys = Object.keys(meta.patch);
+          for(var i = 0; i < keys.length; i++){
+            var p = meta.patch[keys[i]];
+            if(p && p.nn === nick){ pt = p; break; }
+          }
+        }
+        if(pt && pt.b != null && document.getElementById('dlPassCnt')){
+          document.getElementById('dlPassCnt').textContent = (Number(pt.b || 0) || 0) + '개';
+        }
+      }).catch(function(){});
+    }
+  }
   var kind = '', shownFor = null, busy = false;
   function paint(){
     var nick = me();
@@ -270,18 +304,19 @@
       box.innerHTML =
         '<div class="dl">' +
           '<div class="dl-h"><span class="dl-t">📎 오늘 내 링크 남기기</span><span class="dl-badge off">휴식 중</span></div>' +
-          '<div class="dl-me">닉네임 <b>' + esc(nick) + '</b></div>' +
+          '<div class="dl-me" id="dlPass">완료패스 <b id="dlPassCnt">' + passCount(nick) + '개</b></div>' +
           '<div class="dl-msg err" style="margin:8px 0 10px;">💙 휴식 중인 회원은 참여 링크를 등록할 수 없어요.</div>' +
           '<div class="dl-foot"><a class="dl-list" href="dia-link.html">오늘 참여 링크 보기</a></div>' +
         '</div>';
+      syncPassCount(nick);
       return;
     }
-    if(shownFor === nick){ refresh(); return; }
+    if(shownFor === nick){ syncPassCount(nick); refresh(); return; }
     shownFor = nick; kind = ''; editKey = null; delKey = null;
     box.innerHTML =
       '<div class="dl">' +
         '<div class="dl-h"><span class="dl-t">📎 오늘 내 링크 남기기</span><span class="dl-badge" id="dlBadge"></span></div>' +
-        '<div class="dl-me">닉네임 <b>' + esc(nick) + '</b></div>' +
+        '<div class="dl-me" id="dlPass">완료패스 <b id="dlPassCnt">' + passCount(nick) + '개</b></div>' +
         '<div class="dl-tag">오늘 해시태그 <b id="dlTag"></b><button type="button" class="dl-mini" id="dlTagCopy">복사</button></div>' +
         '<div class="dl-kinds" id="dlKinds">' +
           '<button type="button" class="dl-kind" data-k="🤍">🤍 일반</button>' +
@@ -390,6 +425,7 @@
         msg.className = 'dl-msg err'; msg.textContent = '연결이 잠깐 안 돼요. 다시 눌러 주세요.';
       });
     });
+    syncPassCount(nick);
     fetchMine().then(function(){ refresh(); });
   }
   function refresh(){
