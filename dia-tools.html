@@ -6000,6 +6000,19 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
          내 매장 플레이스의 업종·동네로 네이버 지도 공개 검색 결과를 읽어 실제로 있는
          같은 업종 샵을 채운다. 번호를 지어내지 않고 검색 결과에 나온 매장만 넣으며 내 매장은 뺀다. */
       var NEAR_BUSY = false, NEAR_DONE = "", NEAR_INFO = null;
+      var NKEY = "dia_radar_nearby_v1";
+      function nearCacheGet(id){
+        try { var all = JSON.parse(localStorage.getItem(NKEY) || "{}"); var e = all[id]; return (e && e.list && e.list.length && (Date.now() - (e.ts || 0)) < 12 * 3600000) ? e : null; } catch (er) { return null; }
+      }
+      function nearCachePut(id, r){
+        try {
+          var all = JSON.parse(localStorage.getItem(NKEY) || "{}");
+          all[id] = { ts: Date.now(), kw: r.kw, list: r.list };
+          var ks = Object.keys(all);
+          if (ks.length > 6) { ks.sort(function(a, b){ return (all[a].ts || 0) - (all[b].ts || 0); }); delete all[ks[0]]; }
+          localStorage.setItem(NKEY, JSON.stringify(all));
+        } catch (er) {}
+      }
       /* 공개 열람 프록시로 원문 받기 (이 블록 밖 fetchPage와 별개로 이 안에서만 쓴다) */
       function nearOnce(url){
         var ctl = typeof AbortController === "function" ? new AbortController() : null;
@@ -6060,7 +6073,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         if (!force && NEAR_DONE === id) return;
         NEAR_BUSY = true;
         setTxt("rdrOut", "우리 동네 같은 업종 샵을 찾는 중입니다...");
-        myMeta(id).then(function(meta){
+        var hit = force ? null : nearCacheGet(id);
+        (hit ? Promise.resolve({ kw: hit.kw, list: hit.list }) : myMeta(id).then(function(meta){
           if (!meta || !meta.cat) return null;
           var dong = (meta.addr.match(/([가-힣]{2,}동)(?:\s|$)/) || [])[1] || (meta.addr.match(/([가-힣]{2,}구)(?:\s|$)/) || [])[1] || "";
           var kw = (dong + " " + meta.cat).trim();
@@ -6076,7 +6090,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             }
             return { kw: kw, list: pick };
           });
-        }).then(function(r){
+        })).then(function(r){
           NEAR_BUSY = false;
           if (!r || !r.list || !r.list.length) {
             setTxt("rdrOut", "주변 경쟁샵을 자동으로 찾지 못했습니다. 경쟁샵 플레이스 링크를 직접 넣어 주세요.");
@@ -6084,10 +6098,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             return;
           }
           NEAR_DONE = id;
+          nearCachePut(id, r);
           var t2 = g("rdrRows");
           if (t2) t2.value = r.list.map(function(x){ return x.url; }).join("\n");
           NEAR_INFO = { kw: r.kw, n: r.list.length, names: r.list.map(function(x){ return x.shop || x.id; }).join(", ") };
-          toast("주변 경쟁샵 " + r.list.length + "곳을 채웠습니다");
+          if (force) toast("주변 경쟁샵 " + r.list.length + "곳을 채웠습니다");
           run();
         }).catch(function(){
           NEAR_BUSY = false;
