@@ -1277,7 +1277,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     <section class="tl-panel" id="tab-place_opt">
       <div class="allin-bar" role="tablist" aria-label="플레이스 진단 올인원 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="set" role="tab" aria-selected="true">세팅·진단</button>
-        <button type="button" class="allin-tab" data-sec="geo" role="tab" aria-selected="false">AI 검색 GEO</button>
+        <button type="button" class="allin-tab" data-sec="geo" role="tab" aria-selected="false">AI 검색 SEO</button>
         <button type="button" class="allin-tab" data-sec="quality" role="tab" aria-selected="false">저품질 감지기</button>
       </div>
       <div class="allin-sec is-on" data-sec="set">
@@ -1378,7 +1378,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       <div class="allin-sec" data-sec="geo">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 플레이스 추천 세팅</h2><p class="card-sub">홈페이지가 없어도 네이버 플레이스만으로 AI(ChatGPT·네이버 AI)가 우리 매장을 추천하게 만드는 문구 세트입니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">AI 검색(SEO) 플레이스 추천 세팅</h2><p class="card-sub">홈페이지가 없어도 네이버 플레이스만으로 AI(ChatGPT·네이버 AI)가 우리 매장을 추천하게 만드는 문구 세트입니다.</p></div></div>
             <div class="g2">
               <div><label class="lbl">매장명</label><input id="geoShop" class="inp" placeholder="예: 세이린뷰티"></div>
               <div><label class="lbl">지역</label><input id="geoArea" class="inp" placeholder="예: 서울 강서구 화곡동"></div>
@@ -1389,7 +1389,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             </div>
             <label class="lbl">주력 시술 (쉼표 구분)</label>
             <input id="geoSvc" class="inp" placeholder="예: 속눈썹펌, 속눈썹연장">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">GEO 세팅 생성</button></div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">SEO 세팅 생성</button></div>
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">플레이스 복사용 AI 추천 세팅</h2><p class="card-sub">어려운 코드 없이 네이버 플레이스 ‘상세설명’과 ‘자주 묻는 질문(Q&A)’에 그대로 붙여넣으세요.</p></div></div>
@@ -6141,7 +6141,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         q.push("A. " + area + "에 위치해 있으며" + (hours ? (" 운영시간은 " + hours + "입니다.") : " 예약제 운영입니다.") + (tel ? (" 문의: " + tel) : ""));
         setTxt("geoOut", fixJosa(q.join("\n")));
       }
-      b.addEventListener("click", function(){ if (build() !== false) { logTool("geo_lock", "geo_run"); toast("플레이스용 GEO 세팅을 만들었습니다"); } });
+      b.addEventListener("click", function(){ if (build() !== false) { logTool("geo_lock", "geo_run"); toast("플레이스용 SEO 세팅을 만들었습니다"); } });
       var c1 = g("btnGeoCopyCode");
       if (c1) c1.addEventListener("click", function(){ cpTxt(String(g("geoCode").textContent || "").trim()); logTool("geo_lock", "geo_copy_code"); });
       var c2 = g("btnGeoCopyText");
