@@ -404,11 +404,27 @@
     return tp === 'PLACE' ? '플레이스' : (tp === 'SHOPPING' ? '쇼핑' : (tp === 'WEB_SITE' ? '파워링크' : tp));
   }
 
+  /* 캠페인 정렬 — 켜진(ON) 캠페인을 위로, 꺼진(OFF) 캠페인을 아래로.
+     같은 상태끼리는 최근 30일 지출 큰 순, 지출이 같으면 기존 순서를 지킨다. */
+  function campSorted() {
+    var list = (S.campaigns || []).slice();
+    var idx = {};
+    list.forEach(function (c, i) { idx[c.nccCampaignId] = i; });
+    function amt(c) { var s = (S.campStats30 || {})[c.nccCampaignId]; return s ? (+s.salesAmt || 0) : 0; }
+    return list.sort(function (a, b) {
+      var oa = a.userLock ? 1 : 0, ob = b.userLock ? 1 : 0;
+      if (oa !== ob) return oa - ob;
+      var d = amt(b) - amt(a);
+      if (d) return d;
+      return (idx[a.nccCampaignId] || 0) - (idx[b.nccCampaignId] || 0);
+    });
+  }
+
   function renderCampaigns() {
     var sel = $('adCamp');
     if (!sel) return;
     var h = '<option value="">캠페인 선택</option>';
-    S.campaigns.forEach(function (c) {
+    campSorted().forEach(function (c) {
       var tp = campTypeLabel(c.campaignTp);
       var st = c.userLock ? 'OFF' : (c.status === 'ELIGIBLE' ? 'ON' : c.status);
       var s30 = S.campStats30[c.nccCampaignId];
@@ -430,7 +446,7 @@
       return;
     }
     var sumToday = 0, sum7 = 0, sum30 = 0, sumClk30 = 0;
-    var rows = S.campaigns.map(function (c) {
+    var rows = campSorted().map(function (c) {
       var id = c.nccCampaignId;
       var stT = S.campStatsToday[id] || {};
       var st7 = S.campStats7[id] || {};
@@ -442,7 +458,7 @@
       sumToday += amtT; sum7 += amt7; sum30 += amt30; sumClk30 += clk30;
       return { c: c, amtT: amtT, amt7: amt7, amt30: amt30, clk30: clk30 };
     }).sort(function (a, b) {
-      return (b.amt30 - a.amt30) || (b.amt7 - a.amt7) || (b.amtT - a.amtT) || ((a.c.userLock ? 1 : 0) - (b.c.userLock ? 1 : 0));
+      return ((a.c.userLock ? 1 : 0) - (b.c.userLock ? 1 : 0)) || (b.amt30 - a.amt30) || (b.amt7 - a.amt7) || (b.amtT - a.amtT);
     });
     var curId = S.campaignId || ($('adCamp') ? $('adCamp').value : '');
     var html = rows.map(function (r) {
@@ -1488,7 +1504,7 @@
       return '<div class="ad-note is-warn">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b> 또는 <b>[AI로 B안 문구 만들기]</b>를 누르면 이 광고그룹의 소재와 30일 통계를 자동으로 읽어 옵니다.</div>';
     }
     if (!m.dom) {
-      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>' + simHtml(m);
+      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>' + simHtml(m) + casesBox();
     }
     var dom = m.dom, avg = m.avgCtr;
     var vsAvg = avg > 0 ? (dom.ctr / avg - 1) * 100 : 0;
@@ -1551,12 +1567,13 @@
       m.recs.forEach(function (r) { lost += r.lostClk; cost += r.cost; });
       h += '<div class="ad-note is-warn" style="margin:10px 0 0;">열성 ' + m.recs.length + '개가 30일 동안 우성 CTR(' + pct(dom.ctr) + ') 기준보다 <b>클릭 ' + num(lost) + '건</b> 적게 받았습니다. 이 소재들에 쓴 비용은 ' + won(cost) + '입니다. [원클릭 진화 실행]을 누르면 통계적으로 확정된 열성만 자동으로 꺼집니다.</div>';
     }
-    return h + simHtml(m);
+    return h + simHtml(m) + casesBox();
   }
   function renderAb() {
     var t = $('adAbBody'), box = $('adDnaPanel');
     var m = abModel();
     if (box) box.innerHTML = dnaHtml(m);
+    if (box) paintCases();
     if (!t) return;
     if (!S.ads || !S.ads.length) {
       t.innerHTML = '<tr><td colspan="6" class="ad-empty">이 광고그룹에 소재가 없습니다.</td></tr>';
@@ -1628,6 +1645,44 @@
     return fetch(u, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'net' }; });
+  }
+  /* ---------- 9-0-1) 클릭률 상승 사례 (창고 AB성공사례 · AI 프롬프트에 함께 주입) ---------- */
+  var casesCache = { at: 0, list: [], who: '' };
+  function loadCases(force) {
+    var me = ident();
+    if (!me.name || me.name === 'guest' || !pinOf()) return Promise.resolve(casesCache.list || []);
+    if (!force && casesCache.at && casesCache.who === me.name && (Date.now() - casesCache.at) < 600000) return Promise.resolve(casesCache.list || []);
+    return autoCall('ab_auto_cases', { n: 5 }).then(function (j) {
+      if (j && j.ok && j.cases) casesCache = { at: Date.now(), list: j.cases, who: me.name };
+      return casesCache.list || [];
+    }).catch(function () { return casesCache.list || []; });
+  }
+  function casesInner(list) {
+    var h = '<div class="ad-dna-card" style="margin-top:10px;">';
+    h += '<div class="ad-dna-hd"><span class="ad-badge is-violet">🏆 수집된 클릭률 상승 사례</span><span class="ad-dim">창고 AB성공사례 · 통계 확정 건만 자동 수집</span></div>';
+    if (!list || !list.length) {
+      h += '<div class="ad-dna-empty">아직 수집된 사례가 없습니다. 노출 100회 이상에서 패배확률 95%↑ 또는 우성 CTR 1.3배↑ 격차가 확정되면 자동으로 1건씩 쌓입니다.</div>';
+      return h + '</div>';
+    }
+    list.slice(0, 3).forEach(function (c) {
+      h += '<div style="padding:7px 0;border-top:1px solid #f1e7ea;">';
+      h += '<div style="font-size:12px;line-height:1.45;"><span class="ad-badge is-green">승리</span> ' + esc(c.win) + '</div>';
+      h += '<div style="font-size:12px;line-height:1.45;color:#6b5560;"><span class="ad-badge is-red">패배</span> ' + esc(c.lose) + '</div>';
+      h += '<div class="ad-dim" style="font-size:11.5px;margin-top:2px;">' + pct(c.loseCtr) + ' → <b style="color:#15803d;">' + pct(c.winCtr) + '</b> (+' +
+        (Math.round((+c.rise || 0) * 100) / 100) + '%p' + (c.mult > 1 ? ' · ×' + c.mult : '') +
+        (c.factor ? ' · ' + esc(c.factor) : '') + (c.at ? ' · ' + esc(c.at) : '') + '</div>';
+      h += '</div>';
+    });
+    if (list.length > 3) h += '<div class="ad-dim" style="font-size:11px;margin-top:4px;">상승폭 상위 3건 표시 · 최근 수집 ' + list.length + '건</div>';
+    return h + '</div>';
+  }
+  function casesBox() { return '<div id="adCasesBox">' + casesInner(casesCache.list) + '</div>'; }
+  function paintCases() {
+    var el = $('adCasesBox');
+    if (el) el.innerHTML = casesInner(casesCache.list);
+    if (casesCache.at || casesCache.tried) return;
+    casesCache.tried = true;
+    loadCases(false).then(function () { var e2 = $('adCasesBox'); if (e2) e2.innerHTML = casesInner(casesCache.list); });
   }
   function autoRefresh() {
     if (!ready()) { autoBadge('gray', '자동 진화 대기', 'API 연동 후 사용할 수 있습니다'); return Promise.resolve(); }
@@ -1846,7 +1901,7 @@
     }
     return { region: reg, category: cat };
   }
-  function aiPrompt(m) {
+  function aiPrompt(m, cases) {
     var dom = m && m.dom;
     var camp = currentCampaign();
     var grpId = $('adGroup') ? $('adGroup').value : S.adgroupId;
@@ -1882,7 +1937,23 @@
         return '"' + (r.head || '') + '" (CTR ' + pct(r.ctr) + ', 우성 대비 ' + (Math.round((r.ctr - m.domCtr) * 100) / 100) + '%p)';
       }).join(' / ') + ' — 이 표현·구성은 쓰지 않는다.');
     }
-    L.push('규칙: 제목 15자 이내, 설명 30자 이내(공백 포함).');
+    L.push('규칙: ' + (isPlaceCamp()
+      ? '홍보문구 5~16자 내외(공백 포함, 최대 30자). 길어지면 잘리거나 등록이 거절된다. 짧고 선명한 한 문장으로 쓴다.'
+      : '제목 15자 이내, 설명 30자 이내(공백 포함).'));
+    L.push(isPlaceCamp()
+      ? '플레이스 대행 실전 규칙: "최고"·"1위"·"완벽" 같은 추상적 자기자랑 대신, 손님의 결정 장벽을 바로 없애는 구체적 조건·팩트를 앞세운다. 좋은 예: "당일예약 가능", "1:1 맞춤 시술", "초보 가능", "역 도보 3분". 단, 좋은 예는 형식일 뿐이며 사실 여부는 아래 사실 규칙대로 우성 소재 원문·캠페인·광고그룹 이름에 있는 것만 쓴다. 없는 혜택·거리·할인을 지어내지 않는다.'
+      : '파워링크 대행 실전 규칙: 제목·설명 모두 추상적 수식어(최고·완벽·최상)보다 클릭을 부르는 구체적 팩트(대상·방식·시간·결과·차별점)를 앞세운다. 숫자·기간·혜택은 아래 사실 규칙대로 원문에 있는 것만 쓴다.');
+    if (cases && cases.length) {
+      L.push('[실제로 클릭률이 올랐던 검증 사례] 이 계정에서 통계로 확정된 우성/열성 대결 기록이다. 이긴 문구가 무엇을 앞세웠는지(단어·각도·구조)만 참고한다. 문구를 그대로 베끼지 않는다. 숫자·혜택·가격은 이 사례에서 옮겨 쓰지 않는다(아래 사실 규칙 엄수).');
+      var usedW = {};
+      cases.forEach(function (c) {
+        var wk = clip(c.win, 40);
+        if (usedW[wk] || Object.keys(usedW).length >= 3) return;
+        usedW[wk] = 1;
+        L.push('· 우성 "' + clip(c.win, 60) + '" CTR ' + pct(c.winCtr) + ' vs 열성 "' + clip(c.lose, 60) + '" CTR ' + pct(c.loseCtr) +
+          ' (상승폭 +' + (Math.round((+c.rise || 0) * 100) / 100) + '%p) · 핵심요인 ' + clip(c.factor || '', 50));
+      });
+    }
     L.push('변이 1·2는 교차(Crossover): 우성 소재의 핵심 단어·표현·문장 구조를 계승하되, 제목의 첫 단어와 설명의 어순을 서로 다르게 재조합해 새 조합을 만든다. 우성 제목을 그대로 복사하지 않는다. 두 변이는 각각 ①' + (isAcademy ? '대상(초보·직장인·경력자)' : '시술 결과·유지력') + ' ②' + (isAcademy ? '기간·방식(원문 커리큘럼·1:1)' : '편의·예약') + ' 강조점을 맡는다.');
     L.push('변이 3은 돌연변이(Mutation): 우성에 없는 설득 각도를 하나 골라 완전히 다른 프레임으로 쓴다 — 손실회피(지금 미루면 놓치는 것), 사회적 증거(많이 찾음·재방문·후기), 희소성(자리·시간), 권위(전문가·자격) 중 택1. 단, 손실회피·희소성 표현이라도 원문에 없는 혜택·기간·인원·숫자를 절대 만들지 않는다.');
     L.push('세 변이의 제목은 첫 단어부터 달라야 하고, 우성 제목을 그대로 복사하지 않는다. 세 설명도 같은 문장 구조를 반복하지 않는다. 과장·최상급(최고·1위·100%·보장·부작용없) 금지, 이모지·따옴표 금지.');
@@ -1892,7 +1963,12 @@
     return L.join('\n');
   }
   function makeVariants(m) {
-    var prompt = aiPrompt(m);
+    return loadCases(false).then(function (cases) {
+      var prompt = aiPrompt(m, cases);
+      return requestVariants(prompt);
+    });
+  }
+  function requestVariants(prompt) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 25000) : null;
     return fetch(GAS + '?mode=ai&prompt=' + encodeURIComponent(prompt), ctl ? { signal: ctl.signal } : {})
@@ -1931,9 +2007,9 @@
       var angle = angleOf(txt) || v.angle || '';
       return '<div class="ad-bvar" data-i="' + i + '">' +
         '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (v.kind ? ' · ' + esc(v.kind === '돌연' ? '돌연변이' : '교차') : '') + (angle ? ' · ' + esc(angle) : '') + '</span>' +
-        '<span class="ad-dim">' + (place ? '플레이스 홍보문구 30자 이내' : '제목 15자 · 설명 30자 이내') + '</span></div>' +
+        '<span class="ad-dim">' + (place ? '플레이스 홍보문구 5~16자 내외 (최대 30자)' : '제목 15자 · 설명 30자 이내') + '</span></div>' +
         (place
-          ? '<div><label class="lbl">B안 홍보문구 (30자)</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(clip(v.desc || v.head, 30)) + '"><input type="hidden" class="ad-bv-head" value="' + esc(v.head) + '"></div>'
+          ? '<div><label class="lbl">B안 홍보문구 (5~16자 내외)</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(clip(v.desc || v.head, 30)) + '"><input type="hidden" class="ad-bv-head" value="' + esc(v.head) + '"></div>'
           : '<div class="g2"><div><label class="lbl">B안 제목</label><input class="inp ad-bv-head" maxlength="15" value="' + esc(v.head) + '"></div><div><label class="lbl">B안 설명</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(v.desc) + '"></div></div>') +
         '<div class="ad-bvar-warn"' + (risk.length ? '' : ' style="display:none"') + '>' + (risk.length ? warnTxt(risk) : '') + '</div>' +
         '<div class="btn-row" style="margin-top:8px;">' +
@@ -2083,11 +2159,15 @@
         if (!vars.length) throw new Error('AI 문구를 만들지 못했습니다');
         if (camp && (camp.campaignTp === 'WEB_SITE' || camp.campaignTp === 'PLACE')) {
           /* 원문에 없는 혜택·거리·숫자를 지어낸 변이는 자동 등록하지 않는다 */
-          var pick = -1;
+          var pick = -1, fallback = -1;
           for (var i = 0; i < vars.length; i++) {
             var vTxt = camp.campaignTp === 'PLACE' ? vars[i].desc : (vars[i].head + ' ' + vars[i].desc);
-            if (!riskWords(vTxt, baseTxt).length) { pick = i; break; }
+            if (riskWords(vTxt, baseTxt).length) continue;
+            if (fallback < 0) fallback = i;
+            var dlen = String(vars[i].desc || '').length;
+            if (camp.campaignTp !== 'PLACE' || (dlen >= 5 && dlen <= 16)) { pick = i; break; }
           }
+          if (pick < 0) pick = fallback;
           if (pick < 0) {
             log.push('AI 문구에 원문에 없는 표현이 있어 자동 등록은 멈춤 — 아래 변이를 확인해 직접 등록');
             return true;
