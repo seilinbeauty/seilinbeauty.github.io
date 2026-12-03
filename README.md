@@ -7,9 +7,9 @@
 
 | 페이지 | 주소 |
 | --- | --- |
-| 세이린 아카데미 (메인) | https://seilinbeauty.github.io/ |
-| 다이아 커뮤니티 | https://seilinbeauty.github.io/dia.html |
-| 뷰티수강 · 학원 추천 | https://seilinbeauty.github.io/dia-course.html |
+| 세이린 아카데미 (메인) | https://seilinbeauty.com/ |
+| 다이아 커뮤니티 | https://seilinbeauty.com/dia.html |
+| 뷰티수강 · 학원 추천 | https://seilinbeauty.com/dia-course.html |
 
 ## 세이린뷰티 본점
 
@@ -27,7 +27,7 @@
 - **속눈썹펌 창업 과정** — 실전 기술 습득부터 샵 오픈 세팅까지 함께 준비
 - **뷰티 창업 아카데미** — 속눈썹연장·네일아트·피부관리·왁싱·원데이 클래스 안내
 
-과정과 일정은 [세이린 아카데미](https://seilinbeauty.github.io/) 페이지에서 확인하실 수 있습니다.
+과정과 일정은 [세이린 아카데미](https://seilinbeauty.com/) 페이지에서 확인하실 수 있습니다.
 
 ## 다이아 커뮤니티
 
@@ -35,8 +35,8 @@
 인스타그램 품앗이, 정보 공유, 마케팅 노하우를 나누는 뷰티 원장 커뮤니티입니다.
 회원 전용 수강 혜택과 자료실도 함께 운영합니다.
 
-- 다이아 커뮤니티: https://seilinbeauty.github.io/dia.html
-- 뷰티수강 안내: https://seilinbeauty.github.io/dia-course.html
+- 다이아 커뮤니티: https://seilinbeauty.com/dia.html
+- 뷰티수강 안내: https://seilinbeauty.com/dia-course.html
 
 ## 문의
 

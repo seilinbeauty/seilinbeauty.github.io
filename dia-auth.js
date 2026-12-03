@@ -7,7 +7,7 @@
   };
   var KAKAO_JS_KEY = 'a0ec3c93d51585840a5a44f01b8d320b';
   var NAVER_CLIENT_ID = '8ZIpKZwgxChwqaa_qP9q';
-  var CALLBACK_URL = 'https://seilinbeauty.github.io/dia-preview-login.html';
+  var CALLBACK_URL = 'https://seilinbeauty.com/dia-preview-login.html';
 
   var FB_BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/sns_members_v1';
   var FB_KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';

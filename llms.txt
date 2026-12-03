@@ -3,14 +3,14 @@
 > 서울 강서구 까치산역 인근 속눈썹펌 전문샵 및 1:1 창업·원데이 아카데미 '세이린뷰티'와 전국 뷰티 원장님들의 상생 커뮤니티 '다이아' 공식 포털입니다.
 
 ## 주요 페이지
-- [세이린뷰티 아카데미](https://seilinbeauty.github.io/): 서울 강서구 까치산역 속눈썹펌 1:1 창업반 · 원데이 클래스 · 실무 커리큘럼 안내 및 수강 상담 신청
-- [다이아 커뮤니티](https://seilinbeauty.github.io/dia.html): 속눈썹펌·네일아트·피부관리·왁싱 등 전국 뷰티 원장님 품앗이 · 인스타 활성화 커뮤니티 포털
-- [뷰티수강 원장님 모음](https://seilinbeauty.github.io/dia-course.html): 전국 뷰티샵 수강 · 원데이 · 학원 · 아카데미 과정 비교 및 지역/종목별 검색
-- [다이아 품앗이 가이드](https://seilinbeauty.github.io/dia-guide.html): 다이아 커뮤니티 참여 방법 및 운영 규정 안내
-- [속눈썹펌 학원 안내](https://seilinbeauty.github.io/lash-academy.html): 속눈썹펌 학원 선택 기준과 1:1 단독 직강 수업 방식 · 클래스별 실습·포함 항목 비교
-- [속눈썹펌 원데이 클래스](https://seilinbeauty.github.io/lash-oneday.html): 하루 1:1로 롯드 밀착·컬 보완·브로우리프트를 짚는 원데이 스킬업 과정 안내
-- [서울·강서구 속눈썹펌 학원](https://seilinbeauty.github.io/seoul-gangseo-lash.html): 강서구 화곡동 까치산역 본점의 현장 직강 환경과 서울·수도권 권역별 오시는 길 안내
-- [수강 커리큘럼](https://seilinbeauty.github.io/curriculum.html): 정규 4클래스와 추가·심화 클래스, 실습 인원·포함 지원 비교표
+- [세이린뷰티 아카데미](https://seilinbeauty.com/): 서울 강서구 까치산역 속눈썹펌 1:1 창업반 · 원데이 클래스 · 실무 커리큘럼 안내 및 수강 상담 신청
+- [다이아 커뮤니티](https://seilinbeauty.com/dia.html): 속눈썹펌·네일아트·피부관리·왁싱 등 전국 뷰티 원장님 품앗이 · 인스타 활성화 커뮤니티 포털
+- [뷰티수강 원장님 모음](https://seilinbeauty.com/dia-course.html): 전국 뷰티샵 수강 · 원데이 · 학원 · 아카데미 과정 비교 및 지역/종목별 검색
+- [다이아 품앗이 가이드](https://seilinbeauty.com/dia-guide.html): 다이아 커뮤니티 참여 방법 및 운영 규정 안내
+- [속눈썹펌 학원 안내](https://seilinbeauty.com/lash-academy.html): 속눈썹펌 학원 선택 기준과 1:1 단독 직강 수업 방식 · 클래스별 실습·포함 항목 비교
+- [속눈썹펌 원데이 클래스](https://seilinbeauty.com/lash-oneday.html): 하루 1:1로 롯드 밀착·컬 보완·브로우리프트를 짚는 원데이 스킬업 과정 안내
+- [서울·강서구 속눈썹펌 학원](https://seilinbeauty.com/seoul-gangseo-lash.html): 강서구 화곡동 까치산역 본점의 현장 직강 환경과 서울·수도권 권역별 오시는 길 안내
+- [수강 커리큘럼](https://seilinbeauty.com/curriculum.html): 정규 4클래스와 추가·심화 클래스, 실습 인원·포함 지원 비교표
 
 ## 세이린뷰티 매장 및 아카데미 정보
 - 상호: 세이린뷰티 (SEILIN BEAUTY)
