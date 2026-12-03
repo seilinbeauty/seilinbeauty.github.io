@@ -458,6 +458,7 @@
         '<td class="ad-num">' + won(r.amt7) + '</td>' +
         '<td class="ad-num"><b>' + won(r.amt30) + '</b></td>' +
         '<td class="ad-num">' + num(r.clk30) + '건</td>' +
+        '<td class="ad-center"><button type="button" class="' + (c.userLock ? 'btn-primary' : 'btn-ghost') + ' ad-mini ad-camp-toggle" data-cid="' + esc(c.nccCampaignId) + '" data-lock="' + (c.userLock ? '0' : '1') + '" data-ad-needkey style="padding:5px 10px;font-size:11.5px;">' + (c.userLock ? '켜기 (ON)' : '끄기 (OFF)') + '</button></td>' +
         '</tr>';
     }).join('');
     html += '<tr style="background:#f8fafc;font-weight:800;">' +
@@ -466,6 +467,7 @@
       '<td class="ad-num">' + won(sum7) + '</td>' +
       '<td class="ad-num">' + won(sum30) + '</td>' +
       '<td class="ad-num">' + num(sumClk30) + '건</td>' +
+      '<td></td>' +
       '</tr>';
     body.innerHTML = html;
     if (totEl) totEl.textContent = '30일 합계 ' + won(sum30) + ' · 7일 ' + won(sum7) + ' · 오늘 ' + won(sumToday);
@@ -477,6 +479,32 @@
         if (!sel || !cid) return;
         sel.value = cid;
         sel.dispatchEvent(new Event('change'));
+      });
+    });
+    body.querySelectorAll('.ad-camp-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!ready()) { toast('API 연동이 필요합니다'); renderNoKey(); return; }
+        var cid = btn.getAttribute('data-cid');
+        var lock = btn.getAttribute('data-lock') === '1';
+        var camp = null;
+        S.campaigns.forEach(function (x) { if (x.nccCampaignId === cid) camp = x; });
+        if (!cid || !camp) return;
+        btn.disabled = true;
+        btn.textContent = lock ? '끄는 중…' : '켜는 중…';
+        apiSend('/ncc/campaigns/' + encodeURIComponent(cid), 'PUT', 'fields=userLock', { nccCampaignId: cid, userLock: lock }).then(function (res) {
+          cache = {};
+          camp.userLock = (res && res.userLock != null) ? !!res.userLock : lock;
+          if (res && res.status) camp.status = res.status;
+          else if (!camp.userLock) camp.status = 'ELIGIBLE';
+          renderCampaigns();
+          renderCampaignSpend();
+          toast(camp.name + ' · ' + (camp.userLock ? 'OFF' : 'ON') + ' 변경 완료');
+        }).catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = camp.userLock ? '켜기 (ON)' : '끄기 (OFF)';
+          toast('캠페인 상태 변경 실패 · ' + err.message);
+        });
       });
     });
   }
