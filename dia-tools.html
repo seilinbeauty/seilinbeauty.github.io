@@ -8017,24 +8017,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!val("rkwUrl")) setVal("rkwUrl", u);
     loadReviews(u, 20, "rkwAutoState");
   });
-  /* 내 매장 링크가 채워져 있으면 '리뷰 키워드 추출' 탭을 열 때 리뷰를 한 번 읽어 채운다.
-     리뷰 칸에 직접 붙여넣은 글이 있으면 건드리지 않고, 같은 링크로는 한 번만 읽는다. */
-  var rkwTried = "";
-  window.__diaAutoRkw = function(){
-    var u = val("rkwUrl") || (window.__diaChannels && window.__diaChannels.placeUrl) || "";
-    var body = $("rkwBody");
-    if (!u) return;
-    if (rkwTried === u) return;
-    if (body && String(body.value || "").trim()) return;   /* 직접 넣은 리뷰는 그대로 둔다 */
-    rkwTried = u;
-    if (!val("rkwUrl")) setVal("rkwUrl", u);
-    loadReviews(u, 20, "rkwAutoState", true);
-  };
-  document.addEventListener("click", function(ev){
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    if (t.closest('.allin-tab[data-sec="review_kw"]')) setTimeout(function(){ try { window.__diaAutoRkw(); } catch(e){} }, 400);
-  }, true);
+  /* 내 매장 링크는 아래쪽 기존 자동 로더(__rkwAutoLoad)가 탭을 열 때 한 번 읽어 채운다. */
   if ($("btnFkrAuto")) $("btnFkrAuto").addEventListener("click", function(){
     if (!val("fkrUrl")) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
     loadReviews(val("fkrUrl"), 20, "fkrAutoState");
@@ -8335,7 +8318,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (tried[u]) return;    /* 같은 주소로 두 번 자동 실행하지 않는다 */
       tried[u] = 1;
       if (typeof window.__diaLoadReviews !== "function") return;
-      try { window.__diaLoadReviews(u, 20, "rkwAutoState"); } catch(e){}
+      /* 자동 로드이므로 AI 카피 호출 없이 화면 안 규칙 분석만 돌린다 */
+      try { window.__diaLoadReviews(u, 20, "rkwAutoState", true); } catch(e){}
     });
   }
 
