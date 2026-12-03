@@ -561,8 +561,9 @@ function abBidCap_(cur, userBid) {
 }
 
 function abGroupImp_(gid, preset, keys) {
+  /* abReq_ 가 query 값을 한 번 인코딩하므로 여기서는 원문으로 넘긴다 */
   var r = abReq_('/stats', 'GET',
-    'id=' + gid + '&fields=' + encodeURIComponent('["impCnt","clkCnt"]') + '&datePreset=' + preset + '&timeIncrement=allDays', '', keys);
+    'id=' + gid + '&fields=["impCnt","clkCnt"]&datePreset=' + preset + '&timeIncrement=allDays', '', keys);
   if (r.code >= 200 && r.code < 300 && r.json && r.json.data && r.json.data[0]) {
     return +r.json.data[0].impCnt || 0;
   }
