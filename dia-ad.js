@@ -1317,6 +1317,90 @@
     }
   }
 
+  /* ---------- 9-0) 자동 진화 상태 배지 (창고 Apps Script · 하루 1회) ---------- */
+  var autoState = { on: '0', lastRunAt: '', lastLog: '', busy: false, checked: false };
+  function autoBadge(kind, txt, title) {
+    var el = $('adAutoBadge');
+    if (!el) return;
+    el.className = 'ad-badge is-' + kind;
+    el.textContent = txt;
+    el.setAttribute('title', title || '');
+  }
+  function autoWhen(s) {
+    s = String(s || '');
+    return s.length >= 16 ? s.slice(5, 16).replace('T', ' ') : '';
+  }
+  function autoPaint() {
+    if (autoState.busy) { autoBadge('amber', '진화 실행 중…', autoState.lastLog || ''); return; }
+    if (String(autoState.on) === '1') {
+      var w = autoWhen(autoState.lastRunAt);
+      autoBadge('green', '🟢 자동 진화 중' + (w ? ' · 최근 ' + w : ''), autoState.lastLog || '매일 오전 9시에 자동으로 진화합니다');
+    } else {
+      autoBadge('gray', '자동 진화 대기', autoState.lastLog || '원클릭 진화 실행을 누르면 매일 자동 진화가 켜집니다');
+    }
+  }
+  /* 창고에 본인 PIN 으로 묻는다 — 키는 서버 안에서만 쓰인다 */
+  function autoCall(mode, extra) {
+    var me = ident();
+    if (!me.name || me.name === 'guest') return Promise.resolve({ ok: false, error: 'need_login' });
+    var pin = pinOf();
+    if (!pin) return Promise.resolve({ ok: false, error: 'need_pin' });
+    var q = { mode: mode, user: me.name, ig: me.ig, pin: pin };
+    for (var k in (extra || {})) if (Object.prototype.hasOwnProperty.call(extra, k) && extra[k] != null) q[k] = extra[k];
+    var u = GAS + '?' + qsOf(q) + '&_=' + Date.now();
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'net' }; });
+  }
+  function autoRefresh() {
+    if (!ready()) { autoBadge('gray', '자동 진화 대기', 'API 연동 후 사용할 수 있습니다'); return Promise.resolve(); }
+    var cid = $('adCamp') ? $('adCamp').value : S.campaignId;
+    var gid = $('adGroup') ? $('adGroup').value : '';
+    if (!cid) { autoBadge('gray', '자동 진화 대기', '캠페인을 선택해 주세요'); return Promise.resolve(); }
+    return autoCall('ab_auto_status', { cid: cid, gid: gid }).then(function (j) {
+      if (!j || !j.ok) {
+        if (j && j.error === 'need_pin') autoBadge('gray', '자동 진화 대기', '로그인 4자리 암호가 기억되어 있지 않습니다');
+        return;
+      }
+      autoState.on = String(j.on || '0');
+      autoState.lastRunAt = String(j.lastRunAt || '');
+      autoState.lastLog = String(j.lastLog || '');
+      autoState.checked = true;
+      autoPaint();
+    });
+  }
+  /* on=1 은 창고가 실제 [AB진화] 캠페인인지 확인한 뒤 등록한다 */
+  function autoSet(on, optimistic) {
+    var cid = $('adCamp') ? $('adCamp').value : S.campaignId;
+    var gid = $('adGroup') ? $('adGroup').value : '';
+    var bidEl = $('adBidAmt');
+    if (!cid) { autoBadge('gray', '자동 진화 대기', '캠페인을 선택해 주세요'); return Promise.resolve({ ok: false }); }
+    var prev = autoState.on;
+    if (optimistic) { autoState.on = on ? '1' : '0'; autoPaint(); }
+    return autoCall('ab_auto_set', { cid: cid, gid: gid, on: on ? '1' : '0', bid: bidEl ? Math.floor(+bidEl.value || 0) : '' }).then(function (j) {
+      if (j && j.ok) {
+        autoState.on = on ? '1' : '0';
+        autoState.lastRunAt = String(j.lastRunAt || autoState.lastRunAt || '');
+        autoState.lastLog = String(j.lastLog || autoState.lastLog || '');
+        autoPaint();
+        return j;
+      }
+      autoState.on = prev; autoPaint();
+      var e = j && j.error;
+      if (e === 'not_ab') abMsg('자동 진화는 [AB진화] 캠페인에서만 켜집니다', 'bad');
+      else if (e === 'no_key' || e === 'need_login') abMsg('자동 진화는 창고에 API 키를 보관한 본인 계정에서만 켜집니다 (마이페이지 → API 키 보관)', 'bad');
+      else if (e === 'wrong_pin' || e === 'need_pin') abMsg('로그인 4자리 암호를 확인해 주세요', 'bad');
+      return j || { ok: false };
+    });
+  }
+  function autoFailNote() {
+    var me = ident();
+    if (!me.name || me.name === 'guest') return;
+    if (link.checked && !link.linked && hasOwnKeys()) {
+      abMsg('자동 진화를 켜려면 API 키를 창고에 보관해야 합니다 (마이페이지 → 창고에 키 보관)', 'bad');
+    }
+  }
+
   /* ---------- 9) 소재 A/B · 유전자 진화 (원클릭) ---------- */
   var evoBusy = false;
   var lastModel = null;
@@ -1331,6 +1415,8 @@
     ['adBtnEvo', 'adBtnEvoStop', 'adBtnAdB', 'adBtnAdOff', 'adBtnBid'].forEach(function (id) { var b = $(id); if (b) b.disabled = !!on; });
     var b = $('adBtnEvo');
     if (b) { b.textContent = on ? '진화 실행 중…' : '🚀 원클릭 진화 실행'; }
+    autoState.busy = !!on;
+    autoPaint();
   }
   function fillBid(g) {
     var el = $('adBidAmt');
@@ -1736,6 +1822,13 @@
         abMsg('진화 완료 · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
         toast('원클릭 진화 완료');
         return ensureAds(gid, true).then(function () { renderAb(); }).catch(function () {});
+      }).then(function () {
+        /* 성공하면 창고에 '매일 자동 진화' 등록 — 하루 1회 알아서 진화한다 */
+        autoState.busy = false;
+        autoSet(1, true).then(function (j) {
+          if (j && j.ok) abMsg('진화 완료 · 매일 자동 진화 ON · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
+          else autoFailNote();
+        });
       });
     }).catch(function (e) {
       abMsg('진화 중단 · ' + e.message, 'bad');
@@ -1754,6 +1847,7 @@
       return putGroup(g.nccAdgroupId, { userLock: true }).then(function () {
         abMsg('중지됨 · 광고그룹 OFF (진화 테스트 멈춤 · 캠페인은 유지)', 'ok');
         toast('진화 테스트를 멈췄습니다');
+        autoSet(0, true);
         ensureAds(g.nccAdgroupId).then(function () { renderAb(); }).catch(function () {});
       });
     }).catch(function (e) { abMsg('중지 실패 · ' + e.message, 'bad'); });
@@ -1787,6 +1881,7 @@
   }
   /* A/B 탭을 열면 그룹·소재·통계를 자동으로 읽어 유전자 패널을 바로 보여 준다 */
   function abAuto() {
+    if (($('adCamp') ? $('adCamp').value : '') || S.campaignId) autoRefresh();
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (S.ads && S.ads.length && gid && S.adsFor === gid) { renderAb(); return; }
     if (!ready()) { renderAb(); abMsg('API 연동이 필요합니다 (고객 ID · Access License · Secret Key)', 'bad'); return; }
@@ -1797,6 +1892,7 @@
       return ensureAds(g.nccAdgroupId).then(function () { return g; });
     }).then(function (g) {
       renderAb();
+      autoRefresh();
       if (S.ads && S.ads.length) abMsg('소재 ' + S.ads.length + '개 · 30일 통계를 읽었습니다', 'ok');
       else abMsg('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
     }).catch(function (e) {
