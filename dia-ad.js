@@ -1196,8 +1196,11 @@
     return (list || []).map(function (g) { return '<span class="ad-tag">' + esc(g) + '</span>'; }).join('') || '<span class="ad-dim">추출된 핵심 단어 없음</span>';
   }
   function dnaHtml(m) {
-    if (!m || !m.dom) {
-      return '<div class="ad-note is-warn">아직 소재 통계가 없습니다. <b>[원클릭 진화 실행]</b> 또는 <b>[AI로 B안 문구 만들기]</b>를 누르면 이 광고그룹의 소재와 30일 통계를 자동으로 읽어 옵니다.</div>';
+    if (!m || !m.rows || !m.rows.length) {
+      return '<div class="ad-note is-warn">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b> 또는 <b>[AI로 B안 문구 만들기]</b>를 누르면 이 광고그룹의 소재와 30일 통계를 자동으로 읽어 옵니다.</div>';
+    }
+    if (!m.dom) {
+      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>';
     }
     var dom = m.dom, avg = m.avgCtr;
     var vsAvg = avg > 0 ? (dom.ctr / avg - 1) * 100 : 0;
@@ -1652,9 +1655,12 @@
       var m = abModel();
       lastModel = m;
       renderAb();
-      if (!m.dom) throw new Error('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
+      if (!m.rows || !m.rows.length) throw new Error('이 광고그룹에 소재가 없습니다. 광고시스템에서 소재를 먼저 등록해 주세요');
+      var refAd = m.dom || m.rows[0];
       var losers = m.recs.filter(function (r) { return r.status === 'fixed' && !r.lock; });
-      abMsg('3/5 · 우성 CTR ' + pct(m.dom.ctr) + ' · 열성 확정 ' + losers.length + '개 정리 중…');
+      abMsg(m.dom
+        ? ('3/5 · 우성 CTR ' + pct(m.dom.ctr) + ' · 열성 확정 ' + losers.length + '개 정리 중…')
+        : ('3/5 · 소재 ' + m.rows.length + '개 노출 대기 중 · 기준 소재로 다음 세대 준비 중…'));
       var chain = Promise.resolve();
       if (g.userLock) {
         chain = chain.then(function () { return putGroup(gid, { userLock: false }).then(function () { log.push('그룹 ON'); }); });
@@ -1677,7 +1683,7 @@
         abMsg('4/5 · AI가 다음 세대 변이를 쓰는 중…');
         return makeVariants(m);
       }).then(function (vars) {
-        var baseTxt = m.dom ? (m.dom.head + ' ' + m.dom.desc) : '';
+        var baseTxt = refAd ? (refAd.head + ' ' + refAd.desc) : '';
         renderVariants(vars, baseTxt);
         if (!vars.length) throw new Error('AI 문구를 만들지 못했습니다');
         if (camp && (camp.campaignTp === 'WEB_SITE' || camp.campaignTp === 'PLACE')) {
