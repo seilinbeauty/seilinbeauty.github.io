@@ -7996,6 +7996,24 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!val("rkwUrl")) setVal("rkwUrl", u);
     loadReviews(u, 20, "rkwAutoState");
   });
+  /* 내 매장 링크가 채워져 있으면 '리뷰 키워드 추출' 탭을 열 때 리뷰를 한 번 읽어 채운다.
+     리뷰 칸에 직접 붙여넣은 글이 있으면 건드리지 않고, 같은 링크로는 한 번만 읽는다. */
+  var rkwTried = "";
+  window.__diaAutoRkw = function(){
+    var u = val("rkwUrl") || (window.__diaChannels && window.__diaChannels.placeUrl) || "";
+    var body = $("rkwBody");
+    if (!u) return;
+    if (rkwTried === u) return;
+    if (body && String(body.value || "").trim()) return;   /* 직접 넣은 리뷰는 그대로 둔다 */
+    rkwTried = u;
+    if (!val("rkwUrl")) setVal("rkwUrl", u);
+    loadReviews(u, 20, "rkwAutoState");
+  };
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.allin-tab[data-sec="review_kw"]')) setTimeout(function(){ try { window.__diaAutoRkw(); } catch(e){} }, 400);
+  }, true);
   if ($("btnFkrAuto")) $("btnFkrAuto").addEventListener("click", function(){
     if (!val("fkrUrl")) { txt("fkrAutoState", "경쟁샵 플레이스 링크를 먼저 넣어 주세요."); return; }
     loadReviews(val("fkrUrl"), 20, "fkrAutoState");
