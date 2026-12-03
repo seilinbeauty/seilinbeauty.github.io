@@ -959,7 +959,7 @@
       </div>
     </section>
 
-    <!-- 6. 매장 진단 · ROAS · UTM -->
+    <!-- 6. 매장 진단 · ROAS -->
     <section class="tl-panel is-on" id="tab-diag">
       <div class="allin-bar" role="tablist" aria-label="매장·퍼널·상권 진단 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="diag" role="tab" aria-selected="true">매장 진단·ROAS</button>
@@ -974,7 +974,7 @@
           <div id="diagScoreBox" class="ok-pill">현재 매장 세팅 점수: <b>0 / 100점</b></div>
         </section>
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">광고 ROAS 계산 · UTM 링크</h2><p class="card-sub">집행 중인 광고 효율과 채널별 유입 추적 주소를 계산합니다.</p></div></div>
+          <div class="card-hd"><div><h2 class="card-t">광고 ROAS 계산</h2><p class="card-sub">집행 중인 광고의 예상 매출과 수익률(ROAS)을 계산합니다.</p></div></div>
           <div class="g2">
             <div><label class="lbl">월 광고비 (원)</label><input id="roasCost" type="number" class="inp" placeholder="예: 300000"></div>
             <div><label class="lbl">신규 예약 × 객단가 (원)</label><div style="display:flex;gap:6px;"><input id="roasCnt" type="number" class="inp" placeholder="예: 15"><input id="roasPrice" type="number" class="inp" placeholder="예: 60000"></div></div>
@@ -984,20 +984,6 @@
             <b>💡 ROAS 사용 예시</b>
             · 네이버 파워링크에 월 <b>300,000원</b>을 쓰고 신규 고객 <b>15명</b>(객단가 <b>60,000원</b>)이 오면 → 매출 900,000원 · <b>ROAS 300%</b>입니다.<br>
             · 보통 뷰티샵은 <b>200% 이상</b>이면 손익분기 통과, <b>300% 이상</b>이면 광고비를 늘려도 되는 효율 좋은 구간입니다.
-          </div>
-
-          <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;">
-          <div class="g2">
-            <div><label class="lbl">대상 URL</label><input id="utmUrl" class="inp" placeholder="예: https://내매장주소"></div>
-            <div><label class="lbl">유입 매체 (source / medium)</label><input id="utmSrc" class="inp" placeholder="예: instagram / profile"></div>
-          </div>
-          <div id="utmOut" class="out-box">대상 URL을 입력하면 UTM 추적 링크가 만들어집니다.</div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnGenUtm">UTM 생성</button><button type="button" class="btn-ghost" id="btnCopyUtm">링크 복사</button></div>
-          <div class="ex-box">
-            <b>💡 UTM 링크 사용 예시</b>
-            · <b>인스타그램 프로필 링크</b>에 넣을 때 → <code>instagram / profile</code> 입력 후 생성된 주소를 인스타 프로필 웹사이트에 등록<br>
-            · <b>네이버 블로그 본문 하단</b>에 넣을 때 → <code>naver_blog / post</code> 입력 후 생성된 주소를 글 하단 예약 배너에 연결<br>
-            · 이렇게 주소 꼬리표만 다르게 달아두면 구글 애널리틱스(GA4)에서 <b>인스타에서 온 사람 vs 블로그에서 온 사람</b>이 몇 명인지 정확히 구분됩니다.
           </div>
         </section>
       </div>
@@ -2759,33 +2745,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   ["roasCost","roasCnt","roasPrice"].forEach(function(id){ document.getElementById(id).addEventListener("input", calcRoas); });
   calcRoas();
-
-  function genUtm(){
-    var outEl = document.getElementById("utmOut");
-    var base = (document.getElementById("utmUrl").value || "").trim();
-    var raw = (document.getElementById("utmSrc").value || "").trim();
-    if (!base) {
-      outEl.textContent = "대상 URL을 입력하면 UTM 추적 링크가 만들어집니다.";
-      return false;
-    }
-    if (!/^https?:\/\//i.test(base)) base = "https://" + base.replace(/^\/+/, "");
-    if (/\s/.test(base)) {
-      outEl.textContent = "URL에 공백이 있습니다. 주소를 확인해 주세요.";
-      return false;
-    }
-    var sm = raw.split("/");
-    var src = encodeURIComponent((sm[0] || "").trim() || "instagram");
-    var med = encodeURIComponent((sm[1] || "").trim() || "social");
-    var sep = base.indexOf("?") >= 0 ? "&" : "?";
-    outEl.textContent = base + sep + "utm_source=" + src + "&utm_medium=" + med + "&utm_campaign=dia_promo";
-    return true;
-  }
-  document.getElementById("btnGenUtm").addEventListener("click", function(){ genUtm(); });
-  document.getElementById("btnCopyUtm").addEventListener("click", function(){
-    if (!genUtm()) { toast("대상 URL을 먼저 입력해 주세요"); return; }
-    cpTxt(document.getElementById("utmOut").textContent);
-  });
-  genUtm();
 
   // 7. 비포·애프터 Canvas 생성
   var baImg1 = null, baImg2 = null;
@@ -7788,8 +7747,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (prof.url) {
         var pmu = $("plcMyUrl"); if (pmu && !pmu.value) { pmu.value = prof.url; }
         var rmu = $("rdrMyUrl"); if (rmu && !rmu.value) { rmu.value = prof.url; }
-        /* UTM 대상·QR 연결 주소도 같은 매장 주소로 채운다 (채널 연동 값이 없을 때만) */
-        var umu = $("utmUrl"); if (umu && !umu.value) { umu.value = prof.url; }
+        /* QR 연결 주소도 같은 매장 주소로 채운다 (채널 연동 값이 없을 때만) */
         var qru = $("qrUrl"); if (qru && !qru.value) { qru.value = prof.url; }
       }
       fill("kwLiveQuery", svc, true);
@@ -7840,8 +7798,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + ch.ig + "/" : "");
     PLACE_IDS.forEach(function(id){ put(document.getElementById(id), ch.placeUrl); });
     BLOG_IDS.forEach(function(id){ put(document.getElementById(id), ch.blogUrl); });
-    /* UTM 대상 URL · QR 연결 주소 · 워터마크 인스타 아이디도 같은 값으로 채운다 */
-    put(document.getElementById("utmUrl"), ch.placeUrl);
+    /* QR 연결 주소 · 워터마크 인스타 아이디도 같은 값으로 채운다 */
     put(document.getElementById("qrUrl"), ch.placeUrl || igUrl);
     var igM = String(ch.ig || ch.instaUrl || "").replace(/^@+/, "").match(/^(?:https?:\/\/(?:www\.)?instagram\.com\/)?([A-Za-z0-9_.]+)/i);
     var igId = igM ? igM[1] : "";
