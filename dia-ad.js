@@ -1104,6 +1104,43 @@
     var s = (S.adStats && S.adStats[a && a.nccAdId]) || {};
     return { imp: +s.impCnt || 0, clk: +s.clkCnt || 0, ctr: +s.ctr || 0, cpc: +s.cpc || 0, cost: +s.salesAmt || 0 };
   }
+  function adImgs(a) {
+    var d = (a && a.ad) || {}, out = [], seen = {};
+    function add(u) {
+      if (typeof u !== 'string') return;
+      u = u.trim();
+      if (!/^https?:\/\//i.test(u) || seen[u]) return;
+      seen[u] = 1;
+      out.push(u);
+    }
+    function scan(v, depth) {
+      if (!v || depth > 3) return;
+      if (typeof v === 'string') { add(v); return; }
+      if (Array.isArray(v)) { v.forEach(function (x) { scan(x, depth + 1); }); return; }
+      if (typeof v === 'object') {
+        ['imageUrl', 'thumbnailUrl', 'thumbUrl', 'imgUrl', 'url', 'src', 'image', 'imagePath'].forEach(function (k) {
+          if (v[k] && k !== 'pc' && k !== 'mobile') scan(v[k], depth + 1);
+        });
+      }
+    }
+    scan(d.images, 0);
+    scan(d.image, 0);
+    scan(d.imageUrl, 0);
+    scan(d.thumbnailUrl, 0);
+    scan(d.thumbUrl, 0);
+    scan(d.info, 0);
+    return out;
+  }
+  function adThumbHtml(imgs, size) {
+    if (!imgs || !imgs.length) return '';
+    var sz = size || 42;
+    return '<span style="display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px;">' +
+      imgs.slice(0, 3).map(function (u) {
+        return '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="소재 이미지 크게 보기" style="display:inline-block;width:' + sz + 'px;height:' + sz + 'px;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;background:#f8fafc;flex:0 0 auto;">' +
+          '<img src="' + esc(u) + '" alt="소재 이미지" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">' +
+          '</a>';
+      }).join('') + '</span>';
+  }
   function adStateBadge(r) {
     if (r.lock) return ['OFF', 'gray'];
     var ins = String(r.inspectStatus || '').toUpperCase();
@@ -1115,11 +1152,12 @@
   }
   function abRow(a) {
     var m = adMetric(a), d = (a && a.ad) || {};
-    var head = String(d.headline || '').trim(), desc = String(d.description || '').trim();
+    var head = String(d.headline || (d.info && d.info.name) || '').trim(), desc = String(d.description || '').trim();
     return {
       id: a.nccAdId, head: head, desc: desc, imp: m.imp, clk: m.clk, ctr: m.ctr, cpc: m.cpc, cost: m.cost,
       genes: adGenes(head + ' ' + desc), lock: !!a.userLock,
-      inspectStatus: a.inspectStatus || '', adStatus: a.status || '', statusReason: a.statusReason || ''
+      inspectStatus: a.inspectStatus || '', adStatus: a.status || '', statusReason: a.statusReason || '',
+      imgs: adImgs(a)
     };
   }
   /* 우성 = 표본(노출 100회↑) 있는 소재 중 CTR 최고. 동률이면 CPC 낮은 쪽. */
@@ -1175,7 +1213,7 @@
     /* 우성 */
     h += '<div class="ad-dna-card is-dom">';
     h += '<div class="ad-dna-hd"><span class="ad-badge is-green">👑 우성 유전자</span><span class="ad-badge is-' + (dom.status === 'fixed' ? 'green' : 'amber') + '">' + (dom.status === 'fixed' ? '유전자 판정 확정' : '표본 수집 중 · 판정 보류') + '</span></div>';
-    h += '<div class="ad-dna-head">' + esc(dom.head || ('새 소재 (검수 중) · ' + String(dom.id).slice(-6))) + '</div>';
+    h += '<div class="ad-dna-head">' + adThumbHtml(dom.imgs, 44) + esc(dom.head || ('새 소재 (검수 중) · ' + String(dom.id).slice(-6))) + '</div>';
     if (dom.desc) h += '<div class="ad-dna-desc">' + esc(dom.desc) + '</div>';
     h += '<div class="ad-dna-stats">' + stCells(dom, 'is-green') + '</div>';
     h += '<div class="ad-dna-more">평균 CTR 대비 <b class="' + (vsAvg >= 0 ? 'is-green' : 'is-red') + '">' + (vsAvg >= 0 ? '+' : '') + Math.round(vsAvg) + '%</b>' +
@@ -1194,7 +1232,7 @@
         var mult = dom.ctr > 0 ? (r.ctr / dom.ctr) : 0;
         var cpcMult = (dom.cpc > 0 && r.cpc > 0) ? (r.cpc / dom.cpc) : 0;
         h += '<div class="ad-dna-rec">';
-        h += '<div class="ad-dna-head">' + esc(r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6))) + '</div>';
+        h += '<div class="ad-dna-head">' + adThumbHtml(r.imgs, 40) + esc(r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6))) + '</div>';
         if (r.desc) h += '<div class="ad-dna-desc">' + esc(r.desc) + '</div>';
         h += '<div class="ad-dna-stats">' + stCells(r, 'is-red') + '</div>';
         h += '<div class="ad-dna-gap">우성 대비 CTR ' + (Math.round(gap * 100) / 100) + '%p (×' + (Math.round(mult * 100) / 100) + ')' +
@@ -1235,7 +1273,8 @@
       else judge = ['비슷함', 'gray'];
       var stB = adStateBadge(r);
       var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
-      return '<tr><td><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></td>' +
+      var thumb = adThumbHtml(r.imgs, 42);
+      return '<tr><td><div style="display:flex;align-items:flex-start;gap:2px;">' + thumb + '<div style="min-width:0;"><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></div></div></td>' +
         '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div></td>' +
         '<td class="ad-num">' + num(r.imp) + '</td><td class="ad-num">' + num(r.clk) + '</td>' +
         '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + won(r.cpc) + '</td></tr>';
@@ -1474,33 +1513,36 @@
         throw e;
       });
   }
+  function isPlaceCamp() {
+    var c = currentCampaign();
+    return !!(c && c.campaignTp === 'PLACE');
+  }
   function canRegister() {
     var c = currentCampaign();
-    return !!(c && c.campaignTp === 'WEB_SITE');
+    return !!(c && (c.campaignTp === 'WEB_SITE' || c.campaignTp === 'PLACE'));
   }
   function renderVariants(vars, base) {
     var box = $('adBVars');
     if (!box) return;
-    var reg = canRegister();
+    var reg = canRegister(), place = isPlaceCamp();
     base = String(base || '');
     box.setAttribute('data-base', base);
     box.innerHTML = vars.map(function (v, i) {
-      var txt = v.head + ' ' + v.desc;
+      var txt = (place ? v.desc : (v.head + ' ' + v.desc));
       var risk = riskWords(txt, base);
       var angle = angleOf(txt) || v.angle || '';
       return '<div class="ad-bvar" data-i="' + i + '">' +
         '<div class="ad-bvar-hd"><span class="ad-badge is-violet">변이 ' + (i + 1) + (angle ? ' · ' + esc(angle) : '') + '</span>' +
-        '<span class="ad-dim">제목 15자 · 설명 30자 이내</span></div>' +
-        '<div class="g2">' +
-        '<div><label class="lbl">B안 제목</label><input class="inp ad-bv-head" maxlength="15" value="' + esc(v.head) + '"></div>' +
-        '<div><label class="lbl">B안 설명</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(v.desc) + '"></div>' +
-        '</div>' +
+        '<span class="ad-dim">' + (place ? '플레이스 홍보문구 30자 이내' : '제목 15자 · 설명 30자 이내') + '</span></div>' +
+        (place
+          ? '<div><label class="lbl">B안 홍보문구 (30자)</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(clip(v.desc || v.head, 30)) + '"><input type="hidden" class="ad-bv-head" value="' + esc(v.head) + '"></div>'
+          : '<div class="g2"><div><label class="lbl">B안 제목</label><input class="inp ad-bv-head" maxlength="15" value="' + esc(v.head) + '"></div><div><label class="lbl">B안 설명</label><input class="inp ad-bv-desc" maxlength="30" value="' + esc(v.desc) + '"></div></div>') +
         '<div class="ad-bvar-warn"' + (risk.length ? '' : ' style="display:none"') + '>' + (risk.length ? warnTxt(risk) : '') + '</div>' +
         '<div class="btn-row" style="margin-top:8px;">' +
         (reg ? '<button type="button" class="btn-primary ad-mini ad-bv-reg" data-i="' + i + '">이 문구로 소재 등록</button>' : '') +
         '<button type="button" class="btn-ghost ad-mini ad-bv-copy" data-i="' + i + '">문구 복사</button>' +
         '</div></div>';
-    }).join('') + (reg ? '' : '<div class="ad-help">플레이스·쇼핑 캠페인은 네이버 API로 소재 등록이 지원되지 않습니다. [문구 복사] 후 검색광고 광고시스템에서 등록해 주세요.</div>');
+    }).join('') + (reg ? '' : '<div class="ad-help">쇼핑 캠페인은 네이버 API로 소재 등록이 지원되지 않습니다. [문구 복사] 후 검색광고 광고시스템에서 등록해 주세요.</div>');
     if ($('adBForm')) $('adBForm').style.display = 'block';
     box.querySelectorAll('.ad-bvar').forEach(function (card) {
       card.querySelectorAll('input').forEach(function (inp) {
@@ -1534,15 +1576,28 @@
     return '⚠ 원문에 없는 표현: <b>' + esc(risk.join(', ')) + '</b> — 사실이 아니면 지우고, 사실이면 한 번 더 눌러 등록하세요';
   }
   function registerAd(gid, head, desc) {
+    var place = isPlaceCamp();
     var base = null;
-    (S.ads || []).forEach(function (a) { if (!base && a.ad && (a.ad.headline || a.ad.mobile || a.ad.pc)) base = a; });
+    (S.ads || []).forEach(function (a) {
+      if (!base && a.ad && (place ? (a.ad.images || a.ad.info || a.ad.description) : (a.ad.headline || a.ad.mobile || a.ad.pc))) base = a;
+    });
     base = base || (S.ads || [])[0];
-    var bp = (base && base.ad && base.ad.pc) || {}, bm = (base && base.ad && base.ad.mobile) || {};
-    var link = bm.final || 'https://m.place.naver.com/place/1216460388';
-    var pc = { final: bp.final || link }, mo = { final: link };
-    if (bp.display) pc.display = bp.display;
-    if (bm.display) mo.display = bm.display;
-    var body = [{ nccAdgroupId: gid, type: (base && base.type) || 'TEXT_45', ad: { headline: head, description: desc, pc: pc, mobile: mo } }];
+    var body;
+    if (place) {
+      var ad = { description: clip(desc || head, 30) };
+      if (base && base.ad) {
+        if (base.ad.images) ad.images = base.ad.images;
+        if (base.ad.info) ad.info = base.ad.info;
+      }
+      body = [{ nccAdgroupId: gid, type: 'LOCAL_AD', ad: ad, adAttr: {} }];
+    } else {
+      var bp = (base && base.ad && base.ad.pc) || {}, bm = (base && base.ad && base.ad.mobile) || {};
+      var link = bm.final || 'https://m.place.naver.com/place/1216460388';
+      var pc = { final: bp.final || link }, mo = { final: link };
+      if (bp.display) pc.display = bp.display;
+      if (bm.display) mo.display = bm.display;
+      body = [{ nccAdgroupId: gid, type: (base && base.type) || 'TEXT_45', ad: { headline: head, description: desc, pc: pc, mobile: mo } }];
+    }
     return apiSend('/ncc/ads', 'POST', '', body).then(function (r) {
       cache = {};
       return (r && r[0] && r[0].nccAdId) || '';
@@ -1552,12 +1607,13 @@
     var box = $('adBVars');
     var card = box && box.querySelector('.ad-bvar[data-i="' + i + '"]');
     if (!card) return;
+    var place = isPlaceCamp();
     var head = card.querySelector('.ad-bv-head').value.trim();
     var desc = card.querySelector('.ad-bv-desc').value.trim();
-    if (!head || !desc) { abMsg('제목·설명을 확인해 주세요', 'bad'); return; }
+    if (place ? !desc : (!head || !desc)) { abMsg(place ? '홍보문구를 확인해 주세요' : '제목·설명을 확인해 주세요', 'bad'); return; }
     var gid = $('adGroup') ? $('adGroup').value : '';
     if (!gid) { abMsg('광고그룹을 먼저 선택해 주세요', 'bad'); return; }
-    if (!canRegister()) { abMsg('플레이스·쇼핑 캠페인은 API 소재 등록이 지원되지 않습니다', 'bad'); return; }
+    if (!canRegister()) { abMsg('쇼핑 캠페인은 API 소재 등록이 지원되지 않습니다', 'bad'); return; }
     var base = box.getAttribute('data-base') || '';
     var risk = riskWords(head + ' ' + desc, base);
     if (risk.length && card.getAttribute('data-riskok') !== '1') {
@@ -1624,11 +1680,12 @@
         var baseTxt = m.dom ? (m.dom.head + ' ' + m.dom.desc) : '';
         renderVariants(vars, baseTxt);
         if (!vars.length) throw new Error('AI 문구를 만들지 못했습니다');
-        if (camp && camp.campaignTp === 'WEB_SITE') {
+        if (camp && (camp.campaignTp === 'WEB_SITE' || camp.campaignTp === 'PLACE')) {
           /* 원문에 없는 혜택·거리·숫자를 지어낸 변이는 자동 등록하지 않는다 */
           var pick = -1;
           for (var i = 0; i < vars.length; i++) {
-            if (!riskWords(vars[i].head + ' ' + vars[i].desc, baseTxt).length) { pick = i; break; }
+            var vTxt = camp.campaignTp === 'PLACE' ? vars[i].desc : (vars[i].head + ' ' + vars[i].desc);
+            if (!riskWords(vTxt, baseTxt).length) { pick = i; break; }
           }
           if (pick < 0) {
             log.push('AI 문구에 원문에 없는 표현이 있어 자동 등록은 멈춤 — 아래 변이를 확인해 직접 등록');
@@ -1639,7 +1696,7 @@
             log.push('변이 ' + (pick + 1) + ' 등록' + (id ? ' (' + id + ')' : ''));
           }).catch(function (e) { log.push('등록 실패(' + e.message + ')'); });
         }
-        log.push('플레이스·쇼핑 캠페인은 API 소재 등록 미지원 → 문구 복사 후 광고시스템 등록');
+        log.push('쇼핑 캠페인은 API 소재 등록 미지원 → 문구 복사 후 광고시스템 등록');
         return true;
       }).then(function () {
         abMsg('진화 완료 · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
