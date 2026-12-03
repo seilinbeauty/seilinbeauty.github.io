@@ -1436,30 +1436,35 @@
     var dom = m.dom;
     var surv = rows.filter(function (r) { return !r.lock && !r.offReady; });
     var newN = Math.max(0, 3 - surv.length);
+    /* 신생·표본 부족 소재는 0%가 아니라 우성×λ 로 본다(교체·생성이 닿을 기대치) */
+    function expCtr(r, lam) {
+      if (dom && (r.imp < ST_PROTECT || r.clk === 0 && r.imp < ST_LO)) return lam * dom.ctr;
+      return r.ctr;
+    }
     function gen2(lam) {
       var sum = 0, n = 0;
-      surv.forEach(function (r) { sum += r.ctr; n++; });
+      surv.forEach(function (r) { sum += expCtr(r, lam); n++; });
       if (dom && newN > 0) { sum += lam * dom.ctr * newN; n += newN; }
       return n ? (sum / n) : 0;
     }
     var wait = '노출 대기 중 · 1세대 수집 후 산출';
+    var noClick = '클릭이 쌓인 뒤 산출';
     var g1 = totImp > 0
-      ? ('<b>' + pct(avg) + '</b> <span class="ad-dim">(실측 평균 · 표본 ' + num(totImp) + '회)</span>')
+      ? ('<b>' + pct(avg) + '</b> <span class="ad-dim">(실측 평균 · 표본 ' + num(totImp) + '회 · 클릭 ' + num(totClk) + ')</span>')
       : ('<span class="ad-dim">' + wait + '</span>');
-    var g2;
-    if (totImp > 0 && surv.length && dom) {
-      g2 = '<b>' + pct(gen2(0.65)) + ' ~ ' + pct(gen2(0.85)) + '</b> <span class="ad-dim">(남는 소재 ' + surv.length + '개 실측' +
-        (newN > 0 ? ' + 신생 ' + newN + '개 × 우성의 0.65~0.85' : ' · 교체 없음') + ')</span>';
+    var g2, g3;
+    if (totClk > 0 && surv.length && dom) {
+      g2 = '<b>' + pct(gen2(0.65)) + ' ~ ' + pct(gen2(0.85)) + '</b> <span class="ad-dim">(남는 소재 ' + surv.length + '개' +
+        (newN > 0 ? ' + 신생 ' + newN + '개' : '') + ' · 신생·표본 부족은 우성×0.65~0.85)</span>';
     } else {
-      g2 = '<span class="ad-dim">' + (totImp > 0 ? '우성 판정 후 산출' : wait) + '</span>';
+      g2 = '<span class="ad-dim">' + (totImp > 0 ? noClick : wait) + '</span>';
     }
-    var g3;
-    if (dom) {
+    if (dom && totClk > 0 && dom.ctr > 0) {
       var mult = (avg > 0 && dom.ctr > 0) ? (dom.ctr / avg) : 0;
       g3 = '<b>' + pct(dom.ci.lo * 100) + ' ~ ' + pct(dom.ci.hi * 100) + '</b> <span class="ad-dim">(우성 ' + pct(dom.ctr) + ' · Wilson 95% CI' +
         (mult ? ' · 동일 노출 기준 클릭 ×' + (Math.round(mult * 100) / 100) : '') + ')</span>';
     } else {
-      g3 = '<span class="ad-dim">' + (totImp > 0 ? '우성 판정 후 산출' : wait) + '</span>';
+      g3 = '<span class="ad-dim">' + (totImp > 0 ? noClick : wait) + '</span>';
     }
     var h = '<div class="ad-dna-card" style="margin-top:10px;">';
     h += '<div class="ad-dna-hd"><span class="ad-badge is-violet">📈 예측 CTR 시뮬레이션</span><span class="ad-dim">이 그룹 실측값 기준 · 가짜 숫자 없음</span></div>';
@@ -1472,8 +1477,9 @@
     if (dom && m.losers && m.losers.length) {
       h += '<div class="ad-dim" style="font-size:11.5px;margin-top:5px;">지금 세대에서 OFF 예정 ' + m.losers.length + '개 — 2세대 계산에서 제외했습니다.</div>';
     }
-    h += '<div class="ad-note is-ok" style="margin:8px 0 0;font-size:11.5px;">산출 근거: 현재 실측 평균 <b>' + (totImp > 0 ? pct(avg) : '—') + '</b> · 우성 <b>' + (dom ? pct(dom.ctr) : '—') +
-      '</b> 기준 추정입니다. 표본이 적으면 변동폭이 큽니다. 비즈머니·노출이 부족하면 실제 도달 표본이 작아 예측 오차가 커집니다.</div>';
+    h += '<div class="ad-note is-ok" style="margin:8px 0 0;font-size:11.5px;">산출 근거: 현재 실측 평균 <b>' + (totImp > 0 ? pct(avg) : '—') + '</b> · ' +
+      (totClk > 0 && dom ? '우성 <b>' + pct(dom.ctr) + '</b> 기준 추정입니다.' : '아직 클릭이 없어 우성 판정 전입니다.') +
+      ' 표본이 적으면 변동폭이 큽니다. 비즈머니·노출이 부족하면 실제 도달 표본이 작아 예측 오차가 커집니다.</div>';
     h += '</div>';
     return h;
   }
@@ -1568,10 +1574,12 @@
       var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
       var thumb = adThumbHtml(r.imgs, 42);
       var stat = '';
-      if (!r.isDom && r.imp > 0) {
-        stat = '패배 ' + (Math.round(r.pLose * 1000) / 10) + '% · p ' + fmtP(r.pv) + ' · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
-      } else if (r.isDom) {
+      if (r.isDom) {
         stat = '기준 · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
+      } else if (r.imp > 0 && r.imp >= ST_PROTECT) {
+        stat = '패배 ' + (Math.round(r.pLose * 1000) / 10) + '% · p ' + fmtP(r.pv) + ' · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
+      } else if (r.imp > 0) {
+        stat = '신생 보호 · 노출 ' + num(r.imp) + '회';
       }
       return '<tr><td><div style="display:flex;align-items:flex-start;gap:2px;">' + thumb + '<div style="min-width:0;"><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></div></div></td>' +
         '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div>' +
