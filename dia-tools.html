@@ -5667,7 +5667,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var rc = ruleCopy(res);
       elCopy.textContent = rc;
       logTool("review_kw", "rkw_run");
-      if (window.__rkwAutoSilent) { window.__rkwAutoSilent = false; toast("리뷰 분석 완료"); return; }
       btn.disabled = true; btn.textContent = "AI가 카피 쓰는 중...";
       var done = false;
       function finish(msg){
@@ -5687,6 +5686,16 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       });
       setTimeout(function(){ finish("리뷰 분석 완료 (기본 카피)"); }, 20000);
     });
+    /* 자동으로 불러온 리뷰는 AI 호출 없이 화면 안 규칙 분석만 돌린다 (사용량 절약) */
+    window.__diaRkwLocal = function(){
+      try {
+        var res = render();
+        if (!res || !res.reviews.length) return false;
+        elCopy.textContent = ruleCopy(res);
+        logTool("review_kw", "rkw_run");
+        return true;
+      } catch (e) { return false; }
+    };
     g("btnRkwSample").addEventListener("click", function(){
       var samples = [
         "속눈썹펌 처음 받아봤는데 눈이 하나도 안 따갑고 자연스럽게 잘 나왔어요. 유지력도 좋아서 6주째 그대로예요.",
@@ -7987,10 +7996,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         window.__rkwAutoText = autoT;   /* 자동으로 채운 값 — 사용자가 고친 값과 구분한다 */
         window.__rkwAutoUrl = String(url || "");
         txt(stateId, reviewStateText(p));
-        var b = $("btnRkwRun");
-        /* 자동으로 불러온 경우에는 AI 카피 호출을 건너뛰고 화면 안 규칙 카피만 쓴다 (사용량 절약) */
-        if (silent) window.__rkwAutoSilent = true;
-        if (b) { try { b.click(); } catch (e) { window.__rkwAutoSilent = false; } }
+        /* 자동으로 불러온 경우에는 AI 카피 호출 없이 화면 안 규칙 분석만 돌린다 */
+        if (silent && typeof window.__diaRkwLocal === "function") {
+          window.__diaRkwLocal();
+        } else {
+          var b = $("btnRkwRun"); if (b) { try { b.click(); } catch (e) {} }
+        }
       } else {
         setVal("fkrRows", p.list.map(function(x){ return x.date + "|" + x.text; }).join("\n"));
         txt(stateId, reviewStateText(p));
