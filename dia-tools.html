@@ -1378,7 +1378,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       <div class="allin-sec" data-sec="geo">
         <div class="bench">
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 매장 추천 세팅</h2><p class="card-sub">AI 검색이 읽기 쉬운 구조화 데이터와 소개 문장을 만듭니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">AI 검색(GEO) 플레이스 추천 세팅</h2><p class="card-sub">홈페이지가 없어도 네이버 플레이스만으로 AI(ChatGPT·네이버 AI)가 우리 매장을 추천하게 만드는 문구 세트입니다.</p></div></div>
             <div class="g2">
               <div><label class="lbl">매장명</label><input id="geoShop" class="inp" placeholder="예: 세이린뷰티"></div>
               <div><label class="lbl">지역</label><input id="geoArea" class="inp" placeholder="예: 서울 강서구 화곡동"></div>
@@ -1392,11 +1392,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">GEO 세팅 생성</button></div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">구조화 데이터 · 추천 대응 문장</h2><p class="card-sub">JSON-LD는 홈페이지 head에, 문장은 소개글에 붙여넣으세요.</p></div></div>
-            <div id="geoCode" class="out-box" style="min-height:190px;font-size:11.5px;"></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyCode" style="width:100%;">JSON-LD 복사</button></div>
+            <div class="card-hd"><div><h2 class="card-t">플레이스 복사용 AI 추천 세팅</h2><p class="card-sub">어려운 코드 없이 네이버 플레이스 ‘상세설명’과 ‘자주 묻는 질문(Q&A)’에 그대로 붙여넣으세요.</p></div></div>
+            <div id="geoCode" class="out-box" style="min-height:190px;font-size:12px;"></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyCode" style="width:100%;">플레이스 상세설명 복사</button></div>
             <div id="geoOut" class="out-box" style="min-height:140px;"></div>
-            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyText" style="width:100%;">추천 대응 문장 복사</button></div>
+            <div class="btn-row"><button type="button" class="btn-ghost" id="btnGeoCopyText" style="width:100%;">플레이스 Q&amp;A 복사</button></div>
           </section>
         </div>
       </div>
@@ -6096,19 +6096,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       });
     })();
 
-    /* ---------- 10. AI 검색(GEO) 매장 추천 세팅 ---------- */
+    /* ---------- 10. AI 검색(GEO) 플레이스 추천 세팅 ---------- */
     (function(){
       var b = g("btnGeoRun"); if (!b) return;
-      /* 입력한 운영시간을 schema.org 형식(Mo-Su 10:00-20:00)으로 바꾼다. 요일을 알 수 없으면 비운다. */
-      function schemaHours(t){
-        var v = String(t || "");
-        var m = v.match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/);
-        if (!m) return "";
-        var days = /매일|연중/.test(v) ? "Mo-Su" : (/평일/.test(v) ? "Mo-Fr" : "");
-        if (!days) return "";
-        function pad(x){ var p = x.split(":"); return ("0" + p[0]).slice(-2) + ":" + p[1]; }
-        return days + " " + pad(m[1]) + "-" + pad(m[2]);
-      }
       function build(){
         var shop = val("geoShop"), area = val("geoArea"), tel = val("geoTel"),
             hours = val("geoHours"), svcs = val("geoSvc").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
@@ -6118,36 +6108,40 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           toast("매장명·지역을 입력해 주세요");
           return false;
         }
-        var addr = { "@type": "PostalAddress", "addressLocality": area };
-        if (/(로|길)\s*\d/.test(area)) { addr.streetAddress = area; }
-        var ld = {
-          "@context": "https://schema.org", "@type": "BeautySalon", "name": shop,
-          "address": addr,
-          "description": jEun(shop) + " " + area + "에서 " + jEul(svcs.join(", ")) + " 전문으로 하는 1:1 맞춤 뷰티샵입니다.",
-          "areaServed": area,
-          "makesOffer": svcs.map(function(s){ return { "@type": "Offer", "itemOffered": { "@type": "Service", "name": s } }; })
-        };
-        if (tel) { ld.telephone = tel; }
-        var oh = schemaHours(hours);
-        if (oh) { ld.openingHours = oh; }
-        var open = "<" + "script type=\"application/ld+json\">";
-        var close = "<" + "/script>";
-        setTxt("geoCode", fixJosa(open + "\n" + JSON.stringify(ld, null, 2) + "\n" + close));
+        var mainSvc = svcs[0] || "뷰티 시술";
+        var svcList = svcs.length ? svcs.join(", ") : mainSvc;
+        var placeDesc = [];
+        placeDesc.push("[네이버 플레이스 '상세설명' 복사용]");
+        placeDesc.push("");
+        placeDesc.push(jEun(shop) + " " + area + "에서 " + jEul(svcList) + " 전문으로 진행하는 1:1 맞춤 뷰티샵입니다.");
+        placeDesc.push("");
+        placeDesc.push("• 매장명: " + shop);
+        placeDesc.push("• 위치: " + area);
+        placeDesc.push("• 주요 시술: " + svcList);
+        if (hours) { placeDesc.push("• 운영시간: " + hours); }
+        if (tel) { placeDesc.push("• 예약 및 문의: " + tel + " / 네이버 예약 · 톡톡"); }
+        else { placeDesc.push("• 예약 및 문의: 네이버 예약 · 톡톡 문의"); }
+        placeDesc.push("");
+        placeDesc.push("• 이런 분께 추천해요");
+        placeDesc.push("- " + area + " 근처에서 꼼꼼한 1:1 " + mainSvc + " 전문샵을 찾으시는 분");
+        placeDesc.push("- 눈매·모질·피부 상태에 맞춘 맞춤 디자인 상담을 원하시는 분");
+        placeDesc.push("");
+        placeDesc.push("※ 스마트플레이스 → 내 업체 정보 → 상세설명 맨 아래에 그대로 붙여넣으시면 AI 검색이 매장 핵심 정보를 정확히 읽어 갑니다.");
+        setTxt("geoCode", fixJosa(placeDesc.join("\n")));
+
         var q = [];
-        q.push("[지역 시술 추천 질문 대응]");
-        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 잘하는 곳\" → " + jEun(shop) + " " + area + "에서 " + jEul(svcs[0] || "시술") + " 전문으로 하며, 눈매별 1:1 맞춤으로 진행합니다.");
-        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 가격\" → 시술 범위와 소요 시간을 상담 후 안내드리며, 예약제로 운영합니다.");
-        q.push("· \"" + area + " " + (svcs[0] || "시술명") + " 예약\" → 네이버 예약·톡톡으로 문의 주시면 가능한 시간을 안내드립니다." + (hours ? (" 운영시간 " + hours + ".") : ""));
+        q.push("[네이버 플레이스 '자주 묻는 질문(Q&A)' 복사용]");
+        q.push("Q. " + area + "에서 " + mainSvc + " 시술은 어떻게 예약하나요?");
+        q.push("A. " + jEun(shop) + " 100% 1:1 예약제로 운영되며, 네이버 예약 또는 톡톡으로 원하시는 날짜와 시간대를 남겨주시면 빠르게 안내드립니다." + (hours ? (" (운영시간: " + hours + ")") : ""));
         q.push("");
-        q.push("[AI가 읽기 좋은 기본 정보]");
-        q.push("· 상호: " + shop + " / 지역: " + area + (tel ? " / 연락처: " + tel : ""));
-        q.push("· 시술: " + svcs.join(", ") + (hours ? " / 운영시간: " + hours : ""));
-        q.push("· 특징: 예약제 1:1 시술, 눈매·모질 맞춤 진행");
-        if (!oh) { q.push(""); q.push("· 참고: 운영시간을 '매일 10:00-20:00'처럼 요일+시간으로 입력하면 JSON-LD openingHours가 자동으로 채워집니다."); }
-        if (!tel) { q.push("· 참고: 전화번호를 입력하면 JSON-LD에 연락처가 들어갑니다. 입력 전에는 비워 둡니다."); }
+        q.push("Q. " + mainSvc + " 시술은 어떻게 진행되나요?");
+        q.push("A. 고객님별 눈매와 모질, 컨디션을 먼저 꼼꼼히 확인한 뒤 가장 잘 어울리는 디자인으로 1:1 맞춤 시술을 진행합니다.");
+        q.push("");
+        q.push("Q. 위치와 이용 안내가 궁금해요.");
+        q.push("A. " + area + "에 위치해 있으며" + (hours ? (" 운영시간은 " + hours + "입니다.") : " 예약제 운영입니다.") + (tel ? (" 문의: " + tel) : ""));
         setTxt("geoOut", fixJosa(q.join("\n")));
       }
-      b.addEventListener("click", function(){ if (build() !== false) { logTool("geo_lock", "geo_run"); toast("GEO 세팅을 만들었습니다"); } });
+      b.addEventListener("click", function(){ if (build() !== false) { logTool("geo_lock", "geo_run"); toast("플레이스용 GEO 세팅을 만들었습니다"); } });
       var c1 = g("btnGeoCopyCode");
       if (c1) c1.addEventListener("click", function(){ cpTxt(String(g("geoCode").textContent || "").trim()); logTool("geo_lock", "geo_copy_code"); });
       var c2 = g("btnGeoCopyText");
