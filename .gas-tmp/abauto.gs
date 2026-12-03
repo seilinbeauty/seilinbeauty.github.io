@@ -8,7 +8,8 @@
 
    판정 엔진 (수리통계)
      1) Jeffreys 사전분포 Beta(0.5,0.5) 베이지안 사후비교
-        - lgamma(Lanczos g=7) + 정규화 불완전 베타(연속분수) + 코사인 변환 심슨 48구간
+        - lgamma(Lanczos g=7) + 정규화 불완전 베타(연속분수)
+        - 코사인 변환 + 사후 평균±3sd 분할 + 적응 심슨(초기 48구간 · 허용오차 1e-11)
         - P(우성 CTR > 소재 CTR), 기대손실 E[max(θ우성-θi,0)]
      2) Wilson 95% 신뢰구간
      3) 합동 단측 Z검정 p-value + Bonferroni/Holm 다중비교 보정 α_adj = 0.05/(k-1)
