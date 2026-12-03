@@ -2688,6 +2688,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   });
   document.getElementById("btnCopyCrm").addEventListener("click", function(){ cpTxt(document.getElementById("crmOut").textContent); });
   genCrm();
+  /* 매장명이 자동으로 채워진 뒤에는 같은 칸의 문자 문구도 매장명으로 다시 만든다 */
+  window.__diaCrmRefresh = genCrm;
 
   // 6. 매장 진단 · ROAS · UTM
   var CHECKS = [
@@ -7432,6 +7434,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     /* 매장 주소·지역+시술 검색어 — 플레이스 주소를 아는 칸에 그대로 넣는다 */
     put("pauPlaceUrl", info.url);
     put("nvRankKw", [info.loc, firstSvc(info.svc)].filter(Boolean).join(" "));
+    /* CRM 문자는 매장명이 들어간 뒤 다시 만들어 '저희 샵' 같은 빈칸 문구가 남지 않게 한다 */
+    var cs = $("crmShop");
+    if (cs && info.shop && String(cs.value || "").trim() === String(info.shop).trim() && typeof window.__diaCrmRefresh === "function") {
+      try { window.__diaCrmRefresh(); } catch (e) {}
+    }
     /* 지역별 영업 리스트는 검색어로 쓰이므로 대표 시술 하나만 넣는다 */
     put("nvListBiz", firstSvc(info.svc));
     /* 업종 선택 칸은 고른 값이 비어 있을 때만 바꾼다 */
