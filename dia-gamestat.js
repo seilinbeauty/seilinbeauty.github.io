@@ -39,6 +39,29 @@
           '<span>반응속도 <b>' + val(today && today.g_react) + '</b></span>' +
           '<span>로또 <b>' + val(today && today.g_lotto) + '</b></span>';
       }
+      var gp = document.getElementById('gs-players');
+      if(gp){
+        var pSum = {};
+        rows.forEach(function(r){
+          var pm = r && r.players;
+          if(!pm) return;
+          Object.keys(pm).forEach(function(pk){
+            pSum[pk] = (pSum[pk] || 0) + (pm[pk] || 0);
+          });
+        });
+        var pKeys = Object.keys(pSum).filter(function(k){ return pSum[k] > 0; });
+        pKeys.sort(function(a, b){ return (pSum[b] - pSum[a]) || String(a).localeCompare(String(b), 'ko'); });
+        if(!pKeys.length){
+          gp.innerHTML = '<div style="color:#a99aa0;">회원별 플레이 기록은 지금부터 집계됩니다.</div>';
+        } else {
+          gp.innerHTML = '<div style="font-weight:700;color:#7a6a70;margin-bottom:2px;">최근 7일 플레이 회원</div>' +
+            pKeys.slice(0, 8).map(function(k, idx){
+              return '<div style="display:flex;justify-content:space-between;gap:6px;">' +
+                '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (idx + 1) + '. ' + esc(k) + '</span>' +
+                '<b style="color:#c2456a;flex:0 0 auto;">' + num(pSum[k]) + '회</b></div>';
+            }).join('');
+        }
+      }
     }, function(){});
   }
 

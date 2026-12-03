@@ -660,9 +660,19 @@
     return req('documents/analytics/' + encodeURIComponent(day), null, 'GET').then(function(doc){
       var f = (doc && doc.fields) || {};
       function iv(k){ return (f[k] && f[k].integerValue !== undefined) ? (parseInt(f[k].integerValue, 10) || 0) : null; }
-      return { day: day, game: iv('game'), g_fortune: iv('g_fortune'), g_saju: iv('g_saju'), g_tarot: iv('g_tarot'), g_mem: iv('g_mem'), g_react: iv('g_react'), g_lotto: iv('g_lotto') };
+      var players = {};
+      try{
+        var pf = f.players && f.players.mapValue && f.players.mapValue.fields;
+        if(pf){
+          Object.keys(pf).forEach(function(pk){
+            var cnt = parseInt((pf[pk] && pf[pk].integerValue) || '0', 10) || 0;
+            if(cnt > 0) players[pk] = cnt;
+          });
+        }
+      }catch(_e){}
+      return { day: day, game: iv('game'), g_fortune: iv('g_fortune'), g_saju: iv('g_saju'), g_tarot: iv('g_tarot'), g_mem: iv('g_mem'), g_react: iv('g_react'), g_lotto: iv('g_lotto'), players: players };
     }, function(){
-      return { day: day, game: null, g_fortune: null, g_saju: null, g_tarot: null, g_mem: null, g_react: null, g_lotto: null };
+      return { day: day, game: null, g_fortune: null, g_saju: null, g_tarot: null, g_mem: null, g_react: null, g_lotto: null, players: {} };
     });
   }
 
@@ -677,6 +687,16 @@
     }catch(e){}
     return false;
   }
+  function gamePlayerName(){
+    try{
+      var raw = localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '';
+      var nick = '';
+      if(raw.charAt(0) === '{'){ var o = JSON.parse(raw); nick = (o && o.n) ? String(o.n) : ''; }
+      else nick = String(raw || '');
+      nick = nick.trim().replace(/`/g, '');
+      return nick || '비회원';
+    }catch(_e){ return '비회원'; }
+  }
   function hitGame(kind){
     if(!gameTrackOn()){
       if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || navigator.webdriver === true) return Promise.resolve(false);
@@ -684,7 +704,11 @@
     }
     var k = String(kind || '');
     var fld = (k === 'fortune' || k === 'saju' || k === 'tarot' || k === 'mem' || k === 'react' || k === 'lotto') ? ('g_' + k) : '';
-    var tr = [{ fieldPath: 'game', increment: { integerValue: '1' } }];
+    var pName = gamePlayerName();
+    var tr = [
+      { fieldPath: 'game', increment: { integerValue: '1' } },
+      { fieldPath: 'players.`' + pName + '`', increment: { integerValue: '1' } }
+    ];
     if(fld) tr.push({ fieldPath: fld, increment: { integerValue: '1' } });
     return commit([{
       update: { name: name('analytics', kstDay()), fields: {} },
