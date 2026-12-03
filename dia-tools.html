@@ -2213,6 +2213,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   function logTool(tab, action, queryWord){
     try {
+      if (/[?&]notrack=1/.test(location.search)) {
+        try { localStorage.setItem("dia_no_track", "1"); } catch (e) {}
+        return;
+      }
+      if (navigator.webdriver === true) return;
+      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+      try { if (localStorage.getItem("dia_no_track") === "1") return; } catch (e) {}
       var day = getTodayKst();
       var actor = getActor();
       var tKey = String(tab || "etc").replace(/[^a-zA-Z0-9_]/g, "");
