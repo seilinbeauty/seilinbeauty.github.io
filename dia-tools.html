@@ -6407,28 +6407,45 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     /* ---------- 9. 지역 1등 샵 역추적 벤치마킹 ---------- */
     (function(){
       var b = g("btnBncRun"); if (!b) return;
+      /* 빈 칸은 0이 아니라 '모름'으로 본다 — 읽지 못한 항목을 충족으로 판정하지 않는다 */
+      function numeric(id){
+        var e = g(id); if (!e) return null;
+        var s = String(e.value || "").trim();
+        if (!s) return null;
+        var n = Number(s.replace(/[^0-9.\-]/g, ""));
+        return isFinite(n) ? n : null;
+      }
       b.addEventListener("click", function(){
         var rows = [
-          { n: "대표키워드 수", t: num("bncTopKw"), m: num("bncMyKw"), act: "대표키워드 5개를 채우세요." },
-          { n: "사진 수", t: num("bncTopPhoto"), m: num("bncMyPhoto"), act: "외관·내부·시술 사진을 30장 이상으로 늘리세요." },
-          { n: "리뷰 수", t: num("bncTopRev"), m: num("bncMyRev"), act: "영수증 리뷰 요청을 주 5건씩 진행하세요." },
-          { n: "새소식 주기(일)", t: num("bncTopNews"), m: num("bncMyNews"), act: "주 1회 새소식·쿠폰을 발행하세요." }
+          { n: "대표키워드 수", t: numeric("bncTopKw"), m: numeric("bncMyKw"), act: "대표키워드 5개를 채우세요." },
+          { n: "사진 수", t: numeric("bncTopPhoto"), m: numeric("bncMyPhoto"), act: "외관·내부·시술 사진을 30장 이상으로 늘리세요." },
+          { n: "리뷰 수", t: numeric("bncTopRev"), m: numeric("bncMyRev"), act: "영수증 리뷰 요청을 주 5건씩 진행하세요." },
+          { n: "새소식 주기(일)", t: numeric("bncTopNews"), m: numeric("bncMyNews"), act: "주 1회 새소식·쿠폰을 발행하세요." }
         ];
-        if (!rows.some(function(r){ return r.t > 0 || r.m > 0; })) {
+        if (!rows.some(function(r){ return r.t !== null || r.m !== null; })) {
           setHtml("bncTbl", "");
           setTxt("bncOut", "1등 샵과 우리 매장 수치를 입력해 주세요.");
           return;
         }
-        rows.forEach(function(r){ r.gap = r.n.indexOf("주기") >= 0 ? r.m - r.t : r.t - r.m; });
-        var sorted = rows.slice().sort(function(a, b){ return b.gap - a.gap; });
+        rows.forEach(function(r){
+          if (r.t === null || r.m === null) { r.gap = null; return; }
+          r.gap = r.n.indexOf("주기") >= 0 ? r.m - r.t : r.t - r.m;
+        });
+        var sorted = rows.filter(function(r){ return r.gap !== null; }).sort(function(a, b){ return b.gap - a.gap; });
         var html = "";
         rows.forEach(function(r, i){
+          if (r.gap === null) {
+            html += "<tr><td>" + r.n + "</td><td>" + (r.t === null ? "—" : fmt(r.t)) + "</td><td>" + (r.m === null ? "—" : fmt(r.m)) + "</td><td>—</td><td><span class=\"badge-st\">확인 필요</span></td></tr>";
+            return;
+          }
           var pri = sorted.indexOf(r) + 1;
           var v = r.gap <= 0 ? '<span class="badge-st ok">충족</span>' : (r.gap <= (r.t * 0.3) ? '<span class="badge-st warn">' + pri + "순위</span>" : '<span class="badge-st bad">' + pri + "순위</span>");
           html += "<tr><td>" + r.n + "</td><td>" + fmt(r.t) + "</td><td>" + fmt(r.m) + "</td><td>" + (r.gap > 0 ? "-" + fmt(r.gap) : "0") + "</td><td>" + v + "</td></tr>";
         });
         setHtml("bncTbl", html);
-        setTxt("bncOut", "실행 순서\n" + sorted.map(function(r, i){ return (i + 1) + ". " + r.n + " — " + (r.gap > 0 ? r.act : "이미 충족, 유지"); }).join("\n"));
+        var lines = sorted.map(function(r, i){ return (i + 1) + ". " + r.n + " — " + (r.gap > 0 ? r.act : "이미 충족, 유지"); });
+        rows.filter(function(r){ return r.gap === null; }).forEach(function(r){ lines.push("· " + r.n + " — 확인 필요 (플레이스에서 읽을 수 없어 직접 입력)"); });
+        setTxt("bncOut", "실행 순서\n" + lines.join("\n"));
         logTool("bench1_lock", "bnc_run");
         toast("격차 분석 완료");
       });
