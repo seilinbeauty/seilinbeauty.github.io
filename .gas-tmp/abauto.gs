@@ -588,13 +588,14 @@ function abCaseAdd_(nick, camp, grp, win, lose) {
   var sh = abCaseSheet_(true);
   if (!sh) return false;
   var wTxt = abCaseTxt_(win), lTxt = abCaseTxt_(lose);
-  var wc = +win.ctr || 0, lc = +lose.ctr || 0;
+  var wc = Math.round((+win.ctr || 0) * 100) / 100, lc = Math.round((+lose.ctr || 0) * 100) / 100;
   var rise = Math.round((wc - lc) * 100) / 100;
   var mult = lc > 0 ? Math.round((wc / lc) * 100) / 100 : 0;
   sh.appendRow([
     abStamp_(), String(nick || ''), abPurpose_(camp, grp), String((camp && camp.name) || ''),
     wTxt, lTxt, abCaseNum_(wc), abCaseNum_(lc),
-    '+' + abCaseNum_(rise) + '%p' + (mult ? ' (×' + mult + ')' : ''),
+    /* '+' 로 시작하면 Google Sheets 가 수식으로 읽어 #ERROR! 가 되므로 기호를 붙이지 않는다 */
+    abCaseNum_(rise) + '%p' + (mult ? ' (×' + mult + ')' : ''),
     abCaseFactor_(wTxt, lTxt)
   ]);
   seen.push(key);
