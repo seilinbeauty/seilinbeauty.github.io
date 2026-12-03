@@ -5667,6 +5667,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var rc = ruleCopy(res);
       elCopy.textContent = rc;
       logTool("review_kw", "rkw_run");
+      if (window.__rkwAutoSilent) { window.__rkwAutoSilent = false; toast("리뷰 분석 완료"); return; }
       btn.disabled = true; btn.textContent = "AI가 카피 쓰는 중...";
       var done = false;
       function finish(msg){
@@ -7961,7 +7962,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (d.totals && d.totals.blog >= 0) tail += " / 블로그 리뷰 " + num(d.totals.blog) + "건";
     return "리뷰 " + d.list.length + "개 불러옴 · 기간 " + String(d.list[d.list.length - 1].date).replace(/-/g, ".") + " ~ " + String(d.list[0].date).replace(/-/g, ".") + tail + " (네이버가 작성 시각은 공개하지 않아 날짜만 확인됩니다)";
   }
-  function loadReviews(url, limit, stateId){
+  function loadReviews(url, limit, stateId, silent){
     txt(stateId, "플레이스 링크를 확인하는 중입니다…");
     resolvePlaceId(url).then(function(id){
     if (!id) { txt(stateId, "플레이스 링크에서 매장 번호를 찾지 못했습니다. (naver.me 단축 링크도 확인했지만 매장을 찾지 못했습니다)"); return; }
@@ -7982,7 +7983,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         window.__rkwAutoText = autoT;   /* 자동으로 채운 값 — 사용자가 고친 값과 구분한다 */
         window.__rkwAutoUrl = String(url || "");
         txt(stateId, reviewStateText(p));
-        var b = $("btnRkwRun"); if (b) { try { b.click(); } catch (e) {} }
+        var b = $("btnRkwRun");
+        /* 자동으로 불러온 경우에는 AI 카피 호출을 건너뛰고 화면 안 규칙 카피만 쓴다 (사용량 절약) */
+        if (silent) window.__rkwAutoSilent = true;
+        if (b) { try { b.click(); } catch (e) { window.__rkwAutoSilent = false; } }
       } else {
         setVal("fkrRows", p.list.map(function(x){ return x.date + "|" + x.text; }).join("\n"));
         txt(stateId, reviewStateText(p));
@@ -8009,7 +8013,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (body && String(body.value || "").trim()) return;   /* 직접 넣은 리뷰는 그대로 둔다 */
     rkwTried = u;
     if (!val("rkwUrl")) setVal("rkwUrl", u);
-    loadReviews(u, 20, "rkwAutoState");
+    loadReviews(u, 20, "rkwAutoState", true);
   };
   document.addEventListener("click", function(ev){
     var t = ev.target;
