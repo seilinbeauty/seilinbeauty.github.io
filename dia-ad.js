@@ -183,7 +183,8 @@
   /* ---------- 상태 ---------- */
   var S = {
     biz: null, campaigns: [], groups: [], keywords: [], ads: [], negs: [], targets: [],
-    kwStats: {}, adStats: {}, pcMbl: null, dayw: null, hh24: null, groupStats: null,
+    kwStats: {}, adStats: {}, campStatsToday: {}, campStats7: {}, campStats30: {},
+    pcMbl: null, dayw: null, hh24: null, groupStats: null,
     est: {}, plan: [], report: null, tracking: false, analyzed: false,
     campaignId: '', adgroupId: '', adsFor: '', busy: false
   };
@@ -366,17 +367,41 @@
   function loadOverview() {
     if (!ready()) { renderNoKey(); return Promise.resolve(); }
     state('adOverviewState', '불러오는 중…');
+    S.campStatsToday = {}; S.campStats7 = {}; S.campStats30 = {};
     var jobs = [];
     jobs.push(apiGet('/billing/bizmoney').then(function (b) { S.biz = b; }).catch(function () { S.biz = null; }));
-    jobs.push(apiGet('/ncc/campaigns').then(function (c) { S.campaigns = c || []; }).catch(function (e) { S.campaigns = []; throw e; }));
+    jobs.push(apiGet('/ncc/campaigns').then(function (c) {
+      S.campaigns = c || [];
+      var campIds = S.campaigns.map(function (x) { return x.nccCampaignId; }).filter(Boolean);
+      if (!campIds.length) return;
+      var statJobs = [];
+      chunks(campIds, 30).forEach(function (part) {
+        statJobs.push(statsFor(part, F_SMALL, 'today').then(function (rows) {
+          rows.forEach(function (r) { S.campStatsToday[r.id] = r; });
+        }).catch(function () {}));
+        statJobs.push(statsFor(part, F_SMALL, 'last7days').then(function (rows) {
+          rows.forEach(function (r) { S.campStats7[r.id] = r; });
+        }).catch(function () {}));
+        statJobs.push(statsFor(part, F_SMALL, 'last30days').then(function (rows) {
+          rows.forEach(function (r) { S.campStats30[r.id] = r; });
+        }).catch(function () {}));
+      });
+      return Promise.all(statJobs);
+    }).catch(function (e) { S.campaigns = []; throw e; }));
     return Promise.all(jobs).then(function () {
       renderKpis();
       renderCampaigns();
+      renderCampaignSpend();
       state('adOverviewState', '');
       logMember(false, false);
     }).catch(function (e) {
+      renderCampaignSpend();
       state('adOverviewState', e.message === 'NEED_KEY' ? '키를 확인해 주세요' : ('불러오지 못했습니다 · ' + e.message), 'bad');
     });
+  }
+
+  function campTypeLabel(tp) {
+    return tp === 'PLACE' ? '플레이스' : (tp === 'SHOPPING' ? '쇼핑' : (tp === 'WEB_SITE' ? '파워링크' : tp));
   }
 
   function renderCampaigns() {
@@ -384,13 +409,76 @@
     if (!sel) return;
     var h = '<option value="">캠페인 선택</option>';
     S.campaigns.forEach(function (c) {
-      var tp = c.campaignTp === 'PLACE' ? '플레이스' : (c.campaignTp === 'SHOPPING' ? '쇼핑' : (c.campaignTp === 'WEB_SITE' ? '파워링크' : c.campaignTp));
+      var tp = campTypeLabel(c.campaignTp);
       var st = c.userLock ? 'OFF' : (c.status === 'ELIGIBLE' ? 'ON' : c.status);
-      h += '<option value="' + esc(c.nccCampaignId) + '">' + esc(c.name) + ' · ' + esc(tp) + ' · ' + esc(st) + ' · 일 ' + won(c.dailyBudget) + '</option>';
+      var s30 = S.campStats30[c.nccCampaignId];
+      var spendTxt = s30 && s30.salesAmt != null ? (' · 30일 ' + won(s30.salesAmt)) : '';
+      h += '<option value="' + esc(c.nccCampaignId) + '">' + esc(c.name) + ' · ' + esc(tp) + ' · ' + esc(st) + ' · 일 ' + won(c.dailyBudget) + spendTxt + '</option>';
     });
     sel.innerHTML = h;
     if (S.campaignId) sel.value = S.campaignId;
     syncTabsByCampaign();
+  }
+
+  function renderCampaignSpend() {
+    var wrap = $('adCampSpendWrap'), body = $('adCampSpendBody'), totEl = $('adCampSpendTotal');
+    if (!wrap || !body) return;
+    if (!S.campaigns || !S.campaigns.length) {
+      wrap.style.display = 'none';
+      body.innerHTML = '';
+      if (totEl) totEl.textContent = '';
+      return;
+    }
+    var sumToday = 0, sum7 = 0, sum30 = 0, sumClk30 = 0;
+    var rows = S.campaigns.map(function (c) {
+      var id = c.nccCampaignId;
+      var stT = S.campStatsToday[id] || {};
+      var st7 = S.campStats7[id] || {};
+      var st30 = S.campStats30[id] || {};
+      var amtT = +stT.salesAmt || 0;
+      var amt7 = +st7.salesAmt || 0;
+      var amt30 = +st30.salesAmt || 0;
+      var clk30 = +st30.clkCnt || 0;
+      sumToday += amtT; sum7 += amt7; sum30 += amt30; sumClk30 += clk30;
+      return { c: c, amtT: amtT, amt7: amt7, amt30: amt30, clk30: clk30 };
+    }).sort(function (a, b) {
+      return (b.amt30 - a.amt30) || (b.amt7 - a.amt7) || (b.amtT - a.amtT) || ((a.c.userLock ? 1 : 0) - (b.c.userLock ? 1 : 0));
+    });
+    var curId = S.campaignId || ($('adCamp') ? $('adCamp').value : '');
+    var html = rows.map(function (r) {
+      var c = r.c;
+      var on = !c.userLock && c.status === 'ELIGIBLE';
+      var stLabel = c.userLock ? 'OFF' : (on ? 'ON' : c.status);
+      var stCls = on ? 'is-green' : 'is-gray';
+      var isSel = curId && curId === c.nccCampaignId;
+      return '<tr data-camp-row="' + esc(c.nccCampaignId) + '" style="cursor:pointer;' + (isSel ? 'background:#f0fdf4;' : '') + '">' +
+        '<td><b>' + esc(c.name) + '</b><div class="ad-dim">일 예산 ' + won(c.dailyBudget) + '</div></td>' +
+        '<td><span class="ad-badge is-gray">' + esc(campTypeLabel(c.campaignTp)) + '</span> <span class="ad-badge ' + stCls + '">' + esc(stLabel) + '</span></td>' +
+        '<td class="ad-num">' + won(r.amtT) + '</td>' +
+        '<td class="ad-num">' + won(r.amt7) + '</td>' +
+        '<td class="ad-num"><b>' + won(r.amt30) + '</b></td>' +
+        '<td class="ad-num">' + num(r.clk30) + '건</td>' +
+        '</tr>';
+    }).join('');
+    html += '<tr style="background:#f8fafc;font-weight:800;">' +
+      '<td colspan="2">전체 합계 (' + rows.length + '개 캠페인)</td>' +
+      '<td class="ad-num">' + won(sumToday) + '</td>' +
+      '<td class="ad-num">' + won(sum7) + '</td>' +
+      '<td class="ad-num">' + won(sum30) + '</td>' +
+      '<td class="ad-num">' + num(sumClk30) + '건</td>' +
+      '</tr>';
+    body.innerHTML = html;
+    if (totEl) totEl.textContent = '30일 합계 ' + won(sum30) + ' · 7일 ' + won(sum7) + ' · 오늘 ' + won(sumToday);
+    wrap.style.display = 'block';
+    body.querySelectorAll('tr[data-camp-row]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var cid = tr.getAttribute('data-camp-row');
+        var sel = $('adCamp');
+        if (!sel || !cid) return;
+        sel.value = cid;
+        sel.dispatchEvent(new Event('change'));
+      });
+    });
   }
 
   function renderKpis() {
@@ -1016,12 +1104,22 @@
     var s = (S.adStats && S.adStats[a && a.nccAdId]) || {};
     return { imp: +s.impCnt || 0, clk: +s.clkCnt || 0, ctr: +s.ctr || 0, cpc: +s.cpc || 0, cost: +s.salesAmt || 0 };
   }
+  function adStateBadge(r) {
+    if (r.lock) return ['OFF', 'gray'];
+    var ins = String(r.inspectStatus || '').toUpperCase();
+    var st = String(r.adStatus || '').toUpperCase();
+    if (ins === 'UNDER_REVIEW' || ins === 'PENDING' || st === 'INSPECTING') return ['검수 중', 'amber'];
+    if (ins === 'REJECTED' || st === 'REJECTED') return ['반려', 'red'];
+    if (st === 'ELIGIBLE' || ins === 'APPROVED') return ['노출 가능', 'green'];
+    return [st || ins || '대기', 'gray'];
+  }
   function abRow(a) {
     var m = adMetric(a), d = (a && a.ad) || {};
     var head = String(d.headline || '').trim(), desc = String(d.description || '').trim();
     return {
       id: a.nccAdId, head: head, desc: desc, imp: m.imp, clk: m.clk, ctr: m.ctr, cpc: m.cpc, cost: m.cost,
-      genes: adGenes(head + ' ' + desc), lock: !!a.userLock
+      genes: adGenes(head + ' ' + desc), lock: !!a.userLock,
+      inspectStatus: a.inspectStatus || '', adStatus: a.status || '', statusReason: a.statusReason || ''
     };
   }
   /* 우성 = 표본(노출 100회↑) 있는 소재 중 CTR 최고. 동률이면 CPC 낮은 쪽. */
@@ -1128,15 +1226,16 @@
       t.innerHTML = '<tr><td colspan="6" class="ad-empty">이 광고그룹에 소재가 없습니다.</td></tr>';
       return;
     }
-    var sorted = m.rows.slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc); });
+    var sorted = m.rows.slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc) || ((x.lock ? 1 : 0) - (y.lock ? 1 : 0)); });
     t.innerHTML = sorted.map(function (r) {
       var judge;
       if (r.isDom) judge = r.status === 'fixed' ? ['우성 · 확정', 'green'] : ['우성 · 수집 중', 'amber'];
       else if (r.rec) judge = r.status === 'fixed' ? ['열성 · 확정', 'red'] : ['열성 · 수집 중', 'amber'];
       else if (r.status === 'low') judge = ['표본 부족', 'gray'];
       else judge = ['비슷함', 'gray'];
+      var stB = adStateBadge(r);
       var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
-      return '<tr><td><b>' + esc(nm) + '</b><div class="ad-dim">' + esc(r.desc) + '</div></td>' +
+      return '<tr><td><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></td>' +
         '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div></td>' +
         '<td class="ad-num">' + num(r.imp) + '</td><td class="ad-num">' + num(r.clk) + '</td>' +
         '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + won(r.cpc) + '</td></tr>';
@@ -1208,9 +1307,9 @@
     });
   }
   /* 분석 실행을 누르지 않아도 이 그룹의 소재·30일 통계만 읽어 온다 */
-  function ensureAds(gid) {
+  function ensureAds(gid, force) {
     if (!gid) return Promise.reject(new Error('광고그룹 없음'));
-    if (S.adsFor === gid && S.ads && S.ads.length && S.adStats && Object.keys(S.adStats).length) {
+    if (!force && S.adsFor === gid && S.ads && S.ads.length && S.adStats && Object.keys(S.adStats).length) {
       return statsOne(gid, F_SMALL, 'last30days').then(function (r) { S.groupStats = (r && r.data && r.data[0]) || S.groupStats; return true; }).catch(function () { return true; });
     }
     if (!ready()) return Promise.reject(new Error('NEED_KEY'));
@@ -1466,15 +1565,17 @@
       abMsg('원문에 없는 표현(' + risk.join(', ') + ')이 있습니다. 사실이면 한 번 더 눌러 등록하세요', 'bad');
       return;
     }
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
     abMsg('소재 등록 중…');
     registerAd(gid, head, desc).then(function (id) {
-      abMsg('B안 등록 완료 · 심사 후 노출됩니다' + (id ? ' (' + id + ')' : ''), 'ok');
-      toast('새 소재 등록 완료');
-      if (btn) btn.disabled = false;
-      ensureAds(gid).then(function () { renderAb(); }).catch(function () {});
+      abMsg('B안 등록 완료 · 검수 후 노출됩니다' + (id ? ' (' + id + ')' : ''), 'ok');
+      toast('새 소재 등록 완료 · 검수 중');
+      if (btn) { btn.disabled = true; btn.textContent = '등록됨 · 검수 중'; }
+      var w = card.querySelector('.ad-bvar-warn');
+      if (w) { w.style.display = 'block'; w.style.background = '#f0fdf4'; w.style.borderColor = '#bbf7d0'; w.style.color = '#166534'; w.innerHTML = '소재 등록 완료 · 현재 <b>검수 중</b> 상태로 위 소재 목록에 반영됩니다.'; }
+      ensureAds(gid, true).then(function () { renderAb(); }).catch(function () {});
     }).catch(function (e) {
-      if (btn) btn.disabled = false;
+      if (btn) { btn.disabled = false; btn.textContent = '이 문구로 소재 등록'; }
       abMsg('등록 실패 · ' + e.message, 'bad');
     });
   }
@@ -1543,7 +1644,7 @@
       }).then(function () {
         abMsg('진화 완료 · ' + (log.length ? log.join(' · ') : '변경 없음'), 'ok');
         toast('원클릭 진화 완료');
-        return ensureAds(gid).then(function () { renderAb(); }).catch(function () {});
+        return ensureAds(gid, true).then(function () { renderAb(); }).catch(function () {});
       });
     }).catch(function (e) {
       abMsg('진화 중단 · ' + e.message, 'bad');
@@ -1912,6 +2013,7 @@
     if ($('adCamp')) $('adCamp').addEventListener('change', function () {
       S.campaignId = this.value; S.adgroupId = '';
       syncTabsByCampaign();
+      renderCampaignSpend();
       loadGroups(this.value).then(function () {
         if (document.querySelector('#tab-place_ads .allin-tab[data-adsec="ab"].is-on')) abAuto();
       });

@@ -2013,6 +2013,18 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <div style="flex:0 0 auto;"><label class="lbl">&nbsp;</label><button type="button" class="btn-primary ad-mini" id="adBtnAnalyze">분석 실행</button></div>
         </div>
         <div class="ad-help"><span class="ad-state" id="adGroupState"></span> <span class="ad-state" id="adAnalyzeState"></span></div>
+        <div id="adCampSpendWrap" style="display:none;margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <b style="font-size:12.5px;color:#111827;">캠페인별 광고비</b>
+            <span class="ad-state" id="adCampSpendTotal"></span>
+          </div>
+          <div class="kw-tbl-wrap" style="margin-top:0;">
+            <table class="kw-tbl">
+              <thead><tr><th>캠페인</th><th>유형 · 상태</th><th class="ad-num">오늘</th><th class="ad-num">최근 7일</th><th class="ad-num">최근 30일</th><th class="ad-num">30일 클릭</th></tr></thead>
+              <tbody id="adCampSpendBody"></tbody>
+            </table>
+          </div>
+        </div>
         <div class="ad-note is-warn" id="adKeyWarn" style="display:none;margin-top:10px;"><b>API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)</b> — 네이버 검색광고 API는 회원님 본인 키로만 조회됩니다. <b>마이페이지 &gt; 네이버 검색광고 API 연동</b>에서 입력해 주세요.</div>
       </section>
 
@@ -7987,7 +7999,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 <script src="dia-members.js?v=6"></script>
 <script src="dia-pin.js?v=3"></script>
 <script src="nv-local.js?v=1"></script>
-<script src="dia-ad.js?v=19"></script>
+<script src="dia-ad.js?v=20"></script>
 <script>
 /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
    ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
