@@ -557,7 +557,8 @@ function abBidCap_(cur, userBid) {
   var cap = AB_BID_CAP;
   if (cur * 2 < cap) cap = cur * 2;
   if (userBid > cur && userBid < cap) cap = userBid;
-  return Math.max(cur, Math.floor(cap));
+  cap = Math.floor(cap / 10) * 10;          /* 네이버 입찰은 10원 단위만 허용(85원 → 400) */
+  return Math.max(cur, cap);
 }
 
 function abGroupImp_(gid, preset, keys) {
@@ -584,17 +585,23 @@ function abBoost_(grp, keys, rec, res) {
     res.log.push('노출 부족(어제 ' + iy + '·7일 ' + i7 + ') · 입찰 상한 ' + cap + '원 도달');
     return;
   }
-  var step = (i7 < 1 ? 20 : 15);
+  var step = (i7 < 1 ? 20 : 10);            /* 네이버 입찰은 10원 단위 */
   var nb = Math.min(cap, cur + step);
+  nb = Math.floor(nb / 10) * 10;
   if (nb - cur < 10) nb = Math.min(cap, cur + 10);
-  if (nb <= cur) return;
+  if (nb <= cur) {
+    res.log.push('노출 부족(어제 ' + iy + '·7일 ' + i7 + ') · 입찰 상한 ' + cap + '원 도달');
+    return;
+  }
   var br = abReq_('/ncc/adgroups/' + encodeURIComponent(gid), 'PUT', 'fields=bidAmt',
     JSON.stringify({ nccAdgroupId: gid, bidAmt: nb }), keys);
   if (br.code >= 200 && br.code < 300) {
     res.bidFrom = cur; res.bidTo = nb; res.change++;
     res.log.push('노출 부족(어제 ' + iy + '·7일 ' + i7 + ') → 입찰 ' + cur + '→' + nb + '원');
   } else {
-    res.log.push('입찰 상향 실패(' + br.code + ')');
+    var ec = '';
+    try { if (br.json && br.json.code) ec = '·' + br.json.code; } catch (e7) { }
+    res.log.push('입찰 상향 실패(' + br.code + ec + ')');
   }
 }
 
