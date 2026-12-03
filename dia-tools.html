@@ -6103,7 +6103,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           if (t2) t2.value = r.list.map(function(x){ return x.url; }).join("\n");
           NEAR_INFO = { kw: r.kw, n: r.list.length, names: r.list.map(function(x){ return x.shop || x.id; }).join(", ") };
           if (force) toast("주변 경쟁샵 " + r.list.length + "곳을 채웠습니다");
-          run();
+          run(true);
         }).catch(function(){
           NEAR_BUSY = false;
           setTxt("rdrOut", "주변 경쟁샵을 자동으로 찾지 못했습니다. 경쟁샵 플레이스 링크를 직접 넣어 주세요.");
@@ -6209,7 +6209,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         setTxt("rdrOut", "1위 " + (top.name || shopLabel(top)) + "(" + fmt(top.rev) + "건) 대비 우리 " + fmt(mine) + "건 — 격차 " + fmt(need) + "건\n\n· 주 5건씩 영수증 리뷰를 요청하면 " + Math.ceil(need / 5) + "주면 따라잡습니다.\n· 경쟁샵 쿠폰 발행 여부를 확인해 같은 시기에 맞춰 쿠폰을 내세요.\n· 새소식 주기가 7일 이하인 샵이 있으면 우리도 주 1회 발행을 유지하세요." + (note || ""));
       }
 
-      function run(){
+      function run(auto){
+        auto = (auto === true);
         var arr = parseRows();
         var typedMine = val("rdrMyUrl");
         var mineKey = (MYSHOP && MYSHOP.url) ? MYSHOP.url : (isPlaceInput(typedMine) ? placeKey(typedMine) : "");
@@ -6257,7 +6258,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           if (miss) { note += "\n· 경쟁샵 " + miss + "곳의 링크 리뷰 수를 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요."; }
           render(mine, arr, note);
           logTool("radar_lock", "rdr_run");
-          toast("경쟁샵 비교 완료");
+          if (!auto) toast("경쟁샵 비교 완료");
         }, function(done, total){
           setTxt("rdrOut", "플레이스 리뷰 수를 읽는 중입니다... (" + done + "/" + total + ")");
         });
