@@ -22,14 +22,14 @@
     <button type="button" data-h="#sns_agent">인스타 올인원</button>
     <button type="button" data-h="#crm">고객·재방문·QR</button>
   </div>
-  <div class="stage"><div class="phone"><iframe id="fr" src="dia-tools-v2-test.html?notrack=1"></iframe></div></div>
+  <div class="stage"><div class="phone"><iframe id="fr" src="dia-tools.html?notrack=1"></iframe></div></div>
 <script>
   var fr = document.getElementById('fr');
   document.getElementById('bar').addEventListener('click', function(e){
     var b = e.target.closest('button[data-h]');
     if (!b) return;
     document.querySelectorAll('#bar button').forEach(function(x){ x.classList.toggle('is-on', x === b); });
-    fr.src = 'dia-tools-v2-test.html?notrack=1&m=1' + b.getAttribute('data-h');
+    fr.src = 'dia-tools.html?notrack=1&m=1' + b.getAttribute('data-h');
   });
 </script>
 </body>
