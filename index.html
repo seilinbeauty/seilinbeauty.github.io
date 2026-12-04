@@ -2035,6 +2035,245 @@
       }
     }
 
+    /* ============================================================
+       2026-12-05 · 3D 입체감 + 스마트 섹션 스냅
+       기존 색·서체·여백·문구·사진은 그대로 두고 빛·그림자·광택만 더한다
+       ============================================================ */
+
+    :root {
+      /* 다층 그림자(ambient + direct) — 기존 변수 이름은 그대로, 깊이만 교체 */
+      --shadow-card: 0 1px 1px rgba(120, 68, 86, 0.05), 0 5px 12px rgba(168, 104, 124, 0.07), 0 16px 32px rgba(168, 104, 124, 0.07);
+      --shadow-hover: 0 2px 3px rgba(120, 68, 86, 0.06), 0 12px 24px rgba(178, 100, 126, 0.12), 0 30px 56px rgba(178, 100, 126, 0.13);
+      --pink-gradient: linear-gradient(180deg, #f19aab 0%, #e88295 52%, #d76a83 100%);
+      --depth-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* 1) 배경 빛·레이어 — 단색 바탕 위에 로즈·샴페인 방사형 글로우 */
+    body {
+      background-color: #fbf8f9;
+      background-image:
+        radial-gradient(1180px 740px at 50% -12%, rgba(232, 130, 149, 0.17) 0%, rgba(251, 248, 249, 0) 62%),
+        radial-gradient(760px 540px at 2% 16%, rgba(243, 214, 197, 0.34) 0%, rgba(251, 248, 249, 0) 70%),
+        radial-gradient(720px 600px at 100% 42%, rgba(232, 130, 149, 0.11) 0%, rgba(251, 248, 249, 0) 72%),
+        radial-gradient(860px 620px at 16% 94%, rgba(245, 221, 205, 0.30) 0%, rgba(251, 248, 249, 0) 72%);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    @media (max-width: 767px) {
+      body {
+        background-attachment: scroll;
+      }
+    }
+
+    /* 반투명 유리 질감 — 헤더·배지·지표 카드 (뒤 배경 빛이 비쳐 보이게) */
+    header {
+      background: rgba(251, 248, 249, 0.8);
+      border-bottom: 1px solid rgba(232, 130, 149, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 26px rgba(180, 112, 132, 0.09);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(4px)) or (backdrop-filter: blur(4px))) {
+      .hero-badge,
+      .stat-item,
+      .course-out,
+      .peak-card,
+      .inquire-format,
+      .diag-wrap {
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        backdrop-filter: blur(14px) saturate(140%);
+      }
+      .hero-badge {
+        background: rgba(255, 255, 255, 0.66);
+        border-color: rgba(255, 255, 255, 0.82);
+      }
+      .stat-item {
+        background: rgba(255, 255, 255, 0.7);
+        border-color: rgba(255, 255, 255, 0.86);
+      }
+      .course-out {
+        background: rgba(255, 255, 255, 0.68);
+      }
+      .peak-card {
+        background: rgba(255, 255, 255, 0.76);
+      }
+      .inquire-format {
+        background: rgba(255, 255, 255, 0.82);
+      }
+      .diag-wrap {
+        background: rgba(255, 255, 255, 0.84);
+      }
+    }
+
+    /* 2) 다층 그림자 + 옅은 하이라이트 보더 */
+    .stat-item,
+    .why-card,
+    .course-card,
+    .diag-wrap,
+    .inquire-box,
+    .eeat-card,
+    .ev-card,
+    .s-branch-card,
+    .review-card,
+    .peak-card,
+    .inquire-format,
+    .diff-row {
+      box-shadow: var(--depth-rim), var(--shadow-card);
+    }
+
+    /* PC 호버 — 살짝 떠오르며 그림자가 넓게 퍼지는 입체 반응 */
+    @media (hover: hover) and (pointer: fine) {
+      .stat-item,
+      .why-card,
+      .course-card,
+      .s-branch-card,
+      .eeat-card,
+      .review-card,
+      .inquire-box,
+      .diff-card,
+      .hero-top-banner {
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+      }
+      .stat-item:hover,
+      .why-card:hover,
+      .course-card:hover,
+      .s-branch-card:hover,
+      .eeat-card:hover,
+      .review-card:hover,
+      .inquire-box:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--depth-rim), var(--shadow-hover);
+      }
+      .course-card.featured:hover {
+        transform: translateY(-5px);
+      }
+      .diff-card:hover {
+        transform: translateY(-2px);
+      }
+      .hero-top-banner {
+        transform: perspective(1400px) rotateX(0.8deg);
+      }
+      .hero-top-banner:hover {
+        transform: perspective(1400px) translateY(-3px) rotateX(0deg);
+      }
+    }
+
+    /* 3) 광택·입체 버튼 & 배지 — 상단 inner highlight + 눌림 피드백 */
+    .nav-btn,
+    .course-btn,
+    .diag-kakao,
+    .diag-copy,
+    .s-branch-btn,
+    .footer-news-btn {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(140, 78, 98, 0.1), 0 8px 18px rgba(198, 112, 140, 0.22);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn-hero-primary,
+    .diag-kakao,
+    .float-kakao-btn {
+      background-image: linear-gradient(180deg, #fff27a 0%, #fee500 55%, #f6dc00 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 1px 2px rgba(150, 120, 0, 0.12), 0 10px 22px rgba(238, 210, 0, 0.3);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .nav-btn:active,
+    .course-btn:active,
+    .diag-kakao:active,
+    .float-kakao-btn:active,
+    .diag-copy:active,
+    .s-branch-btn:active,
+    .btn-hero-primary:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 5px rgba(140, 78, 98, 0.18), 0 1px 2px rgba(140, 78, 98, 0.1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .course-btn:hover,
+      .nav-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 6px rgba(140, 78, 98, 0.12), 0 14px 26px rgba(198, 112, 140, 0.3);
+      }
+      .btn-hero-primary:hover,
+      .diag-kakao:hover,
+      .float-kakao-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 3px 6px rgba(150, 120, 0, 0.14), 0 16px 28px rgba(238, 210, 0, 0.4);
+      }
+    }
+
+    .course-badge,
+    .hero-badge,
+    .eeat-badge,
+    .review-source,
+    .diag-num,
+    .diag-result-tag {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(190, 110, 135, 0.18);
+    }
+
+    .course-badge,
+    .diag-result-tag {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* 4) 앞뒤 겹침(레이어) 감각 — 히어로 배너·지표·첫 카드가 앞으로 나온다 */
+    .hero {
+      z-index: 2;
+    }
+
+    .hero-top-banner {
+      position: relative;
+      z-index: 3;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 4px rgba(140, 80, 100, 0.08), 0 18px 38px rgba(180, 110, 135, 0.18), 0 44px 70px -30px rgba(160, 90, 115, 0.35);
+    }
+
+    .trust-stats {
+      z-index: 4;
+    }
+
+    .stat-item {
+      position: relative;
+      z-index: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 1px rgba(120, 68, 86, 0.05), 0 10px 20px rgba(178, 100, 126, 0.09), 0 24px 40px -18px rgba(178, 100, 126, 0.18);
+    }
+
+    .diff-section {
+      position: relative;
+      z-index: 3;
+      margin-top: -12px;
+    }
+
+    .diff-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 -1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(140, 80, 100, 0.05), 0 20px 44px rgba(172, 100, 126, 0.12), 0 48px 80px -34px rgba(172, 100, 126, 0.28);
+    }
+
+    .course-card.featured {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 4px rgba(140, 80, 100, 0.06), 0 18px 34px rgba(190, 105, 135, 0.14), 0 40px 64px -30px rgba(190, 105, 135, 0.3);
+    }
+
+    .closing-band {
+      box-shadow: inset 0 20px 40px -32px rgba(150, 82, 106, 0.4);
+    }
+
+    /* B) 스크롤 스냅 — 섹션 경계에 부드럽게 착 감기게 (긴 섹션 내부는 자유롭게) */
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+
+    header,
+    section {
+      scroll-snap-align: start;
+      scroll-margin-top: 64px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+        scroll-snap-type: none;
+      }
+    }
+
   </style>
 
   <script>
@@ -3662,6 +3901,136 @@
     pass();
   })();
 </script>
+
+  <!-- 스마트 섹션 스냅 (2026-12-05): 스크롤을 멈추면 가까운 섹션 상단에 부드럽게 맞춘다 -->
+  <script>
+    (function () {
+      var docEl = document.documentElement;
+      var OFFSET = 64;     /* 고정 헤더(66px) 바로 아래로 섹션 상단이 오도록 — CSS scroll-margin-top과 같은 값 */
+      var AHEAD = 0.30;    /* 내려갈 때: 다음 섹션 상단이 화면 위 30%(25~40% 범위) 안으로 들어오면 당겨 맞춤 */
+      var PAST = 0.10;     /* 경계를 10% 안쪽으로 살짝 넘기면 되돌려 맞춤 */
+      var IDLE = 140;      /* 스크롤이 멈춘 뒤 판단까지 대기(ms) */
+      var EPS = 2;         /* 이미 맞춰져 있으면 건드리지 않는 여유(px) */
+
+      var reduced = false;
+      try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+      if (reduced) { return; }
+
+      var sections = [].slice.call(document.querySelectorAll('section'));
+      if (!sections.length) { return; }
+
+      var suppressUntil = 0;  /* 앵커(#reviews 등) 이동 중에는 방해하지 않는다 */
+      var busyUntil = 0;      /* 우리가 시작한 부드러운 이동이 끝날 때까지 다시 판단하지 않는다 */
+      var timer = 0;
+      var lastY = window.pageYOffset || docEl.scrollTop || 0;
+      var dir = 0;
+
+      function vh() { return window.innerHeight || docEl.clientHeight || 0; }
+      function curY() { return window.pageYOffset || docEl.scrollTop || 0; }
+      function maxY() {
+        var h = Math.max(docEl.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+        return Math.max(0, h - vh());
+      }
+
+      function pick() {
+        var y = curY();
+        var H = vh();
+        var M = maxY();
+        if (H < 320 || y <= 4 || y >= M - 4) { return null; }
+        if (docEl.classList.contains('rvg-lock')) { return null; }
+
+        var best = null;
+        var bestD = Infinity;
+
+        for (var i = 0; i < sections.length; i++) {
+          var el = sections[i];
+          var r = el.getBoundingClientRect();
+          if (r.height < 1) { continue; }
+          var t = Math.round(r.top + y - OFFSET);
+          if (t < -1 || t > M) { continue; }
+          var d = t - y;
+          var limit;
+          if (d >= 0) {
+            /* 아직 아래에 있는 섹션 상단 — 내려가는 중에만 당겨 맞춘다(위로 갈 때 되돌리지 않음) */
+            if (dir < 0) { continue; }
+            limit = H * AHEAD;
+          } else {
+            /* 이미 지나친 섹션 상단 — 살짝만 넘겼을 때만 되돌려 맞춘다 */
+            limit = H * PAST;
+          }
+          var ad = Math.abs(d);
+          if (ad <= limit && ad < bestD) { bestD = ad; best = t; }
+        }
+
+        if (best === null || bestD < EPS) { return null; }
+        return best;
+      }
+
+      function go(target) {
+        busyUntil = Date.now() + 700;
+        try {
+          window.scrollTo({ top: target, behavior: 'smooth' });
+        } catch (e) {
+          window.scrollTo(0, target);
+        }
+      }
+
+      function check() {
+        timer = 0;
+        if (Date.now() < suppressUntil || Date.now() < busyUntil) { return; }
+        var target = pick();
+        if (target === null) { return; }
+        go(target);
+      }
+
+      function schedule() {
+        if (timer) { clearTimeout(timer); }
+        timer = setTimeout(check, IDLE);
+      }
+
+      function stopPending() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+      }
+
+      window.addEventListener('scroll', function () {
+        var y = curY();
+        var dy = y - lastY;
+        if (Math.abs(dy) > 0.5) { dir = dy > 0 ? 1 : -1; }
+        lastY = y;
+        schedule();
+      }, { passive: true });
+
+      window.addEventListener('touchend', schedule, { passive: true });
+      window.addEventListener('touchcancel', schedule, { passive: true });
+
+      /* 직접 휠·터치로 개입하면 대기 상태를 푼다 */
+      window.addEventListener('wheel', function () {
+        busyUntil = 0;
+        schedule();
+      }, { passive: true });
+
+      /* 앵커 링크 이동은 그대로 두고, 이동 중에는 스냅을 끈다 */
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== document) {
+          if (t.tagName === 'A') {
+            var h = t.getAttribute('href') || '';
+            if (h.charAt(0) === '#') {
+              suppressUntil = Date.now() + 1000;
+              stopPending();
+            }
+            break;
+          }
+          t = t.parentNode;
+        }
+      }, true);
+
+      window.addEventListener('hashchange', function () {
+        suppressUntil = Date.now() + 1000;
+        stopPending();
+      });
+    })();
+  </script>
 
   <!-- 실제 수강생 카톡·스토리 후기 (34건): 가로 슬라이드 + 확대 모달 -->
   <script>
