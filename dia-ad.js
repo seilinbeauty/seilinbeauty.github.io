@@ -193,7 +193,7 @@
 
   /* ---------- 상태 ---------- */
   var S = {
-    biz: null, campaigns: [], groups: [], keywords: [], ads: [], negs: [], targets: [],
+    biz: null, campaigns: [], groups: [], keywords: [], ads: [], exts: [], extsFor: '', extsErr: '', negs: [], targets: [],
     kwStats: {}, adStats: {}, campStatsToday: {}, campStats7: {}, campStats30: {},
     pcMbl: null, dayw: null, hh24: null, groupStats: null,
     est: {}, plan: [], report: null, tracking: false, analyzed: false,
@@ -601,7 +601,7 @@
     if (btn) { btn.disabled = true; btn.textContent = '분석 중…'; }
     state('adAnalyzeState', '키워드·통계를 읽는 중입니다 (10~20초)…');
 
-    S.keywords = []; S.ads = []; S.adsFor = ''; S.kwStats = {}; S.adStats = {}; S.plan = []; S.report = null; S.analyzed = false;
+    S.keywords = []; S.ads = []; S.adsFor = ''; S.exts = []; S.extsFor = ''; S.extsErr = ''; S.kwStats = {}; S.adStats = {}; S.plan = []; S.report = null; S.analyzed = false;
 
     apiGet('/ncc/keywords', 'nccAdgroupId=' + encodeURIComponent(gid)).then(function (kws) {
       S.keywords = (kws || []).filter(function (k) { return !k.delFlag; });
@@ -638,6 +638,7 @@
       jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'dayw').then(function (r) { S.dayw = r; }).catch(function () { S.dayw = null; }));
       jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'hh24').then(function (r) { S.hh24 = r; }).catch(function () { S.hh24 = null; }));
       jobs.push(apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'type=KEYWORD_PLUS_RESTRICT').then(function (r) { S.negs = r || []; }).catch(function () { S.negs = []; }));
+      jobs.push(loadExts(gid, true).catch(function () { return []; }));
       return Promise.all(jobs);
     }).then(function () {
       aggregate();
@@ -1580,11 +1581,237 @@
     }
     return h + simHtml(m) + casesBox();
   }
+  /* ---------- 8-2) 파워링크 이미지 확장소재 (사진 등록·표시 · 2026-12-04) ----------
+     GET /ncc/ad-extensions?ownerId={nccAdgroupId} 로 그룹의 확장소재를 읽고,
+     POWER_LINK_IMAGE · IMAGE_SUB_LINKS 의 imagePath 를 사진 주소로 바꿔 보여 준다.
+     등록은 POST /ncc/ad-extensions/create (640×640 JPEG Base64). */
+  var IMG_EXT_KEYS = ['imageUrl', 'imagePath', 'thumbnailUrl', 'thumbUrl', 'imgUrl', 'image', 'src'];
+  var extPending = {};
+  var imgPick = null;
+
+  /* imagePath 는 '/MjAx.../file.png' 같은 상대 경로나 전체 주소 둘 다 온다 */
+  function extImgUrl(p) {
+    if (typeof p !== 'string') return '';
+    p = p.trim();
+    if (!p) return '';
+    if (/^https?:\/\//i.test(p)) return p;
+    if (p.slice(0, 2) === '//') return 'https:' + p;
+    if (p.indexOf('searchad-phinf') >= 0) return 'https://' + p.replace(/^\/+/, '');
+    if (p.charAt(0) === '/') return 'https://searchad-phinf.pstatic.net' + p;
+    return '';
+  }
+  /* adExtension 은 JSON 문자열로 오기도 하고 객체·배열로 오기도 한다 */
+  function extImages(ext) {
+    var out = [], seen = {};
+    function add(u) { u = extImgUrl(u); if (!u || seen[u]) return; seen[u] = 1; out.push(u); }
+    function walk(v, depth) {
+      if (!v || depth > 3) return;
+      if (typeof v === 'string') {
+        var s = v.trim();
+        if (s.charAt(0) === '{' || s.charAt(0) === '[') { try { walk(JSON.parse(s), depth + 1); } catch (e) {} }
+        return;
+      }
+      if (Object.prototype.toString.call(v) === '[object Array]') { v.forEach(function (x) { walk(x, depth + 1); }); return; }
+      if (typeof v === 'object') {
+        for (var k in v) {
+          if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+          if (IMG_EXT_KEYS.indexOf(k) < 0) continue;
+          var val = v[k];
+          if (typeof val === 'string') add(val); else walk(val, depth + 1);
+        }
+      }
+    }
+    if (ext && ext.adExtension) walk(ext.adExtension, 0);
+    if (ext) { add(ext.imageUrl); add(ext.imagePath); }
+    return out;
+  }
+  function extTypeLabel(tp) {
+    tp = String(tp || '').toUpperCase();
+    if (tp === 'POWER_LINK_IMAGE') return '파워링크 이미지';
+    if (tp === 'IMAGE_SUB_LINKS') return '이미지 서브링크';
+    return tp || '확장소재';
+  }
+  function extBadge(ext) {
+    if (ext && ext.userLock) return ['OFF', 'gray'];
+    var ins = String((ext && ext.inspectStatus) || '').toUpperCase();
+    var st = String((ext && ext.status) || '').toUpperCase();
+    if (ins === 'DENIED' || st === 'DISAPPROVED') return ['반려', 'red'];
+    if (st === 'PAUSED' || st === 'DELETED') return ['OFF', 'gray'];
+    if (ins === 'UNDER_REVIEW' || ins === 'PENDING' || st === 'UNDER_REVIEW') return ['검수 중', 'amber'];
+    if (ins === 'APPROVED' || ins === 'ELIGIBLE' || st === 'ELIGIBLE' || st === 'LIMITED_ELIGIBLE') return ['노출 가능', 'green'];
+    return [ins || st || '대기', 'gray'];
+  }
+  function extDate(ext) {
+    var t = String((ext && ext.regTm) || '');
+    return t.length >= 10 ? t.slice(5, 10).replace('-', '.') : '';
+  }
+  function findGroup(gid) {
+    var hit = null;
+    (S.groups || []).forEach(function (g) { if (g.nccAdgroupId === gid) hit = g; });
+    return hit;
+  }
+  /* 캠페인 유형으로 파워링크 그룹인지 판단 (모르면 그룹 유형, 그것도 모르면 허용) */
+  function groupIsWeb(gid) {
+    var camp = currentCampaign();
+    if (camp && camp.campaignTp) return camp.campaignTp === 'WEB_SITE';
+    var g = findGroup(gid);
+    var t = g ? String(g.adgroupType || g.adgroupTp || '') : '';
+    return t ? t === 'WEB_SITE' : true;
+  }
+  function loadExts(gid, force) {
+    if (!gid) { S.exts = []; S.extsFor = ''; S.extsErr = ''; return Promise.resolve([]); }
+    if (!ready()) { S.extsErr = 'needkey'; return Promise.resolve([]); }
+    if (!force && S.extsFor === gid) return Promise.resolve(S.exts || []);
+    if (!force && extPending[gid]) return extPending[gid];
+    var q = 'ownerId=' + encodeURIComponent(gid);
+    var base = force ? call('/ncc/ad-extensions', 'GET', q, null, true) : apiGet('/ncc/ad-extensions', q);
+    var job = base.then(function (list) {
+      S.exts = (list || []).filter(function (x) { return x && !x.delFlag; });
+      S.extsFor = gid; S.extsErr = '';
+      return S.exts;
+    }).catch(function (e) {
+      S.exts = []; S.extsFor = gid;
+      S.extsErr = (e && e.message === 'NEED_KEY') ? 'needkey' : String((e && e.message) || '읽지 못했습니다');
+      return [];
+    });
+    if (!force) {
+      extPending[gid] = job;
+      job.then(function () { if (extPending[gid] === job) delete extPending[gid]; });
+    }
+    return job;
+  }
+  function imgMsg(txt, kind) { state('adImgState', txt, kind); }
+  function paintImgExt() {
+    var box = $('adImgExtList');
+    if (!box) return;
+    var gid = $('adGroup') ? $('adGroup').value : S.adgroupId;
+    var web = gid ? groupIsWeb(gid) : false;
+    if ($('adImgUp')) $('adImgUp').style.display = (gid && web && ready()) ? 'block' : 'none';
+    if (!gid) { box.innerHTML = '<div class="ad-dna-empty">광고그룹을 선택하면 등록된 사진이 표시됩니다.</div>'; return; }
+    if (!web) { box.innerHTML = '<div class="ad-dna-empty">플레이스·쇼핑 캠페인 그룹은 파워링크 이미지 확장소재를 쓸 수 없습니다. 파워링크 캠페인을 선택해 주세요.</div>'; return; }
+    if (!ready()) { box.innerHTML = '<div class="ad-dna-empty">API 연동이 필요합니다 — 사진을 읽거나 등록하려면 고객 ID · Access License · Secret Key가 필요합니다.</div>'; return; }
+    if (S.extsFor !== gid) {
+      box.innerHTML = '<div class="ad-dna-empty">등록된 사진을 읽는 중…</div>';
+      loadExts(gid).then(function () {
+        var now = $('adGroup') ? $('adGroup').value : S.adgroupId;
+        if (now === gid) paintImgExt();
+      });
+      return;
+    }
+    if (S.extsErr) {
+      box.innerHTML = '<div class="ad-dna-empty">' + (S.extsErr === 'needkey' ? 'API 키를 확인해 주세요.' : '사진 확장소재를 읽지 못했습니다 · ' + esc(S.extsErr)) +
+        '</div><button type="button" class="btn-ghost ad-mini" id="adImgRetry" style="margin-top:8px;">다시 확인</button>';
+      var rb = $('adImgRetry');
+      if (rb) rb.addEventListener('click', function () { S.extsFor = ''; S.extsErr = ''; paintImgExt(); });
+      return;
+    }
+    var cards = [];
+    (S.exts || []).forEach(function (ext) {
+      var imgs = extImages(ext);
+      if (!imgs.length) return;
+      var b = extBadge(ext), dt = extDate(ext);
+      imgs.slice(0, 1).forEach(function (u) {
+        cards.push('<div class="ad-imgx-card"><a class="ad-imgx-th" href="' + esc(u) + '" target="_blank" rel="noopener" title="사진 크게 보기"><img src="' + esc(u) + '" alt="이미지 확장소재" loading="lazy"></a>' +
+          '<div class="ad-imgx-meta"><span class="ad-badge is-' + b[1] + '">' + esc(b[0]) + '</span></div>' +
+          '<div class="ad-imgx-sub">' + esc(extTypeLabel(ext.type)) + (dt ? ' · ' + esc(dt) : '') + '</div></div>');
+      });
+    });
+    if (!cards.length) {
+      box.innerHTML = '<div class="ad-dna-empty">아직 등록된 사진이 없습니다. 아래에서 사진을 올리면 640×640으로 자동 맞춰 등록합니다.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="ad-imgx-grid">' + cards.join('') + '</div><div class="ad-dim" style="margin-top:6px;">등록 사진 ' + cards.length + '장</div>';
+  }
+  function imgSize(n) { return n < 1024 ? n + 'B' : (n < 1048576 ? Math.round(n / 1024) + 'KB' : (Math.round(n / 1048576 * 10) / 10) + 'MB'); }
+  function imgReset() {
+    imgPick = null;
+    if ($('adImgPrev')) $('adImgPrev').style.display = 'none';
+    if ($('adImgPrevImg')) $('adImgPrevImg').removeAttribute('src');
+    if ($('adImgInfo')) $('adImgInfo').textContent = '';
+    if ($('adImgFile')) { try { $('adImgFile').value = ''; } catch (e) {} }
+    if ($('adImgSend')) { $('adImgSend').disabled = true; $('adImgSend').textContent = '사진 확장소재 등록'; }
+    if ($('adImgClear')) $('adImgClear').disabled = true;
+    imgMsg('');
+  }
+  /* 어떤 비율이든 가운데 정사각 크롭 → 정확히 640×640 JPEG */
+  function crop640(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var s = Math.min(im.width, im.height);
+          var sx = Math.max(0, Math.round((im.width - s) / 2)), sy = Math.max(0, Math.round((im.height - s) / 2));
+          var cv = document.createElement('canvas');
+          cv.width = 640; cv.height = 640;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 640, 640);
+          ctx.drawImage(im, sx, sy, s, s, 0, 0, 640, 640);
+          var q = 0.92, data = cv.toDataURL('image/jpeg', q);
+          while (data.length > 700000 && q > 0.55) { q -= 0.1; data = cv.toDataURL('image/jpeg', q); }
+          URL.revokeObjectURL(url);
+          resolve({ data: data, q: Math.round(q * 100), w: im.width, h: im.height, bytes: Math.round((data.length - data.indexOf(',') - 1) * 0.75) });
+        } catch (e) { URL.revokeObjectURL(url); reject(new Error('사진을 변환하지 못했습니다')); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했습니다 (JPG·PNG만 지원)')); };
+      im.src = url;
+    });
+  }
+  function pickImg(file) {
+    if (!file) return;
+    if (!/^image\/(jpeg|jpg|png)$/i.test(String(file.type || ''))) { imgMsg('JPG·PNG 사진만 올릴 수 있습니다', 'bad'); return; }
+    imgMsg('640×640으로 맞추는 중…');
+    crop640(file).then(function (r) {
+      imgPick = r.data;
+      if ($('adImgPrevImg')) $('adImgPrevImg').src = r.data;
+      if ($('adImgPrev')) $('adImgPrev').style.display = 'flex';
+      if ($('adImgInfo')) $('adImgInfo').innerHTML = '원본 ' + r.w + '×' + r.h + ' → <b>640×640</b> JPEG<br>용량 ' + imgSize(r.bytes) + ' · 화질 ' + r.q + '%<br>가운데 정사각으로 잘랐습니다.';
+      if ($('adImgSend')) $('adImgSend').disabled = false;
+      if ($('adImgClear')) $('adImgClear').disabled = false;
+      imgMsg('변환 완료 · 등록을 눌러 주세요', 'ok');
+    }).catch(function (e) { imgMsg(e.message, 'bad'); });
+  }
+  function sendImg() {
+    if (!ready()) { imgMsg('API 연동이 필요합니다', 'bad'); return; }
+    var gid = $('adGroup') ? $('adGroup').value : S.adgroupId;
+    if (!gid) { imgMsg('광고그룹을 먼저 선택하세요', 'bad'); return; }
+    if (!imgPick) { imgMsg('사진을 먼저 선택하세요', 'bad'); return; }
+    var g = findGroup(gid) || {};
+    var pc = String(g.pcChannelId || ''), mb = String(g.mobileChannelId || pc);
+    if (!pc) { imgMsg('이 광고그룹의 비즈채널 ID를 확인하지 못했습니다 — 광고그룹을 다시 선택해 주세요', 'bad'); return; }
+    var body = {
+      adExtension: { imagePath: imgPick },
+      ownerId: gid,
+      type: 'POWER_LINK_IMAGE',
+      pcChannelId: pc,
+      mobileChannelId: mb || pc,
+      usePeriod: false,
+      userLock: false
+    };
+    var cust = String(keys.customer || link.customer || '');
+    if (/^[0-9]+$/.test(cust)) body.customerId = +cust;
+    var btn = $('adImgSend');
+    if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
+    imgMsg('등록 중…');
+    apiSend('/ncc/ad-extensions/create', 'POST', '', body).then(function () {
+      cache = {};
+      imgReset();
+      imgMsg('등록 완료 · 검수 중', 'ok');
+      toast('사진 확장소재를 등록했습니다 · 검수 후 노출');
+      return loadExts(gid, true).then(function () { paintImgExt(); });
+    }).catch(function (e) {
+      var m = String((e && e.message) || '');
+      imgMsg('등록 실패 · ' + (m === 'NEED_KEY' ? 'API 연동이 필요합니다' : m), 'bad');
+    }).then(function () {
+      if (btn) { btn.disabled = !imgPick; btn.textContent = '사진 확장소재 등록'; }
+    });
+  }
+
   function renderAb() {
     var t = $('adAbBody'), box = $('adDnaPanel');
     var m = abModel();
     if (box) box.innerHTML = dnaHtml(m);
     if (box) paintCases();
+    paintImgExt();
     if (!t) return;
     if (!S.ads || !S.ads.length) {
       t.innerHTML = '<tr><td colspan="6" class="ad-empty">이 광고그룹에 소재가 없습니다.</td></tr>';
@@ -1823,6 +2050,8 @@
         (rows || []).forEach(function (r) { S.adStats[r.id] = r; });
         return true;
       });
+    }).then(function () {
+      return loadExts(gid).catch(function () { return []; });
     }).then(function () {
       return statsOne(gid, F_SMALL, 'last30days').then(function (r) { S.groupStats = (r && r.data && r.data[0]) || S.groupStats; }).catch(function () {});
     }).then(function () { return true; });
@@ -2588,6 +2817,7 @@
       (S.groups || []).forEach(function (x) { if (x.nccAdgroupId === v) g = x; });
       if (g) fillBid(g);
       if (document.querySelector('#tab-place_ads .allin-tab[data-adsec="ab"].is-on')) abAuto();
+      paintImgExt();
     });
     if ($('adBtnAnalyze')) $('adBtnAnalyze').addEventListener('click', analyze);
 
@@ -2620,6 +2850,11 @@
     if ($('adBtnEvoStop')) $('adBtnEvoStop').addEventListener('click', evolveStop);
     if ($('adBtnBid')) $('adBtnBid').addEventListener('click', applyBid);
     if ($('adBidAmt')) $('adBidAmt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyBid(); } });
+
+    /* 이미지 확장소재 (사진 업로드) */
+    if ($('adImgFile')) $('adImgFile').addEventListener('change', function () { pickImg(this.files && this.files[0]); });
+    if ($('adImgClear')) $('adImgClear').addEventListener('click', function () { imgReset(); });
+    if ($('adImgSend')) $('adImgSend').addEventListener('click', sendImg);
 
     /* 키 설정 */
     if ($('adKeySave')) $('adKeySave').addEventListener('click', function () {

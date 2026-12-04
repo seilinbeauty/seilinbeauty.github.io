@@ -1947,6 +1947,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       #tab-place_ads .ad-bvar-warn{margin-top:7px;font-size:11px;font-weight:700;color:#b91c1c;line-height:1.55;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:7px 9px;}
       #tab-place_ads .ad-bvar-warn b{color:#7f1d1d;}
       #tab-place_ads #adBidAmt{accent-color:#111827;}
+      #tab-place_ads .ad-imgx{margin:14px 0 0;border:1px solid #e5e7eb;border-radius:13px;padding:12px 13px;background:#fff;}
+      #tab-place_ads .ad-imgx-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+      #tab-place_ads .ad-imgx-hd b{font-size:13px;font-weight:900;color:#111827;letter-spacing:-.02em;}
+      #tab-place_ads .ad-imgx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
+      #tab-place_ads .ad-imgx-card{border:1px solid #eef2f6;border-radius:11px;padding:6px;background:#f9fafb;min-width:0;}
+      #tab-place_ads .ad-imgx-th{display:block;width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#e5e7eb;}
+      #tab-place_ads .ad-imgx-th img{width:100%;height:100%;object-fit:cover;display:block;}
+      #tab-place_ads .ad-imgx-meta{margin-top:5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+      #tab-place_ads .ad-imgx-meta .ad-badge{padding:2px 6px;font-size:10px;}
+      #tab-place_ads .ad-imgx-sub{font-size:10px;color:#8b95a1;font-weight:600;line-height:1.4;word-break:break-all;}
+      #tab-place_ads .ad-imgx-drop{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:14px 12px;border:1px dashed #d1d5db;border-radius:11px;background:#f9fafb;font-size:12.5px;font-weight:700;color:#6b7280;cursor:pointer;text-align:center;}
+      #tab-place_ads .ad-imgx-drop:hover{border-color:#111827;color:#111827;}
+      #tab-place_ads .ad-imgx-prev{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+      #tab-place_ads .ad-imgx-prev img{width:132px;height:132px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;background:#fff;display:block;}
+      #tab-place_ads .ad-imgx-info{font-size:11.5px;line-height:1.6;color:#6b7280;font-weight:600;min-width:0;}
       @media(max-width:900px){
         #tab-place_ads .ad-dna-grid{grid-template-columns:1fr;}
       }
@@ -1968,6 +1983,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         #tab-place_ads .ad-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
         #tab-place_ads .ad-rep-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
         #tab-place_ads .ad-key-grid{grid-template-columns:1fr;}
+        #tab-place_ads .ad-imgx-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));}
+        #tab-place_ads .ad-imgx-prev img{width:108px;height:108px;}
         #tab-place_ads .ad-flow > div{flex:1 1 100%;}
         #tab-place_ads .ad-hbar > span{font-size:7px;}
         #tab-place_ads .ad-hbar em{font-size:7px;}
@@ -2108,6 +2125,24 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           <div class="ad-form" id="adBForm" style="display:none;">
             <div id="adBVars"></div>
             <div class="ad-help">등록하면 심사 후 노출됩니다. 기존 소재의 연결 주소(플레이스)를 그대로 씁니다.</div>
+          </div>
+
+          <div class="ad-imgx" id="adImgExt">
+            <div class="ad-imgx-hd"><b>파워링크 이미지 확장소재</b><span class="ad-state" id="adImgState"></span></div>
+            <div id="adImgExtList"><div class="ad-dna-empty">광고그룹을 선택하면 등록된 사진이 표시됩니다.</div></div>
+            <div id="adImgUp" style="display:none;">
+              <input type="file" id="adImgFile" accept="image/jpeg,image/png" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;">
+              <label class="ad-imgx-drop" for="adImgFile">📷 사진 선택 — JPG · PNG, 640×640 자동 맞춤</label>
+              <div class="ad-imgx-prev" id="adImgPrev" style="display:none;">
+                <img id="adImgPrevImg" alt="640×640 미리보기">
+                <div class="ad-imgx-info" id="adImgInfo"></div>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn-ghost" id="adImgClear" disabled>선택 취소</button>
+                <button type="button" class="btn-primary" id="adImgSend" disabled>사진 확장소재 등록</button>
+              </div>
+              <div class="ad-help">어떤 비율의 사진이든 가운데 정사각으로 잘라 <b>정확히 640×640 JPEG</b>로 바꿔 등록합니다. 등록 후 검수(1~2영업일)가 끝나야 광고에 노출됩니다.</div>
+            </div>
           </div>
         </section>
       </div>
@@ -8373,7 +8408,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 <script src="dia-members.js?v=6"></script>
 <script src="dia-pin.js?v=3"></script>
 <script src="nv-local.js?v=1"></script>
-<script src="dia-ad.js?v=28"></script>
+<script src="dia-ad.js?v=29"></script>
 <script>
 /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
    ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
