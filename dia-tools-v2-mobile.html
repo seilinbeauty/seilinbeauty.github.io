@@ -8,7 +8,8 @@
   .bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
   .bar button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
   .bar button.is-on{background:#111827;border-color:#111827;color:#fff;}
-  .phone{width:390px;height:844px;border:10px solid #111827;border-radius:32px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.20);}
+  .stage{height:640px;width:420px;display:flex;justify-content:center;}
+  .phone{width:390px;height:844px;border:10px solid #111827;border-radius:32px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.20);transform:scale(.72);transform-origin:top center;}
   iframe{width:390px;height:844px;border:0;display:block;}
 </style>
 </head>
@@ -17,10 +18,11 @@
     <button type="button" data-h="" class="is-on">매장 진단·성과</button>
     <button type="button" data-h="#place_ads">플레이스 광고·소재</button>
     <button type="button" data-h="#seo">블로그 올인원</button>
+    <button type="button" data-h="#ig">인스타 연동</button>
     <button type="button" data-h="#sns_agent">인스타 올인원</button>
     <button type="button" data-h="#crm">고객·재방문·QR</button>
   </div>
-  <div class="phone"><iframe id="fr" src="dia-tools-v2-test.html?notrack=1"></iframe></div>
+  <div class="stage"><div class="phone"><iframe id="fr" src="dia-tools-v2-test.html?notrack=1"></iframe></div></div>
 <script>
   var fr = document.getElementById('fr');
   document.getElementById('bar').addEventListener('click', function(e){
