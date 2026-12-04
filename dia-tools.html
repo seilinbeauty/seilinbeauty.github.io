@@ -361,7 +361,7 @@
   .v2-bc-btn:hover { border-color: #cbd5e1; background: #f9fafb; }
   /* 인스타 연동 */
   .v2-ig-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
-  .v2-ig-row .inp { flex: 1 1 200px; min-width: 0; }
+  .v2-ig-row .inp { flex: 1 1 200px; width: auto; min-width: 0; }
   .v2-ig-row .btn-primary { flex: 0 0 auto; }
   .v2-ig-badge { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: #f3f4f6; color: #6b7280; }
   .v2-ig-badge.is-live { background: #ecfdf5; color: #047857; }
@@ -1819,7 +1819,7 @@
             <div><span>평균 좋아요</span><b id="v2IgLikes">—</b></div>
             <div><span>참여율</span><b id="v2IgEr">—</b></div>
           </div>
-          <div class="mini-note" id="v2IgMeta"></div>
+          <div class="mini-note" id="v2IgMeta" style="display:none;"></div>
           <div class="btn-row">
             <button type="button" class="btn-ghost" id="v2IgToCopy">불러온 피드로 캡션 만들기</button>
             <button type="button" class="btn-ghost" id="v2IgToDiag">진단·채널 보드에 반영</button>
@@ -9176,6 +9176,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if ($("v2IgLikes")) $("v2IgLikes").textContent = fmt(ig.avgLikes);
     if ($("v2IgEr")) $("v2IgEr").textContent = ig.er != null ? ig.er.toFixed(2) + "%" : "—";
     if ($("v2IgMeta")) {
+      $("v2IgMeta").style.display = "block";
       $("v2IgMeta").textContent = "@" + ig.user + (ig.name ? " (" + ig.name + ")" : "") +
         " · 평균 댓글 " + fmt(ig.avgComments) + " · 팔로잉 " + fmt(ig.following) +
         " · " + (ig.via || "") + (fromCache ? " 캐시" : "") + " · " + new Date(ig.at).toLocaleString("ko-KR");
