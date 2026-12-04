@@ -393,6 +393,9 @@
     .v2-step-t { font-size: 14px; }
     .v2-block { margin-bottom: 20px; scroll-margin-top: 70px; }
   }
+  /* 블록 안으로 들어온 옛 페이지 헤더는 블록 소개 크기로 낮춘다 */
+  .v2-block .ad-hero-t { font-size: 18px; }
+  .v2-block .ad-hero-s { font-size: 12px; line-height: 1.6; }
 
 </style>
 </head>
@@ -878,7 +881,6 @@
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">할인선 · 순마진 시뮬레이션</h2><p class="card-sub">손익분기 이탈 전까지 얼마나 걸 수 있는지, 이벤트 총 순수익은 얼마인지 봅니다.</p></div></div>
           <div id="v2PrOut" class="out-box" style="min-height:220px;">계산 버튼을 누르면 할인선과 총 순수익이 나옵니다.</div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="v2PrCopy" style="width:100%;">결과 복사</button></div>
         </section>
       </div>
       </div>
@@ -1791,7 +1793,7 @@
       <div class="bench">
         <section class="card">
           <div class="card-hd">
-            <div><h2 class="card-t">내 인스타 피드 · 릴스 · 하이라이트</h2><p class="card-sub">인스타 아이디만 넣으면 최근 피드·릴스·프로필 하이라이트를 불러와 성과를 계산합니다. Apify 무료 티어 → RapidAPI 무료 티어 순서로 자동 시도합니다.</p></div>
+            <div><h2 class="card-t">인스타 계정 연동</h2><p class="card-sub">인스타 아이디만 넣으면 최근 피드·릴스·프로필 하이라이트를 불러와 성과를 계산합니다. Apify 무료 티어 → RapidAPI 무료 티어 순서로 자동 시도합니다.</p></div>
             <span class="v2-ig-badge" id="v2IgBadge">미연동</span>
           </div>
           <div class="v2-ig-row">
@@ -1983,7 +1985,7 @@
         <div class="v2-step-hd"><span class="v2-step-n">08</span><div class="v2-step-tt"><h2 class="v2-step-t">스토리 · DM 응대 문구</h2><p class="v2-step-s">오늘 전할 내용으로 스토리 공지와 DM 응대 문구를 만듭니다.</p></div><span class="v2-step-chip">연동</span></div>
       <div class="bench">
         <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">스토리 · DM 응대 문구</h2><p class="card-sub">오늘 전할 내용만 넣으면 스토리 공지·신규 DM·예약 확정·리뷰 요청 문구를 만들어 줍니다.</p></div></div>
+          <div class="card-hd"><div><h2 class="card-t">문구 만들기</h2><p class="card-sub">오늘 전할 내용만 넣으면 스토리 공지·신규 DM·예약 확정·리뷰 요청 문구를 만들어 줍니다.</p></div></div>
           <div class="g2">
             <div><label class="lbl">종류</label>
               <select id="v2StoryKind" class="sel">
@@ -2004,7 +2006,7 @@
           </div>
           <label class="lbl">오늘 전할 내용</label>
           <input id="v2StoryTopic" class="inp" placeholder="예: 12월 첫 방문 20% 할인, 주차 안내, 예약 오픈">
-          <div class="btn-row"><button type="button" class="btn-primary" id="v2StoryRun">문구 만들기</button><button type="button" class="btn-ghost" id="v2StoryCopy">복사</button></div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="v2StoryRun">문구 만들기</button></div>
           <div class="mini-note">AI가 응답하지 않으면 기본 문구 틀로 만들어 드립니다. 보낼 때는 언제나 직접 확인하고 보내세요.</div>
         </section>
         <section class="card">
@@ -2467,6 +2469,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (PANEL2BLK[baseId]) openView(BLK2VIEW[PANEL2BLK[baseId]], PANEL2BLK[baseId]);
   }
   window.diaOpenTab = openTabByName;
+  window.addEventListener("hashchange", function(){
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (h) openTabByName(h);
+  });
   window.diaOpenView = openView;
 
   /* 통합 탭 서브섹션 별칭 · 옛 탭 id 연결 (해시 호환) */
@@ -8972,7 +8978,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     lines.push("■ " + (v("mgName") || "주력 시술") + " 프로모션 손익");
     lines.push("· 정상가 " + fmt(price) + "원 → " + rate + "% 할인가 " + fmt(after) + "원");
     lines.push("· 원가 " + fmt(cost) + "원 + 증정 " + fmt(gift) + "원 + 수수료 " + fmt(fee) + "원");
-    lines.push("· 1건 순마진 " + fmt(margin) + "원 (마진율 " + marginRate.toFixed(1) + "%)");
+    lines.push("· 1건 순마진(재료비 기준) " + fmt(margin) + "원 (마진율 " + marginRate.toFixed(1) + "%)");
+    var fullCost = num(v("memCost"));
+    if (fullCost > 0) {
+      var margin2 = after - fullCost - gift - fee;
+      lines.push("· 회원권 원가(재료+인건비·고정비 " + fmt(fullCost) + "원) 기준 순마진 " + fmt(margin2) + "원 (" + (after > 0 ? (margin2 / after * 100).toFixed(1) : "0") + "%)");
+    }
     lines.push("· 손익분기 최대 할인선 " + (maxDisc > 0 ? maxDisc.toFixed(1) : "0") + "% → " + (rate > maxDisc ? "지금 할인은 손해 구간입니다" : "지금 할인은 남는 구간입니다"));
     if (qty > 0) lines.push("· " + days + "일 · 하루 " + qty + "건이면 이벤트 총 순수익 " + fmt(total) + "원");
     lines.push("");
@@ -9315,9 +9326,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 
   function bind(id, ev, fn){ var el = $(id); if (el) el.addEventListener(ev, fn); }
   bind("v2PrRun", "click", promoRun);
-  bind("v2PrCopy", "click", function(){ var o = $("v2PrOut"); cp(o ? o.textContent : ""); });
   bind("v2StoryRun", "click", storyRun);
-  bind("v2StoryCopy", "click", function(){ var o = $("v2StoryOut"); cp(o ? o.textContent : ""); });
   bind("v2IgLoad", "click", function(){ igLoad(true); });
   bind("v2IgUser", "keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); igLoad(true); } });
   bind("v2IgKeySave", "click", igKeySave);
