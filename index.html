@@ -1670,7 +1670,40 @@
       .eeat-body { font-size: 13px; }
     }
 
+    /* 스크롤 등장 모션 (2026-12-05) — 레이아웃·여백·문구는 그대로 두고 투명도/세로 이동만 사용 */
+    html.reveal-ready section.reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .65s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.reveal-ready section.reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    html.reveal-ready section.reveal.is-settled {
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.reveal-ready section.reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+
   </style>
+
+  <script>
+    /* 스크롤 등장 모션 준비 플래그 — 스크립트가 도는 경우에만 섹션을 숨김 상태로 시작 */
+    (function () {
+      try {
+        document.documentElement.classList.add('reveal-ready');
+        window.__diaRevealWatch = setTimeout(function () {
+          if (!window.__diaRevealReady) { document.documentElement.classList.remove('reveal-ready'); }
+        }, 5000);
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Google tag (gtag.js) - GA4 세이린뷰티 아카데미 -->
   <script>
@@ -1867,7 +1900,7 @@
   </section>
 
   <!-- Difference Section (26장 제3자 신뢰 · 숫자 대신 사실과 장면) -->
-  <section class="diff-section" id="difference">
+  <section class="diff-section reveal" id="difference">
     <div class="container">
       <div class="diff-card">
         <span class="diff-kicker">WHY SEILIN</span>
@@ -1903,7 +1936,7 @@
   </section>
 
   <!-- Why Seilin Academy Section (차별점 4가지) -->
-  <section class="section" id="why">
+  <section class="section reveal" id="why">
     <div class="container">
       <span class="section-tag">Why Seilin Academy</span>
       <h2 class="section-title">세이린 창업 교육, 다른 점 4가지</h2>
@@ -1940,7 +1973,7 @@
   </section>
 
   <!-- 30초 셀프 진단 (28장 문간에 발 들여놓기 · 5장 퍼널) -->
-  <section class="section" id="diagnosis">
+  <section class="section reveal" id="diagnosis">
     <div class="container">
       <span class="section-tag">30-Second Self Check</span>
       <h2 class="section-title">상담 전에, 30초만<br class="mo-only"> 골라보세요</h2>
@@ -1997,7 +2030,7 @@
   </section>
 
   <!-- Curriculum Lineup Section (정규 클래스 4종 · 기존 코스 카드 폼) -->
-  <section class="section" id="courses">
+  <section class="section reveal" id="courses">
     <div class="container">
       <span class="section-tag">Curriculum Lineup</span>
       <h2 class="section-title">지금 내 상황에서<br class="mo-only"> 고르는 4가지 정규 클래스</h2>
@@ -2090,7 +2123,7 @@
 
   <!-- Add-on Class Section (추가·심화 클래스 3종 · 기존 코스 카드 폼) -->
   <!-- 아카데미 운영 기준 · 신뢰 근거 -->
-  <section class="section" id="authority" style="background: #fdf7f9;">
+  <section class="section reveal" id="authority" style="background: #fdf7f9;">
     <div class="container">
       <span class="section-tag">운영 기준</span>
       <h2 class="section-title">누가, 어떤 기준으로 가르치는가</h2>
@@ -2129,7 +2162,7 @@
   </section>
 
   <!-- 수강생 창업 · 배출 현장 (실제 사진 증거) -->
-  <section class="section" id="evidence">
+  <section class="section reveal" id="evidence">
     <div class="container">
       <span class="section-tag">Real Evidence</span>
       <h2 class="section-title">수강생 창업 · 배출 현장</h2>
@@ -2190,7 +2223,7 @@
     </div>
   </section>
 
-  <section class="section" id="addon" style="background: #fdf7f9;">
+  <section class="section reveal" id="addon" style="background: #fdf7f9;">
     <div class="container">
       <span class="section-tag">Add-on Class</span>
       <h2 class="section-title">추가·심화 클래스 3종</h2>
@@ -2257,7 +2290,7 @@
   </section>
 
   <!-- Partners Section (세이린뷰티 파트너스 · 기존 코스 카드 폼) -->
-  <section class="section" id="partners">
+  <section class="section reveal" id="partners">
     <div class="container">
       <span class="section-tag">Partners</span>
       <h2 class="section-title">세이린뷰티 파트너스</h2>
@@ -2308,7 +2341,7 @@
   </section>
 
   <!-- Curriculum & FAQ Section (실전 커리큘럼 핵심 · 자주 묻는 질문) -->
-  <section class="section" id="faq" style="background: #fdf7f9;">
+  <section class="section reveal" id="faq" style="background: #fdf7f9;">
     <div class="container">
       <span class="section-tag">Curriculum &amp; FAQ</span>
       <h2 class="section-title">수업에서 다루는 것과<br class="mo-only"> 자주 받는 질문</h2>
@@ -2345,7 +2378,7 @@
   </section>
 
   <!-- Real Student Practice & Demo Gallery -->
-  <section class="section" id="portfolio">
+  <section class="section reveal" id="portfolio">
     <div class="container">
       <span class="section-tag">Practice & Portfolio</span>
       <h2 class="section-title">수강생 실습 & 시술 갤러리</h2>
@@ -2389,7 +2422,7 @@
   </section>
 
   <!-- Student Reviews Section -->
-  <section class="section" id="reviews">
+  <section class="section reveal" id="reviews">
     <div class="container">
       <span class="section-tag">Student Reviews</span>
       <h2 class="section-title">수강 원장님들의 생생한 후기</h2>
@@ -2491,7 +2524,7 @@
 
 
   <!-- Inquire Box Section -->
-  <section class="section" id="inquire">
+  <section class="section reveal" id="inquire">
     <div class="container">
       <div class="inquire-box">
         <h2 class="inquire-title">💌 1:1 창업 및 수강 문의</h2>
@@ -2530,7 +2563,7 @@
   </section>
 
   <!-- Salons Section (시술 매장 안내 - 서브 배치) -->
-  <section class="salon-section" id="salons">
+  <section class="salon-section reveal" id="salons">
     <div class="container">
       <span class="section-tag">Direct Salons</span>
       <h2 class="section-title">세이린뷰티 예약 안내</h2>
@@ -2568,7 +2601,7 @@
   </section>
 
   <!-- Closing Band (21장 피크엔드) -->
-  <section class="closing-band">
+  <section class="closing-band reveal">
     <div class="container">
       <span class="closing-kicker">BEFORE YOU DECIDE</span>
       <h2 class="closing-title">세이린을 고르는 이유는<br class="mo-only"> 수업이 끝난 뒤에 있습니다</h2>
@@ -2956,5 +2989,89 @@
 <script src="dia-notice-bar.js?v=1" defer></script>
 <script src="dia-track.js?v=1" defer></script>
 <script src="dia-pv.js?v=2" defer></script>
+
+<!-- 스크롤 등장 모션 (2026-12-05): 히어로는 그대로 두고, 아래 섹션만 화면에 들어올 때 한 번 부드럽게 표시 -->
+<script>
+  (function () {
+    window.__diaRevealReady = true;
+    if (window.__diaRevealWatch) { clearTimeout(window.__diaRevealWatch); }
+
+    var docEl = document.documentElement;
+    var items = [].slice.call(document.querySelectorAll('section.reveal'));
+    if (!items.length) { docEl.classList.remove('reveal-ready'); return; }
+
+    var io = null;
+
+    function show(el) {
+      if (el.classList.contains('is-visible')) { return; }
+      el.classList.add('is-visible');
+      if (io) { try { io.unobserve(el); } catch (e) {} }
+    }
+
+    function showAll() {
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.add('is-visible', 'is-settled');
+      }
+    }
+
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (reduced || !('IntersectionObserver' in window)) { showAll(); return; }
+
+    io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        var en = entries[i];
+        if (!en.isIntersecting) { continue; }
+        /* 화면보다 큰 섹션은 비율(0.12)이 영영 안 나올 수 있으므로 높이로도 판단 */
+        var tall = en.boundingClientRect.height > window.innerHeight * 0.8 &&
+                   en.boundingClientRect.top < window.innerHeight - 40;
+        if (en.intersectionRatio >= 0.12 || tall) { show(en.target); }
+      }
+    }, { threshold: [0, 0.12], rootMargin: '0px 0px -40px 0px' });
+
+    for (var i = 0; i < items.length; i++) {
+      io.observe(items[i]);
+      items[i].addEventListener('transitionend', function (ev) {
+        if (ev.target !== this) { return; }
+        if ((ev.propertyName === 'transform' || ev.propertyName === 'opacity') && this.classList.contains('is-visible')) {
+          this.classList.add('is-settled');
+        }
+      });
+    }
+
+    /* 안전장치: 스크롤·앵커 이동·새로고침 시 이미 지나간 섹션이 숨은 채 남지 않도록 */
+    var ticking = false;
+    function pass() {
+      ticking = false;
+      var vh = window.innerHeight || docEl.clientHeight || 0;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].classList.contains('is-visible')) { continue; }
+        var r = items[j].getBoundingClientRect();
+        if (r.top < vh - 40 || r.bottom <= 0) { show(items[j]); }
+      }
+    }
+    function onScroll() {
+      if (ticking) { return; }
+      ticking = true;
+      if (window.requestAnimationFrame) { window.requestAnimationFrame(pass); }
+      else { setTimeout(pass, 16); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('load', pass);
+    window.addEventListener('hashchange', function () { setTimeout(pass, 30); setTimeout(pass, 400); });
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document) {
+        if (t.tagName === 'A') {
+          var h = t.getAttribute('href');
+          if (h && h.charAt(0) === '#') { setTimeout(pass, 30); setTimeout(pass, 400); return; }
+        }
+        t = t.parentNode;
+      }
+    }, true);
+    pass();
+  })();
+</script>
 </body>
 </html>
