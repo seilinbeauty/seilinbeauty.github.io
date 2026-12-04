@@ -29,10 +29,28 @@
       return r;
     }catch(e){ return ''; }
   }
+  var TEST_ACCOUNTS = {
+    'test_join_salon': 1, 'test': 1, 'guest': 1,
+    'seilin_beauty': 1, 'seilin_beauty.dia': 1,
+    'seilin_beauty.pr': 1, 'seilin_beauty.chu': 1
+  };
   function skip(){
     if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return true;
     if(navigator.webdriver === true) return true;
-    try{ if(localStorage.getItem('dia_no_track') === '1') return true; }catch(e){}
+    if(/HeadlessChrome|Playwright|Puppeteer|PhantomJS|bot|crawler|spider/i.test(navigator.userAgent || '')) return true;
+    try{
+      if(/[?&]notrack=1(?:&|$)/.test(location.search || '')){
+        localStorage.setItem('dia_no_track', '1');
+        return true;
+      }
+      if(localStorage.getItem('dia_no_track') === '1') return true;
+      var raw = localStorage.getItem('dia_login_member');
+      if(raw){
+        var m = JSON.parse(raw);
+        var id = String((m && (m.insta || m.id || m.name)) || '').trim().toLowerCase().replace(/^@+/, '');
+        if(TEST_ACCOUNTS[id] || /^test[_\-]/i.test(id)) return true;
+      }
+    }catch(e){}
     return false;
   }
   function hit(){
