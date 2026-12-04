@@ -1773,7 +1773,7 @@
       border: 1px solid var(--border-color);
       box-shadow: 0 6px 18px rgba(210, 140, 155, 0.10);
       scroll-snap-align: start;
-      cursor: zoom-in;
+      cursor: default;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -2486,7 +2486,7 @@
     <div class="container">
       <span class="section-tag">Real Evidence</span>
       <h2 class="section-title">수강생 창업 · 배출 현장</h2>
-      <p class="section-desc">수업 현장과 협약식, 수강 원장님이 직접 오픈한 샵입니다.<br class="mo-only"> 설명보다 사진이 빠릅니다.</p>
+      <p class="section-desc">수강 원장님이 직접 오픈한 샵입니다.<br class="mo-only"> 설명보다 사진이 빠릅니다.</p>
 
       <div class="evidence-grid">
         <div class="ev-card">
@@ -2717,51 +2717,51 @@
       <p class="section-desc">수강 원장님들의 1:1 밀착 실습 현장입니다.</p>
 
       <div class="gallery-grid">
-        <div class="gallery-item" onclick="openModal('images/lash-06.jpg')">
+        <div class="gallery-item">
           <img src="images/lash-06.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 수강생 1:1 실습">
           <div class="gallery-caption">수강 원장 1:1 실습 디자인</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/lash-07.jpg')">
+        <div class="gallery-item">
           <img src="images/lash-07.jpg" alt="화곡동 속눈썹펌 수강 세이린뷰티 주세인 대표 원장 직강">
           <div class="gallery-caption">세인 대표 원장 밀착 코칭</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/lash-08.jpg')">
+        <div class="gallery-item">
           <img src="images/lash-08.jpg" alt="서울 강서구 속펌 학원 세이린뷰티 아카데미 런칭 클래스">
           <div class="gallery-caption">아카데미 런칭 마스터 클래스</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-01.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-01.jpg" alt="세이린뷰티 아카데미 수강 원장님 모델 실습 현장" loading="lazy">
           <div class="gallery-caption">수강 원장 모델 실습</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-02.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-02.jpg" alt="세이린뷰티 아카데미 모델 실습 현장" loading="lazy">
           <div class="gallery-caption">모델 실습 현장</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-03.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-03.jpg" alt="세이린뷰티 아카데미 수강 원장 단독 시술 실습" loading="lazy">
           <div class="gallery-caption">수강 원장 단독 시술</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-04.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-04.jpg" alt="세이린뷰티 아카데미 수강생 1:1 밀착 실습" loading="lazy">
           <div class="gallery-caption">수강생 1:1 실습</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-05.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-05.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 실전 중심 1:1 밀착 수강" loading="lazy">
           <div class="gallery-caption">실전 중심 1:1 밀착 수강</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-06.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-06.jpg" alt="세이린뷰티 대표 원장 1:1 수업 디테일 코칭" loading="lazy">
           <div class="gallery-caption">대표 원장 1:1 수업</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-07.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-07.jpg" alt="세이린뷰티 스타트업 클래스 수강 원장 모델 실습" loading="lazy">
           <div class="gallery-caption">스타트업 클래스 실습</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-08.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-08.jpg" alt="세이린뷰티 K-eye 속눈썹펌 클래스 수강 현장" loading="lazy">
           <div class="gallery-caption">K-eye 속눈썹펌 클래스</div>
         </div>
-        <div class="gallery-item" onclick="openModal('images/portfolio/practice-09.jpg')">
+        <div class="gallery-item">
           <img src="images/portfolio/practice-09.jpg" alt="세이린뷰티 브로우리프트 실습 수업 현장" loading="lazy">
           <div class="gallery-caption">브로우리프트 실습</div>
         </div>
@@ -3809,18 +3809,7 @@
         buildSlide(n);
       }
 
-      cards.forEach(function (card, i) {
-        card.addEventListener('click', function () {
-          if (track.__rvgDragEnd && (Date.now() - track.__rvgDragEnd) < 300) { return; }
-          openLb(i);
-        });
-        card.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-            e.preventDefault();
-            openLb(i);
-          }
-        });
-      });
+      /* 클릭 확대 비활성화 */
 
       lbPrev.addEventListener('click', function () { moveLb(-1); });
       lbNext.addEventListener('click', function () { moveLb(1); });
