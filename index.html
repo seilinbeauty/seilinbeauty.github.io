@@ -1917,7 +1917,7 @@
       align-items: center;
       justify-content: center;
       border: none;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(20, 16, 22, 0.55);
       color: #ffffff;
       cursor: pointer;
       z-index: 2;
@@ -1975,6 +1975,34 @@
     html.rvg-lock,
     html.rvg-lock body {
       overflow: hidden;
+    }
+
+    html.rvg-lock .mobile-float-bar {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .rvg-lb {
+        padding: 56px 10px 78px;
+      }
+      .rvg-lb-prev,
+      .rvg-lb-next {
+        top: auto;
+        bottom: 18px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .rvg-lb-prev {
+        left: 16px;
+      }
+      .rvg-lb-next {
+        right: 16px;
+      }
+      .rvg-lb-count {
+        bottom: 30px;
+      }
     }
 
   </style>
