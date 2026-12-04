@@ -1704,7 +1704,7 @@
     }
 
 
-    /* ===== 실제 수강생 카톡·스토리 후기 (52건) 가로 슬라이드 — 독립 네임스페이스 rvg- ===== */
+    /* ===== 실제 수강생 카톡·스토리 후기 (34건) 가로 슬라이드 — 독립 네임스페이스 rvg- ===== */
     .rvg {
       margin-top: 38px;
     }
@@ -1765,7 +1765,7 @@
     .rvg-card {
       position: relative;
       flex: 0 0 auto;
-      width: 66%;
+      width: 44%;
       aspect-ratio: 9 / 16;
       border-radius: 16px;
       overflow: hidden;
@@ -1853,8 +1853,11 @@
     }
 
     @media (min-width: 768px) {
+      .rvg-track {
+        gap: 12px;
+      }
       .rvg-card {
-        width: calc((100% - 30px) / 3);
+        width: calc((100% - 24px) / 3);
       }
       .rvg-nav {
         display: flex;
@@ -1862,8 +1865,11 @@
     }
 
     @media (min-width: 1024px) {
+      .rvg-track {
+        gap: 12px;
+      }
       .rvg-card {
-        width: calc((100% - 45px) / 4);
+        width: calc((100% - 60px) / 6);
       }
     }
 
@@ -2711,6 +2717,22 @@
           <img src="images/lash-08.jpg" alt="서울 강서구 속펌 학원 세이린뷰티 아카데미 런칭 클래스">
           <div class="gallery-caption">아카데미 런칭 마스터 클래스</div>
         </div>
+        <div class="gallery-item" onclick="openModal('images/portfolio/practice-01.jpg')">
+          <img src="images/portfolio/practice-01.jpg" alt="세이린뷰티 아카데미 수강 원장님 모델 실습 현장" loading="lazy">
+          <div class="gallery-caption">수강 원장 모델 실습</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('images/portfolio/practice-02.jpg')">
+          <img src="images/portfolio/practice-02.jpg" alt="세이린뷰티 아카데미 모델 실습 현장" loading="lazy">
+          <div class="gallery-caption">모델 실습 현장</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('images/portfolio/practice-03.jpg')">
+          <img src="images/portfolio/practice-03.jpg" alt="세이린뷰티 아카데미 수강 원장 단독 시술 실습" loading="lazy">
+          <div class="gallery-caption">수강 원장 단독 시술</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('images/portfolio/practice-04.jpg')">
+          <img src="images/portfolio/practice-04.jpg" alt="세이린뷰티 아카데미 수강생 1:1 밀착 실습" loading="lazy">
+          <div class="gallery-caption">수강생 1:1 실습</div>
+        </div>
       </div>
     </div>
   </section>
@@ -2808,14 +2830,14 @@
         </div>
       </div>
 
-      <!-- 실제 수강생 카톡 · 스토리 후기 (52건) — 가로 슬라이드 -->
+      <!-- 실제 수강생 카톡 · 스토리 후기 (34건) — 가로 슬라이드 -->
       <div class="rvg" id="rvg">
         <div class="rvg-head">
-          <h3 class="rvg-title">실제 수강생 카톡 · 스토리 후기 <span class="rvg-count">52건</span></h3>
+          <h3 class="rvg-title">실제 수강생 카톡 · 스토리 후기 <span class="rvg-count">34건</span></h3>
         </div>
         <div class="rvg-slider">
           <button type="button" class="rvg-nav rvg-prev" aria-label="이전 후기">&lsaquo;</button>
-          <div class="rvg-track" role="region" tabindex="0" aria-label="실제 수강생 카톡·스토리 후기 52건">
+          <div class="rvg-track" role="region" tabindex="0" aria-label="실제 수강생 카톡·스토리 후기 34건">
             <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-01.jpg" aria-label="수강생 후기 1번 크게 보기">
               <img class="rvg-media" src="images/reviews/review-01.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 1" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
@@ -2828,160 +2850,101 @@
             <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-04.jpg" aria-label="수강생 후기 4번 크게 보기">
               <img class="rvg-media" src="images/reviews/review-04.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 4" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-05.jpg" aria-label="수강생 후기 5번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-05.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-06.jpg" aria-label="수강생 후기 5번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-06.jpg" aria-label="수강생 후기 6번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-07.jpg" aria-label="수강생 후기 6번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-07.jpg" aria-label="수강생 후기 7번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-09.jpg" aria-label="수강생 후기 7번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-08.jpg" aria-label="수강생 후기 8번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-08.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-12.jpg" aria-label="수강생 후기 8번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-09.jpg" aria-label="수강생 후기 9번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-13.jpg" aria-label="수강생 후기 9번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-10.jpg" aria-label="수강생 후기 10번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-10.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-15.jpg" aria-label="수강생 후기 10번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-11.jpg" aria-label="수강생 후기 11번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-11.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-16.jpg" aria-label="수강생 후기 11번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-12.jpg" aria-label="수강생 후기 12번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-17.jpg" aria-label="수강생 후기 12번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-13.jpg" aria-label="수강생 후기 13번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-18.jpg" aria-label="수강생 후기 13번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-14.jpg" aria-label="수강생 후기 14번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-14.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-20.jpg" aria-label="수강생 후기 14번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-15.jpg" aria-label="수강생 후기 15번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-21.jpg" aria-label="수강생 후기 15번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-16.jpg" aria-label="수강생 후기 16번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-22.jpg" aria-label="수강생 후기 16번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-17.jpg" aria-label="수강생 후기 17번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-26.jpg" aria-label="수강생 후기 17번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-18.jpg" aria-label="수강생 후기 18번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-28.jpg" aria-label="수강생 후기 18번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-19.jpg" aria-label="수강생 후기 19번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-19.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-29.jpg" aria-label="수강생 후기 19번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-20.jpg" aria-label="수강생 후기 20번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-30.jpg" aria-label="수강생 후기 20번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-21.jpg" aria-label="수강생 후기 21번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-31.jpg" aria-label="수강생 후기 21번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-22.jpg" aria-label="수강생 후기 22번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-32.jpg" aria-label="수강생 후기 22번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-23.jpg" aria-label="수강생 후기 23번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-23.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-33.jpg" aria-label="수강생 후기 23번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-24.jpg" aria-label="수강생 후기 24번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-24.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-34.jpg" aria-label="수강생 후기 24번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-25.jpg" aria-label="수강생 후기 25번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-25.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-37.jpg" aria-label="수강생 후기 25번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-26.jpg" aria-label="수강생 후기 26번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-38.jpg" aria-label="수강생 후기 26번 크게 보기">
+              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" width="900" height="1600" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-27.jpg" aria-label="수강생 후기 27번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-27.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 27" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-28.jpg" aria-label="수강생 후기 28번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 28" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-29.jpg" aria-label="수강생 후기 29번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 29" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-30.jpg" aria-label="수강생 후기 30번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 30" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-31.jpg" aria-label="수강생 후기 31번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 31" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-32.jpg" aria-label="수강생 후기 32번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 32" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-33.jpg" aria-label="수강생 후기 33번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 33" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-34.jpg" aria-label="수강생 후기 34번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 34" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-35.jpg" aria-label="수강생 후기 35번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-35.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 35" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-36.jpg" aria-label="수강생 후기 36번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-36.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 36" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-37.jpg" aria-label="수강생 후기 37번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 37" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-38.jpg" aria-label="수강생 후기 38번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 38" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-39.jpg" aria-label="수강생 후기 39번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-39.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 39" width="900" height="1600" loading="lazy" decoding="async">
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-40.mp4" data-poster="images/reviews/review-40-poster.jpg" aria-label="수강생 스토리 후기 영상 40번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-40.mp4" data-poster="images/reviews/review-40-poster.jpg" aria-label="수강생 스토리 후기 영상 27번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-40.mp4" poster="images/reviews/review-40-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-41.mp4" data-poster="images/reviews/review-41-poster.jpg" aria-label="수강생 스토리 후기 영상 41번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-41.mp4" poster="images/reviews/review-41-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-42.mp4" data-poster="images/reviews/review-42-poster.jpg" aria-label="수강생 스토리 후기 영상 42번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-42.mp4" data-poster="images/reviews/review-42-poster.jpg" aria-label="수강생 스토리 후기 영상 28번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-42.mp4" poster="images/reviews/review-42-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-43.mp4" data-poster="images/reviews/review-43-poster.jpg" aria-label="수강생 스토리 후기 영상 43번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-43.mp4" data-poster="images/reviews/review-43-poster.jpg" aria-label="수강생 스토리 후기 영상 29번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-43.mp4" poster="images/reviews/review-43-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-44.mp4" data-poster="images/reviews/review-44-poster.jpg" aria-label="수강생 스토리 후기 영상 44번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-44.mp4" data-poster="images/reviews/review-44-poster.jpg" aria-label="수강생 스토리 후기 영상 30번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-44.mp4" poster="images/reviews/review-44-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-45.mp4" data-poster="images/reviews/review-45-poster.jpg" aria-label="수강생 스토리 후기 영상 45번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-45.mp4" poster="images/reviews/review-45-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-46.mp4" data-poster="images/reviews/review-46-poster.jpg" aria-label="수강생 스토리 후기 영상 46번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-46.mp4" poster="images/reviews/review-46-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-47.mp4" data-poster="images/reviews/review-47-poster.jpg" aria-label="수강생 스토리 후기 영상 47번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-47.mp4" data-poster="images/reviews/review-47-poster.jpg" aria-label="수강생 스토리 후기 영상 31번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-47.mp4" poster="images/reviews/review-47-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-48.mp4" data-poster="images/reviews/review-48-poster.jpg" aria-label="수강생 스토리 후기 영상 48번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-48.mp4" poster="images/reviews/review-48-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-49.mp4" data-poster="images/reviews/review-49-poster.jpg" aria-label="수강생 스토리 후기 영상 49번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-49.mp4" data-poster="images/reviews/review-49-poster.jpg" aria-label="수강생 스토리 후기 영상 32번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-49.mp4" poster="images/reviews/review-49-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-50.mp4" data-poster="images/reviews/review-50-poster.jpg" aria-label="수강생 스토리 후기 영상 50번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-50.mp4" poster="images/reviews/review-50-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
-            </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-51.mp4" data-poster="images/reviews/review-51-poster.jpg" aria-label="수강생 스토리 후기 영상 51번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-51.mp4" data-poster="images/reviews/review-51-poster.jpg" aria-label="수강생 스토리 후기 영상 33번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-51.mp4" poster="images/reviews/review-51-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-52.mp4" data-poster="images/reviews/review-52-poster.jpg" aria-label="수강생 스토리 후기 영상 52번 크게 보기">
+            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-52.mp4" data-poster="images/reviews/review-52-poster.jpg" aria-label="수강생 스토리 후기 영상 34번 크게 보기">
               <video class="rvg-media" src="images/reviews/review-52.mp4" poster="images/reviews/review-52-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
               <span class="rvg-tag">영상</span>
             </figure>
@@ -3128,7 +3091,7 @@
     <button type="button" class="rvg-lb-btn rvg-lb-prev" aria-label="이전 후기">&lsaquo;</button>
     <div class="rvg-lb-stage"></div>
     <button type="button" class="rvg-lb-btn rvg-lb-next" aria-label="다음 후기">&rsaquo;</button>
-    <div class="rvg-lb-count"><span data-rvg-pos>1</span> / 52</div>
+    <div class="rvg-lb-count"><span data-rvg-pos>1</span> / 34</div>
   </div>
 
   <!-- 문의 양식 복사 실패 시 대체 시트 -->
@@ -3641,7 +3604,7 @@
   })();
 </script>
 
-  <!-- 실제 수강생 카톡·스토리 후기 (52건): 가로 슬라이드 + 확대 모달 -->
+  <!-- 실제 수강생 카톡·스토리 후기 (34건): 가로 슬라이드 + 확대 모달 -->
   <script>
     (function () {
       var root = document.getElementById('rvg');
