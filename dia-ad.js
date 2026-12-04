@@ -1778,8 +1778,12 @@
     var g = findGroup(gid) || {};
     var pc = String(g.pcChannelId || ''), mb = String(g.mobileChannelId || pc);
     if (!pc) { imgMsg('이 광고그룹의 비즈채널 ID를 확인하지 못했습니다 — 광고그룹을 다시 선택해 주세요', 'bad'); return; }
+    /* 네이버 규격: data:MIME;filename:파일명.jpg;base64,... 헤더가 있어야 등록된다 */
+    var b64 = String(imgPick || '');
+    var cut = b64.indexOf('base64,');
+    var payload = 'data:image/jpeg;filename:powerlink_640.jpg;base64,' + (cut >= 0 ? b64.slice(cut + 7) : b64);
     var body = {
-      adExtension: { imagePath: imgPick },
+      adExtension: { imagePath: payload },
       ownerId: gid,
       type: 'POWER_LINK_IMAGE',
       pcChannelId: pc,
