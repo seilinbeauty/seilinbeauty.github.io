@@ -376,6 +376,7 @@
         <button type="button" class="s-btn" data-tab="comp_rank"><span>경쟁샵 분석·순위 관리</span></button>
         <button type="button" class="s-btn" data-tab="rev"><span>리뷰 키워드·답글</span></button>
         <button type="button" class="s-btn" data-tab="place_ads"><span>플레이스 광고</span></button>
+        <button type="button" class="s-btn" data-tab="ad_kw"><span>검색광고 키워드·문구</span></button>
         <button type="button" class="s-btn is-locked" data-tab="place_fullauto"><span>🔒 플레이스 순위 매크로</span></button>
       </nav>
     </div>
@@ -383,7 +384,7 @@
       <button type="button" class="sf-head" aria-expanded="false"><span>블로그</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-tab="seo"><span>블로그 올인원</span></button>
-        <button type="button" class="s-btn" data-tab="kw"><span>키워드/광고 올인원</span></button>
+        <button type="button" class="s-btn" data-tab="kw"><span>키워드·검색량 분석</span></button>
         <button type="button" class="s-btn is-locked" data-tab="blog_macro"><span>🔒 블로그 매크로</span></button>
       </nav>
     </div>
@@ -556,11 +557,9 @@
 
     <!-- 2. 황금키워드 · 실시간 네이버 검색량 -->
     <section class="tl-panel" id="tab-kw">
-      <div class="allin-bar" role="tablist" aria-label="키워드·광고 올인원 하위 도구">
+      <div class="allin-bar" role="tablist" aria-label="키워드·검색량 분석 하위 도구">
         <button type="button" class="allin-tab is-on" data-sec="kw" role="tab" aria-selected="true">검색량·키워드</button>
         <button type="button" class="allin-tab" data-sec="trend" role="tab" aria-selected="false">급상승 예측</button>
-        <button type="button" class="allin-tab" data-sec="leak" role="tab" aria-selected="false">허수 키워드 차단</button>
-        <button type="button" class="allin-tab" data-sec="powerlink" role="tab" aria-selected="false">파워링크 문구</button>
       </div>
       <div class="allin-sec is-on" data-sec="kw">
       <div class="bench">
@@ -615,63 +614,6 @@
             <div id="trdOut" class="out-box" style="min-height:100px;"></div>
           </section>
         </div>
-      </div>
-      <div class="allin-sec" data-sec="leak">
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">허수 키워드 · 광고비 누수 차단기</h2><p class="card-sub">검색광고 리포트를 한 줄씩 붙여넣으면 예약 없는 키워드를 걸러냅니다.</p></div></div>
-            <label class="lbl">키워드, 클릭, 비용, 예약 (한 줄에 하나)</label>
-            <textarea id="lkRows" class="ta ta-sm" placeholder="까치산 속눈썹펌, 120, 96000, 4&#10;속눈썹펌 잘하는곳, 88, 74000, 0">까치산 속눈썹펌, 120, 96000, 4
-속눈썹펌 잘하는곳, 88, 74000, 0
-화곡동 속눈썹, 64, 51000, 2
-속눈썹연장 가격, 40, 33000, 0</textarea>
-            <label class="lbl">목표 CPA (예약 1건당 허용 광고비)</label>
-            <input id="lkCpa" type="number" class="inp" value="30000">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnLkRun">누수 키워드 분석</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">키워드별 성과 · 판정</h2><p class="card-sub">차단 후보를 먼저 끄면 같은 예산으로 예약을 더 만들 수 있습니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>클릭</th><th>비용</th><th>예약</th><th>CPA</th><th>판정</th></tr></thead><tbody id="lkTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="lkOut" class="out-box" style="min-height:110px;"></div>
-          </section>
-        </div>
-      </div>
-      <div class="allin-sec" data-sec="powerlink">
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">예상 일일 클릭</div><div class="kpi-v" id="kPwClicks">-</div><div class="kpi-d" id="kPwClicksSub">CPC 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 일일 예약</div><div class="kpi-v" id="kPwBook">-</div><div class="kpi-d" id="kPwBookSub">전환율 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 일일 매출</div><div class="kpi-v" id="kPwRev">-</div><div class="kpi-d" id="kPwRevSub">객단가 기준</div></div>
-        <div class="kpi"><div class="kpi-l">예상 ROAS</div><div class="kpi-v" id="kPwRoas">-</div><div class="kpi-d" id="kPwRoasSub">매출 ÷ 광고비</div></div>
-      </div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">입찰·예산 조건</h2><p class="card-sub">키워드와 입찰가를 넣으면 예상 클릭·예약·매출과 손익분기 전환율을 즉시 계산합니다.</p></div></div>
-          <label class="lbl">지역 + 시술 키워드</label>
-          <input id="pwKw" class="inp" placeholder="예: 화곡동 속눈썹펌">
-          <div class="g2">
-            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
-            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" value="50000"></div>
-            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" value="60"></div>
-          </div>
-          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" value="8"></div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnPwCalc">광고 문구·입찰 계산</button></div>
-          <div class="mini-note">파워링크 규격 — 제목 15자 이내, 설명문 45자 이내. 생성된 문구는 글자수를 함께 표시하며 바로 복사할 수 있습니다.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">광고 문구 3안 · 손익 지표</h2><p class="card-sub">제목(15자)·설명문(45자) 규격을 지킨 3가지 안과 예상 성과 표입니다.</p></div></div>
-          <div id="pwAds"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnPwCopyAll" style="width:100%;">광고 문구 3안 전체 복사</button></div>
-          <div class="kw-tbl-wrap" style="margin-top:12px;">
-            <table class="kw-tbl">
-              <thead><tr><th>지표</th><th>값</th><th>판정</th></tr></thead>
-              <tbody id="pwTblBody"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
       </div>
     </section>
 
@@ -1576,7 +1518,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             <div class="btn-row"><button type="button" class="btn-ghost" id="btnPauCopy" style="width:100%;">이번 주 문구 복사</button></div>
           </section>
           <section class="card" style="grid-column:1 / -1;">
-            <div class="card-hd"><div><h2 class="card-t">다이아 회원 플레이스 품엣이 공유</h2><p class="card-sub">프로그램을 설치한 뒤 내 네이버 플레이스 주소를 등록하면, 다이아 회원끼리 서로 플레이스 주소를 공유해 품엣이 방문·상단 노출 관리를 함께 진행할 수 있습니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">다이아 회원 플레이스 품앗이 공유</h2><p class="card-sub">프로그램을 설치한 뒤 내 네이버 플레이스 주소를 등록하면, 다이아 회원끼리 서로 플레이스 주소를 공유해 품앗이 방문·상단 노출 관리를 함께 진행할 수 있습니다.</p></div></div>
             <div class="g2">
               <div><label class="lbl">내 매장명</label><input id="pauShopName" class="inp" placeholder="예: 세이린뷰티"></div>
               <div><label class="lbl">네이버 플레이스 주소(URL)</label><input id="pauPlaceUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567/home"></div>
@@ -2148,6 +2090,71 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       </div>
     </section>
 
+    <!-- 21. 검색광고 키워드·문구 (파워링크 분석) -->
+    <section class="tl-panel" id="tab-ad_kw">
+      <div class="allin-bar" role="tablist" aria-label="검색광고 키워드·문구 하위 도구">
+        <button type="button" class="allin-tab is-on" data-sec="leak" role="tab" aria-selected="true">허수 키워드 차단</button>
+        <button type="button" class="allin-tab" data-sec="powerlink" role="tab" aria-selected="false">파워링크 문구</button>
+      </div>
+      <div class="allin-sec is-on" data-sec="leak">
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">허수 키워드 · 광고비 누수 차단기</h2><p class="card-sub">검색광고 리포트를 한 줄씩 붙여넣으면 예약 없는 키워드를 걸러냅니다.</p></div></div>
+            <label class="lbl">키워드, 클릭, 비용, 예약 (한 줄에 하나)</label>
+            <textarea id="lkRows" class="ta ta-sm" placeholder="까치산 속눈썹펌, 120, 96000, 4&#10;속눈썹펌 잘하는곳, 88, 74000, 0">까치산 속눈썹펌, 120, 96000, 4
+속눈썹펌 잘하는곳, 88, 74000, 0
+화곡동 속눈썹, 64, 51000, 2
+속눈썹연장 가격, 40, 33000, 0</textarea>
+            <label class="lbl">목표 CPA (예약 1건당 허용 광고비)</label>
+            <input id="lkCpa" type="number" class="inp" value="30000">
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnLkRun">누수 키워드 분석</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">키워드별 성과 · 판정</h2><p class="card-sub">차단 후보를 먼저 끄면 같은 예산으로 예약을 더 만들 수 있습니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>키워드</th><th>클릭</th><th>비용</th><th>예약</th><th>CPA</th><th>판정</th></tr></thead><tbody id="lkTbl"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div id="lkOut" class="out-box" style="min-height:110px;"></div>
+          </section>
+        </div>
+      </div>
+      <div class="allin-sec" data-sec="powerlink">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">예상 일일 클릭</div><div class="kpi-v" id="kPwClicks">-</div><div class="kpi-d" id="kPwClicksSub">CPC 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 일일 예약</div><div class="kpi-v" id="kPwBook">-</div><div class="kpi-d" id="kPwBookSub">전환율 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 일일 매출</div><div class="kpi-v" id="kPwRev">-</div><div class="kpi-d" id="kPwRevSub">객단가 기준</div></div>
+        <div class="kpi"><div class="kpi-l">예상 ROAS</div><div class="kpi-v" id="kPwRoas">-</div><div class="kpi-d" id="kPwRoasSub">매출 ÷ 광고비</div></div>
+      </div>
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">입찰·예산 조건</h2><p class="card-sub">키워드와 입찰가를 넣으면 예상 클릭·예약·매출과 손익분기 전환율을 즉시 계산합니다.</p></div></div>
+          <label class="lbl">지역 + 시술 키워드</label>
+          <input id="pwKw" class="inp" placeholder="예: 화곡동 속눈썹펌">
+          <div class="g2">
+            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
+            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
+          </div>
+          <div class="g2">
+            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" value="50000"></div>
+            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" value="60"></div>
+          </div>
+          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" value="8"></div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnPwCalc">광고 문구·입찰 계산</button></div>
+          <div class="mini-note">파워링크 규격 — 제목 15자 이내, 설명문 45자 이내. 생성된 문구는 글자수를 함께 표시하며 바로 복사할 수 있습니다.</div>
+        </section>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">광고 문구 3안 · 손익 지표</h2><p class="card-sub">제목(15자)·설명문(45자) 규격을 지킨 3가지 안과 예상 성과 표입니다.</p></div></div>
+          <div id="pwAds"></div>
+          <div class="btn-row"><button type="button" class="btn-ghost" id="btnPwCopyAll" style="width:100%;">광고 문구 3안 전체 복사</button></div>
+          <div class="kw-tbl-wrap" style="margin-top:12px;">
+            <table class="kw-tbl">
+              <thead><tr><th>지표</th><th>값</th><th>판정</th></tr></thead>
+              <tbody id="pwTblBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -2345,7 +2352,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     place_rank:["comp_rank","rank"], top_boost_lock:["comp_rank","boost"],
     review_kw:["rev","review_kw"],
     ana:["seo","ana"], pkg_lock:["seo","pkg"],
-    trend_lock:["kw","trend"], leak_lock:["kw","leak"], powerlink:["kw","powerlink"],
+    trend_lock:["kw","trend"], leak_lock:["ad_kw","leak"], powerlink:["ad_kw","powerlink"],
     conti_lock:["copy","conti"], viral_lock:["copy","viral"], ba:["copy","ba"],
     influencer_lock:["exp","influencer"],
     area:["diag","area"], funnel_lock:["diag","funnel"],
@@ -6723,7 +6730,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     })();
 
 
-    /* ---------- 14-2. 다이아 회원 플레이스 주소 공유 (품엣이) ---------- */
+    /* ---------- 14-2. 다이아 회원 플레이스 주소 공유 (품앗이) ---------- */
     (function(){
       var sb = g("btnPauShare"); if (!sb) return;
       var LKEY = "dia_place_shares_local_v1";
