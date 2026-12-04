@@ -3914,7 +3914,7 @@
 
       var reduced = false;
       try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-      if (reduced) { return; }
+      if (reduced || window.__diaSnapOff) { return; }
 
       var sections = [].slice.call(document.querySelectorAll('section'));
       if (!sections.length) { return; }
