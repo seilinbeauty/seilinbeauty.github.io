@@ -9178,7 +9178,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if ($("v2IgMeta")) {
       $("v2IgMeta").style.display = "block";
       $("v2IgMeta").textContent = "@" + ig.user + (ig.name ? " (" + ig.name + ")" : "") +
-        " · 평균 댓글 " + fmt(ig.avgComments) + " · 팔로잉 " + fmt(ig.following) +
+        " · 평균 댓글 " + fmt(ig.avgComments) + (ig.following > 0 ? " · 팔로잉 " + fmt(ig.following) : "") +
         " · " + (ig.via || "") + (ig.src ? "(" + ig.src + ")" : "") + (fromCache ? " 캐시" : "") + " · " + new Date(ig.at).toLocaleString("ko-KR");
     }
     var feed = $("v2IgFeed");
