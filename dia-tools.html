@@ -9403,7 +9403,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var cur = window.__diaIG;
     if (cur && cur.user === u && (Date.now() - (cur.at || 0)) < TTL) { applyAuto(cur); return Promise.resolve(true); }
     var c = cachedIg();
-    if (c && c.user === u) { autoTried[u] = 1; renderIg(c, true); applyAuto(c); return Promise.resolve(true); }
+    if (c && c.user === u) { renderIg(c, true); applyAuto(c); return Promise.resolve(true); }
     var f = autoFlag();
     if (autoTried[u] || autoBusy) return Promise.resolve(false);
     if (f.user === u && Date.now() - (f.at || 0) < (f.ok ? TTL : 30 * 60 * 1000)) return Promise.resolve(false);
