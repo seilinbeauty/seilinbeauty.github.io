@@ -2406,16 +2406,16 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
      위에서 아래로 이어지는 블록으로 쌓았습니다. 옛 탭 id·해시(#seo,
      #comp_rank, #review_kw …)도 같은 블록으로 열리게 별칭을 남깁니다. */
   var V2_VIEWS = {
-    v_diag:        { group: "f_diag",  locked: false, blocks: ["x-board", "diag-diag", "diag-area", "diag-funnel", "comp_rank-radar"] },
-    v_margin:      { group: "f_diag",  locked: false, blocks: ["margin-margin", "margin-membership", "x-promo"] },
-    v_place_all:   { group: "f_place", locked: false, blocks: ["place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
-    v_place_ads:   { group: "f_place", locked: false, blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-time", "place_ads-ab"] },
-    v_place_macro: { group: "f_place", locked: true,  blocks: ["place_fullauto-traffic", "place_fullauto-weekly"] },
-    v_blog:        { group: "f_blog",  locked: false, blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
-    v_blog_macro:  { group: "f_blog",  locked: true,  blocks: ["blog_macro-blog"] },
-    v_insta:       { group: "f_sns",   locked: false, blocks: ["x-ig", "sns_agent-home", "copy-copy", "copy-conti", "copy-viral", "copy-tag", "copy-ba", "x-story", "exp-exp", "exp-influencer"] },
-    v_insta_macro: { group: "f_sns",   locked: true,  blocks: ["macro-insta"] },
-    v_crm:         { group: "f_crm",   locked: false, blocks: ["crm-crm", "crm-ret", "crm-qr", "face_lock-home"] }
+    v_diag:        { group: "f_diag",  locked: false, stat: "diag", blocks: ["x-board", "diag-diag", "diag-area", "diag-funnel", "comp_rank-radar"] },
+    v_margin:      { group: "f_diag",  locked: false, stat: "margin", blocks: ["margin-margin", "margin-membership", "x-promo"] },
+    v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
+    v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-time", "place_ads-ab"] },
+    v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-traffic", "place_fullauto-weekly"] },
+    v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
+    v_blog_macro:  { group: "f_blog",  locked: true, stat: "blog_macro",  blocks: ["blog_macro-blog"] },
+    v_insta:       { group: "f_sns",   locked: false, stat: "sns_agent", blocks: ["x-ig", "sns_agent-home", "copy-copy", "copy-conti", "copy-viral", "copy-tag", "copy-ba", "x-story", "exp-exp", "exp-influencer"] },
+    v_insta_macro: { group: "f_sns",   locked: true, stat: "macro",  blocks: ["macro-insta"] },
+    v_crm:         { group: "f_crm",   locked: false, stat: "crm", blocks: ["crm-crm", "crm-ret", "crm-qr", "face_lock-home"] }
   };
   var BLK2VIEW = {}, PANEL2BLK = {};
   Object.keys(V2_VIEWS).forEach(function(v){
@@ -2437,7 +2437,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     document.querySelectorAll(".v2-view").forEach(function(x){ x.classList.toggle("is-on", x.id === "view-" + viewId); });
     document.querySelectorAll(".side .s-btn[data-view]").forEach(function(x){ x.classList.toggle("is-on", x.getAttribute("data-view") === viewId); });
     setActiveGroup(conf.group);
-    logTool(viewId, conf.locked ? "locked_click" : "tab_open");
+    logTool(conf.stat || viewId, conf.locked ? "locked_click" : "tab_open");
     try { document.dispatchEvent(new CustomEvent("dia:v2open", { detail: { view: viewId, blocks: conf.blocks.slice() } })); } catch (e) {}
     if (viewId === "v_insta" && typeof window.__saPrefetch === "function") { try { window.__saPrefetch(); } catch (e) {} }
     if (viewId === "v_place_all") {
