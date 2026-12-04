@@ -1793,7 +1793,7 @@
       <div class="bench">
         <section class="card">
           <div class="card-hd">
-            <div><h2 class="card-t">인스타 계정 연동</h2><p class="card-sub">인스타 아이디만 넣으면 최근 피드·릴스·프로필 하이라이트를 불러와 성과를 계산합니다. Apify 무료 티어 → RapidAPI 무료 티어 순서로 자동 시도합니다.</p></div>
+            <div><h2 class="card-t">인스타 계정 연동</h2><p class="card-sub">인스타 아이디만 넣으면 최근 피드·릴스·프로필 정보를 서버가 대신 읽어 성과를 계산합니다. 따로 키를 넣지 않아도 됩니다.</p></div>
             <span class="v2-ig-badge" id="v2IgBadge">미연동</span>
           </div>
           <div class="v2-ig-row">
@@ -1802,7 +1802,7 @@
           </div>
           <div id="v2IgState" class="status-line">아이디를 넣고 불러오기를 누르면 피드·릴스·하이라이트를 읽습니다.</div>
           <details class="v2-ig-keys">
-            <summary>API 키 설정 (무료 티어 · 이 기기에만 저장)</summary>
+            <summary>고급 · 개인 API 키 (선택 · 보통은 쓰지 않습니다)</summary>
             <label class="lbl">Apify API 토큰 (1순위)</label>
             <input id="v2IgApify" class="inp" placeholder="apify_api_...">
             <label class="lbl">RapidAPI 키 (2순위 · instagram-scraper-api2)</label>
@@ -9101,14 +9101,14 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       at: pick(x, ["timestamp", "taken_at", "taken_at_timestamp"]) || ""
     };
   }
-  function normalize(profile, posts, reels, via, user){
+  function normalize(profile, posts, reels, via, user, hlIn){
     var p = profile || {};
     var followers = Number(pick(p, ["followersCount", "follower_count", "edge_followed_by", "followers"]) || 0);
     var following = Number(pick(p, ["followsCount", "following_count", "following"]) || 0);
     var postCount = Number(pick(p, ["postsCount", "media_count", "post_count"]) || 0);
     var feed = (posts || []).map(function(x){ return normPost(x, "post"); }).filter(function(x){ return x && (x.img || x.cap); }).slice(0, 12);
     var rl = (reels || []).map(function(x){ return normPost(x, "reel"); }).filter(function(x){ return x && (x.img || x.cap); }).slice(0, 6);
-    var hlRaw = pick(p, ["highlightReels", "highlights", "highlight_reels"]) || [];
+    var hlRaw = Array.isArray(hlIn) && hlIn.length ? hlIn : (pick(p, ["highlightReels", "highlights", "highlight_reels"]) || []);
     if (hlRaw && !hlRaw.length && hlRaw.items) hlRaw = hlRaw.items;
     var hl = (Array.isArray(hlRaw) ? hlRaw : []).map(function(x){
       return { title: String(pick(x, ["title", "name"]) || "하이라이트"), img: coverOf(x), url: pick(x, ["url", "link"]) || "" };
@@ -9179,7 +9179,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       $("v2IgMeta").style.display = "block";
       $("v2IgMeta").textContent = "@" + ig.user + (ig.name ? " (" + ig.name + ")" : "") +
         " · 평균 댓글 " + fmt(ig.avgComments) + " · 팔로잉 " + fmt(ig.following) +
-        " · " + (ig.via || "") + (fromCache ? " 캐시" : "") + " · " + new Date(ig.at).toLocaleString("ko-KR");
+        " · " + (ig.via || "") + (ig.src ? "(" + ig.src + ")" : "") + (fromCache ? " 캐시" : "") + " · " + new Date(ig.at).toLocaleString("ko-KR");
     }
     var feed = $("v2IgFeed");
     if (feed) {
@@ -9192,7 +9192,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     var reels = $("v2IgReels");
     if (reels) {
-      if (!ig.reels.length) reels.innerHTML = '<span class="v2-dim">릴스를 읽지 못했습니다. (액터·플랜에 따라 제공되지 않을 수 있습니다)</span>';
+      if (!ig.reels.length) reels.innerHTML = '<span class="v2-dim">최근에 읽은 게시물 중 영상(릴스)이 없습니다.</span>';
       else reels.innerHTML = ig.reels.map(function(x){
         return '<a class="v2-ig-card" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
           (x.img ? '<img src="' + esc(x.img) + '" alt="릴스" loading="lazy" referrerpolicy="no-referrer">' : '') +
@@ -9201,7 +9201,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     var hl = $("v2IgHighlights");
     if (hl) {
-      if (!ig.highlights.length) hl.innerHTML = '<span class="v2-dim">하이라이트를 읽지 못했습니다. RapidAPI instagram-scraper-api2는 /v1/highlights로 제공합니다.</span>';
+      if (!ig.highlights.length) hl.innerHTML = '<span class="v2-dim">하이라이트는 공개 수집에 제공되지 않는 경우가 있습니다.</span>';
       else hl.innerHTML = ig.highlights.map(function(x){
         return '<a class="v2-ig-hl-i" href="' + esc(x.url || "#") + '" target="_blank" rel="noopener">' +
           (x.img ? '<img src="' + esc(x.img) + '" alt="하이라이트" loading="lazy" referrerpolicy="no-referrer">' : '<img alt="하이라이트">') +
@@ -9220,6 +9220,15 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     } catch (e) {}
     return null;
   }
+  function viaServer(user){
+    return igFetch(GAS + "?mode=ig_scrape&username=" + encodeURIComponent(user), { label: "서버" })
+      .then(function(d){
+        if (!d || !d.ok) throw new Error(String((d && (d.error || d.tried)) || "nodata"));
+        var ig = normalize(d.profile, d.posts, d.reels, "서버", user, d.highlights);
+        ig.src = d.via || "";
+        return ig;
+      });
+  }
   function igLoad(force){
     var input = $("v2IgUser");
     var user = parseUser(input ? input.value : "");
@@ -9236,25 +9245,16 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       }
     }
     var k = igKeys();
-    if (!k[KEYS_APIFY] && !k[KEYS_RAPID]) {
-      igBadge("키 필요");
-      igState("무료 API 키가 필요합니다. 아래 'API 키 설정'을 열어 Apify 토큰 또는 RapidAPI 키를 저장해 주세요. 키 없이도 캡션·해시태그·댓글 도구는 그대로 쓸 수 있습니다.");
-      return;
+    function personal(){
+      if (k[KEYS_APIFY]) {
+        return viaApify(k[KEYS_APIFY], user).catch(function(e){
+          if (k[KEYS_RAPID]) { igState("Apify에서 읽지 못했습니다. RapidAPI로 다시 시도합니다…"); return viaRapid(k[KEYS_RAPID], user); }
+          throw e;
+        });
+      }
+      return viaRapid(k[KEYS_RAPID], user);
     }
-    igBadge("불러오는 중");
-    igState("인스타에서 읽는 중입니다. Apify는 첫 실행이면 30~60초 걸릴 수 있습니다…");
-    var apifyErr = null;
-    var p;
-    if (k[KEYS_APIFY]) {
-      p = viaApify(k[KEYS_APIFY], user).catch(function(e){
-        apifyErr = e;
-        if (k[KEYS_RAPID]) { igState("Apify에서 읽지 못했습니다. RapidAPI로 다시 시도합니다…"); return viaRapid(k[KEYS_RAPID], user); }
-        throw e;
-      });
-    } else {
-      p = viaRapid(k[KEYS_RAPID], user);
-    }
-    p.then(function(ig){
+    function done(ig){
       if (!ig.feed.length && !ig.followers) {
         igBadge("결과 없음");
         igState("응답은 왔지만 게시물·팔로워가 비어 있습니다. 비공개 계정이거나 아이디를 확인해 주세요.");
@@ -9263,11 +9263,18 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       }
       renderIg(ig, false);
       cacheIg(ig);
-    }).catch(function(e){
+    }
+    function fail(msg){
       igBadge("실패");
-      var msg = String(e && e.message ? e.message : e);
-      igState("불러오지 못했습니다 · " + msg + (apifyErr ? "" : "") +
-        " — 키와 무료 한도를 확인하거나, 잠시 뒤 다시 시도해 주세요. (브라우저에서 직접 호출이 막히면 브라우저 확장·광고 차단 프로그램을 잠시 끄고 시도해 보세요)");
+      igState("불러오지 못했습니다 · " + msg + " — 비공개 계정이거나 게시물이 없는 계정일 수 있습니다. 잠시 뒤 다시 시도해 주세요.");
+    }
+    igBadge("불러오는 중");
+    igState("인스타에서 읽는 중입니다…");
+    viaServer(user).then(done, function(se){
+      var m0 = String(se && se.message ? se.message : se);
+      if (!k[KEYS_APIFY] && !k[KEYS_RAPID]) { fail(m0); return; }
+      igState("서버에서 읽지 못해 저장한 개인 키로 다시 시도합니다…");
+      personal().then(done, function(e){ fail(String(e && e.message ? e.message : e)); });
     });
   }
   function igKeySave(){
