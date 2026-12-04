@@ -2794,6 +2794,13 @@
   function bind() {
     var tab = document.getElementById('tab-place_ads');
     if (!tab) return;
+    /* 2단계 개편(2026-12-04): 소재 A/B 소분류 탭이 사라져 뷰를 열 때 한 번 준비한다 */
+    document.addEventListener('dia:v2open', function (ev) {
+      var d = ev.detail || {};
+      if (d.view !== 'v_place_ads') return;
+      try { paintImgExt(); } catch (e) {}
+      try { abAuto(); } catch (e) {}
+    });
 
     document.querySelectorAll('#tab-place_ads .allin-tab').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2811,7 +2818,7 @@
       syncTabsByCampaign();
       renderCampaignSpend();
       loadGroups(this.value).then(function () {
-        if (document.querySelector('#tab-place_ads .allin-tab[data-adsec="ab"].is-on')) abAuto();
+        abAuto();
       });
     });
     if ($('adGroup')) $('adGroup').addEventListener('change', function () {
@@ -2820,7 +2827,7 @@
       var g = null;
       (S.groups || []).forEach(function (x) { if (x.nccAdgroupId === v) g = x; });
       if (g) fillBid(g);
-      if (document.querySelector('#tab-place_ads .allin-tab[data-adsec="ab"].is-on')) abAuto();
+      abAuto();
       paintImgExt();
     });
     if ($('adBtnAnalyze')) $('adBtnAnalyze').addEventListener('click', analyze);
