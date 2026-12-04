@@ -8901,6 +8901,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       box.innerHTML = '<div class="v2-prog-hd"><b>원클릭 통합 분석 진행 중</b><span>0 / ' + flow.length + '</span></div><div class="v2-prog-list"></div>';
     }
     prefill();
+    /* 매장·진단 분석을 돌릴 때 인스타 계정도 함께 자동 연동합니다 (이미 채워졌으면 요청 없음) */
+    if (viewId === "v_diag" && typeof autoIg === "function") { try { autoIg(); } catch (e) {} }
     var list = box ? box.querySelector(".v2-prog-list") : null;
     var idx = 0;
     function finish(){
@@ -8947,12 +8949,19 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (ch.blogUrl) { $("v2BoardBlog").textContent = "연동됨"; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); }
     }
     var ig = window.__diaIG;
+    var igSt = (typeof igAct === "function") ? igAct(ig) : null;
     if (ig && ig.user && $("v2BoardIg")) {
       $("v2BoardIg").textContent = "@" + ig.user;
-      $("v2BoardIgSub").textContent = "팔로워 " + fmt(ig.followers) + " · 게시물 " + fmt(ig.posts) + " · 참여율 " + (ig.er != null ? ig.er.toFixed(1) + "%" : "—");
+      $("v2BoardIgSub").textContent = "팔로워 " + fmt(ig.followers) + " · 게시물 " + fmt(ig.posts) + " · 참여율 " + (ig.er != null ? ig.er.toFixed(1) + "%" : "—") +
+        (igSt && igSt.lastDays != null ? " · 최근 게시 " + (igSt.lastDays <= 0 ? "오늘" : igSt.lastDays + "일 전") : "");
     } else if ($("v2BoardIg")) {
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
       if (igUrl) { $("v2BoardIg").textContent = "주소만 연동"; $("v2BoardIgSub").textContent = "인스타 올인원에서 피드·릴스·하이라이트를 불러오면 성과까지 채워집니다"; }
+    }
+    if ($("v2BoardNote")) {
+      var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
+      if (ig && ig.user && igSt) note += " · 인스타 최근 30일 게시 " + igSt.recent30 + "건 · 릴스 " + igSt.reels30 + "편";
+      $("v2BoardNote").textContent = note;
     }
   }
   document.addEventListener("dia:channels", function(){ setTimeout(updateBoard, 60); });
@@ -9317,6 +9326,135 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (bar) { try { bar.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { bar.scrollIntoView(); } }
     toast(top ? "성과 1등 피드의 첫 줄을 카피 칸에 넣었습니다" : "불러온 피드가 없습니다");
   }
+
+  /* ───────── ⑥ 매장·진단 자동 인스타 연동 (2026-12-04 · 커비) ─────────
+     회원의 인스타 계정(내 채널 연동 값 또는 인스타 올인원 입력칸)이 확인되면,
+     매장·진단 탭을 열 때(첫 진입 포함)와 원클릭 통합 분석 때 창고 서버(mode=ig_scrape · 24시간 캐시)에서
+     한 번만 읽어 채널 현황 보드 · 셀프 진단 · 인스타 올인원 화면에 자동으로 채웁니다.
+     같은 계정을 반복 호출하지 않도록 6시간 클라이언트 캐시와 시도 기록(실패는 30분)을 둡니다. */
+  var K_AUTO = "dia_ig_auto__", K_DIAGM = "dia_diag_manual__";
+  var autoTried = {}, autoBusy = false;
+  function autoFlag(){ try { return JSON.parse(lget(K_AUTO + actor()) || "null") || {}; } catch (e) { return {}; } }
+  function autoFlagSet(o){ lset(K_AUTO + actor(), JSON.stringify(o)); }
+  function diagManual(){ try { return JSON.parse(lget(K_DIAGM + actor()) || "{}") || {}; } catch (e) { return {}; } }
+  function igAtMs(x){
+    var t = x && x.at;
+    if (t == null || t === "") return 0;
+    var n = Number(t);
+    if (isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
+    var d = new Date(String(t));
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  }
+  /* 최근 30일 게시 수 · 릴스 수 · 마지막 게시가 며칠 전인지 (읽은 값 그대로 계산) */
+  function igAct(ig){
+    var out = { recent30: 0, reels30: 0, lastDays: null };
+    if (!ig) return out;
+    var seen = {}, items = [], all = (ig.feed || []).concat(ig.reels || []), i;
+    for (i = 0; i < all.length; i++) {
+      var x = all[i], key = (x && (x.url || x.shortcode)) || ("i" + i);
+      if (seen[key]) continue;
+      seen[key] = 1; items.push(x);
+    }
+    var now = Date.now(), last = 0;
+    for (i = 0; i < items.length; i++) {
+      var t = igAtMs(items[i]);
+      if (!t) continue;
+      if (t > last) last = t;
+      if (now - t <= 30 * 86400000) { out.recent30 += 1; if (items[i] && items[i].type === "reel") out.reels30 += 1; }
+    }
+    out.lastDays = last ? Math.floor((now - last) / 86400000) : null;
+    return out;
+  }
+  /* 셀프 진단의 '인스타 비포/애프터 릴스 월 4편 발행'(7번째 항목)을 실제 릴스 수로 판정합니다.
+     사용자가 직접 체크·해제한 항목은 건드리지 않고, 체크한 적이 없을 때만 켭니다. */
+  function diagAutoReels(){
+    var dl = $("diagList");
+    if (!dl) return false;
+    var man = diagManual();
+    if (man[6] || man["6"]) return false;
+    var box = dl.querySelector('input[data-idx="6"]');
+    if (!box || box.checked) return false;
+    box.checked = true;
+    try {
+      window.__diaAutoChk = 1;
+      box.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {}
+    window.__diaAutoChk = 0;
+    return true;
+  }
+  function diagViewOn(){ var v = $("view-v_diag"); return !!(v && v.classList.contains("is-on")); }
+  function igGuess(){
+    var el = $("v2IgUser");
+    var u = parseUser(el ? el.value : "");
+    if (u) return u;
+    var ch = window.__diaChannels || {};
+    return parseUser(ch.ig || ch.instaUrl || "");
+  }
+  function applyAuto(ig){
+    var st = igAct(ig);
+    if (st.reels30 >= 4) { try { diagAutoReels(); } catch (e) {} }
+    updateBoard();
+  }
+  function autoIg(){
+    var u = igGuess();
+    if (!u) return Promise.resolve(false);
+    var el = $("v2IgUser");
+    if (el && !String(el.value || "").trim()) el.value = u;
+    var cur = window.__diaIG;
+    if (cur && cur.user === u && (Date.now() - (cur.at || 0)) < TTL) { applyAuto(cur); return Promise.resolve(true); }
+    var c = cachedIg();
+    if (c && c.user === u) { autoTried[u] = 1; renderIg(c, true); applyAuto(c); return Promise.resolve(true); }
+    var f = autoFlag();
+    if (autoTried[u] || autoBusy) return Promise.resolve(false);
+    if (f.user === u && Date.now() - (f.at || 0) < (f.ok ? TTL : 30 * 60 * 1000)) return Promise.resolve(false);
+    autoTried[u] = 1; autoBusy = true;
+    igBadge("불러오는 중");
+    return viaServer(u).then(function(ig){
+      autoBusy = false;
+      if (!ig.feed.length && !ig.followers) {
+        autoFlagSet({ user: u, at: Date.now(), ok: false });
+        igBadge("미연동");
+        igState("자동 연동에서 값을 읽지 못했습니다. 비공개 계정이거나 아이디를 확인해 주세요.");
+        updateBoard();
+        return false;
+      }
+      autoFlagSet({ user: u, at: Date.now(), ok: true });
+      renderIg(ig, false);
+      cacheIg(ig);
+      igState("매장·진단에서 자동으로 불러온 값입니다. 최신으로 다시 읽으려면 불러오기를 눌러 주세요.");
+      applyAuto(ig);
+      return true;
+    }, function(){
+      autoBusy = false;
+      autoFlagSet({ user: u, at: Date.now(), ok: false });
+      igBadge("미연동");
+      igState("자동 연동을 하지 못했습니다. 불러오기를 눌러 다시 시도해 주세요.");
+      updateBoard();
+      return false;
+    });
+  }
+  /* 사용자가 직접 체크를 바꾼 항목은 자동 판정에서 제외합니다 */
+  (function(){
+    var dl = $("diagList");
+    if (!dl) return;
+    dl.addEventListener("change", function(e){
+      var t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute("data-idx") == null) return;
+      if (window.__diaAutoChk) return;
+      var m = diagManual();
+      m[t.getAttribute("data-idx")] = 1;
+      lset(K_DIAGM + actor(), JSON.stringify(m));
+    }, true);
+  })();
+  document.addEventListener("dia:v2open", function(ev){
+    var d = ev.detail || {};
+    if (d.view === "v_diag") setTimeout(function(){ try { autoIg(); } catch (e) {} }, 120);
+  });
+  document.addEventListener("dia:channels", function(){
+    setTimeout(function(){ if (diagViewOn()) { try { autoIg(); } catch (e) {} } }, 320);
+  });
+  setTimeout(function(){ if (diagViewOn()) { try { autoIg(); } catch (e) {} } }, 1500);
+  window.__diaIGAuto = autoIg;
 
   /* ───────── 이벤트 연결 ───────── */
   document.addEventListener("click", function(e){
