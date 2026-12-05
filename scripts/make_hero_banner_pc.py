@@ -82,18 +82,23 @@ def main():
         photo_card(img, path, crop_box, (x, y), size)
         x += size[0] + 16
 
-    # 왼쪽 문구
+    # 왼쪽 문구 (2026-12-05: 제목을 '실제 수강생 후기' 한 줄로)
     fx = 64
     badge_font = f("Pretendard-SemiBold.otf", 18)
-    pill(d, fx, 78, "서울사이버대학교 산학협력 · 1:1 직강 아카데미", badge_font,
+    pill(d, fx, 92, "서울사이버대학교 산학협력 · 1:1 직강 아카데미", badge_font,
          PINK_DEEP, (255, 255, 255), border=(240, 191, 203), pad_x=22, pad_y=10)
 
-    d.text((fx - 2, 140), "실제 수업과 수강생 후기로", font=f("Pretendard-Bold.otf", 44), fill=INK)
-    d.text((fx - 2, 200), "결과를 증명합니다", font=f("Pretendard-Bold.otf", 50), fill=PINK)
-    d.text((fx, 288), "대표 원장 1:1 밀착 코칭 · 실제 카톡 후기 모음",
+    title_font = f("Pretendard-Bold.otf", 70)
+    t_ink, t_pink = "실제 수강생 ", "후기"
+    total_w = d.textlength(t_ink, font=title_font) + d.textlength(t_pink, font=title_font)
+    tx = fx - 2
+    d.text((tx, 150), t_ink, font=title_font, fill=INK)
+    d.text((tx + d.textlength(t_ink, font=title_font), 150), t_pink, font=title_font, fill=PINK)
+
+    d.text((fx, 258), "대표 원장 1:1 밀착 코칭",
            font=f("Pretendard-Regular.otf", 21), fill=MUTED)
 
-    pill(d, fx, 340, "수강생 실제 후기 · 커리큘럼 확인하기  >",
+    pill(d, fx, 312, "수강생 실제 후기 · 커리큘럼 확인하기  >",
          f("Pretendard-SemiBold.otf", 21), (255, 255, 255), PINK, pad_x=30, pad_y=16)
 
     out = os.path.join(ROOT, "images/hero-real-banner-pc.jpg")
