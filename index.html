@@ -55,6 +55,11 @@
       pointer-events: none;
     }
 
+    /* 인쇄·PDF 저장 시 백지 출력 */
+    @media print {
+      body { display: none !important; }
+    }
+
     :root {
       /* Bright, Trendy & Clean Luxury Pink Palette */
       --pink-main: #e88295;
@@ -4137,6 +4142,37 @@
       Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) {
         img.setAttribute('draggable', 'false');
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      /* 화면 캐쳐·인쇄·소스보기·페이지 저장 단축키 차단 (스크롤·클릭·입력은 그대로) */
+      document.addEventListener('keydown', function (e) {
+        var k = e.key;
+
+        /* F12 개발자도구 */
+        if (k === 'F12') { e.preventDefault(); return; }
+
+        if (e.ctrlKey || e.metaKey) {
+          /* Ctrl/Cmd + Shift + I/J/C 개발자도구 */
+          if (e.shiftKey && (k === 'I' || k === 'i' || k === 'J' || k === 'j' || k === 'C' || k === 'c')) {
+            e.preventDefault(); return;
+          }
+          /* Ctrl/Cmd + U 소스보기, + S 페이지 저장, + P 인쇄 */
+          if (!e.shiftKey && (k === 'U' || k === 'u' || k === 'S' || k === 's' || k === 'P' || k === 'p')) {
+            e.preventDefault(); return;
+          }
+        }
+
+        /* PrintScreen: 화면을 잠시 가려 캐쳐 방지 */
+        if (k === 'PrintScreen' || (e.code && e.code === 'PrintScreen')) {
+          e.preventDefault();
+          var root = document.documentElement;
+          root.style.visibility = 'hidden';
+          setTimeout(function () { root.style.visibility = ''; }, 900);
+        }
+      }, { passive: false });
     })();
   </script>
 
