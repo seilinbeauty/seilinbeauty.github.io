@@ -37,6 +37,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    /* 모바일 확대(핀치·더블탭) 차단 */
+    html, body { touch-action: pan-y; }
+
     :root {
       /* Bright, Trendy & Clean Luxury Pink Palette */
       --pink-main: #e88295;
@@ -4055,6 +4058,31 @@
         suppressUntil = Date.now() + 1000;
         stopPending();
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      /* 모바일: 핀치 줌·더블탭 확대 차단 */
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+        document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+      /* PC: Ctrl/Cmd + 휠 확대 차단 */
+      window.addEventListener('wheel', function (e) {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+
+      /* PC: Ctrl/Cmd + (+/-/0) 확대 단축키 차단 */
+      window.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        var k = e.key;
+        if (k === '+' || k === '-' || k === '=' || k === '_' || k === '0') e.preventDefault();
+      }, { passive: false });
     })();
   </script>
 
