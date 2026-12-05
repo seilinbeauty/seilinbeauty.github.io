@@ -230,13 +230,21 @@
       transform: translateY(-2px);
       box-shadow: 0 16px 36px rgba(210, 140, 155, 0.24);
     }
+    .hero-top-banner picture { display: block; }
     .hero-top-banner img {
       display: block;
       width: 100%;
       height: auto;
+      aspect-ratio: 960 / 1080;
+      object-fit: cover;
     }
     @media (max-width: 600px) {
       .hero-top-banner { max-width: 100%; margin-bottom: 18px; border-radius: 16px; }
+    }
+    /* PC(768 이상)만 가로로 넓은 배너 — 모바일은 1:1 배너 그대로 */
+    @media (min-width: 768px) {
+      .hero-top-banner { max-width: 1000px; margin-bottom: 26px; border-radius: 22px; }
+      .hero-top-banner img { aspect-ratio: 1400 / 460; }
     }
 
     .hero-badge {
@@ -2444,14 +2452,17 @@
     <div class="hero-glow"></div>
     <div class="container">
       <a href="#reviews" class="hero-top-banner" aria-label="실제 수업과 수강생 후기 보기">
-        <img src="images/hero-real-banner.jpg" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음" width="960" height="1080">
+        <picture>
+          <source media="(min-width: 768px)" srcset="images/hero-real-banner-pc.jpg">
+          <img src="images/hero-real-banner.jpg" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음">
+        </picture>
       </a>
       <div class="hero-badge">
         <span>아직도 자격증부터 따로 준비하시나요? · 1:1 창업 마스터 클래스</span>
       </div>
       <h1 class="hero-title">
         <span class="pink-text">실전에 가장 강한<br>세이린뷰티 아카데미</span><br><span style="display:block;height:14px;"></span>
-        수강생으로 와서, 대표 원장으로 나갑니다
+        수강생으로 와서, 대표 원장으로
       </h1>
       <p class="hero-desc">
         서울사이버대학교 뷰티학과 산학협력 공식 인증 기관<br><br> 대표 원장 단독 1:1 밀착 직강<br><br> 자격증 시험 스트레스 없이, 손에 바로 쥐는 공식 인증 루트.
@@ -2464,7 +2475,7 @@
       </div>
 
       <p class="hero-note">
-        창업 방향 1:1 사전 진단은 무료로 먼저 드립니다.<br class="mo-only"> 결정은 그 뒤에 하셔도 됩니다.
+        창업 방향 1:1 사전 진단은 무료로 먼저 드려요.<br class="mo-only"> 결정은 그 뒤에 하셔도 돼요.
       </p>
 
       <!-- Trust Stats -->
@@ -2497,7 +2508,7 @@
             <div class="diff-mark">01</div>
             <div>
               <div class="diff-h">대표 원장 단독 1:1 밀착 직강<br>한 사람이 끝까지</div>
-              <p class="diff-p">첫 상담부터 마지막 실습까지, 대표 원장 한 사람이 봅니다.</p>
+              <p class="diff-p">첫 상담부터 마지막 실습까지, 대표 원장 한 사람이 봐요.</p>
             </div>
           </div>
 
@@ -2505,7 +2516,7 @@
             <div class="diff-mark">02</div>
             <div>
               <div class="diff-h">오픈 이후까지<br>매출을 기준으로 짠 실전 커리큘럼</div>
-              <p class="diff-p">첫 손님이 다시 예약할 때까지를 수업에 넣었습니다. 교재와 수강 안내, 마케팅 자료는 대표 원장이 직접 만듭니다.</p>
+              <p class="diff-p">첫 손님이 다시 예약할 때까지를 수업에 넣었어요. 교재와 수강 안내, 마케팅 자료는 대표 원장이 직접 만들어요.</p>
             </div>
           </div>
 
@@ -2513,7 +2524,7 @@
             <div class="diff-mark">03</div>
             <div>
               <div class="diff-h">서울사이버대학교 뷰티학과<br>산학협력 공식 인증 기관</div>
-              <p class="diff-p">뷰티 산업 발전을 위해 서울사이버대학교 뷰티학과와 산학협력 협약을 체결했습니다.</p>
+              <p class="diff-p">뷰티 산업 발전을 위해 서울사이버대학교 뷰티학과와 산학협력 협약 체결.</p>
             </div>
           </div>
         </div>
@@ -2526,33 +2537,33 @@
     <div class="container">
       <span class="section-tag">Why Seilin Academy</span>
       <h2 class="section-title">세이린 창업 교육, 다른 점 4가지</h2>
-      <p class="section-desc">오픈한 뒤 매출을 내는 것까지 봅니다.</p>
+      <p class="section-desc">오픈한 뒤 매출을 내는 것까지 봐요.</p>
 
       <div class="why-grid">
         <div class="why-card">
           <div class="why-num">01</div>
           <h3 class="why-title">1:1 단독 밀착 직강</h3>
           <p class="why-desc">
-            수강생 1명만 받습니다.<br class="mo-only"> 롯드 각도와 핀셋 텐션, 연화 타이밍을<br class="mo-only"> 손에 익을 때까지 봅니다.
+            수강생 1명만 받아요.<br class="mo-only"> 롯드 각도와 핀셋 텐션, 연화 타이밍을<br class="mo-only"> 손에 익을 때까지 봐요.
           </p>
         </div>
 
         <div class="why-card">
           <div class="why-num">02</div>
           <h3 class="why-title">컴플레인을 줄이는 상담 차트 & 공식</h3>
-          <p class="why-desc">눈매마다 롯드를 다르게 잡는 기준이 있습니다. 무쌍, 속쌍, 돌출눈이 와도 같은 기준으로 봅니다. 세이린이 쓰는 1:1 상담 시트도 그대로 드립니다.</p>
+          <p class="why-desc">눈매마다 롯드를 다르게 잡는 기준. 무쌍, 속쌍, 돌출눈이 와도 같은 기준으로 봐요. 세이린이 쓰는 1:1 상담 시트도 그대로 드려요.</p>
         </div>
 
         <div class="why-card">
           <div class="why-num">03</div>
           <h3 class="why-title">손상 제로 노글루 복구 테크닉</h3>
-          <p class="why-desc">수분과 단백질을 채우는 3단계 케어를 배웁니다. 타거나 꺾인 모도 살리는 복구펌입니다.</p>
+          <p class="why-desc">수분과 단백질을 채우는 3단계 케어. 타거나 꺾인 모도 살리는 복구펌.</p>
         </div>
 
         <div class="why-card">
           <div class="why-num">04</div>
           <h3 class="why-title">오픈 마케팅 & 파트너십 연계</h3>
-          <p class="why-desc">세이린과 파트너십으로 연계하면<br class="mo-only"> 매출 상승을 보장받을 수 있습니다.</p>
+          <p class="why-desc">세이린과 파트너십으로 연계하면<br class="mo-only"> 매출 상승을 보장받을 수 있어요.</p>
         </div>
       </div>
     </div>
@@ -2563,7 +2574,7 @@
     <div class="container">
       <span class="section-tag">30-Second Self Check</span>
       <h2 class="section-title">상담 전에, 30초만<br class="mo-only"> 골라보세요</h2>
-      <p class="section-desc">세 가지만 고르시면 지금 단계에 맞는 수강 방향을 정리해 드립니다.</p>
+      <p class="section-desc">세 가지만 고르시면 지금 단계에 맞는 수강 방향을 정리해 드려요.</p>
 
       <div class="diag-wrap">
         <div class="diag-step">
@@ -2595,7 +2606,7 @@
           </div>
         </div>
 
-        <p class="diag-wait" id="diagWait">세 가지를 고르시면 아래에 맞춤 요약이 나옵니다.</p>
+        <p class="diag-wait" id="diagWait">세 가지를 고르시면 아래에 맞춤 요약이 나와요.</p>
 
         <div class="diag-result" id="diagResult" hidden aria-live="polite">
           <span class="diag-result-tag">MY RESULT</span>
@@ -2608,7 +2619,7 @@
               <span>이 결과로 무료 1:1 사전 진단 받기</span>
             </a>
           </div>
-          <p class="diag-note">복사한 요약을 카톡에 붙여 넣어 주세요.<br>대표 원장이 창업 방향을 1:1로 무료 진단해 드립니다.<br>결정은 그 뒤에 하셔도 됩니다.</p>
+          <p class="diag-note">복사한 요약을 카톡에 붙여 넣어 주세요.<br>대표 원장이 창업 방향을 1:1로 무료 진단해 드려요.<br>결정은 그 뒤에 하셔도 돼요.</p>
           <div style="text-align: center;"><button type="button" class="diag-reset" id="diagResetBtn">다시 고르기</button></div>
         </div>
       </div>
@@ -2620,7 +2631,7 @@
     <div class="container">
       <span class="section-tag">Curriculum Lineup</span>
       <h2 class="section-title">지금 내 상황에서<br class="mo-only"> 고르는 4가지 정규 클래스</h2>
-      <p class="section-desc">코스 이름은 기술로 붙였습니다. 고르는 기준은 상황입니다. 아래 네 문장 중 지금 나와 가까운 것 하나만 보시면 됩니다.</p>
+      <p class="section-desc">코스 이름은 기술로 붙였어요. 고르는 기준은 상황. 아래 네 문장 중 지금 나와 가까운 것 하나만 보시면 돼요.</p>
 
       <div class="course-grid">
         <!-- Course 1: 스타트업 -->
@@ -2629,7 +2640,7 @@
           <div>
             <div class="course-target">① 내 샵을 여는 게 목표인 분</div>
             <h3 class="course-title">스타트업 클래스</h3>
-            <p class="course-desc">속눈썹펌을 처음 시작하는 분이<br class="mo-only"> 내 샵에서 첫 손님을 받을 때까지 가는 코스입니다.<br class="mo-only"> 기초 연화와 롯드, 눈매 대응, 상담 차트, 오픈 준비를 한 번에 봅니다.</p>
+            <p class="course-desc">속눈썹펌을 처음 시작하는 분이<br class="mo-only"> 내 샵에서 첫 손님을 받을 때까지 가는 코스.<br class="mo-only"> 기초 연화와 롯드, 눈매 대응, 상담 차트, 오픈 준비를 한 번에 봐요.</p>
             <div class="course-out"><span>DESTINATION</span>기초부터 오픈, 매출 정착까지</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>이론</span></div>
@@ -2652,7 +2663,7 @@
           <div>
             <div class="course-target">② 기본 구성을 먼저 확인하려는 분</div>
             <h3 class="course-title">포인트 클래스</h3>
-            <p class="course-desc">모델 실습 1명으로 기본 구성을 확인하는 과정입니다.</p>
+            <p class="course-desc">모델 실습 1명으로 기본 구성을 확인하는 과정</p>
             <div class="course-out"><span>DESTINATION</span>모델 실습 1명 · 기본 구성</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>모델 실습 1명</span></div>
@@ -2670,7 +2681,7 @@
           <div>
             <div class="course-target">③ 이론까지 함께 배우려는 분</div>
             <h3 class="course-title">마스터 클래스</h3>
-            <p class="course-desc">이론과 모델 실습 2명으로 기본기를 쌓는 과정입니다.</p>
+            <p class="course-desc">이론과 모델 실습 2명으로 기본기를 쌓는 과정</p>
             <div class="course-out"><span>DESTINATION</span>이론 · 모델 실습 2명</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>이론</span></div>
@@ -2689,7 +2700,7 @@
           <div>
             <div class="course-target">④ 손 기술을 집중해서 익히려는 분</div>
             <h3 class="course-title">모델 인텐시브</h3>
-            <p class="course-desc">모델 실습 7명으로 손 기술을 집중해서 익히는 과정입니다.</p>
+            <p class="course-desc">모델 실습 7명으로 손 기술을 집중해서 익히는 과정</p>
             <div class="course-out"><span>DESTINATION</span>모델 실습 7명 · 기술 완성형</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>모델 실습 7명</span></div>
@@ -2703,7 +2714,7 @@
         </div>
       </div>
 
-      <p class="course-foot">네 과정 중 지금 맞는 것은 하나입니다. 구성만 보고 고르셔도 되고,<br class="mo-only"> 30초 진단 결과를 카톡으로 보내 주시면 맞는 과정을 정리해 드립니다.<br>수강 일정은 카톡 상담에서 안내드립니다.</p>
+      <p class="course-foot">네 과정 중 지금 맞는 것은 하나예요. 구성만 보고 고르셔도 되고,<br class="mo-only"> 30초 진단 결과를 카톡으로 보내 주시면 맞는 과정을 정리해 드릴게요.<br>수강 일정은 카톡 상담에서 안내드려요.</p>
     </div>
   </section>
 
@@ -2713,34 +2724,34 @@
     <div class="container">
       <span class="section-tag">운영 기준</span>
       <h2 class="section-title">누가, 어떤 기준으로 가르치는가</h2>
-      <p class="section-desc">실제 매장 운영 경험부터 산학협력·마케팅 저서까지,<br class="mo-only"> 확인 가능한 근거로 운영합니다.</p>
+      <p class="section-desc">실제 매장 운영 경험부터 산학협력·마케팅 저서까지,<br class="mo-only"> 확인 가능한 근거로 운영해요.</p>
 
       <div class="eeat-grid">
         <div class="eeat-card">
           <span class="eeat-badge">직영 2개 지점 운영</span>
           <div class="eeat-head">주세인 대표 원장 · 1:1 밀착 코칭</div>
-          <div class="eeat-body">화곡 본점·2호점을 직접 운영하며 쌓은 시술·재방문·객단가 노하우를 수강생에게 그대로 전달합니다.</div>
+          <div class="eeat-body">화곡 본점·2호점을 직접 운영하며 쌓은 시술·재방문·객단가 노하우를 수강생에게 그대로 전달.</div>
           <div class="eeat-meta">까치산역 본점 · 실제 모델 실습 기반 커리큘럼</div>
         </div>
 
         <div class="eeat-card">
           <span class="eeat-badge">저서 《팔리는 심리》</span>
           <div class="eeat-head">시술을 넘어 브랜딩·마케팅까지 교육</div>
-          <div class="eeat-body">기술만 배우고 끝나는 것이 아니라, 네이버 플레이스·블로그·인스타 유입과 상담 전환 구조까지 함께 설계합니다.</div>
+          <div class="eeat-body">기술만 배우고 끝나는 것이 아니라, 네이버 플레이스·블로그·인스타 유입과 상담 전환 구조까지 함께 설계.</div>
           <div class="eeat-meta">수강생 전용 브랜딩·마케팅 실전 가이드 제공</div>
         </div>
 
         <div class="eeat-card">
           <span class="eeat-badge">서울사이버대 공식 MOU</span>
           <div class="eeat-head">뷰티학과 산학협력 · 창업 배출 레퍼런스</div>
-          <div class="eeat-body">대학 산학협력 기관으로서 표준화된 교육 커리큘럼과 실제 수강 원장님들의 오픈·창업 사례를 보유하고 있습니다.</div>
+          <div class="eeat-body">대학 산학협력 기관으로서 표준화된 교육 커리큘럼과 실제 수강 원장님들의 오픈·창업 사례 보유.</div>
           <div class="eeat-meta">전국 뷰티 원장님 커뮤니티 '다이아' 운영</div>
         </div>
 
         <div class="eeat-card">
           <span class="eeat-badge">1:1 정원제 · 위치 공개</span>
           <div class="eeat-head">실제 사업자 · 매장 주소 · 수강 후기 공개</div>
-          <div class="eeat-body">대표자·매장 주소·수강생 오픈 샵 사진과 후기를 가감 없이 공개하며, 모든 과정은 1:1 정원제로 운영됩니다.</div>
+          <div class="eeat-body">대표자·매장 주소·수강생 오픈 샵 사진과 후기를 가감 없이 공개하며, 모든 과정은 1:1 정원제 운영.</div>
           <div class="eeat-meta">서울 강서구 초록마을로37길 13, 1층 · 세이린뷰티</div>
         </div>
       </div>
@@ -2752,7 +2763,7 @@
     <div class="container">
       <span class="section-tag">Real Evidence</span>
       <h2 class="section-title">수강생 창업 · 배출 현장</h2>
-      <p class="section-desc">수강 원장님이 직접 오픈한 샵입니다.<br class="mo-only"> 설명보다 사진이 빠릅니다.</p>
+      <p class="section-desc">수강 원장님이 직접 오픈한 샵.<br class="mo-only"> 설명보다 사진이 빨라요.</p>
 
       <div class="evidence-grid">
         <div class="ev-card">
@@ -2825,14 +2836,14 @@
     <div class="container">
       <span class="section-tag">Add-on Class</span>
       <h2 class="section-title">추가·심화 클래스 3종</h2>
-      <p class="section-desc">정규 클래스와 함께 들을 수 있는 과정입니다. 필요한 것만 골라 들으시면 됩니다.</p>
+      <p class="section-desc">정규 클래스와 함께 들을 수 있는 과정. 필요한 것만 골라 들으시면 돼요.</p>
 
       <div class="course-grid">
         <div class="course-card">
           <div>
             <div class="course-target">내 사진과 영상으로 손님을 모으려는 분</div>
             <h3 class="course-title">컨텐츠 디자인</h3>
-            <p class="course-desc">속눈썹이 돋보이는 사진 연출법부터 피드 구성, 콘텐츠 기획, 릴스 활용까지 다룹니다.</p>
+            <p class="course-desc">속눈썹이 돋보이는 사진 연출법부터 피드 구성, 콘텐츠 기획, 릴스 활용까지 다뤄요.</p>
             <div class="course-out"><span>DESTINATION</span>고객이 찾아오는 흐름 만들기</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>선명한 사진 촬영 기법</span></div>
@@ -2851,7 +2862,7 @@
           <div>
             <div class="course-target">브로우펌을 처음 배우려는 분</div>
             <h3 class="course-title">브로우펌 마스터</h3>
-            <p class="course-desc">이론과 모델 실습 1명, 대표 원장 Full 시술 영상으로 구성됩니다.</p>
+            <p class="course-desc">이론과 모델 실습 1명, 대표 원장 Full 시술 영상으로 구성</p>
             <div class="course-out"><span>DESTINATION</span>브로우펌 이론 · 모델 실습 1명</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>이론</span></div>
@@ -2870,7 +2881,7 @@
           <div>
             <div class="course-target">브로우펌 실습을 늘리려는 분</div>
             <h3 class="course-title">브로우펌 인텐시브</h3>
-            <p class="course-desc">모델 실습 4명으로 브로우펌 시술을 반복해서 익히는 과정입니다.</p>
+            <p class="course-desc">모델 실습 4명으로 브로우펌 시술을 반복해서 익히는 과정</p>
             <div class="course-out"><span>DESTINATION</span>모델 실습 4명 · 시술 반복</div>
             <div class="course-points">
               <div class="c-point"><span class="c-point-dot">✔</span> <span>모델 실습 4명</span></div>
@@ -2892,42 +2903,42 @@
     <div class="container">
       <span class="section-tag">Partners</span>
       <h2 class="section-title">세이린뷰티 파트너스</h2>
-      <p class="section-desc">매장 운영을 세이린에 맡기는 위탁 운영 과정입니다.</p>
+      <p class="section-desc">매장 운영을 세이린에 맡기는 위탁 운영 과정.</p>
 
       <div class="course-card">
         <div>
           <div class="course-target">매출 보장 받고 싶으신 분</div>
           <h3 class="course-title">세이린뷰티 파트너스</h3>
-          <p class="course-desc">운영 전반은 세이린뷰티가 맡아 점검하고, 실행합니다.</p>
+          <p class="course-desc">운영 전반은 세이린뷰티가 맡아 점검하고, 실행.</p>
           <div class="course-out"><span>DESTINATION</span>오픈 이후 매장 운영까지</div>
           <div class="course-points partner-points">
             <div class="p-point">
               <span class="p-name">분기별 현장 방문 컨설팅</span>
-              <span class="p-desc">세이린이 매장을 직접 방문해 운영 현황과 고객 동선, 서비스 환경을 점검하고 개선안을 실행합니다.</span>
+              <span class="p-desc">세이린이 매장을 직접 방문해 운영 현황과 고객 동선, 서비스 환경을 점검하고 개선안을 실행.</span>
             </div>
             <div class="p-point">
               <span class="p-name">매출 성장 전략 수립</span>
-              <span class="p-desc">매출 구조와 운영 데이터를 기준으로 매출 개선 전략을 세이린이 세우고 함께 실행합니다.</span>
+              <span class="p-desc">매출 구조와 운영 데이터를 기준으로 매출 개선 전략을 세이린이 세우고 함께 실행.</span>
             </div>
             <div class="p-point">
               <span class="p-name">광고·마케팅 성과 점검</span>
-              <span class="p-desc">진행 중인 광고 소재와 마케팅 채널을 분석하고 운영 방향을 세이린이 직접 조정합니다.</span>
+              <span class="p-desc">진행 중인 광고 소재와 마케팅 채널을 분석하고 운영 방향을 세이린이 직접 조정.</span>
             </div>
             <div class="p-point">
               <span class="p-name">우선 피드백 &amp; 운영 코칭</span>
-              <span class="p-desc">매장 운영 중 생기는 주요 이슈에 우선으로 대응하고 해결 방향을 함께 실행합니다.</span>
+              <span class="p-desc">매장 운영 중 생기는 주요 이슈에 우선으로 대응하고 해결 방향을 함께 실행.</span>
             </div>
             <div class="p-point">
               <span class="p-name">SNS 브랜딩 &amp; 콘텐츠 운영 컨설팅</span>
-              <span class="p-desc">인스타그램 등 채널의 콘텐츠 방향과 피드 구성, 브랜드 이미지를 세이린이 함께 운영합니다.</span>
+              <span class="p-desc">인스타그램 등 채널의 콘텐츠 방향과 피드 구성, 브랜드 이미지를 세이린이 함께 운영.</span>
             </div>
             <div class="p-point">
               <span class="p-name">프로모션 &amp; 판매 전략 기획</span>
-              <span class="p-desc">시즌과 매장 상황에 맞는 프로모션과 고객 유입·재방문 전략을 기획하고 운영합니다.</span>
+              <span class="p-desc">시즌과 매장 상황에 맞는 프로모션과 고객 유입·재방문 전략을 기획하고 운영.</span>
             </div>
             <div class="p-point">
               <span class="p-name">상권·입지 분석 및 현장 답사</span>
-              <span class="p-desc">신규 매장 이전이나 창업을 고려하시는 경우 상권과 입지를 분석하고 현장 답사를 함께 진행합니다.</span>
+              <span class="p-desc">신규 매장 이전이나 창업을 고려하시는 경우 상권과 입지를 분석하고 현장 답사를 함께 진행.</span>
             </div>
           </div>
         </div>
@@ -2943,31 +2954,31 @@
     <div class="container">
       <span class="section-tag">Curriculum &amp; FAQ</span>
       <h2 class="section-title">수업에서 다루는 것과<br class="mo-only"> 자주 받는 질문</h2>
-      <p class="section-desc">수강 전에 가장 많이 물어보시는 내용만 모았습니다.</p>
+      <p class="section-desc">수강 전에 가장 많이 물어보시는 내용만 모았어요.</p>
 
       <div class="why-grid">
         <div class="why-card">
           <div class="why-num">01</div>
           <h3 class="why-title">눈매 맞춤 디자인</h3>
-          <p class="why-desc">유쌍·무쌍·돌출형·함몰형·짝눈까지, 눈매를 분석하는 방법과 컬을 선택하는 기준을 다룹니다. 실제 고객 케이스로 만든 디자인 공식을 그대로 드립니다.</p>
+          <p class="why-desc">유쌍·무쌍·돌출형·함몰형·짝눈까지, 눈매를 분석하는 방법과 컬을 선택하는 기준을 다뤄요. 실제 고객 케이스로 만든 디자인 공식을 그대로 드려요.</p>
         </div>
 
         <div class="why-card">
           <div class="why-num">02</div>
           <h3 class="why-title">Q. 시술 방식은 무엇인가요?</h3>
-          <p class="why-desc">노글루펌 중심으로 진행합니다. 원하시면 글루·세미글루 실습도 함께 합니다.</p>
+          <p class="why-desc">노글루펌 중심으로 진행해요. 원하시면 글루·세미글루 실습도 함께 해요.</p>
         </div>
 
         <div class="why-card">
           <div class="why-num">03</div>
           <h3 class="why-title">Q. 모델과 준비물은 어떻게 되나요?</h3>
-          <p class="why-desc">모든 클래스의 모델은 세이린에서 지원합니다. 수강생이 준비하실 것은 건강한 몸과 마음뿐입니다.</p>
+          <p class="why-desc">모든 클래스의 모델은 세이린에서 지원해요. 수강생이 준비하실 것은 건강한 몸과 마음뿐이에요.</p>
         </div>
 
         <div class="why-card">
           <div class="why-num">04</div>
           <h3 class="why-title">Q. 수업이 끝난 뒤 피드백은 언제까지 받을 수 있나요?</h3>
-          <p class="why-desc">기술이 안정적으로 잡힐 때까지 피드백을 이어갑니다. 수강 원장님이 개인 수강을 오픈하시면 피드백은 종료됩니다. 수료 후에도 카톡·전화·라이브 방송·세미나로 정보를 계속 공유합니다.</p>
+          <p class="why-desc">기술이 안정적으로 잡힐 때까지 피드백을 이어가요. 수강 원장님이 개인 수강을 오픈하시면 피드백은 종료. 수료 후에도 카톡·전화·라이브 방송·세미나로 정보를 계속 공유해요.</p>
         </div>
       </div>
 
@@ -2980,7 +2991,7 @@
     <div class="container">
       <span class="section-tag">Practice & Portfolio</span>
       <h2 class="section-title">수강생 실습 갤러리</h2>
-      <p class="section-desc">수강 원장님들의 1:1 밀착 실습 현장입니다.</p>
+      <p class="section-desc">수강 원장님들의 1:1 밀착 실습 현장.</p>
 
       <div class="gallery-grid">
         <div class="gallery-item">
@@ -3040,7 +3051,7 @@
     <div class="container">
       <span class="section-tag">Student Reviews</span>
       <h2 class="section-title">수강 원장님들의 생생한 후기</h2>
-      <p class="section-desc">세이린뷰티에서 1:1로 배우고 샵을 오픈한 원장님들의 이야기입니다.</p>
+      <p class="section-desc">세이린뷰티에서 1:1로 배우고 샵을 오픈한 원장님들의 이야기.</p>
 
       <div class="review-grid">
         <div class="review-item">
@@ -3266,15 +3277,15 @@
       <div class="inquire-box">
         <h2 class="inquire-title">💌 1:1 창업 및 수강 문의</h2>
         <p class="inquire-desc">
-          세이린 아카데미는 정해진 인원만 1:1로 받습니다.<br>
-          아래 양식을 복사해 카카오톡으로 보내주시면 대표 원장이 직접 답합니다.
+          세이린 아카데미는 정해진 인원만 1:1로 받아요.<br>
+          아래 양식을 복사해 카카오톡으로 보내주시면 대표 원장이 직접 답해요.
         </p>
 
         <div class="peak-card">
           <span class="peak-kicker">AFTER CLASS</span>
           <p class="peak-text">
-            수업이 끝나도 할 일이 남습니다.<br class="mo-only">
-            수강 후 1:1 피드백과 오픈 세팅 점검을 같이 합니다.
+            수업이 끝나도 할 일이 남아요.<br class="mo-only">
+            수강 후 1:1 피드백과 오픈 세팅 점검을 같이 해요.
           </p>
         </div>
 
@@ -3288,13 +3299,13 @@
           6. 기타 문의 사항 :
         </div>
 
-        <p style="font-size:11.5px; color:#a08a91; margin:0 0 14px;">센터에서 확인하고 연락드립니다.</p>
+        <p style="font-size:11.5px; color:#a08a91; margin:0 0 14px;">센터에서 확인하고 연락드려요.</p>
         <a href="http://pf.kakao.com/_heLDxj/chat" target="_blank" class="btn-hero-primary" id="inquireKakao" style="display:inline-flex; max-width:320px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-5.52 0-10 3.58-10 8 0 2.83 1.86 5.31 4.67 6.72-.2.72-.74 2.66-.85 3.08-.14.53.19.52.4.38.16-.11 2.58-1.74 3.63-2.45.57.08 1.15.12 1.75.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
           <span>카카오톡으로 수강 문의하기</span>
         </a>
 
-        <p class="diag-note" style="max-width: 480px; margin: 16px auto 0;">지금 하실 일은 하나입니다.<br>위 셀프 진단 결과를 복사해 카톡에 붙여 넣어 주세요.<br>창업 방향 1:1 사전 진단은 무료입니다.<br>등록을 정하기 전에 결과부터 보세요.</p>
+        <p class="diag-note" style="max-width: 480px; margin: 16px auto 0;">지금 하실 일은 하나예요.<br>위 셀프 진단 결과를 복사해 카톡에 붙여 넣어 주세요.<br>창업 방향 1:1 사전 진단은 무료예요.<br>등록을 정하기 전에 결과부터 보세요.</p>
       </div>
     </div>
   </section>
@@ -3304,7 +3315,7 @@
     <div class="container">
       <span class="section-tag">Direct Salons</span>
       <h2 class="section-title">세이린뷰티 예약 안내</h2>
-      <p class="section-desc">본점과 같은 기준으로 시술합니다.</p>
+      <p class="section-desc">본점과 같은 기준으로 시술해요.</p>
 
       <div class="branch-card-grid">
         <div class="s-branch-card">
@@ -3341,9 +3352,9 @@
   <section class="closing-band reveal">
     <div class="container">
       <span class="closing-kicker">BEFORE YOU DECIDE</span>
-      <h2 class="closing-title">세이린을 고르는 이유는<br class="mo-only"> 수업이 끝난 뒤에 있습니다</h2>
-      <p class="closing-desc">수업이 끝나면<br>1:1 피드백, 오픈 세팅 점검, 첫 손님 응대 리허설을 같이 합니다.<br>오픈 첫 달을 혼자 넘기지 않으셔도 됩니다.</p>
-      <p class="closing-sign">오픈은 혼자 하는 일이 아닙니다.</p>
+      <h2 class="closing-title">세이린을 고르는 이유는<br class="mo-only"> 수업이 끝난 뒤에 있어요</h2>
+      <p class="closing-desc">수업이 끝나면<br>1:1 피드백, 오픈 세팅 점검, 첫 손님 응대 리허설을 같이 해요.<br>오픈 첫 달을 혼자 넘기지 않으셔도 돼요.</p>
+      <p class="closing-sign">오픈은 혼자 하는 일이 아니에요.</p>
     </div>
   </section>
 
@@ -3531,24 +3542,24 @@
       var courses = {
         startup: {
           name: '스타트업 클래스 · 창업 완성형',
-          why: '이론과 모델 실습 3명, 포토 클래스, 세이린 코드, 정답 노트, 대표 원장 Full 시술 영상까지 포함한 창업 완성형 과정입니다.'
+          why: '이론과 모델 실습 3명, 포토 클래스, 세이린 코드, 정답 노트, 대표 원장 Full 시술 영상까지 포함한 창업 완성형 과정.'
         },
         skillup: {
           name: '모델 인텐시브 · 기술 완성형',
-          why: '모델 실습 7명으로 손에 익히는 기술 완성형 과정입니다. 지금 나오는 결과의 원인을 짚고 넘어갑니다.'
+          why: '모델 실습 7명으로 손에 익히는 기술 완성형 과정. 지금 나오는 결과의 원인을 짚고 넘어가요.'
         },
         academy: {
           name: '세이린뷰티 파트너스',
-          why: '오픈 뒤 매장 운영을 함께 보는 과정입니다. 현장 방문 컨설팅부터 매출·마케팅·상권 분석까지 정기적으로 점검합니다.'
+          why: '오픈 뒤 매장 운영을 함께 보는 과정. 현장 방문 컨설팅부터 매출·마케팅·상권 분석까지 정기적으로 점검.'
         }
       };
 
       var concernNote = {
-        hand: '컬이 안 나오거나 유지력이 짧은 이유를 첫 수업에서 진단합니다. 롯드 각도와 연화 타이밍 중 어디서 어긋났는지부터 확인합니다.',
-        guest: '무쌍·속쌍·돌출눈처럼 눈매가 다른 손님 응대 순서를 먼저 잡습니다. 상담 시트를 그대로 쓰실 수 있게 정리해 드립니다.',
-        marketing: '기술 다음에 바로 막히는 부분이 손님 모으기입니다. 오픈 전 인스타그램 피드와 네이버 플레이스 세팅 순서를 함께 확인합니다.',
-        price: '같은 시술이라도 어떤 메뉴로 묶고 어떻게 안내하느냐에 따라 단가가 달라집니다. 지금 지역과 손님층 기준으로 정리합니다.',
-        unknown: '지금 상태와 목표만으로 방향을 잡고, 상담에서 함께 좁혀 갑니다.'
+        hand: '컬이 안 나오거나 유지력이 짧은 이유를 첫 수업에서 진단해요. 롯드 각도와 연화 타이밍 중 어디서 어긋났는지부터 확인해요.',
+        guest: '무쌍·속쌍·돌출눈처럼 눈매가 다른 손님 응대 순서를 먼저 잡아요. 상담 시트를 그대로 쓰실 수 있게 정리해 드려요.',
+        marketing: '기술 다음에 바로 막히는 부분이 손님 모으기예요. 오픈 전 인스타그램 피드와 네이버 플레이스 세팅 순서를 함께 확인해요.',
+        price: '같은 시술이라도 어떤 메뉴로 묶고 어떻게 안내하느냐에 따라 단가가 달라져요. 지금 지역과 손님층 기준으로 정리해요.',
+        unknown: '지금 상태와 목표만으로 방향을 잡고, 상담에서 함께 좁혀 가요.'
       };
 
       function recommend() {
@@ -3573,7 +3584,7 @@
           ['가장 큰 고민', pick[3].label],
           ['이 코스가 맞는 이유', c.why],
           ['첫 수업에서 먼저 볼 것', concernNote[pick[3].v] || concernNote.unknown],
-          ['수강이 끝난 뒤', '1:1 피드백과 오픈 세팅 점검을 같이 합니다.']
+          ['수강이 끝난 뒤', '1:1 피드백과 오픈 세팅 점검을 같이 해요.']
         ];
         rowsEl.innerHTML = rows.map(function (r) {
           return '<div class="diag-row"><strong>' + r[0] + '</strong>' + r[1] + '</div>';
