@@ -1546,6 +1546,10 @@
         margin-top: 2px;
         letter-spacing: -0.03em;
       }
+      /* 모바일은 4×4(16장)만 노출 — 17번째부터 숨김(PC는 18장 6×3) */
+      #evidence .evidence-grid .ev-card:nth-child(n+17) {
+        display: none;
+      }
     }
 
     /* Responsive */
@@ -2802,6 +2806,20 @@
           <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-둔산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 대전 둔산에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (대전 둔산)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-대구동성로.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 대구 동성로에 오픈한 1인 샵" loading="lazy" draggable="false">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (대구 동성로)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-판교.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 경기 판교에 오픈한 1인 샵" loading="lazy" draggable="false">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (경기 판교)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
