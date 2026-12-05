@@ -1657,6 +1657,12 @@
       .course-grid {
         grid-template-columns: repeat(3, 1fr);
       }
+      #courses .course-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-left: calc(50% - min(48vw, 680px));
+        margin-right: calc(50% - min(48vw, 680px));
+      }
       .gallery-grid {
         grid-template-columns: repeat(4, 1fr);
       }
