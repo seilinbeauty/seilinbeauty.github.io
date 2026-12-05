@@ -40,6 +40,21 @@
     /* 모바일 확대(핀치·더블탭) 차단 */
     html, body { touch-action: pan-y; }
 
+    /* 이미지 저장·공유·드래그 차단 (길게 누르기·우클릭·끌어오기) */
+    img {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    /* 링크가 아닌 일반 전시 이미지: 포인터 통과(부모 <a> 클릭은 정상 동작) */
+    .ev-photo,
+    .gallery-item img,
+    .rvg-card img,
+    .hero-top-banner img {
+      pointer-events: none;
+    }
+
     :root {
       /* Bright, Trendy & Clean Luxury Pink Palette */
       --pink-main: #e88295;
@@ -2363,7 +2378,7 @@
       <a href="#reviews" class="hero-top-banner" aria-label="실제 수업과 수강생 후기 보기">
         <picture>
           <source media="(min-width: 768px)" srcset="images/hero-real-banner-pc.jpg?v=2">
-          <img src="images/hero-real-banner.jpg?v=2" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음">
+          <img src="images/hero-real-banner.jpg?v=2" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음" draggable="false">
         </picture>
       </a>
       <div class="hero-badge">
@@ -2679,112 +2694,112 @@
 
       <div class="evidence-grid">
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-샵-2호점-오픈-화곡동.jpg" alt="세이린뷰티 화곡동 속눈썹펌 아카데미 수강 원장님과 함께 오픈한 2호점 전경" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-샵-2호점-오픈-화곡동.jpg" alt="세이린뷰티 화곡동 속눈썹펌 아카데미 수강 원장님과 함께 오픈한 2호점 전경" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님과 함께 오픈한 지점</div>
             <div class="ev-sub">파트너십으로 오픈한 매장의 오픈 전후</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-잠실.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 잠실에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-잠실.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 잠실에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 잠실)</div>
             <div class="ev-sub">세이린 1:1 창업반 수료 후 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-샵오픈-영등포.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 영등포동에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-샵오픈-영등포.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 영등포동에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 영등포)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-연남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 연남동에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-연남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 연남동에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 연남)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-일산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 일산에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-일산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 일산에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (경기 일산)</div>
             <div class="ev-sub">동선·세팅 컨설팅을 거쳐 오픈한 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-성수.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 성수에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-성수.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 성수에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 성수)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-수강생-샵오픈-마곡동.jpg" alt="세이린뷰티 강서구 속눈썹펌 수강 원장님이 서울 마곡동에 오픈한 나나벨라 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-수강생-샵오픈-마곡동.jpg" alt="세이린뷰티 강서구 속눈썹펌 수강 원장님이 서울 마곡동에 오픈한 나나벨라 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 마곡)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-홍대.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 홍대에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-홍대.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 홍대에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 홍대)</div>
             <div class="ev-sub">동선·시술룸 분리 세팅으로 오픈한 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-분당.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 경기 분당에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-분당.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 경기 분당에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (경기 분당)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-강남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 강남에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-강남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 강남에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 강남)</div>
             <div class="ev-sub">세이린 1:1 창업반 수료 후 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-송도.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 인천 송도에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-송도.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 인천 송도에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (인천 송도)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-수원.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 수원에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-수원.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 수원에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (경기 수원)</div>
             <div class="ev-sub">웰컴 공간·동선 세팅까지 마친 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-건대입구.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 건대입구에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-건대입구.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 건대입구에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 건대입구)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-서면.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 부산 서면에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-서면.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 부산 서면에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (부산 서면)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-구월.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 인천 구월에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-구월.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 인천 구월에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (인천 구월)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-둔산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 대전 둔산에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-둔산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 대전 둔산에 오픈한 1인 샵" loading="lazy" draggable="false">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (대전 둔산)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
@@ -2961,51 +2976,51 @@
 
       <div class="gallery-grid">
         <div class="gallery-item">
-          <img src="images/속눈썹펌-스타트업클래스-수강실습-세이린뷰티-06.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 스타트업 클래스 수강 실습">
+          <img src="images/속눈썹펌-스타트업클래스-수강실습-세이린뷰티-06.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 스타트업 클래스 수강 실습" draggable="false">
           <div class="gallery-caption">수강 원장 1:1 실습 디자인</div>
         </div>
         <div class="gallery-item">
-          <img src="images/속눈썹펌-스타트업클래스-수강후기-세이린뷰티-07.jpg" alt="세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장님 후기">
+          <img src="images/속눈썹펌-스타트업클래스-수강후기-세이린뷰티-07.jpg" alt="세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장님 후기" draggable="false">
           <div class="gallery-caption">세인 대표 원장 밀착 코칭</div>
         </div>
         <div class="gallery-item">
-          <img src="images/속눈썹펌-아카데미-런칭클래스-세이린뷰티-08.jpg" alt="서울 강서구 까치산역 속눈썹펌 학원 세이린뷰티 아카데미 런칭 클래스">
+          <img src="images/속눈썹펌-아카데미-런칭클래스-세이린뷰티-08.jpg" alt="서울 강서구 까치산역 속눈썹펌 학원 세이린뷰티 아카데미 런칭 클래스" draggable="false">
           <div class="gallery-caption">아카데미 런칭 마스터 클래스</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-수강생-모델실습-01.jpg" alt="세이린뷰티 속눈썹펌 아카데미 수강 원장님 모델 실습 현장" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-수강생-모델실습-01.jpg" alt="세이린뷰티 속눈썹펌 아카데미 수강 원장님 모델 실습 현장" loading="lazy" draggable="false">
           <div class="gallery-caption">수강 원장 모델 실습</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-시술-실습-현장-02.jpg" alt="세이린뷰티 속눈썹펌 아카데미 모델 실습 현장" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-시술-실습-현장-02.jpg" alt="세이린뷰티 속눈썹펌 아카데미 모델 실습 현장" loading="lazy" draggable="false">
           <div class="gallery-caption">모델 실습 현장</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/눈썹펌-브로우리프트-시술-03.jpg" alt="세이린뷰티 속눈썹펌·브로우펌 수강 원장 단독 시술 실습" loading="lazy">
+          <img src="images/portfolio/눈썹펌-브로우리프트-시술-03.jpg" alt="세이린뷰티 속눈썹펌·브로우펌 수강 원장 단독 시술 실습" loading="lazy" draggable="false">
           <div class="gallery-caption">수강 원장 단독 시술</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-실습-수업-04.jpg" alt="까치산역 속눈썹펌 아카데미 세이린뷰티 수강생 1:1 밀착 실습" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-실습-수업-04.jpg" alt="까치산역 속눈썹펌 아카데미 세이린뷰티 수강생 1:1 밀착 실습" loading="lazy" draggable="false">
           <div class="gallery-caption">수강생 1:1 실습</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-1대1-밀착수강-05.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 실전 중심 1:1 밀착 수강" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-1대1-밀착수강-05.jpg" alt="까치산역 속눈썹펌 학원 세이린뷰티 실전 중심 1:1 밀착 수강" loading="lazy" draggable="false">
           <div class="gallery-caption">실전 중심 1:1 밀착 수강</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-대표원장-1대1-수업-06.jpg" alt="세이린뷰티 대표 원장 1:1 속눈썹펌 수업 디테일 코칭" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-대표원장-1대1-수업-06.jpg" alt="세이린뷰티 대표 원장 1:1 속눈썹펌 수업 디테일 코칭" loading="lazy" draggable="false">
           <div class="gallery-caption">대표 원장 1:1 수업</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-스타트업클래스-실습-07.jpg" alt="세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장 모델 실습" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-스타트업클래스-실습-07.jpg" alt="세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장 모델 실습" loading="lazy" draggable="false">
           <div class="gallery-caption">스타트업 클래스 실습</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/속눈썹펌-K-eye-클래스-수업-08.jpg" alt="세이린뷰티 K-eye 속눈썹펌 클래스 해외 수강생 수업 현장" loading="lazy">
+          <img src="images/portfolio/속눈썹펌-K-eye-클래스-수업-08.jpg" alt="세이린뷰티 K-eye 속눈썹펌 클래스 해외 수강생 수업 현장" loading="lazy" draggable="false">
           <div class="gallery-caption">K-eye 속눈썹펌 클래스</div>
         </div>
         <div class="gallery-item">
-          <img src="images/portfolio/눈썹펌-브로우리프트-실습-09.jpg" alt="세이린뷰티 눈썹펌 브로우리프트 실습 수업 현장" loading="lazy">
+          <img src="images/portfolio/눈썹펌-브로우리프트-실습-09.jpg" alt="세이린뷰티 눈썹펌 브로우리프트 실습 수업 현장" loading="lazy" draggable="false">
           <div class="gallery-caption">브로우리프트 실습</div>
         </div>
       </div>
@@ -3109,106 +3124,106 @@
       <div class="rvg" id="rvg">
         <div class="rvg-floor">
             <figure class="rvg-card" data-i="1">
-              <img class="rvg-media" src="images/reviews/review-01.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 1" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-01.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 1" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="2">
-              <img class="rvg-media" src="images/reviews/review-02.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 2" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-02.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 2" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="3">
-              <img class="rvg-media" src="images/reviews/review-03.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 3" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-03.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 3" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="4">
-              <img class="rvg-media" src="images/reviews/review-04.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 4" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-04.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 4" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="5">
-              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="6">
-              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="7">
-              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="8">
-              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="9">
-              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="10">
-              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="11">
-              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="12">
-              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="13">
-              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="14">
-              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="15">
-              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="16">
-              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="17">
-              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="18">
-              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="19">
-              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="20">
-              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="21">
-              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="22">
-              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="23">
-              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="24">
-              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="25">
-              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="26">
-              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="27">
-              <img class="rvg-media" src="images/reviews/review-40-poster.jpg" alt="수강생 스토리 후기 영상 27번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-40-poster.jpg" alt="수강생 스토리 후기 영상 27번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="28">
-              <img class="rvg-media" src="images/reviews/review-42-poster.jpg" alt="수강생 스토리 후기 영상 28번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-42-poster.jpg" alt="수강생 스토리 후기 영상 28번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="29">
-              <img class="rvg-media" src="images/reviews/review-43-poster.jpg" alt="수강생 스토리 후기 영상 29번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-43-poster.jpg" alt="수강생 스토리 후기 영상 29번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="30">
-              <img class="rvg-media" src="images/reviews/review-44-poster.jpg" alt="수강생 스토리 후기 영상 30번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-44-poster.jpg" alt="수강생 스토리 후기 영상 30번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="31">
-              <img class="rvg-media" src="images/reviews/review-47-poster.jpg" alt="수강생 스토리 후기 영상 31번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-47-poster.jpg" alt="수강생 스토리 후기 영상 31번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="32">
-              <img class="rvg-media" src="images/reviews/review-49-poster.jpg" alt="수강생 스토리 후기 영상 32번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-49-poster.jpg" alt="수강생 스토리 후기 영상 32번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="33">
-              <img class="rvg-media" src="images/reviews/review-51-poster.jpg" alt="수강생 스토리 후기 영상 33번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-51-poster.jpg" alt="수강생 스토리 후기 영상 33번" loading="lazy" decoding="async" draggable="false">
             </figure>
             <figure class="rvg-card" data-i="34">
-              <img class="rvg-media" src="images/reviews/review-52-poster.jpg" alt="수강생 스토리 후기 영상 34번" loading="lazy" decoding="async">
+              <img class="rvg-media" src="images/reviews/review-52-poster.jpg" alt="수강생 스토리 후기 영상 34번" loading="lazy" decoding="async" draggable="false">
             </figure>
         </div>
       </div>
@@ -3392,7 +3407,7 @@
   <!-- Image Lightbox Modal -->
   <div class="modal" id="imageModal" onclick="closeModal()">
     <span class="modal-close">&times;</span>
-    <img class="modal-content" id="modalImg" src="">
+    <img class="modal-content" id="modalImg" src="" draggable="false">
   </div>
 
 
@@ -4083,6 +4098,27 @@
         var k = e.key;
         if (k === '+' || k === '-' || k === '=' || k === '_' || k === '0') e.preventDefault();
       }, { passive: false });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      /* 이미지 우클릭·길게 누르기(저장·공유 메뉴) 차단 — 입력창·텍스트 편집 영역은 제외 */
+      document.addEventListener('contextmenu', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+        e.preventDefault();
+      }, { passive: false });
+
+      /* 이미지 끌어오기(드래그 복사) 차단 */
+      document.addEventListener('dragstart', function (e) {
+        if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+      }, { passive: false });
+
+      /* 페이지 내 모든 이미지에 draggable="false" 지정 */
+      Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) {
+        img.setAttribute('draggable', 'false');
+      });
     })();
   </script>
 
