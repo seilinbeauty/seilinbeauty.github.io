@@ -272,66 +272,27 @@
       .hero-top-banner img { aspect-ratio: 1400 / 460; }
     }
 
-    /* ── 배너 위 실시간 시각 — 맥박 점(코랄·에메랄드) + 날짜·시간 ── */
+    /* ── 배너 위 실시간 시각 — 버튼·점 없는 깔끔한 큰 텍스트 ── */
     .hero-live {
       position: relative;
       z-index: 3;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 auto 12px;
-      padding: 7px 15px 7px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(232, 130, 149, 0.26);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 12px rgba(210, 140, 155, 0.14);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--text-muted);
+      display: block;
+      margin: 0 auto 14px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #36303d;
       white-space: nowrap;
-    }
-    .hero-live-dot {
-      position: relative;
-      flex: 0 0 auto;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 34% 30%, #ff9d8d 0%, #f2664f 62%, #d94f3a 100%);
-      animation: heroLivePulse 2.2s ease-out infinite;
-    }
-    .hero-live-dot::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: 50%;
-      border: 1px solid rgba(35, 170, 128, 0.55);
-      animation: heroLiveRing 2.2s ease-out infinite 0.9s;
     }
     .hero-live-time {
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
-      letter-spacing: 0.01em;
-      color: #4b4652;
-    }
-    @keyframes heroLivePulse {
-      0%   { box-shadow: 0 0 0 0 rgba(244, 102, 79, 0.55); }
-      55%  { box-shadow: 0 0 0 7px rgba(244, 102, 79, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(244, 102, 79, 0); }
-    }
-    @keyframes heroLiveRing {
-      0%   { transform: scale(0.85); opacity: 0; }
-      30%  { opacity: 0.75; }
-      75%  { transform: scale(2.2); opacity: 0; }
-      100% { transform: scale(2.2); opacity: 0; }
+      letter-spacing: 0.02em;
+      color: #36303d;
     }
     @media (max-width: 600px) {
-      .hero-live { gap: 7px; padding: 6px 12px 6px 10px; margin-bottom: 10px; font-size: 11.5px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero-live-dot, .hero-live-dot::after { animation: none; }
+      .hero-live { margin-bottom: 10px; font-size: 15.5px; }
     }
 
     .hero-badge {
@@ -2447,8 +2408,7 @@
     <div class="hero-glow"></div>
     <div class="container">
       <div class="hero-live" role="status" aria-label="실시간 시각">
-        <span class="hero-live-dot" aria-hidden="true"></span>
-        <time class="hero-live-time" id="heroLiveTime">2026.12.05 (토) 21:26:15</time>
+        <time class="hero-live-time" id="heroLiveTime">2026.12.06 (일) 06:01:00</time>
       </div>
       <a href="#reviews" class="hero-top-banner" aria-label="실제 수업과 수강생 후기 보기">
         <picture>
