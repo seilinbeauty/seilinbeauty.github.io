@@ -1736,310 +1736,102 @@
     }
 
 
-    /* ===== 실제 수강생 카톡·스토리 후기 (34건) 가로 슬라이드 — 독립 네임스페이스 rvg- ===== */
+    /* ===== 실제 수강생 후기 34건 — 바닥에 깔린 종이 콜라주 (rvg-) ===== */
     .rvg {
-      margin-top: 38px;
-    }
-
-    .rvg-head {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .rvg-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.5;
-      color: var(--text-main);
-      word-break: keep-all;
-    }
-
-    .rvg-count {
-      color: var(--pink-deep);
-    }
-
-    .rvg-slider {
-      position: relative;
-    }
-
-    .rvg-track {
-      display: flex;
-      gap: 14px;
-      padding: 6px 2px 14px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 2px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
-      cursor: grab;
-    }
-
-    .rvg-track::-webkit-scrollbar {
-      width: 0;
-      height: 0;
-      display: none;
-    }
-
-    .rvg-track.is-dragging {
-      cursor: grabbing;
-      scroll-snap-type: none;
-      scroll-behavior: auto;
-    }
-
-    .rvg-track:focus {
-      outline: none;
-    }
-
-    .rvg-card {
-      position: relative;
-      flex: 0 0 auto;
-      width: 44%;
-      aspect-ratio: 9 / 16;
-      border-radius: 16px;
+      margin-top: 34px;
       overflow: hidden;
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 6px 18px rgba(210, 140, 155, 0.10);
-      scroll-snap-align: start;
-      cursor: default;
+    }
+
+    .rvg-floor {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      padding: 18px 0 4px;
+      margin: 0 -12px;
+      overflow: hidden;
       -webkit-user-select: none;
       user-select: none;
-      -webkit-touch-callout: none;
     }
 
-    .rvg-card:focus-visible {
-      outline: 2px solid var(--pink-main);
-      outline-offset: 3px;
+    .rvg-floor .rvg-card {
+      position: relative;
+      margin: -12px -3px;
+      padding: 3px 3px 11px;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(120, 68, 86, 0.08), 0 10px 18px -8px rgba(120, 68, 86, 0.26);
+      transform: rotate(var(--r, 0deg)) translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1));
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      z-index: var(--z, 1);
     }
 
-    .rvg-media {
+    .rvg-floor .rvg-media {
       display: block;
       width: 100%;
-      height: 100%;
+      aspect-ratio: 9 / 13;
       object-fit: cover;
-      pointer-events: none;
+      border-radius: 3px;
       background: #fdf3f6;
-      transition: transform 0.45s ease;
     }
 
-    .rvg-card:hover .rvg-media {
-      transform: scale(1.03);
+    .rvg-floor .rvg-card:hover,
+    .rvg-floor .rvg-card:focus-within {
+      transform: rotate(0deg) translate(0, -10px) scale(1.16);
+      box-shadow: 0 3px 6px rgba(120, 68, 86, 0.10), 0 26px 40px -16px rgba(120, 68, 86, 0.40);
+      z-index: 60;
     }
 
-    .rvg-tag {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(36, 34, 41, 0.62);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      pointer-events: none;
-    }
-
-    .rvg-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      padding: 0 0 3px;
-      border-radius: 50%;
-      border: 1px solid var(--pink-border);
-      background: rgba(255, 255, 255, 0.97);
-      color: var(--pink-deep);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      z-index: 3;
-      box-shadow: 0 8px 18px rgba(190, 130, 150, 0.20);
-      transition: opacity 0.2s ease, background 0.2s ease;
-    }
-
-    .rvg-nav:hover {
-      background: var(--pink-light);
-    }
-
-    .rvg-nav[disabled] {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .rvg-prev {
-      left: -16px;
-    }
-
-    .rvg-next {
-      right: -16px;
-    }
-
-    @media (min-width: 768px) {
-      .rvg-track {
-        gap: 12px;
-      }
-      .rvg-card {
-        width: calc((100% - 24px) / 3);
-      }
-      .rvg-nav {
-        display: flex;
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .rvg-track {
-        gap: 12px;
-      }
-      .rvg-card {
-        width: calc((100% - 60px) / 6);
-      }
-    }
-
-    /* 확대 모달 */
-    .rvg-lb {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 56px 10px 64px;
-      background: rgba(24, 20, 25, 0.93);
-      z-index: 3000;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .rvg-lb.is-open {
-      display: flex;
-    }
-
-    .rvg-lb-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      min-width: 0;
-    }
-
-    .rvg-lb-stage img,
-    .rvg-lb-stage video {
-      display: block;
-      max-width: 100%;
-      max-height: 100%;
-      border-radius: 14px;
-      background: #000000;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .rvg-lb-stage img {
-      object-fit: contain;
-    }
-
-    .rvg-lb-btn {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      background: rgba(20, 16, 22, 0.55);
-      color: #ffffff;
-      cursor: pointer;
-      z-index: 2;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .rvg-lb-close {
-      top: 12px;
-      right: 12px;
-      width: 40px;
-      height: 40px;
-      padding: 0 0 3px;
-      border-radius: 50%;
-      font-size: 24px;
-      line-height: 1;
-    }
-
-    .rvg-lb-prev,
-    .rvg-lb-next {
-      top: 50%;
-      transform: translateY(-50%);
-      width: 40px;
-      height: 40px;
-      padding: 0 0 3px;
-      border-radius: 50%;
-      font-size: 24px;
-      line-height: 1;
-    }
-
-    .rvg-lb-prev {
-      left: 10px;
-    }
-
-    .rvg-lb-next {
-      right: 10px;
-    }
-
-    .rvg-lb-btn[disabled] {
-      opacity: 0.25;
-      pointer-events: none;
-    }
-
-    .rvg-lb-count {
-      position: absolute;
-      left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%);
-      color: rgba(255, 255, 255, 0.86);
-      font-family: var(--font-en);
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-    }
-
-    html.rvg-lock,
-    html.rvg-lock body {
-      overflow: hidden;
-    }
-
-    html.rvg-lock .mobile-float-bar {
-      display: none;
-    }
+    .rvg-floor .rvg-card:nth-child(1) { --r: -3.9deg; --dx: 0px; --dy: 7px; --s: 0.96; --z: 26; }
+    .rvg-floor .rvg-card:nth-child(2) { --r: -0.2deg; --dx: 4px; --dy: -7px; --s: 0.97; --z: 5; }
+    .rvg-floor .rvg-card:nth-child(3) { --r: 3.8deg; --dx: 5px; --dy: -3px; --s: 0.98; --z: 2; }
+    .rvg-floor .rvg-card:nth-child(4) { --r: -0.6deg; --dx: 0px; --dy: 0px; --s: 1.0; --z: 15; }
+    .rvg-floor .rvg-card:nth-child(5) { --r: -1.1deg; --dx: -6px; --dy: -5px; --s: 1.06; --z: 21; }
+    .rvg-floor .rvg-card:nth-child(6) { --r: 0.5deg; --dx: 4px; --dy: -5px; --s: 1.07; --z: 33; }
+    .rvg-floor .rvg-card:nth-child(7) { --r: 1.7deg; --dx: -5px; --dy: 3px; --s: 1.01; --z: 1; }
+    .rvg-floor .rvg-card:nth-child(8) { --r: 0.3deg; --dx: 0px; --dy: 9px; --s: 1.03; --z: 33; }
+    .rvg-floor .rvg-card:nth-child(9) { --r: -0.1deg; --dx: -5px; --dy: -12px; --s: 1.0; --z: 27; }
+    .rvg-floor .rvg-card:nth-child(10) { --r: -3.5deg; --dx: -4px; --dy: -9px; --s: 1.02; --z: 7; }
+    .rvg-floor .rvg-card:nth-child(11) { --r: 3.3deg; --dx: 4px; --dy: 0px; --s: 0.98; --z: 28; }
+    .rvg-floor .rvg-card:nth-child(12) { --r: 1.2deg; --dx: -2px; --dy: 3px; --s: 0.99; --z: 16; }
+    .rvg-floor .rvg-card:nth-child(13) { --r: 1.9deg; --dx: -4px; --dy: 5px; --s: 1.02; --z: 7; }
+    .rvg-floor .rvg-card:nth-child(14) { --r: 0.9deg; --dx: 6px; --dy: 9px; --s: 1.06; --z: 15; }
+    .rvg-floor .rvg-card:nth-child(15) { --r: 4.2deg; --dx: 0px; --dy: -5px; --s: 1.03; --z: 1; }
+    .rvg-floor .rvg-card:nth-child(16) { --r: 1.7deg; --dx: -2px; --dy: 0px; --s: 1.0; --z: 6; }
+    .rvg-floor .rvg-card:nth-child(17) { --r: -3.7deg; --dx: 3px; --dy: -9px; --s: 1.05; --z: 15; }
+    .rvg-floor .rvg-card:nth-child(18) { --r: 1.3deg; --dx: 3px; --dy: -7px; --s: 1.05; --z: 27; }
+    .rvg-floor .rvg-card:nth-child(19) { --r: -0.6deg; --dx: 6px; --dy: 12px; --s: 0.99; --z: 28; }
+    .rvg-floor .rvg-card:nth-child(20) { --r: 2.1deg; --dx: 3px; --dy: 3px; --s: 0.96; --z: 7; }
+    .rvg-floor .rvg-card:nth-child(21) { --r: 4.4deg; --dx: -3px; --dy: 3px; --s: 0.99; --z: 11; }
+    .rvg-floor .rvg-card:nth-child(22) { --r: -1.7deg; --dx: -3px; --dy: 0px; --s: 1.01; --z: 21; }
+    .rvg-floor .rvg-card:nth-child(23) { --r: 3.4deg; --dx: 5px; --dy: -3px; --s: 1.06; --z: 16; }
+    .rvg-floor .rvg-card:nth-child(24) { --r: -0.4deg; --dx: -4px; --dy: -12px; --s: 0.96; --z: 5; }
+    .rvg-floor .rvg-card:nth-child(25) { --r: 2.6deg; --dx: 4px; --dy: -9px; --s: 1.02; --z: 32; }
+    .rvg-floor .rvg-card:nth-child(26) { --r: -0.1deg; --dx: -5px; --dy: 7px; --s: 1.06; --z: 30; }
+    .rvg-floor .rvg-card:nth-child(27) { --r: -3.8deg; --dx: 0px; --dy: 3px; --s: 0.97; --z: 3; }
+    .rvg-floor .rvg-card:nth-child(28) { --r: -1.3deg; --dx: 6px; --dy: 12px; --s: 1.0; --z: 13; }
+    .rvg-floor .rvg-card:nth-child(29) { --r: -3.7deg; --dx: 6px; --dy: -7px; --s: 1.03; --z: 2; }
+    .rvg-floor .rvg-card:nth-child(30) { --r: 0.1deg; --dx: 3px; --dy: 5px; --s: 1.02; --z: 25; }
+    .rvg-floor .rvg-card:nth-child(31) { --r: 2.8deg; --dx: -3px; --dy: 3px; --s: 1.07; --z: 26; }
+    .rvg-floor .rvg-card:nth-child(32) { --r: 2.5deg; --dx: -6px; --dy: 9px; --s: 1.0; --z: 1; }
+    .rvg-floor .rvg-card:nth-child(33) { --r: -0.3deg; --dx: -3px; --dy: 0px; --s: 1.03; --z: 33; }
+    .rvg-floor .rvg-card:nth-child(34) { --r: 2.9deg; --dx: 0px; --dy: 0px; --s: 0.98; --z: 31; }
 
     @media (max-width: 767px) {
-      .rvg-lb {
-        padding: 56px 10px 78px;
+      .rvg-floor {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0 -9px;
+        padding-top: 12px;
       }
-      .rvg-lb-prev,
-      .rvg-lb-next {
-        top: auto;
-        bottom: 18px;
-        transform: none;
-        width: 44px;
-        height: 44px;
-        background: rgba(255, 255, 255, 0.14);
+      .rvg-floor .rvg-card {
+        margin: -8px -2px;
+        padding: 2px 2px 8px;
       }
-      .rvg-lb-prev {
-        left: 16px;
+      .rvg-floor .rvg-media {
+        aspect-ratio: 9 / 13;
       }
-      .rvg-lb-next {
-        right: 16px;
-      }
-      .rvg-lb-count {
-        bottom: 30px;
+      .rvg-floor .rvg-card:hover {
+        transform: rotate(var(--r, 0deg)) translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1));
+        box-shadow: 0 1px 2px rgba(120, 68, 86, 0.08), 0 10px 18px -8px rgba(120, 68, 86, 0.26);
+        z-index: var(--z, 1);
       }
     }
 
@@ -3139,123 +2931,111 @@
         </div>
       </div>
 
-      <!-- 실제 수강생 카톡 · 스토리 후기 (34건) — 가로 슬라이드 -->
+      <!-- 실제 수강생 카톡 · 스토리 후기 (34건) — 바닥에 깔린 종이 콜라주 -->
       <div class="rvg" id="rvg">
-        <div class="rvg-slider">
-          <button type="button" class="rvg-nav rvg-prev" aria-label="이전 후기">&lsaquo;</button>
-          <div class="rvg-track" role="region" tabindex="0" aria-label="실제 수강생 카톡·스토리 후기 34건">
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-01.jpg" aria-label="수강생 후기 1번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-01.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 1" width="900" height="1600" loading="lazy" decoding="async">
+        <div class="rvg-floor">
+            <figure class="rvg-card" data-i="1">
+              <img class="rvg-media" src="images/reviews/review-01.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 1" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-02.jpg" aria-label="수강생 후기 2번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-02.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 2" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="2">
+              <img class="rvg-media" src="images/reviews/review-02.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 2" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-03.jpg" aria-label="수강생 후기 3번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-03.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 3" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="3">
+              <img class="rvg-media" src="images/reviews/review-03.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 3" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-04.jpg" aria-label="수강생 후기 4번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-04.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 4" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="4">
+              <img class="rvg-media" src="images/reviews/review-04.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 4" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-06.jpg" aria-label="수강생 후기 5번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="5">
+              <img class="rvg-media" src="images/reviews/review-06.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 5" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-07.jpg" aria-label="수강생 후기 6번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="6">
+              <img class="rvg-media" src="images/reviews/review-07.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 6" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-09.jpg" aria-label="수강생 후기 7번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="7">
+              <img class="rvg-media" src="images/reviews/review-09.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 7" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-12.jpg" aria-label="수강생 후기 8번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="8">
+              <img class="rvg-media" src="images/reviews/review-12.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 8" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-13.jpg" aria-label="수강생 후기 9번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="9">
+              <img class="rvg-media" src="images/reviews/review-13.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 9" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-15.jpg" aria-label="수강생 후기 10번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="10">
+              <img class="rvg-media" src="images/reviews/review-15.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 10" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-16.jpg" aria-label="수강생 후기 11번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="11">
+              <img class="rvg-media" src="images/reviews/review-16.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 11" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-17.jpg" aria-label="수강생 후기 12번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="12">
+              <img class="rvg-media" src="images/reviews/review-17.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 12" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-18.jpg" aria-label="수강생 후기 13번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="13">
+              <img class="rvg-media" src="images/reviews/review-18.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 13" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-20.jpg" aria-label="수강생 후기 14번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="14">
+              <img class="rvg-media" src="images/reviews/review-20.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 14" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-21.jpg" aria-label="수강생 후기 15번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="15">
+              <img class="rvg-media" src="images/reviews/review-21.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 15" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-22.jpg" aria-label="수강생 후기 16번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="16">
+              <img class="rvg-media" src="images/reviews/review-22.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 16" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-26.jpg" aria-label="수강생 후기 17번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="17">
+              <img class="rvg-media" src="images/reviews/review-26.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 17" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-28.jpg" aria-label="수강생 후기 18번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="18">
+              <img class="rvg-media" src="images/reviews/review-28.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 18" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-29.jpg" aria-label="수강생 후기 19번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="19">
+              <img class="rvg-media" src="images/reviews/review-29.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 19" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-30.jpg" aria-label="수강생 후기 20번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="20">
+              <img class="rvg-media" src="images/reviews/review-30.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 20" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-31.jpg" aria-label="수강생 후기 21번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="21">
+              <img class="rvg-media" src="images/reviews/review-31.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 21" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-32.jpg" aria-label="수강생 후기 22번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="22">
+              <img class="rvg-media" src="images/reviews/review-32.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 22" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-33.jpg" aria-label="수강생 후기 23번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="23">
+              <img class="rvg-media" src="images/reviews/review-33.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 23" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-34.jpg" aria-label="수강생 후기 24번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="24">
+              <img class="rvg-media" src="images/reviews/review-34.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 24" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-37.jpg" aria-label="수강생 후기 25번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="25">
+              <img class="rvg-media" src="images/reviews/review-37.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 25" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="image" data-src="images/reviews/review-38.jpg" aria-label="수강생 후기 26번 크게 보기">
-              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" width="900" height="1600" loading="lazy" decoding="async">
+            <figure class="rvg-card" data-i="26">
+              <img class="rvg-media" src="images/reviews/review-38.jpg" alt="세이린뷰티 아카데미 수강생 실제 후기 카톡 26" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-40.mp4" data-poster="images/reviews/review-40-poster.jpg" aria-label="수강생 스토리 후기 영상 27번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-40.mp4" poster="images/reviews/review-40-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="27">
+              <img class="rvg-media" src="images/reviews/review-40-poster.jpg" alt="수강생 스토리 후기 영상 27번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-42.mp4" data-poster="images/reviews/review-42-poster.jpg" aria-label="수강생 스토리 후기 영상 28번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-42.mp4" poster="images/reviews/review-42-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="28">
+              <img class="rvg-media" src="images/reviews/review-42-poster.jpg" alt="수강생 스토리 후기 영상 28번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-43.mp4" data-poster="images/reviews/review-43-poster.jpg" aria-label="수강생 스토리 후기 영상 29번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-43.mp4" poster="images/reviews/review-43-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="29">
+              <img class="rvg-media" src="images/reviews/review-43-poster.jpg" alt="수강생 스토리 후기 영상 29번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-44.mp4" data-poster="images/reviews/review-44-poster.jpg" aria-label="수강생 스토리 후기 영상 30번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-44.mp4" poster="images/reviews/review-44-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="30">
+              <img class="rvg-media" src="images/reviews/review-44-poster.jpg" alt="수강생 스토리 후기 영상 30번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-47.mp4" data-poster="images/reviews/review-47-poster.jpg" aria-label="수강생 스토리 후기 영상 31번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-47.mp4" poster="images/reviews/review-47-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="31">
+              <img class="rvg-media" src="images/reviews/review-47-poster.jpg" alt="수강생 스토리 후기 영상 31번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-49.mp4" data-poster="images/reviews/review-49-poster.jpg" aria-label="수강생 스토리 후기 영상 32번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-49.mp4" poster="images/reviews/review-49-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="32">
+              <img class="rvg-media" src="images/reviews/review-49-poster.jpg" alt="수강생 스토리 후기 영상 32번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-51.mp4" data-poster="images/reviews/review-51-poster.jpg" aria-label="수강생 스토리 후기 영상 33번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-51.mp4" poster="images/reviews/review-51-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="33">
+              <img class="rvg-media" src="images/reviews/review-51-poster.jpg" alt="수강생 스토리 후기 영상 33번" loading="lazy" decoding="async">
             </figure>
-            <figure class="rvg-card" role="button" tabindex="0" data-kind="video" data-src="images/reviews/review-52.mp4" data-poster="images/reviews/review-52-poster.jpg" aria-label="수강생 스토리 후기 영상 34번 크게 보기">
-              <video class="rvg-media" src="images/reviews/review-52.mp4" poster="images/reviews/review-52-poster.jpg" muted loop playsinline webkit-playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-              <span class="rvg-tag">영상</span>
+            <figure class="rvg-card" data-i="34">
+              <img class="rvg-media" src="images/reviews/review-52-poster.jpg" alt="수강생 스토리 후기 영상 34번" loading="lazy" decoding="async">
             </figure>
-          </div>
-          <button type="button" class="rvg-nav rvg-next" aria-label="다음 후기">&rsaquo;</button>
         </div>
       </div>
 
@@ -3400,14 +3180,6 @@
     <img class="modal-content" id="modalImg" src="">
   </div>
 
-  <!-- 실제 수강생 후기 확대 모달 (독립 네임스페이스 rvg-) -->
-  <div class="rvg-lb" id="rvgLb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="수강생 후기 크게 보기">
-    <button type="button" class="rvg-lb-btn rvg-lb-close" aria-label="닫기">&times;</button>
-    <button type="button" class="rvg-lb-btn rvg-lb-prev" aria-label="이전 후기">&lsaquo;</button>
-    <div class="rvg-lb-stage"></div>
-    <button type="button" class="rvg-lb-btn rvg-lb-next" aria-label="다음 후기">&rsaquo;</button>
-    <div class="rvg-lb-count"><span data-rvg-pos>1</span> / 34</div>
-  </div>
 
   <!-- 문의 양식 복사 실패 시 대체 시트 -->
   <script>
@@ -4049,219 +3821,5 @@
     })();
   </script>
 
-  <!-- 실제 수강생 카톡·스토리 후기 (34건): 가로 슬라이드 + 확대 모달 -->
-  <script>
-    (function () {
-      var root = document.getElementById('rvg');
-      var lb = document.getElementById('rvgLb');
-      if (!root || !lb) { return; }
-
-      var track = root.querySelector('.rvg-track');
-      var cards = [].slice.call(root.querySelectorAll('.rvg-card'));
-      var navPrev = root.querySelector('.rvg-prev');
-      var navNext = root.querySelector('.rvg-next');
-      var stage = lb.querySelector('.rvg-lb-stage');
-      var posEl = lb.querySelector('[data-rvg-pos]');
-      var lbPrev = lb.querySelector('.rvg-lb-prev');
-      var lbNext = lb.querySelector('.rvg-lb-next');
-      var lbClose = lb.querySelector('.rvg-lb-close');
-      if (!track || !cards.length) { return; }
-
-      var cur = -1;
-      var lastFocus = null;
-
-      function gapPx() {
-        var cs = window.getComputedStyle(track);
-        var g = parseFloat(cs.columnGap || cs.gap);
-        return isNaN(g) ? 0 : g;
-      }
-
-      function stepPx() {
-        if (!cards.length) { return 0; }
-        return cards[0].getBoundingClientRect().width + gapPx();
-      }
-
-      function maxScroll() {
-        return Math.max(0, track.scrollWidth - track.clientWidth);
-      }
-
-      function syncNav() {
-        if (navPrev) { navPrev.disabled = track.scrollLeft <= 2; }
-        if (navNext) { navNext.disabled = track.scrollLeft >= maxScroll() - 2; }
-      }
-
-      var rafId = 0;
-      track.addEventListener('scroll', function () {
-        if (rafId) { return; }
-        rafId = window.requestAnimationFrame
-          ? window.requestAnimationFrame(function () { rafId = 0; syncNav(); })
-          : window.setTimeout(function () { rafId = 0; syncNav(); }, 90);
-      }, { passive: true });
-
-      function scrollToIndex(idx) {
-        var target = Math.max(0, Math.min(idx * stepPx(), maxScroll()));
-        if (track.scrollTo) { track.scrollTo({ left: target, behavior: 'smooth' }); }
-        else { track.scrollLeft = target; }
-      }
-
-      if (navPrev) { navPrev.addEventListener('click', function () { scrollToIndex(Math.round(track.scrollLeft / stepPx()) - 1); }); }
-      if (navNext) { navNext.addEventListener('click', function () { scrollToIndex(Math.round(track.scrollLeft / stepPx()) + 1); }); }
-
-      /* PC 마우스 드래그 (터치는 브라우저 기본 스와이프 사용) */
-      var drag = null;
-      track.addEventListener('pointerdown', function (e) {
-        if (e.pointerType !== 'mouse' || e.button !== 0) { return; }
-        drag = { x: e.clientX, left: track.scrollLeft, moved: 0 };
-        track.classList.add('is-dragging');
-      });
-      window.addEventListener('pointermove', function (e) {
-        if (!drag) { return; }
-        var dx = e.clientX - drag.x;
-        if (Math.abs(dx) > 4) { drag.moved = 1; }
-        track.scrollLeft = drag.left - dx;
-      });
-      function endDrag() {
-        if (!drag) { return; }
-        var moved = drag.moved;
-        drag = null;
-        track.classList.remove('is-dragging');
-        if (moved) {
-          track.__rvgDragEnd = Date.now();
-          scrollToIndex(Math.round(track.scrollLeft / stepPx()));
-        }
-        syncNav();
-      }
-      window.addEventListener('pointerup', endDrag);
-      window.addEventListener('pointercancel', endDrag);
-
-      /* 영상 카드: 화면에 들어오면 자동 재생, 벗어나면 정지 */
-      var pauseCardsVideo = function () {
-        cards.forEach(function (c) {
-          var v = c.querySelector('video');
-          if (v && !v.paused) { v.pause(); }
-        });
-      };
-      if ('IntersectionObserver' in window) {
-        var vio = new IntersectionObserver(function (entries) {
-          for (var i = 0; i < entries.length; i++) {
-            var en = entries[i];
-            var v = en.target;
-            if (en.intersectionRatio >= 0.5) {
-              if (lb.classList.contains('is-open')) { continue; }
-              var p = v.play();
-              if (p && p.catch) { p.catch(function () {}); }
-            } else if (!v.paused) {
-              v.pause();
-            }
-          }
-        }, { threshold: [0, 0.5] });
-        cards.forEach(function (c) {
-          var v = c.querySelector('video');
-          if (v) { vio.observe(v); }
-        });
-      }
-
-      /* 확대 모달 */
-      function buildSlide(i) {
-        var card = cards[i];
-        var kind = card.getAttribute('data-kind');
-        var src = card.getAttribute('data-src');
-        var el;
-        stage.innerHTML = '';
-        if (kind === 'video') {
-          el = document.createElement('video');
-          el.src = src;
-          if (card.getAttribute('data-poster')) { el.setAttribute('poster', card.getAttribute('data-poster')); }
-          el.controls = true;
-          el.loop = true;
-          el.muted = true;
-          el.setAttribute('playsinline', '');
-          el.setAttribute('webkit-playsinline', '');
-          el.setAttribute('preload', 'auto');
-          stage.appendChild(el);
-          var p = el.play();
-          if (p && p.catch) { p.catch(function () {}); }
-        } else {
-          el = document.createElement('img');
-          el.src = src;
-          var inner = card.querySelector('img');
-          el.alt = inner ? inner.getAttribute('alt') : '세이린뷰티 아카데미 수강생 후기';
-          stage.appendChild(el);
-        }
-        if (posEl) { posEl.textContent = String(i + 1); }
-        lbPrev.disabled = i === 0;
-        lbNext.disabled = i === cards.length - 1;
-      }
-
-      function openLb(i) {
-        if (i < 0 || i >= cards.length) { return; }
-        cur = i;
-        lastFocus = document.activeElement;
-        pauseCardsVideo();
-        buildSlide(i);
-        lb.classList.add('is-open');
-        lb.setAttribute('aria-hidden', 'false');
-        document.documentElement.classList.add('rvg-lock');
-        if (lbClose && lbClose.focus) { try { lbClose.focus({ preventScroll: true }); } catch (err) {} }
-      }
-
-      function closeLb() {
-        if (!lb.classList.contains('is-open')) { return; }
-        lb.classList.remove('is-open');
-        lb.setAttribute('aria-hidden', 'true');
-        document.documentElement.classList.remove('rvg-lock');
-        stage.innerHTML = '';
-        cur = -1;
-        if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (err) {} }
-      }
-
-      function moveLb(dir) {
-        var n = cur + dir;
-        if (n < 0 || n >= cards.length) { return; }
-        cur = n;
-        buildSlide(n);
-      }
-
-      /* 클릭 확대 비활성화 */
-
-      lbPrev.addEventListener('click', function () { moveLb(-1); });
-      lbNext.addEventListener('click', function () { moveLb(1); });
-      lbClose.addEventListener('click', closeLb);
-      lb.addEventListener('click', function (e) {
-        if (e.target === lb || e.target === stage) { closeLb(); }
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (!lb.classList.contains('is-open')) {
-          if (document.activeElement === track && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-            e.preventDefault();
-            scrollToIndex(Math.round(track.scrollLeft / stepPx()) + (e.key === 'ArrowRight' ? 1 : -1));
-          }
-          return;
-        }
-        if (e.key === 'Escape') { e.preventDefault(); closeLb(); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); moveLb(1); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); moveLb(-1); }
-      });
-
-      /* 모바일 좌우 스와이프 (이미지 카드만) */
-      var touchX = null;
-      stage.addEventListener('touchstart', function (e) {
-        if (e.touches.length !== 1 || cur < 0) { return; }
-        if (cards[cur].getAttribute('data-kind') === 'video') { touchX = null; return; }
-        touchX = e.touches[0].clientX;
-      }, { passive: true });
-      stage.addEventListener('touchend', function (e) {
-        if (touchX === null) { return; }
-        var endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchX;
-        var dx = endX - touchX;
-        touchX = null;
-        if (Math.abs(dx) > 50) { moveLb(dx < 0 ? 1 : -1); }
-      }, { passive: true });
-
-      window.addEventListener('resize', syncNav);
-      syncNav();
-    })();
-  </script>
 </body>
 </html>
