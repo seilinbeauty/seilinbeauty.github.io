@@ -1505,25 +1505,28 @@
       word-break: keep-all;
     }
 
-    /* 모바일에서만 #evidence 3열 — 카드 간격·여백·글자를 함께 콤팩트하게 (PC는 768px 이상 규칙 그대로) */
+    /* 모바일에서만 #evidence 4열 — 카드 간격·여백·글자를 함께 콤팩트하게 (PC는 768px 이상 규칙 그대로) */
     @media (max-width: 767px) {
       .evidence-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      .evidence-grid .ev-card {
+        border-radius: 6px;
       }
       .evidence-grid .ev-body {
-        padding: 7px 7px 8px;
+        padding: 5px 4px 6px;
       }
       .evidence-grid .ev-title {
-        font-size: 10px;
-        line-height: 1.38;
-        letter-spacing: -0.02em;
+        font-size: 9.5px;
+        line-height: 1.32;
+        letter-spacing: -0.03em;
       }
       .evidence-grid .ev-sub {
-        font-size: 8.5px;
-        line-height: 1.4;
+        font-size: 8px;
+        line-height: 1.32;
         margin-top: 2px;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.03em;
       }
     }
 
@@ -2752,6 +2755,27 @@
           <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-목동.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 목동에 오픈한 1인 샵" loading="lazy">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (서울 목동)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-서면.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 부산 서면에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (부산 서면)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-구월.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 인천 구월에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (인천 구월)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-둔산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 대전 둔산에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (대전 둔산)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
