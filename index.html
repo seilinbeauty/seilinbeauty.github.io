@@ -1505,6 +1505,28 @@
       word-break: keep-all;
     }
 
+    /* 모바일에서만 #evidence 3열 — 카드 간격·여백·글자를 함께 콤팩트하게 (PC는 768px 이상 규칙 그대로) */
+    @media (max-width: 767px) {
+      .evidence-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .evidence-grid .ev-body {
+        padding: 7px 7px 8px;
+      }
+      .evidence-grid .ev-title {
+        font-size: 10px;
+        line-height: 1.38;
+        letter-spacing: -0.02em;
+      }
+      .evidence-grid .ev-sub {
+        font-size: 8.5px;
+        line-height: 1.4;
+        margin-top: 2px;
+        letter-spacing: -0.02em;
+      }
+    }
+
     /* Responsive */
     @media (min-width: 768px) {
       .nav-links {
@@ -2651,22 +2673,6 @@
 
       <div class="evidence-grid">
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-샵오픈-영등포.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 영등포동에 오픈한 1인 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 영등포동)</div>
-            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 샵</div>
-          </div>
-        </div>
-
-        <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-수강생-샵오픈-마곡동.jpg" alt="세이린뷰티 강서구 속눈썹펌 수강 원장님이 서울 마곡동에 오픈한 나나벨라 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 마곡동 · 나나벨라)</div>
-            <div class="ev-sub">마곡나루역 인근, 세이린 스타트업 클래스 수강 후 오픈</div>
-          </div>
-        </div>
-
-        <div class="ev-card">
           <img class="ev-photo" src="images/evidence/속눈썹펌-샵-2호점-오픈-화곡동.jpg" alt="세이린뷰티 화곡동 속눈썹펌 아카데미 수강 원장님과 함께 오픈한 2호점 전경" loading="lazy">
           <div class="ev-body">
             <div class="ev-title">수강 원장님과 함께 오픈한 지점</div>
@@ -2681,38 +2687,20 @@
           </div>
         </div>
         <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-샵오픈-영등포.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 영등포동에 오픈한 1인 샵" loading="lazy">
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-연남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 연남동에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (서울 연남)</div>
+            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
           <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-일산.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 일산에 오픈한 1인 샵" loading="lazy">
           <div class="ev-body">
             <div class="ev-title">수강 원장님 오픈 샵 (경기 일산)</div>
             <div class="ev-sub">동선·세팅 컨설팅을 거쳐 오픈한 샵</div>
-          </div>
-        </div>
-        <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-강남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 강남에 오픈한 1인 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 강남)</div>
-            <div class="ev-sub">세이린 1:1 창업반 수료 후 오픈한 1인 샵</div>
-          </div>
-        </div>
-        <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-홍대.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 홍대에 오픈한 1인 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 홍대)</div>
-            <div class="ev-sub">동선·시술룸 분리 세팅으로 오픈한 샵</div>
-          </div>
-        </div>
-        <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-수원.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 수원에 오픈한 1인 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (경기 수원)</div>
-            <div class="ev-sub">웰컴 공간·동선 세팅까지 마친 1인 샵</div>
-          </div>
-        </div>
-        <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-분당.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 경기 분당에 오픈한 1인 샵" loading="lazy">
-          <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (경기 분당)</div>
-            <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
@@ -2723,10 +2711,27 @@
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-목동.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 목동에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-수강생-샵오픈-마곡동.jpg" alt="세이린뷰티 강서구 속눈썹펌 수강 원장님이 서울 마곡동에 오픈한 나나벨라 샵" loading="lazy">
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-홍대.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 홍대에 오픈한 1인 샵" loading="lazy">
           <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 목동)</div>
+            <div class="ev-title">수강 원장님 오픈 샵 (서울 홍대)</div>
+            <div class="ev-sub">동선·시술룸 분리 세팅으로 오픈한 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-분당.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 경기 분당에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (경기 분당)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-강남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 서울 강남에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (서울 강남)</div>
+            <div class="ev-sub">세이린 1:1 창업반 수료 후 오픈한 1인 샵</div>
           </div>
         </div>
         <div class="ev-card">
@@ -2737,9 +2742,16 @@
           </div>
         </div>
         <div class="ev-card">
-          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-연남.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 연남동에 오픈한 1인 샵" loading="lazy">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-수원.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강 원장님이 경기 수원에 오픈한 1인 샵" loading="lazy">
           <div class="ev-body">
-            <div class="ev-title">수강 원장님 오픈 샵 (서울 연남)</div>
+            <div class="ev-title">수강 원장님 오픈 샵 (경기 수원)</div>
+            <div class="ev-sub">웰컴 공간·동선 세팅까지 마친 1인 샵</div>
+          </div>
+        </div>
+        <div class="ev-card">
+          <img class="ev-photo" src="images/evidence/속눈썹펌-창업-1인샵-목동.jpg" alt="세이린뷰티 속눈썹펌 창업반 수강생이 서울 목동에 오픈한 1인 샵" loading="lazy">
+          <div class="ev-body">
+            <div class="ev-title">수강 원장님 오픈 샵 (서울 목동)</div>
             <div class="ev-sub">세이린 클래스 수강 후 직접 오픈한 1인 샵</div>
           </div>
         </div>
@@ -3692,6 +3704,31 @@
 <script src="dia-notice-bar.js?v=1" defer></script>
 <script src="dia-track.js?v=1" defer></script>
 <script src="dia-pv.js?v=2" defer></script>
+
+<!-- #evidence 사진 카드 순서 랜덤 섞기 (매 로드마다 Fisher-Yates) -->
+<script>
+  (function () {
+    function shuffleEvidence() {
+      var grid = document.querySelector('#evidence .evidence-grid');
+      if (!grid) { return; }
+      var cards = [].slice.call(grid.children).filter(function (el) {
+        return el.nodeType === 1 && el.classList && el.classList.contains('ev-card');
+      });
+      for (var i = cards.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = cards[i];
+        cards[i] = cards[j];
+        cards[j] = tmp;
+      }
+      for (var k = 0; k < cards.length; k++) { grid.appendChild(cards[k]); }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', shuffleEvidence);
+    } else {
+      shuffleEvidence();
+    }
+  })();
+</script>
 
 <!-- 스크롤 등장 모션 (2026-12-05): 히어로는 그대로 두고, 아래 섹션만 화면에 들어올 때 한 번 부드럽게 표시 -->
 <script>
