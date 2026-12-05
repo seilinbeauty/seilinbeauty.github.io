@@ -1661,26 +1661,32 @@
         grid-template-columns: repeat(4, 1fr);
       }
       .review-grid {
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: safe center;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        gap: 26px;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
         align-items: stretch;
-        width: 100vw;
+        grid-auto-rows: 1fr;
         margin-left: calc(50% - 50vw);
         margin-right: calc(50% - 50vw);
-        padding: 8px 24px 16px;
-      }
-      .review-grid::-webkit-scrollbar {
-        display: none;
+        padding: 8px 32px 16px;
+        overflow: visible;
       }
       .review-item {
-        height: auto;
-        flex: 0 0 316px;
+        height: 100%;
+        min-width: 0;
+      }
+      @media (min-width: 768px) and (max-width: 1440px) {
+        .review-card {
+          padding: 18px 15px;
+        }
+        .review-text {
+          font-size: 12.5px;
+          line-height: 1.55;
+        }
+        .review-author {
+          font-size: 10.5px;
+          gap: 4px;
+        }
       }
       .review-item.pc-only {
         display: block;
