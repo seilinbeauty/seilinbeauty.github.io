@@ -194,7 +194,7 @@
   function renderPreviews(){
     var pv = document.getElementById('previews');
     pv.innerHTML = images.map(function(src, i){
-      return '<div class="pv-item"><img src="'+src+'"><button type="button" data-i="'+i+'">×</button></div>';
+      return '<div class="pv-item"><img alt="업로드한 뷰티샵 사진 미리보기" src="'+src+'"><button type="button" data-i="'+i+'">×</button></div>';
     }).join('');
     pv.querySelectorAll('button').forEach(function(b){
       b.addEventListener('click', function(){

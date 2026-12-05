@@ -865,7 +865,7 @@
         return;
       }
       listEl.innerHTML = mine.map(function(it){
-        var thumb = (it.imgs && it.imgs[0]) ? '<img class="mp-shop-thumb" src="'+esc(it.imgs[0])+'">' : '<div class="mp-shop-thumb"></div>';
+        var thumb = (it.imgs && it.imgs[0]) ? '<img class="mp-shop-thumb" alt="내가 등록한 뷰티샵 직거래 매물 사진" src="'+esc(it.imgs[0])+'">' : '<div class="mp-shop-thumb"></div>';
         var price = (it.depTxt || '협의') + ' / 월 ' + (it.rentTxt || '협의');
         return '<div class="mp-shop-item">' +
           thumb +
