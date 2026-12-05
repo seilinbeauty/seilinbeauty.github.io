@@ -58,9 +58,9 @@
   <style>
     .rv-meta { margin: 6px 0 0; font-size: 12.5px; color: var(--bn-dim); line-height: 1.8; word-break: keep-all; }
     .rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0 0; }
-    .rv-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--bn-line, #eadfe4); border-radius: 14px; overflow: hidden; }
+    .rv-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; background: #fff; border: 1px solid var(--bn-line, #eadfe4); border-radius: 14px; overflow: hidden; }
     .rv-shot { margin: 0; background: #f7f2f4; }
-    .rv-shot img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1600; object-fit: cover; }
+    .rv-shot img { display: block; width: 100%; height: auto; }
     .rv-body { padding: 12px 14px 14px; }
     .rv-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--bn-pink-soft, #fdeef2); color: var(--bn-pink-deep, #be465e); font-size: 11px; font-weight: 700; letter-spacing: -.01em; }
     .rv-title { margin: 8px 0 0; font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--bn-text, #2b2731); letter-spacing: -.02em; word-break: keep-all; }
@@ -68,7 +68,8 @@
     .rv-by { margin: 10px 0 0; font-size: 11px; color: var(--bn-dim, #8e8a98); font-weight: 600; }
     @media (max-width: 720px) {
       .rv-grid { grid-template-columns: 1fr; gap: 12px; }
-      .rv-shot img { aspect-ratio: 900 / 1500; object-fit: contain; background: #f7f2f4; }
+      .rv-shot img { width: 100%; height: auto; }
+      .rv-card { grid-template-columns: 1fr; }
       .rv-title { font-size: 13.5px; }
       .rv-text { font-size: 12.5px; }
     }
