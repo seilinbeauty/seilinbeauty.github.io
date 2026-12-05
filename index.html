@@ -1661,12 +1661,15 @@
         grid-template-columns: repeat(4, 1fr);
       }
       .review-grid {
-        grid-template-columns: repeat(6, 1fr);
+        display: flex;
+        overflow-x: auto;
+        gap: 26px;
         align-items: stretch;
-        grid-auto-rows: 1fr;
+        padding-bottom: 10px;
       }
       .review-item {
         height: 100%;
+        flex: 0 0 316px;
       }
       .review-item.pc-only {
         display: block;
