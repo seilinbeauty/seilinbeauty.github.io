@@ -6606,8 +6606,17 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     (function(){
       var b = g("btnGeoRun"); if (!b) return;
       function build(){
-        var shop = val("geoShop"), area = val("geoArea"), tel = val("geoTel"),
-            hours = val("geoHours"), svcs = val("geoSvc").split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
+        var shop = val("geoShop") || val("poName") || val("plcMyName") || val("pkgShop") || val("crmShop");
+        var area = val("geoArea") || val("poRegion") || val("areaLoc") || val("kwLoc");
+        var tel = val("geoTel") || val("poTel") || "";
+        var hours = val("geoHours") || val("poHours") || "";
+        var rawSvc = val("geoSvc") || val("poMainSvc") || val("areaBiz") || val("kwBiz") || "";
+        if (shop && !val("geoShop")) setVal("geoShop", shop);
+        if (area && !val("geoArea")) setVal("geoArea", area);
+        if (tel && !val("geoTel")) setVal("geoTel", tel);
+        if (hours && !val("geoHours")) setVal("geoHours", hours);
+        if (rawSvc && !val("geoSvc")) setVal("geoSvc", rawSvc);
+        var svcs = rawSvc.split(/[,\/·]/).map(function(s){ return s.trim(); }).filter(Boolean);
         if (!shop || !area) {
           setTxt("geoCode", "");
           setTxt("geoOut", "매장명과 지역을 입력해 주세요. 입력하지 않은 정보는 지어내지 않습니다.");
@@ -8841,7 +8850,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     v_place_all: [
       { t: "플레이스 진단", b: "btnPoDiag", d: 1800 },
       { t: "대표 키워드 조합", b: "btnPoGen", d: 1400 },
+      { t: "AI 검색 SEO 세팅", b: "btnGeoRun", d: 1000 },
+      { t: "플레이스 저품질 점검", b: "btnQlpRun", d: 2400 },
       { t: "리뷰 키워드 추출", b: "btnRkwRun", d: 1600 },
+      { t: "AI 맞춤 답글 생성", b: "btnGenRev", d: 1800 },
+      { t: "가짜 리뷰 의심도 분석", b: "btnFkrRun", d: 1200 },
       { t: "오늘 순위 기록", b: "btnRkAuto", d: 1200 }
     ],
     v_place_ads: [
@@ -8855,7 +8868,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       { t: "제목·해시태그 조합", b: "btnGenKw", d: 900 },
       { t: "원고 SEO 검수", b: "btnBlsRun", d: 1800 },
       { t: "상위노출 분석", b: "btnAnaRun", d: 1800 },
-      { t: "저품질 점검", b: "btnQlRun", d: 1700 },
+      { t: "저품질 점검", b: "btnQlAuto", d: 2200 },
       { t: "5종 패키지", b: "btnPkgRun", d: 1600 }
     ],
     v_insta: [
