@@ -4470,32 +4470,27 @@ window.창고읽기 = function(url){
             if(el){ el.parentNode.className = 'fb-box is-empty'; el.className = 'fb-wait'; el.textContent = '기록 없음'; }
           });
 
-        /* 🎓 인기 뷰티 수강 — 전체 누적 1위 */
+        /* 🎓 인기 뷰티 수강 — 전국 뷰티수강 조회·클릭 누적 1위 (본점 제외) */
         function paintCourse(tries){
           /* dia-fb.js는 defer 로딩이라 이 인라인 스크립트가 먼저 돈다 → 준비될 때까지 재시도 */
-          if(!window.DiaFB || !DiaFB.getMemberRank){
+          if(!window.DiaFB || !DiaFB.getCourseViewsAll){
             if((tries || 0) < 30){ setTimeout(function(){ paintCourse((tries || 0) + 1); }, 200); }
             return;
           }
-          DiaFB.getMemberRank(30).then(function(list){
+          DiaFB.getCourseViewsAll().then(function(r){
             var el = document.getElementById('fbCourse');
             if(!el) return;
-            list = (list || []).filter(function(m){ return m && m.nick && !DiaFB.isOurShop(m.nick); });
-            /* 지정일 고정 노출 */
-            var PIN = { '2026-11-30': 'nail_leego', '2026-12-01': 'nail_leego' };
-            var kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-            var pinNick = PIN[kstToday];
-            if(pinNick){
-              var found = null;
-              for(var pi = 0; pi < list.length; pi++){ if(list[pi].nick === pinNick){ found = list[pi]; break; } }
-              var pinned = found || { nick: pinNick, views: 0, reacts: 0 };
-              list = [pinned];
-            }
-            if(!list.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
-            var top = list[0];
+            var total = (r && r.total) || {};
+            var keys = Object.keys(total).filter(function(k){
+              return total[k] > 0 && !(DiaFB.isOurShop && DiaFB.isOurShop(k));
+            });
+            if(!keys.length){ el.textContent = '아직 조회 기록이 없습니다'; return; }
+            keys.sort(function(a, b){ return (total[b] - total[a]) || String(a).localeCompare(String(b), 'ko'); });
+            var top = keys[0];
             el.parentNode.className = 'fb-box';
             el.parentNode.innerHTML = '<div class="fb-k">🎓 인기 뷰티 수강</div>'
-              + '<div class="fb-nm"><a href="dia-course.html?nick=' + encodeURIComponent(top.nick) + '" style="color:inherit;text-decoration:none;">' + esc(top.nick) + '</a></div>';
+              + '<div class="fb-nm"><a href="dia-course.html" style="color:inherit;text-decoration:none;">' + esc(top) + '</a></div>'
+              + '<div class="fb-tm">조회 ' + total[top] + '회</div>';
           }, function(){});
         }
         paintCourse();
