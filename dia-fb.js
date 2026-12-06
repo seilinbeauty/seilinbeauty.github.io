@@ -778,6 +778,8 @@
       var q = 'documents/course_views?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '');
       return req(q, null, 'GET').then(function(r){
         (r.documents || []).forEach(function(doc){
+          var docId = String((doc && doc.name) || '').split('/').pop();
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(docId)) return;
           var v = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue;
           if(v && v.fields){
             for(var k in v.fields){
