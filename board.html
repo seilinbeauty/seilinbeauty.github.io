@@ -2101,6 +2101,73 @@
       .board-side { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
       .book-name { font-size: 23px; }
     }
+
+    /* 종목별 시술 상담지 섹션 */
+    .chart-section { max-width: 900px; margin: 40px auto 0; }
+    .chart-head { margin-bottom: 16px; }
+    .chart-head-title { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+    .chart-head-desc { font-size: 13.5px; color: var(--text-muted); }
+    .chart-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 18px; }
+    .chart-tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-color);
+      background: #fff; color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all .18s ease;
+    }
+    .chart-tab:hover { border-color: var(--pink-main); color: var(--pink-deep); }
+    .chart-tab.is-on { background: var(--pink-deep); border-color: var(--pink-deep); color: #fff; }
+    .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .chart-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .chart-grid { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: #fff; border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-card); transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .chart-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--pink-main); }
+    .chart-thumb-wrap {
+      position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #f0dfe4;
+      background: #fdf8f9; cursor: pointer; aspect-ratio: 210 / 297;
+    }
+    .chart-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+    .chart-sample-badge {
+      position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(190, 70, 94, 0.88); color: #fff; font-size: 10.5px; font-weight: 800;
+    }
+    .chart-cat {
+      display: inline-block; align-self: flex-start; font-size: 10.5px; font-weight: 800;
+      color: var(--pink-deep); background: var(--pink-light); border: 1px solid var(--pink-border);
+      border-radius: 999px; padding: 2px 9px;
+    }
+    .chart-title { font-size: 15px; font-weight: 800; color: var(--text-main); line-height: 1.35; }
+    .chart-desc { font-size: 12.3px; color: var(--text-muted); line-height: 1.55; flex: 1; }
+    .chart-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .chart-btn-preview {
+      flex: 1; padding: 8px 10px; border-radius: 999px; border: 1px solid var(--pink-border);
+      background: #fff; color: var(--pink-deep); font-size: 12px; font-weight: 700;
+      text-align: center; cursor: pointer;
+    }
+    .chart-btn-dl {
+      flex: 1; padding: 8px 10px; border-radius: 999px; background: var(--pink-gradient);
+      color: #fff; font-size: 12px; font-weight: 700; text-align: center;
+    }
+    .chart-modal {
+      position: fixed; inset: 0; background: rgba(24, 18, 22, 0.72); z-index: 999;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+    .chart-modal.is-open { display: flex; }
+    .chart-modal-box {
+      position: relative; max-width: 680px; width: 100%; max-height: 90vh;
+      background: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chart-modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .chart-modal-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
+    .chart-modal-close {
+      border: 0; background: #f6eef1; color: #5b4950; border-radius: 999px;
+      width: 30px; height: 30px; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .chart-modal-body { overflow: auto; border: 1px solid #f0dfe4; border-radius: 10px; }
+    .chart-modal-body img { width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
   </style>
 </head>
 <body>
@@ -2147,6 +2214,121 @@
         </a>
       </div>
 
+      <div class="chart-section" id="charts">
+        <div class="chart-head">
+          <h3 class="chart-head-title">종목별 시술 상담지 · 동의서 (A4 실무 양식)</h3>
+          <p class="chart-head-desc">사전 건강 문진·디자인 기록·부작용 고지·개인정보/촬영 동의까지 포함한 샵 실무용 양식입니다. 샘플을 눌러 확인해 보세요.</p>
+        </div>
+
+        <div class="chart-tabs" id="chartTabs">
+          <button type="button" class="chart-tab is-on" data-cat="all">전체 (6)</button>
+          <button type="button" class="chart-tab" data-cat="lash">속눈썹</button>
+          <button type="button" class="chart-tab" data-cat="brow">브로우</button>
+          <button type="button" class="chart-tab" data-cat="pmu">반영구</button>
+          <button type="button" class="chart-tab" data-cat="nail">네일</button>
+          <button type="button" class="chart-tab" data-cat="waxing">왁싱</button>
+          <button type="button" class="chart-tab" data-cat="skin">피부관리</button>
+        </div>
+
+        <div class="chart-grid" id="chartGrid">
+          <article class="chart-card" data-cat="lash">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-lash.png" data-title="속눈썹펌 · 연장 시술 상담지 (샘플)">
+              <img src="assets/charts/sample-lash.png" alt="속눈썹펌 연장 시술 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">속눈썹</span>
+            <div class="chart-title">속눈썹펌 · 연장 시술 상담지</div>
+            <div class="chart-desc">눈매 유형·모질·손상도·롯드/컬·연화시간·안과 질환 문진·주의사항 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-lash.png" data-title="속눈썹펌 · 연장 시술 상담지 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_속눈썹.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+
+          <article class="chart-card" data-cat="brow">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-brow.png" data-title="브로우 · 눈썹펌 시술 상담지 (샘플)">
+              <img src="assets/charts/sample-brow.png" alt="브로우 눈썹펌 시술 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">브로우</span>
+            <div class="chart-title">브로우 · 눈썹펌 시술 상담지</div>
+            <div class="chart-desc">모량·결 방향·피부타입·희망 이미지·연화시간·디자인 메모·주의사항 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-brow.png" data-title="브로우 · 눈썹펌 시술 상담지 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_브로우.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+
+          <article class="chart-card" data-cat="pmu">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-pmu.png" data-title="반영구 시술 상담지 · 동의서 (샘플)">
+              <img src="assets/charts/sample-pmu.png" alt="반영구 시술 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">반영구</span>
+            <div class="chart-title">반영구 시술 상담지 · 동의서</div>
+            <div class="chart-desc">켈로이드·복용약 문진·시술 부위/기법·색소 배합·니들·리터치 안내 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-pmu.png" data-title="반영구 시술 상담지 · 동의서 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_반영구.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+
+          <article class="chart-card" data-cat="nail">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-nail.png" data-title="네일 · 젤아트 시술 상담지 (샘플)">
+              <img src="assets/charts/sample-nail.png" alt="네일 젤아트 시술 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">네일</span>
+            <div class="chart-title">네일 · 젤아트 시술 상담지</div>
+            <div class="chart-desc">손/발톱 상태·무좀/박리 체크·희망 쉐입·컬러/파츠·금액 안내·주의사항 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-nail.png" data-title="네일 · 젤아트 시술 상담지 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_네일.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+
+          <article class="chart-card" data-cat="waxing">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-waxing.png" data-title="왁싱 시술 상담지 · 동의서 (샘플)">
+              <img src="assets/charts/sample-waxing.png" alt="왁싱 시술 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">왁싱</span>
+            <div class="chart-title">왁싱 시술 상담지 · 동의서</div>
+            <div class="chart-desc">필링/레티놀 문진·시술 부위·피부 민감도·온도/노더블딥 체크·사후진정 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-waxing.png" data-title="왁싱 시술 상담지 · 동의서 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_왁싱.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+
+          <article class="chart-card" data-cat="skin">
+            <div class="chart-thumb-wrap" data-sample="assets/charts/sample-skin.png" data-title="피부관리 · 에스테틱 상담지 (샘플)">
+              <img src="assets/charts/sample-skin.png" alt="피부관리 에스테틱 상담지 워터마크 샘플" loading="lazy" oncontextmenu="return false">
+              <span class="chart-sample-badge">SAMPLE</span>
+            </div>
+            <span class="chart-cat">피부관리</span>
+            <div class="chart-title">피부관리 · 에스테틱 상담지</div>
+            <div class="chart-desc">피부타입·생활습관·화장품/시술 이력·프로그램/기기 강도·홈케어 처방 및 동의서 포함.</div>
+            <div class="chart-actions">
+              <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-skin.png" data-title="피부관리 · 에스테틱 상담지 (샘플)">샘플 보기</button>
+              <a href="assets/charts/세이린_시술상담지_피부관리.pdf" download class="chart-btn-dl">PDF 받기</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="chart-modal" id="chartModal" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">
+        <div class="chart-modal-box">
+          <div class="chart-modal-top">
+            <div class="chart-modal-title" id="chartModalTitle">시술 상담지 샘플</div>
+            <button type="button" class="chart-modal-close" id="chartModalClose" aria-label="닫기">×</button>
+          </div>
+          <div class="chart-modal-body" oncontextmenu="return false">
+            <img id="chartModalImg" src="" alt="시술 상담지 워터마크 샘플 확대 이미지">
+          </div>
+        </div>
+      </div>
+
       <a href="index.html" class="back-link">← 세이린 아카데미로 돌아가기</a>
     </div>
   </section>
@@ -2171,6 +2353,38 @@
       }
     } else {
       alert('비밀번호가 맞지 않습니다.');
+    }
+  });
+})();
+
+(function(){
+  var tabs = document.querySelectorAll('#chartTabs .chart-tab');
+  var cards = document.querySelectorAll('#chartGrid .chart-card');
+  tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var cat = btn.getAttribute('data-cat');
+      tabs.forEach(function(b){ b.classList.toggle('is-on', b === btn); });
+      cards.forEach(function(c){
+        c.style.display = (cat === 'all' || c.getAttribute('data-cat') === cat) ? '' : 'none';
+      });
+    });
+  });
+
+  var modal = document.getElementById('chartModal');
+  var modalImg = document.getElementById('chartModalImg');
+  var modalTitle = document.getElementById('chartModalTitle');
+  var closeBtn = document.getElementById('chartModalClose');
+
+  document.addEventListener('click', function(e){
+    var trg = e.target.closest('[data-sample]');
+    if(trg){
+      modalImg.src = trg.getAttribute('data-sample');
+      modalTitle.textContent = trg.getAttribute('data-title') || '시술 상담지 샘플';
+      modal.classList.add('is-open');
+      return;
+    }
+    if(e.target === modal || e.target === closeBtn){
+      modal.classList.remove('is-open');
     }
   });
 })();
