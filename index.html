@@ -2452,9 +2452,6 @@
   <section class="hero">
     <div class="hero-glow"></div>
     <div class="container">
-      <div class="hero-live" role="status" aria-label="실시간 시각">
-        <time class="hero-live-time" id="heroLiveTime">2026.12.06 (일) 06:01:00</time>
-      </div>
       <a href="#reviews" class="hero-top-banner" aria-label="실제 수업과 수강생 후기 보기">
         <picture>
           <source media="(min-width: 768px)" srcset="images/hero-real-banner-pc.jpg?v=2">
@@ -4243,61 +4240,6 @@
           setTimeout(function () { root.style.visibility = ''; }, 900);
         }
       }, { passive: false });
-    })();
-  </script>
-
-  <script>
-    (function () {
-      /* 배너 위 실시간 시각 — 한국 표준시(Asia/Seoul) 기준 1초 갱신 */
-      var el = document.getElementById('heroLiveTime');
-      if (!el) return;
-
-      var fmt = null;
-      try {
-        fmt = new Intl.DateTimeFormat('ko-KR', {
-          timeZone: 'Asia/Seoul',
-          year: 'numeric', month: '2-digit', day: '2-digit',
-          weekday: 'short',
-          hour: '2-digit', minute: '2-digit', second: '2-digit',
-          hour12: false
-        });
-      } catch (e) { fmt = null; }
-
-      function pad2(n) { return (n < 10 ? '0' : '') + n; }
-
-      function build(now) {
-        var y, mo, d, wd, hh, mm, ss;
-        if (fmt && fmt.formatToParts) {
-          var parts = fmt.formatToParts(now), p = {}, i;
-          for (i = 0; i < parts.length; i++) p[parts[i].type] = parts[i].value;
-          y = p.year; mo = p.month; d = p.day;
-          wd = (p.weekday || '').replace(/[()]/g, '').trim();
-          hh = p.hour === '24' ? '00' : p.hour;
-          mm = p.minute; ss = p.second;
-        } else {
-          var k = new Date(now.getTime() + 9 * 3600000);
-          y = k.getUTCFullYear();
-          mo = pad2(k.getUTCMonth() + 1);
-          d = pad2(k.getUTCDate());
-          wd = ['일', '월', '화', '수', '목', '금', '토'][k.getUTCDay()];
-          hh = pad2(k.getUTCHours());
-          mm = pad2(k.getUTCMinutes());
-          ss = pad2(k.getUTCSeconds());
-        }
-        return {
-          text: y + '.' + mo + '.' + d + ' (' + wd + ') ' + hh + ':' + mm + ':' + ss,
-          iso: y + '-' + mo + '-' + d + 'T' + hh + ':' + mm + ':' + ss + '+09:00'
-        };
-      }
-
-      function tick() {
-        var t = build(new Date());
-        el.textContent = t.text;
-        el.setAttribute('datetime', t.iso);
-      }
-
-      tick();
-      setInterval(tick, 1000);
     })();
   </script>
 
