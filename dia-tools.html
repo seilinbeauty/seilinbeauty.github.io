@@ -549,30 +549,64 @@
           <button type="button" class="v2-run" data-v2run="v_diag"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
         </div>
       </div>
-      <div class="v2-block" id="blk-x-board" data-k="x-board" style="margin-bottom:10px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #f0e4e8;">
-        <div class="v2-board" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;width:100%;">
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
-            <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">플레이스</span>
-            <b id="v2BoardPlace" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
+      <div class="v2-block" id="blk-x-board" data-k="x-board" style="margin-bottom:10px;padding:9px 14px;border-radius:12px;background:#fff;border:1px solid #f0e4e8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span class="v2-step-n" style="width:20px;height:20px;font-size:10px;">01</span>
+          <h2 class="v2-step-t" style="font-size:12.5px;margin:0;white-space:nowrap;">내 채널 현황</h2>
+        </div>
+        <div class="v2-board" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;flex:1;justify-content:flex-end;">
+          <div class="v2-board-c" style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:#faf7f8;border-radius:999px;border:1px solid #f1e6ea;min-width:0;">
+            <span class="v2-bc-l" style="font-size:11px;margin:0;">플레이스</span>
+            <b id="v2BoardPlace" style="font-size:11.5px;margin:0;">미연동</b>
             <em id="v2BoardPlaceSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
-            <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">블로그</span>
-            <b id="v2BoardBlog" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
+          <div class="v2-board-c" style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:#faf7f8;border-radius:999px;border:1px solid #f1e6ea;min-width:0;">
+            <span class="v2-bc-l" style="font-size:11px;margin:0;">블로그</span>
+            <b id="v2BoardBlog" style="font-size:11.5px;margin:0;">미연동</b>
             <em id="v2BoardBlogSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
-            <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">인스타</span>
-            <b id="v2BoardIg" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
+          <div class="v2-board-c" style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:#faf7f8;border-radius:999px;border:1px solid #f1e6ea;min-width:0;">
+            <span class="v2-bc-l" style="font-size:11px;margin:0;">인스타</span>
+            <b id="v2BoardIg" style="font-size:11.5px;margin:0;">미연동</b>
             <em id="v2BoardIgSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
-            <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">광고 API</span>
-            <b id="v2BoardAd" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
+          <div class="v2-board-c" style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:#faf7f8;border-radius:999px;border:1px solid #f1e6ea;min-width:0;">
+            <span class="v2-bc-l" style="font-size:11px;margin:0;">광고 API</span>
+            <b id="v2BoardAd" style="font-size:11.5px;margin:0;">미연동</b>
             <em id="v2BoardAdSub" style="display:none;"></em>
           </div>
         </div>
         <div class="mini-note" id="v2BoardNote" style="display:none;"></div>
+      </div>
+      <div class="v2-block" id="blk-cat-rank" data-k="cat-rank" style="margin-bottom:12px;">
+        <div class="v2-step-hd" style="margin-bottom:8px;padding-bottom:6px;"><span class="v2-step-n" style="width:22px;height:22px;font-size:10px;">01-2</span><div class="v2-step-tt"><h2 class="v2-step-t" style="font-size:13.5px;">카테고리 노출 순위</h2><p class="v2-step-s" style="font-size:11.5px;">구글·네이버에서 카테고리 키워드를 검색했을 때 우리 매장이 어디에 뜨는지 확인합니다.</p></div><span class="v2-step-chip">분석</span></div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">네이버 1페이지</div><div class="kpi-v" id="kCatNv">-</div><div class="kpi-d" id="kCatNvSub">확인 대기</div></div>
+        <div class="kpi"><div class="kpi-l">구글 1페이지</div><div class="kpi-v" id="kCatGg">-</div><div class="kpi-d" id="kCatGgSub">확인 대기</div></div>
+        <div class="kpi"><div class="kpi-l">최고 순위</div><div class="kpi-v" id="kCatBest">-</div><div class="kpi-d" id="kCatBestSub">네이버 플레이스 기준</div></div>
+        <div class="kpi"><div class="kpi-l">전일 대비</div><div class="kpi-v" id="kCatDiff">-</div><div class="kpi-d" id="kCatDiffSub">어제 기록과 비교</div></div>
+      </div>
+      <div class="bench">
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">카테고리 검색 노출 순위 확인</h2><p class="card-sub">키워드를 넣으면 네이버 플레이스·네이버 블로그·구글에서 우리 매장의 노출 순위를 한 번에 확인하고 오늘 날짜로 기록합니다. 네이버 플레이스 순위는 아래 ‘순위 기록장’에도 같이 저장됩니다.</p></div></div>
+          <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 5개)</label>
+          <input id="catKwList" class="inp" placeholder="예: 강서구 속눈썹펌 학원, 까치산 속눈썹펌">
+          <div class="g3">
+            <div><label class="lbl">내 매장 플레이스 링크</label><input id="catPlaceUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home"></div>
+            <div><label class="lbl">내 블로그 주소</label><input id="catBlogUrl" class="inp" placeholder="https://blog.naver.com/아이디"></div>
+            <div><label class="lbl">내 홈페이지 주소 (구글 확인용, 선택)</label><input id="catHomeUrl" class="inp" placeholder="https://seilinbeauty.com"></div>
+          </div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnCatRank">노출 순위 확인</button></div>
+          <div id="catRankState" class="mini-note">플레이스 링크와 키워드를 넣으면 노출 순위를 확인합니다. 네이버가 막으면 ‘차단됨’, 1페이지에 없으면 ‘1페이지 밖’으로 남기고 숫자를 지어내지 않습니다.</div>
+          <div class="kw-tbl-wrap" style="margin-top:10px;">
+            <table class="kw-tbl">
+              <thead><tr><th>키워드</th><th>네이버 플레이스</th><th>네이버 블로그</th><th>구글</th><th>전일 대비</th><th>1위 매장</th></tr></thead>
+              <tbody id="catRankBody"><tr><td colspan="6" style="color:#6b7280;text-align:center;padding:18px;">아직 확인한 기록이 없습니다. ‘노출 순위 확인’을 눌러 주세요.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="mini-note">순위는 검색하는 위치·개인 설정에 따라 달라질 수 있습니다. 구글 순위는 광고를 제외하지 못할 수 있어 참고용으로 보세요. 같은 키워드는 30분 안에 다시 확인해도 새로 조회하지 않고 저장된 결과를 보여줍니다.</div>
+        </section>
+      </div>
       </div>
       <div class="v2-prog" id="v2prog-v_diag" hidden style="margin:0 0 24px"></div>
       <div class="v2-block v2-engine-hide" id="blk-diag-area" data-k="diag-area">
@@ -8205,6 +8239,198 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     next();
     });
   });
+
+  /* ---------- 3-1. 카테고리 노출 순위 (구글·네이버) — 2026-12-09
+     네이버 플레이스(NVLocal 상위 5곳 + 5위 밖이면 30위까지 한 번 더),
+     네이버 블로그(m_blog 검색에서 우리 블로그 글의 첫 노출 위치),
+     구글(구글 검색 결과에서 우리 도메인의 첫 노출 위치)을 한 번에 확인한다.
+     막히면 '차단됨'·'확인 불가'로 남기고 숫자를 지어내지 않는다. */
+  var CAT_KEY = (typeof scopedKey === "function") ? scopedKey("dia_cat_rank_v1") : "dia_cat_rank_v1__guest";
+  function catLoad(){
+    try { var a = JSON.parse(localStorage.getItem(CAT_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+  }
+  function catSave(a){
+    try { localStorage.setItem(CAT_KEY, JSON.stringify(a.slice(-300))); } catch(e){}
+  }
+  function catHomeHost(u){
+    var s = String(u || "").trim().replace(/^https?:\/\//i, "").split(/[\/?#]/)[0].toLowerCase();
+    return (s && s.indexOf(".") > 0) ? s : "";
+  }
+  function catBlogId(u){
+    var m = String(u || "").match(/(?:m\.)?blog\.naver\.com\/([A-Za-z0-9_.-]+)/i);
+    return m ? m[1] : "";
+  }
+  /* 네이버 블로그: m_blog 검색 결과에서 우리 블로그 글의 첫 노출 위치 */
+  function catRankBlog(blogId, kw){
+    if (!blogId) return Promise.resolve({ rank: 0, status: "미연동" });
+    var q = "https://m.search.naver.com/search.naver?where=m_blog&query=" + encodeURIComponent(kw);
+    return fetchPage(q).then(function(sh){
+      if (!sh || sh.indexOf("blog.naver.com") < 0) return { rank: 0, status: "차단됨" };
+      var re = /blog\.naver\.com\/([A-Za-z0-9_.-]+)\/(\d{6,})/g, m, seen = [], found = 0;
+      while ((m = re.exec(sh))) {
+        var k = m[1] + "/" + m[2];
+        if (seen.indexOf(k) >= 0) continue;
+        seen.push(k);
+        if (m[1] === blogId) { found = seen.length; break; }
+        if (seen.length > 60) break;
+      }
+      return found ? { rank: found, status: "노출" } : { rank: 0, status: "1페이지 밖" };
+    });
+  }
+  /* 구글: 검색 결과 링크에서 우리 도메인(플레이스·블로그·홈페이지)의 첫 노출 위치 */
+  function catRankGoogle(domains, kw){
+    var q = "https://www.google.com/search?q=" + encodeURIComponent(kw) + "&num=10&hl=ko";
+    return fetchPage(q).then(function(h){
+      if (!h || h.length < 500) return { rank: 0, status: "확인 불가" };
+      var re = /\/url\?q=([^"&]+)/g, m, seen = [], found = 0, top1 = "";
+      while ((m = re.exec(h))) {
+        var u = "";
+        try { u = decodeURIComponent(m[1]); } catch(e){ u = m[1]; }
+        u = u.split("&")[0];
+        if (!/^https?:\/\//i.test(u)) continue;
+        if (/google\.[a-z]+\/|googleadservices|doubleclick\.net/i.test(u)) continue;
+        if (seen.indexOf(u) >= 0) continue;
+        seen.push(u);
+        if (!top1) top1 = u;
+        for (var i = 0; i < domains.length; i++) {
+          if (domains[i] && u.toLowerCase().indexOf(domains[i]) >= 0) { found = seen.length; break; }
+        }
+        if (found) break;
+        if (seen.length > 10) break;
+      }
+      if (!seen.length) return { rank: 0, status: "확인 불가", top1: "" };
+      return found ? { rank: found, status: "노출", top1: top1 } : { rank: 0, status: "1페이지 밖", top1: top1 };
+    });
+  }
+  /* 네이버 플레이스: 상위 5곳은 NVLocal(이름·전체 수 포함), 5위 밖이면 30위까지 한 번 더 */
+  function catRankPlace(id, kw){
+    if (!window.NVLocal || !window.NVLocal.search) return placeRankSearch(id, kw).then(function(r){
+      return { rank: r.rank, status: r.rank ? "확인" : (r.status === "차단됨" ? "차단됨" : "30위 밖"), top1: "", total: 0 };
+    });
+    return window.NVLocal.search(kw).then(function(r){
+      if (!r || !r.ok) return { rank: 0, status: (r && r.error === "empty") ? "결과 없음" : "차단됨", top1: "", total: 0 };
+      var top1 = (r.items && r.items[0]) ? r.items[0].name : "";
+      var f = window.NVLocal.matchMine(r.items || [], { id: id });
+      if (f.rank) return { rank: f.rank, status: "확인", top1: top1, total: r.total || 0 };
+      return placeRankSearch(id, kw).then(function(r2){
+        return { rank: r2.rank, status: r2.rank ? "확인" : (r2.status === "차단됨" ? "차단됨" : "30위 밖"), top1: top1, total: r.total || 0 };
+      });
+    });
+  }
+  function catCell(rank, status){
+    if (rank > 0) return "<b>" + rank + "위</b>";
+    return "<span style=\"color:#6b7280;\">" + esc(status || "확인 필요") + "</span>";
+  }
+  function catDiff(today, prev){
+    if (!today || !prev) return "–";
+    var d = prev - today;
+    if (d > 0) return "▲" + d;
+    if (d < 0) return "▼" + Math.abs(d);
+    return "–";
+  }
+  function catRender(rows){
+    var el = $("catRankBody");
+    if (!el) return;
+    if (!rows.length) { el.innerHTML = "<tr><td colspan=\"6\" style=\"color:#6b7280;text-align:center;padding:18px;\">아직 확인한 기록이 없습니다. ‘노출 순위 확인’을 눌러 주세요.</td></tr>"; return; }
+    el.innerHTML = rows.map(function(x){
+      return "<tr><td>" + esc(x.kw) + "</td><td>" + catCell(x.placeRank, x.placeStatus) + "</td><td>" + catCell(x.blogRank, x.blogStatus) + "</td><td>" + catCell(x.googleRank, x.googleStatus) + "</td><td>" + esc(x.diff || "–") + "</td><td>" + esc(x.top1 || "–") + "</td></tr>";
+    }).join("");
+  }
+  function catKpis(rows){
+    var n = rows.length;
+    var nv = 0, gg = 0, best = 0, up = 0, down = 0;
+    rows.forEach(function(x){
+      if ((x.placeRank > 0 && x.placeRank <= 10) || (x.blogRank > 0 && x.blogRank <= 10)) nv++;
+      if (x.googleRank > 0 && x.googleRank <= 10) gg++;
+      if (x.placeRank > 0 && (!best || x.placeRank < best)) best = x.placeRank;
+      if (x.diff && x.diff.charAt(0) === "▲") up++;
+      if (x.diff && x.diff.charAt(0) === "▼") down++;
+    });
+    var setT = function(id, v){ var e = $(id); if (e) e.textContent = v; };
+    setT("kCatNv", n ? nv + "/" + n + "개" : "-");
+    setT("kCatNvSub", n ? "플레이스·블로그 10위 안" : "확인 대기");
+    setT("kCatGg", n ? gg + "/" + n + "개" : "-");
+    setT("kCatGgSub", n ? "구글 10위 안" : "확인 대기");
+    setT("kCatBest", best ? best + "위" : "-");
+    setT("kCatDiff", (up || down) ? ("▲" + up + " ▼" + down) : "-");
+  }
+  function catAutoFill(){
+    var ch = window.__diaChannels || {};
+    var putIfEmpty = function(id, v){ var e = $(id); if (e && !String(e.value || "").trim() && v) e.value = v; };
+    putIfEmpty("catPlaceUrl", ch.placeUrl || val("rkUrl"));
+    putIfEmpty("catBlogUrl", ch.blogUrl || val("qlUrl") || val("blsUrl"));
+    putIfEmpty("catKwList", val("rkKwList") || val("nvRankKw") || val("plcKw"));
+  }
+  if ($("btnCatRank")) $("btnCatRank").addEventListener("click", function(){
+    catAutoFill();
+    var kwRaw = val("catKwList");
+    var placeUrl = val("catPlaceUrl");
+    if (!kwRaw) { txt("catRankState", "키워드를 하나 이상 넣어 주세요."); return; }
+    if (!placeUrl) { txt("catRankState", "내 매장 플레이스 링크를 넣어 주세요. (마이페이지 → 내 채널 연동에서 저장하면 자동으로 채워집니다)"); return; }
+    var btn = $("btnCatRank");
+    btn.disabled = true; btn.textContent = "확인 중…";
+    resolvePlaceId(placeUrl).then(function(id){
+      if (!id) { txt("catRankState", "플레이스 링크에서 매장 번호를 찾지 못했습니다."); btn.disabled = false; btn.textContent = "노출 순위 확인"; return; }
+      var blogId = catBlogId(val("catBlogUrl"));
+      var homeHost = catHomeHost(val("catHomeUrl"));
+      var domains = ["place.naver.com/place/" + id];
+      if (blogId) domains.push("blog.naver.com/" + blogId.toLowerCase());
+      if (homeHost) domains.push(homeHost);
+      var kws = kwRaw.split(/[,\n|]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s; }).slice(0, 5);
+      var day = todayKst();
+      var hist = catLoad();
+      var prevByKw = {};
+      hist.forEach(function(h){ if (h.date < day) prevByKw[h.kw] = h; });
+      var out = [], i = 0;
+      txt("catRankState", "노출 순위를 확인하는 중입니다… (0/" + kws.length + ")");
+      function next(){
+        if (i >= kws.length) {
+          var recs = [];
+          out.forEach(function(x){
+            var prev = prevByKw[x.kw];
+            var diff = (x.placeRank > 0 && prev && prev.placeRank > 0) ? catDiff(x.placeRank, prev.placeRank) : "–";
+            var row = { kw: x.kw, date: day, placeRank: x.placeRank, placeStatus: x.placeStatus, blogRank: x.blogRank, blogStatus: x.blogStatus, googleRank: x.googleRank, googleStatus: x.googleStatus, top1: x.top1, diff: diff };
+            recs.push(row);
+            if (x.placeRank > 0 && typeof window.__rkAdd === "function") {
+              window.__rkAdd([{ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kw: x.kw, date: day, rank: x.placeRank, memo: "카테고리 노출 순위" }]);
+            }
+          });
+          var kept = hist.filter(function(h){ return !(h.date === day && recs.some(function(r){ return r.kw === h.kw; })); });
+          catSave(kept.concat(recs));
+          catRender(recs);
+          catKpis(recs);
+          var lines = recs.map(function(x){
+            return "· " + x.kw + " → 플레이스 " + (x.placeRank > 0 ? x.placeRank + "위" : x.placeStatus) + " · 블로그 " + (x.blogRank > 0 ? x.blogRank + "위" : x.blogStatus) + " · 구글 " + (x.googleRank > 0 ? x.googleRank + "위" : x.googleStatus);
+          });
+          txt("catRankState", "오늘(" + day.replace(/-/g, ".") + ") 확인 완료\n" + lines.join("\n"));
+          btn.disabled = false; btn.textContent = "노출 순위 확인";
+          return;
+        }
+        var kw = kws[i];
+        txt("catRankState", "노출 순위를 확인하는 중입니다… (" + (i + 1) + "/" + kws.length + " · " + kw + ")");
+        Promise.all([catRankPlace(id, kw), catRankBlog(blogId, kw), catRankGoogle(domains, kw)]).then(function(rs){
+          out.push({ kw: kw, placeRank: rs[0].rank, placeStatus: rs[0].status, blogRank: rs[1].rank, blogStatus: rs[1].status, googleRank: rs[2].rank, googleStatus: rs[2].status, top1: rs[0].top1 || "" });
+          i++;
+          setTimeout(next, 600);
+        });
+      }
+      next();
+    });
+  });
+  /* 매장 진단 탭을 열면 연동된 채널·키워드로 빈 칸을 채운다 */
+  document.addEventListener("dia:v2open", function(ev){
+    var d = ev.detail || {};
+    if (d.view === "v_diag") setTimeout(function(){ try { catAutoFill(); } catch(e){} }, 300);
+  });
+  document.addEventListener("dia:channels", function(){
+    setTimeout(function(){ try { catAutoFill(); } catch(e){} }, 300);
+  });
+  /* 저장된 오늘 기록이 있으면 표·지표를 바로 보여준다 */
+  try {
+    var _catToday = todayKst();
+    var _catRows = catLoad().filter(function(h){ return h.date === _catToday; });
+    if (_catRows.length) { catRender(_catRows); catKpis(_catRows); }
+  } catch(e){}
 
   /* ---------- 4. 리뷰 원문 자동 불러오기 ---------- */
   function reviewStateText(d){
