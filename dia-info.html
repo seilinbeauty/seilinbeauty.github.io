@@ -7070,9 +7070,10 @@ document.addEventListener('DOMContentLoaded', function(){
       return Promise.all([
         fetch(BASE + 'sns_members_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
         fetch(BASE + 'dia_channels_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-        fetch(BASE + 'dia_tools_stats_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+        fetch(BASE + 'dia_tools_stats_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+        fetch(BASE + 'dia_user_trace_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
       ]).then(function(arr){
-        cache = { sns: arr[0], ch: arr[1], tools: arr[2] };
+        cache = { sns: arr[0], ch: arr[1], tools: arr[2], trace: arr[3] };
         return cache;
       });
     }
@@ -7190,6 +7191,31 @@ document.addEventListener('DOMContentLoaded', function(){
             ? '<div>총 <b style="color:#c2456a;">' + toolTotal + '회</b> 사용</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;">' + toolDays.slice(0, 12).map(function(x){return pill(x, '#fff', '#4a4a4a');}).join('') + '</div>'
             : '<div style="color:#9c8f94;">사용 기록이 아직 없습니다.</div>'
         );
+
+        var PAGE_NAMES = {
+          'dia.html':'다이아 홈', 'dia-info.html':'운영 센터', 'dia-tools.html':'마케팅 프로',
+          'dia-mypage.html':'마이페이지', 'dia-course.html':'수강 비교', 'dia-shop.html':'뷰티샵 직거래',
+          'dia-guide.html':'품앗이 가이드', 'dia-qna.html':'Q&A 문의', 'dia-notice.html':'공지·알림',
+          'dia-pass.html':'완료패스', 'dia-rest.html':'휴식 공지', 'dia-link.html':'참여 링크',
+          'index.html':'아카데미 홈', 'board.html':'자료실', 'board-charts.html':'시술 상담지'
+        };
+        var uTraceMap = (d.trace && d.trace.fields && d.trace.fields.users && d.trace.fields.users.mapValue && d.trace.fields.users.mapValue.fields) || {};
+        var uKey = 'u_' + nick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
+        var rawTrace = uTraceMap[uKey] && uTraceMap[uKey].mapValue && uTraceMap[uKey].mapValue.fields && uTraceMap[uKey].mapValue.fields.logs && uTraceMap[uKey].mapValue.fields.logs.stringValue;
+        var traceList = [];
+        try { if (rawTrace) traceList = JSON.parse(rawTrace) || []; } catch(e){}
+        var trHtml = '<div style="color:#9c8f94;">트래커 적용 이후 방문·체류 기록이 아직 없습니다.</div>';
+        if (traceList.length > 0) {
+          trHtml = '<div style="display:grid;gap:5px;max-height:180px;overflow-y:auto;">' + traceList.map(function(item){
+            var pName = PAGE_NAMES[item.p] || item.p || '-';
+            var sec = parseInt(item.sec || 0, 10) || 0;
+            var secTxt = sec >= 60 ? (Math.floor(sec/60) + '분 ' + (sec%60) + '초') : (sec + '초');
+            return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#fff;border-radius:7px;border:1px solid #f2e5ea;font-size:12px;">'
+              + '<span><span style="color:#8a7b81;">' + esc(item.at) + '</span> · <b>' + esc(pName) + '</b></span>'
+              + '<span style="color:#c2456a;font-weight:700;white-space:nowrap;">' + esc(secTxt) + '</span></div>';
+          }).join('') + '</div>';
+        }
+        html += rowBox('🕒 방문 · 체류 트래커 (최근 30건)', trHtml);
 
         document.getElementById('mdBody').innerHTML = html;
       });
