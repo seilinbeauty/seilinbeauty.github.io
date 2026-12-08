@@ -7070,10 +7070,9 @@ document.addEventListener('DOMContentLoaded', function(){
       return Promise.all([
         fetch(BASE + 'sns_members_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
         fetch(BASE + 'dia_channels_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-        fetch(BASE + 'dia_tools_stats_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-        fetch(BASE + 'dia_user_trace_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+        fetch(BASE + 'dia_tools_stats_v1?key=' + KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
       ]).then(function(arr){
-        cache = { sns: arr[0], ch: arr[1], tools: arr[2], trace: arr[3] };
+        cache = { sns: arr[0], ch: arr[1], tools: arr[2] };
         return cache;
       });
     }
@@ -7135,6 +7134,7 @@ document.addEventListener('DOMContentLoaded', function(){
         var chRec = null;
         var safeNick = nick.replace(/[\/\s]+/g, '_');
         Object.keys(chViews).forEach(function(k){
+          if (k.indexOf('__trace__') === 0 || k === '_test') return;
           if (k === nick || k.indexOf(safeNick) > -1 || k.indexOf(nick) > -1) {
             var mf = (chViews[k] && chViews[k].mapValue && chViews[k].mapValue.fields) || {};
             var cur = {
@@ -7199,8 +7199,8 @@ document.addEventListener('DOMContentLoaded', function(){
           'dia-pass.html':'완료패스', 'dia-rest.html':'휴식 공지', 'dia-link.html':'참여 링크',
           'index.html':'아카데미 홈', 'board.html':'자료실', 'board-charts.html':'시술 상담지'
         };
-        var uTraceMap = (d.trace && d.trace.fields && d.trace.fields.users && d.trace.fields.users.mapValue && d.trace.fields.users.mapValue.fields) || {};
-        var uKey = 'u_' + nick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
+        var uTraceMap = chViews;
+        var uKey = '__trace__' + nick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
         var rawTrace = uTraceMap[uKey] && uTraceMap[uKey].mapValue && uTraceMap[uKey].mapValue.fields && uTraceMap[uKey].mapValue.fields.logs && uTraceMap[uKey].mapValue.fields.logs.stringValue;
         var traceList = [];
         try { if (rawTrace) traceList = JSON.parse(rawTrace) || []; } catch(e){}

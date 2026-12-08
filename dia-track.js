@@ -111,9 +111,9 @@
     if (!uNick || uNick === 'guest') return;
 
     var file2 = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    var TRACE_URL = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_user_trace_v1';
+    var TRACE_URL = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
     var TRACE_KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
-    var uKey = 'u_' + uNick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
+    var uKey = '__trace__' + uNick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
     var startMs = Date.now();
     var kstNow = new Date(startMs + 9 * 3600000);
     var atStr = kstNow.toISOString().slice(5, 16).replace('T', ' ');
@@ -131,8 +131,8 @@
         list.unshift({ id: recId, at: atStr, p: file2, sec: secVal });
         if (list.length > 30) list = list.slice(0, 30);
       }
-      var body = { fields: { users: { mapValue: { fields: {} } } } };
-      body.fields.users.mapValue.fields[uKey] = {
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[uKey] = {
         mapValue: {
           fields: {
             nick: { stringValue: uNick },
@@ -140,7 +140,7 @@
           }
         }
       };
-      var mask = 'updateMask.fieldPaths=' + encodeURIComponent('users.' + uKey);
+      var mask = 'updateMask.fieldPaths=' + encodeURIComponent('views.' + uKey);
       fetch(TRACE_URL + '?' + mask + '&key=' + TRACE_KEY, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -153,7 +153,7 @@
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(doc){
         try {
-          var uMap = doc && doc.fields && doc.fields.users && doc.fields.users.mapValue && doc.fields.users.mapValue.fields;
+          var uMap = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
           var rawLogs = uMap && uMap[uKey] && uMap[uKey].mapValue && uMap[uKey].mapValue.fields && uMap[uKey].mapValue.fields.logs && uMap[uKey].mapValue.fields.logs.stringValue;
           if (rawLogs) existingList = JSON.parse(rawLogs) || [];
         } catch(e){ existingList = []; }
