@@ -9483,11 +9483,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (s.req && s.req.length) {
         for (var ri = 0; ri < s.req.length; ri++) { if (!v(s.req[ri])) { missingReq = true; break; } }
       }
-      if (s.b === "btnRdrRun" && $("rdrRows") && !$("rdrRows").value.trim()) {
+      if (s.b === "btnRdrRun" && $("rdrRows")) {
         var rLinks = [];
         document.querySelectorAll("#nvRankBody tr").forEach(function(tr){
           var a = tr.querySelector("td:nth-child(2) a[href]");
-          if (a && a.href && rLinks.length < 5) rLinks.push(a.href);
+          if (a && a.href && rLinks.indexOf(a.href) < 0 && rLinks.length < 5) rLinks.push(a.href);
         });
         if (rLinks.length) $("rdrRows").value = rLinks.join("\n");
       }
