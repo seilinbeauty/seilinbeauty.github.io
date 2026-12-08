@@ -6482,7 +6482,18 @@ document.addEventListener('DOMContentLoaded', function(){
     for (var i = 0; i < rows.length; i++) {
       var tr = rows[i];
       var nick = tr.getAttribute('data-nick') || '';
+      var role = tr.getAttribute('data-role') || '';
       existing[nick] = true;
+      var roleTd = tr.children[2];
+      if (roleTd && !roleTd.querySelector('.c-room-bdg')) {
+        var isOut = (role === '간편회원');
+        var rSpan = document.createElement('span');
+        rSpan.className = 'c-room-bdg';
+        rSpan.style.cssText = 'display:inline-block;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;margin-left:4px;'
+          + (isOut ? 'background:#eef4ff;color:#2b5dc9;' : 'background:#fdeef3;color:#c2456a;');
+        rSpan.textContent = isOut ? '미입장' : '품앗이';
+        roleTd.appendChild(rSpan);
+      }
       var td = tr.querySelector('td.c-sns');
       if (!td) {
         td = document.createElement('td');
@@ -6567,9 +6578,11 @@ document.addEventListener('DOMContentLoaded', function(){
       tr.setAttribute('data-reg', regTxt);
       tr.setAttribute('data-role', roleTxt);
       var label = roster ? keyNick : rec.name + (rec.email ? (' (' + rec.email + ')') : '');
+      var rBdg = '<span class="c-room-bdg" style="display:inline-block;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;margin-left:4px;'
+        + (roleTxt === '간편회원' ? 'background:#eef4ff;color:#2b5dc9;">미입장' : 'background:#fdeef3;color:#c2456a;">품앗이') + '</span>';
       tr.innerHTML = '<td class="c-no">' + (nextNo++) + '</td>'
         + '<td class="c-nick"></td>'
-        + '<td><span class="c-role" style="' + roleCss + '">' + roleTxt + '</span></td>'
+        + '<td><span class="c-role" style="' + roleCss + '">' + roleTxt + '</span>' + rBdg + '</td>'
         + '<td class="c-sns">' + provBadge(rec.provider) + igBadge(rec.linked, rec.ig) + chBadges(chByNick[keyNick] || null) + '</td>'
         + '<td>' + catTxt + '</td><td>' + regTxt + '</td><td class="c-pass">-</td><td class="c-visit">-</td>';
       tr.querySelector('.c-nick').textContent = label;
