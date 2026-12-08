@@ -489,8 +489,8 @@
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
           <h1 class="v2-title">매장 진단·성과</h1>
-          <p class="v2-desc">채널 현황에서 시작해 상권 수요 · 예약 퍼널 · 경쟁샵 · 순위를 한 번에 진단합니다.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>채널 현황</span><span class="v2-flow-i"><i>02</i>상권 수요</span><span class="v2-flow-i"><i>03</i>퍼널 누수</span><span class="v2-flow-i"><i>04</i>경쟁샵</span><span class="v2-flow-i"><i>05</i>순위</span></div>
+          <p class="v2-desc">채널 현황에서 시작해 상권 수요 · 경쟁샵 · 순위 · 예약 퍼널까지 한 번에 진단합니다.</p>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>채널 현황</span><span class="v2-flow-i"><i>02</i>상권 수요</span><span class="v2-flow-i"><i>03</i>경쟁샵</span><span class="v2-flow-i"><i>04</i>순위</span><span class="v2-flow-i"><i>05</i>퍼널 누수</span></div>
         </div>
         <div class="v2-hero-r">
           <button type="button" class="v2-run" data-v2run="v_diag"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
@@ -632,32 +632,8 @@
       </div>
       
       </div>
-      <div class="v2-block" id="blk-diag-funnel" data-k="diag-funnel">
-        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">예약 퍼널 누수</h2><p class="v2-step-s">노출 → 저장 → 문의 → 예약 단계에서 새는 곳을 찾습니다.</p></div><span class="v2-step-chip">분석</span></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
-            <div class="g2">
-              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" placeholder="예: 12000"></div>
-              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" placeholder="예: 420"></div>
-            </div>
-            <div class="g2">
-              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" placeholder="예: 68"></div>
-              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" placeholder="예: 24"></div>
-            </div>
-            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" placeholder="예: 6"></div>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnFnlRun">퍼널 진단</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">단계별 전환율 · 누수 지점</h2><p class="card-sub">업종 평균 대비 어느 단계가 약한지 표시합니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>단계</th><th>수치</th><th>전환율</th><th>기준</th><th>판정</th></tr></thead><tbody id="fnlTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">진단 버튼을 누르면 표시됩니다.</td></tr></tbody></table></div>
-            <div id="fnlOut" class="out-box" style="min-height:140px;"></div>
-          </section>
-        </div>
-      
-      </div>
       <div class="v2-block" id="tab-comp_rank" data-k="comp_rank-radar">
-        <div class="v2-step-hd"><span class="v2-step-n">05</span><div class="v2-step-tt"><h2 class="v2-step-t">경쟁샵 레이더 · 순위</h2><p class="v2-step-s">우리 동네 네이버 1~5위 매장과 내 순위를 확인합니다.</p></div><span class="v2-step-chip">분석</span></div>
+        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">경쟁샵 레이더 · 순위</h2><p class="v2-step-s">우리 동네 네이버 1~5위 매장과 내 순위를 확인합니다.</p></div><span class="v2-step-chip">분석</span></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 플레이스 링크만 넣으면 상호명·리뷰 수를 자동으로 읽어 우리 매장과 비교합니다.</p></div></div>
@@ -765,6 +741,29 @@
             </section>
         </div>
       
+      </div>
+      <div class="v2-block" id="blk-diag-funnel" data-k="diag-funnel">
+        <div class="v2-step-hd"><span class="v2-step-n">05</span><div class="v2-step-tt"><h2 class="v2-step-t">예약 퍼널 누수</h2><p class="v2-step-s">노출 → 저장 → 문의 → 예약 단계에서 새는 곳을 찾습니다.</p></div><span class="v2-step-chip">분석</span></div>
+        <div class="bench">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
+            <div class="g2">
+              <div><label class="lbl">노출수</label><input id="fnlImp" type="number" class="inp" placeholder="예: 12000"></div>
+              <div><label class="lbl">조회수 (프로필 진입)</label><input id="fnlView" type="number" class="inp" placeholder="예: 420"></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">클릭수 (길찾기·전화)</label><input id="fnlClick" type="number" class="inp" placeholder="예: 68"></div>
+              <div><label class="lbl">방문수</label><input id="fnlVisit" type="number" class="inp" placeholder="예: 24"></div>
+            </div>
+            <div><label class="lbl">예약 건수</label><input id="fnlBook" type="number" class="inp" placeholder="예: 6"></div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="btnFnlRun">퍼널 진단</button></div>
+          </section>
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">단계별 전환율 · 누수 지점</h2><p class="card-sub">업종 평균 대비 어느 단계가 약한지 표시합니다.</p></div></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>단계</th><th>수치</th><th>전환율</th><th>기준</th><th>판정</th></tr></thead><tbody id="fnlTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">진단 버튼을 누르면 표시됩니다.</td></tr></tbody></table></div>
+            <div id="fnlOut" class="out-box" style="min-height:140px;"></div>
+          </section>
+        </div>
       </div>
     </section>
     <section class="v2-view" id="view-v_margin" data-view="v_margin">
@@ -8843,9 +8842,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     putNum("plcMyBlog", c.blog);
   }
   function query(){
-    var q = val("plcKw");
+    var q = val("plcKw") || val("nvRankKw");
     if (q) return q;
-    q = (val("kwLoc") + " " + val("kwBiz")).trim();
+    var loc = val("nvListLoc") || val("kwLoc");
+    var biz = firstSvc(val("nvListBiz") || val("kwBiz") || "");
+    q = (loc + " " + biz).trim();
     if (q) return q;
     if (mine && mine.loc) return (mine.loc + " " + firstSvc(mine.svc || "")).trim();
     return "";
