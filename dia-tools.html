@@ -355,7 +355,26 @@
   .v2-dc.is-warn { background: #fffbeb; border-color: #fde68a; }
   .v2-dc.is-warn .v2-dc-v { color: #b45309; font-size: 13px; }
   .v2-dash-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff8fa; border: 1px solid #f4dde6; font-size: 12px; color: #3d3538; line-height: 1.55; }
-  @media (max-width: 860px) { .v2-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .v2-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .v2-chart-box { background: #ffffff; border: 1px solid #ece7ea; border-radius: 12px; padding: 12px 14px; }
+  .v2-chart-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .v2-chart-t { font-size: 12px; font-weight: 800; color: #111827; letter-spacing: -.01em; }
+  .v2-chart-leg { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: #6b7280; }
+  .v2-chart-leg span { display: inline-flex; align-items: center; gap: 4px; }
+  .v2-chart-leg i { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+  .v2-bar-row { margin-bottom: 9px; }
+  .v2-bar-row:last-child { margin-bottom: 0; }
+  .v2-bar-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; margin-bottom: 4px; gap: 6px; }
+  .v2-bar-name { font-weight: 700; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-bar-name.is-me { color: #e11d48; }
+  .v2-bar-val { font-size: 10.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+  .v2-bar-track { height: 8px; border-radius: 99px; background: #f3f4f6; overflow: hidden; position: relative; }
+  .v2-bar-fill { height: 100%; border-radius: 99px; transition: width .45s ease; }
+  .v2-bar-fill.is-pink { background: linear-gradient(90deg, #fb7185, #e11d48); }
+  .v2-bar-fill.is-gray { background: #cbd5e1; }
+  .v2-bar-fill.is-dark { background: #475569; }
+  .v2-bar-sub { height: 6px; border-radius: 99px; background: #f3f4f6; overflow: hidden; margin-top: 3px; }
+  @media (max-width: 860px) { .v2-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v2-chart-grid { grid-template-columns: 1fr; } }
   .v2-block { margin-bottom: 24px; scroll-margin-top: 84px; }
   .v2-block:last-child { margin-bottom: 4px; }
   .v2-step-hd { display: flex; align-items: center; gap: 10px; margin: 0 0 11px; padding-bottom: 8px; border-bottom: 1px solid #f1f2f4; }
@@ -9081,6 +9100,70 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     var oldD = box.querySelector(".v2-dash");
     if (oldD) oldD.remove();
+    var chartsHtml = "";
+    if (viewId === "v_diag") {
+      var myKw = Number(v("bncMyKw") || 0), topKw = Number(v("bncTopKw") || 0);
+      var myPh = Number(v("bncMyPhoto") || 0), topPh = Number(v("bncTopPhoto") || 0);
+      var myRv = Number(v("bncMyRev") || 0), topRv = Number(v("bncTopRev") || 0);
+      var pairs = [
+        { label: "대표 키워드", me: myKw, top: topKw, unit: "개" },
+        { label: "플레이스 사진", me: myPh, top: topPh, unit: "장" },
+        { label: "누적 리뷰", me: myRv, top: topRv, unit: "건" }
+      ];
+      var leftBars = pairs.map(function(p){
+        var mx = Math.max(p.me, p.top, 1);
+        var pctMe = Math.min(100, Math.round(p.me / mx * 100));
+        var pctTop = Math.min(100, Math.round(p.top / mx * 100));
+        var ratio = p.top > 0 ? Math.round(p.me / p.top * 100) : (p.me > 0 ? 100 : 0);
+        return '<div class="v2-bar-row">'
+          + '<div class="v2-bar-meta"><span class="v2-bar-name">' + esc(p.label) + '</span><span class="v2-bar-val">내 매장 ' + p.me.toLocaleString() + p.unit + ' / 1등 ' + p.top.toLocaleString() + p.unit + ' (' + ratio + '%)</span></div>'
+          + '<div class="v2-bar-track"><div class="v2-bar-fill is-pink" style="width:' + pctMe + '%"></div></div>'
+          + '<div class="v2-bar-sub"><div class="v2-bar-fill is-gray" style="width:' + pctTop + '%"></div></div>'
+          + '</div>';
+      }).join("");
+      var compRows = [];
+      try {
+        var rTrs = document.querySelectorAll("#radarTable tr");
+        for (var ri = 0; ri < rTrs.length && compRows.length < 5; ri++) {
+          var tds = rTrs[ri].querySelectorAll("td");
+          if (tds.length >= 3) {
+            var nm = String(tds[1].textContent || "").replace(/\s+/g, " ").trim();
+            var rvNum = Number(String(tds[2].textContent || "").replace(/[^0-9]/g, "")) || 0;
+            if (nm) compRows.push({ name: nm, rev: rvNum, isMe: nm.indexOf(v("plcMyName") || "___") >= 0 });
+          }
+        }
+      } catch (e) {}
+      var rightTitle = "동네 상위 5곳 리뷰 비교";
+      var rightBars = "";
+      if (compRows.length) {
+        var maxR = Math.max.apply(null, compRows.map(function(r){ return r.rev; }).concat([1]));
+        rightBars = compRows.map(function(r, idx){
+          var pct = Math.max(4, Math.round(r.rev / maxR * 100));
+          return '<div class="v2-bar-row">'
+            + '<div class="v2-bar-meta"><span class="v2-bar-name' + (r.isMe ? ' is-me' : '') + '">' + (idx + 1) + '위 · ' + esc(r.name) + (r.isMe ? ' (내 매장)' : '') + '</span><span class="v2-bar-val">' + r.rev.toLocaleString() + '건</span></div>'
+            + '<div class="v2-bar-track"><div class="v2-bar-fill ' + (r.isMe ? 'is-pink' : 'is-dark') + '" style="width:' + pct + '%"></div></div>'
+            + '</div>';
+        }).join("");
+      } else {
+        rightTitle = "채널별 세팅 완성도";
+        var chItems = [
+          { name: "네이버 플레이스", ok: !!(window.__diaChannels && window.__diaChannels.placeUrl) },
+          { name: "네이버 블로그", ok: !!(window.__diaChannels && window.__diaChannels.blogUrl) },
+          { name: "인스타그램", ok: !!((window.__diaIG && window.__diaIG.user) || (window.__diaChannels && window.__diaChannels.ig)) },
+          { name: "네이버 광고 API", ok: !!(window.__diaChannels && window.__diaChannels.adLinked) }
+        ];
+        rightBars = chItems.map(function(ci){
+          return '<div class="v2-bar-row">'
+            + '<div class="v2-bar-meta"><span class="v2-bar-name">' + esc(ci.name) + '</span><span class="v2-bar-val">' + (ci.ok ? '연동 완료' : '미연동') + '</span></div>'
+            + '<div class="v2-bar-track"><div class="v2-bar-fill ' + (ci.ok ? 'is-pink' : 'is-gray') + '" style="width:' + (ci.ok ? 100 : 12) + '%"></div></div>'
+            + '</div>';
+        }).join("");
+      }
+      chartsHtml = '<div class="v2-chart-grid">'
+        + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">내 매장 vs 1등 샵 지표 비교</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#cbd5e1"></i>1등 샵</span></div></div>' + leftBars + '</div>'
+        + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">' + esc(rightTitle) + '</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#475569"></i>경쟁샵</span></div></div>' + rightBars + '</div>'
+        + '</div>';
+    }
     var d = document.createElement("div");
     d.className = "v2-dash";
     d.innerHTML = '<div class="v2-dash-grid">' + cards.map(function(c){
@@ -9089,7 +9172,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         + '<b class="v2-dc-v">' + esc(c.v) + '</b>'
         + '<em class="v2-dc-s">' + esc(c.s) + '</em>'
         + '</div>';
-    }).join("") + '</div>' + (summary ? '<div class="v2-dash-note">' + summary + '</div>' : '');
+    }).join("") + '</div>' + chartsHtml + (summary ? '<div class="v2-dash-note">' + summary + '</div>' : '');
     box.appendChild(d);
     d.querySelectorAll("[data-jumpto]").forEach(function(el){
       el.addEventListener("click", function(){
