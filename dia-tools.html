@@ -9059,11 +9059,14 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   function updateBoard(){
     var ch = window.__diaChannels || {};
     var dot = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);margin-left:7px;vertical-align:1px;" aria-hidden="true"></span>';
+    var redDot = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);margin-left:7px;vertical-align:1px;" aria-hidden="true"></span>';
     if ($("v2BoardPlace")) {
       if (ch.placeUrl) { $("v2BoardPlace").innerHTML = "연동됨" + dot; $("v2BoardPlaceSub").textContent = shortUrl(ch.placeUrl); }
+      else { $("v2BoardPlace").innerHTML = "미연동" + redDot; }
     }
     if ($("v2BoardBlog")) {
       if (ch.blogUrl) { $("v2BoardBlog").innerHTML = "연동됨" + dot; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); }
+      else { $("v2BoardBlog").innerHTML = "미연동" + redDot; }
     }
     var ig = window.__diaIG;
     var igSt = (typeof igAct === "function") ? igAct(ig) : null;
@@ -9074,6 +9077,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     } else if ($("v2BoardIg")) {
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
       if (igUrl) { $("v2BoardIg").innerHTML = "연동됨" + dot; $("v2BoardIgSub").textContent = shortUrl(igUrl); }
+      else { $("v2BoardIg").innerHTML = "미연동" + redDot; }
     }
     if ($("v2BoardNote")) {
       var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
