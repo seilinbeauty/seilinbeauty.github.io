@@ -374,6 +374,13 @@
   .v2-bar-fill.is-gray { background: #cbd5e1; }
   .v2-bar-fill.is-dark { background: #475569; }
   .v2-bar-sub { height: 6px; border-radius: 99px; background: #f3f4f6; overflow: hidden; margin-top: 3px; }
+  .v2-delta { display: inline-block; font-size: 10.5px; font-weight: 800; margin-left: 5px; padding: 1px 6px; border-radius: 99px; vertical-align: middle; }
+  .v2-delta.up { background: #ecfdf5; color: #059669; }
+  .v2-delta.dn { background: #fef2f2; color: #dc2626; }
+  .v2-delta.eq { background: #f3f4f6; color: #6b7280; }
+  .v2-chart-wide { grid-column: 1 / -1; }
+  .v2-svg-wrap { width: 100%; overflow: hidden; }
+  .v2-svg-wrap svg { display: block; width: 100%; height: auto; }
   @media (max-width: 860px) { .v2-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v2-chart-grid { grid-template-columns: 1fr; } }
   .v2-block { margin-bottom: 24px; scroll-margin-top: 84px; }
   .v2-block:last-child { margin-bottom: 4px; }
@@ -9065,23 +9072,92 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   var busy = {};
   function txt(id){ var el = $(id); return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+  function todayKst(){
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.toISOString().slice(0, 10);
+  }
+  function saveDailySnap(snap){
+    try {
+      var uKey = (typeof getUserKey === "function" ? getUserKey() : "guest") || "guest";
+      var key = "diaToolsHist_" + uKey;
+      var arr = [];
+      try { arr = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      var t = todayKst();
+      var idx = -1;
+      for (var i = 0; i < arr.length; i++) { if (arr[i] && arr[i].d === t) { idx = i; break; } }
+      var rec = { d: t, rev: snap.rev || 0, photo: snap.photo || 0, rank: snap.rank || 0, igFol: snap.igFol || 0, reels: snap.reels || 0 };
+      if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+      arr.sort(function(a, b){ return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+      if (arr.length > 30) arr = arr.slice(arr.length - 30);
+      localStorage.setItem(key, JSON.stringify(arr));
+      return arr;
+    } catch (e) { return []; }
+  }
+  function deltaTag(cur, prev, invert){
+    if (prev == null || isNaN(prev) || cur == null || isNaN(cur)) return "";
+    var diff = cur - prev;
+    if (diff === 0) return '<span class="v2-delta eq">어제 동일</span>';
+    var good = invert ? diff < 0 : diff > 0;
+    var sign = diff > 0 ? ("+" + diff.toLocaleString()) : diff.toLocaleString();
+    return '<span class="v2-delta ' + (good ? 'up' : 'dn') + '">' + (diff > 0 ? '▲ ' : '▼ ') + sign + '</span>';
+  }
+  function buildTrendSvg(hist){
+    if (!hist || !hist.length) return "";
+    var pts = hist.slice(-14);
+    var W = 560, H = 128, padL = 36, padR = 18, padT = 18, padB = 26;
+    var cw = W - padL - padR, ch = H - padT - padB;
+    var revs = pts.map(function(p){ return Number(p.rev || 0); });
+    var minV = Math.min.apply(null, revs), maxV = Math.max.apply(null, revs);
+    if (minV === maxV) { minV = Math.max(0, minV - 5); maxV = maxV + 5; }
+    var coords = pts.map(function(p, i){
+      var x = pts.length === 1 ? (padL + cw / 2) : (padL + (cw * i / (pts.length - 1)));
+      var y = padT + ch - ((Number(p.rev || 0) - minV) / Math.max(1, maxV - minV)) * ch;
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, d: p.d.slice(5), v: Number(p.rev || 0), r: Number(p.rank || 0) };
+    });
+    var lineD = coords.map(function(c, i){ return (i === 0 ? "M" : "L") + c.x + "," + c.y; }).join(" ");
+    var areaD = coords.length > 1 ? (lineD + " L" + coords[coords.length - 1].x + "," + (padT + ch) + " L" + coords[0].x + "," + (padT + ch) + " Z") : "";
+    var dots = coords.map(function(c, i){
+      var showLbl = (pts.length <= 7 || i === 0 || i === pts.length - 1 || i % 2 === 0);
+      return '<circle cx="' + c.x + '" cy="' + c.y + '" r="4" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>'
+        + (showLbl ? '<text x="' + c.x + '" y="' + (c.y - 8) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">' + c.v.toLocaleString() + '</text>' : '')
+        + (showLbl ? '<text x="' + c.x + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9.5" fill="#6b7280">' + c.d + '</text>' : '');
+    }).join("");
+    return '<div class="v2-svg-wrap"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+      + '<defs><linearGradient id="v2AreaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185" stop-opacity="0.28"/><stop offset="100%" stop-color="#fb7185" stop-opacity="0.02"/></linearGradient></defs>'
+      + '<line x1="' + padL + '" y1="' + (padT + ch) + '" x2="' + (W - padR) + '" y2="' + (padT + ch) + '" stroke="#e5e7eb" stroke-width="1"/>'
+      + '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" stroke="#f3f4f6" stroke-dasharray="3 3" stroke-width="1"/>'
+      + (areaD ? '<path d="' + areaD + '" fill="url(#v2AreaG)"/>' : '')
+      + (coords.length > 1 ? '<path d="' + lineD + '" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' : '')
+      + dots
+      + '</svg></div>'
+      + (pts.length === 1 ? '<div style="font-size:11px;color:#6b7280;margin-top:4px;">오늘 첫 통계가 기록되었습니다. 내일 다시 들어오면 어제 대비 리뷰·순위 변화 그래프가 이어집니다.</div>' : '');
+  }
   function buildDash(viewId, needList){
     var box = $("v2prog-" + viewId);
     if (!box) return;
     var cards = [];
     var summary = "";
+    var hist = [];
     if (viewId === "v_diag") {
       try { if (typeof autoCheckDiag === "function") autoCheckDiag(window.__diaIG); } catch (e) {}
       var ch = window.__diaChannels || {};
       var ig = window.__diaIG || {};
       var igSt = (typeof igAct === "function") ? igAct(ig) : { posts30: 0, reels30: 0, er: 0 };
+      var myRevCur = Number(v("plcMyVis") || 0) + Number(v("plcMyBlog") || 0) || Number(v("bncMyRev") || 0);
+      var myPhotoCur = Number(v("bncMyPhoto") || 0);
+      var nvTxt = txt("nvRankState");
+      var rankMatch = nvTxt.match(/(\d+)위/);
+      var myRankCur = rankMatch ? Number(rankMatch[1]) : 0;
+      hist = saveDailySnap({ rev: myRevCur, photo: myPhotoCur, rank: myRankCur, igFol: Number(ig.followers || 0), reels: Number(igSt.reels30 || 0) });
+      var prevSnap = hist.length >= 2 ? hist[hist.length - 2] : null;
       var linkedCnt = (ch.placeUrl ? 1 : 0) + (ch.blogUrl ? 1 : 0) + (ig.user || ch.ig ? 1 : 0);
       cards.push({ l: "채널 연동", v: linkedCnt + " / 3 연동", s: "플레이스·블로그·인스타", to: "blk-x-board" });
       var areaMain = txt("kAreaMain");
       cards.push({ l: "상권 월간 검색수요", v: (areaMain && areaMain !== "-") ? areaMain : "조회 완료", s: (v("areaLoc") || "우리 동네") + " · " + (v("areaBiz") || "주력 시술"), to: "blk-diag-area" });
-      var nvTxt = txt("nvRankState");
-      var rankMatch = nvTxt.match(/(\d+위)/);
-      cards.push({ l: "네이버 순위 · 리뷰", v: rankMatch ? ("현재 " + rankMatch[1]) : ("리뷰 " + (Number(v("plcMyVis")||0) + Number(v("plcMyBlog")||0)) + "건"), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + (v("bncMyPhoto")||0) + "장", to: "nvRankKw" });
+      var revDelta = prevSnap ? deltaTag(myRevCur, prevSnap.rev, false) : "";
+      var rankDelta = (prevSnap && prevSnap.rank && myRankCur) ? deltaTag(myRankCur, prevSnap.rank, true) : "";
+      cards.push({ l: "네이버 순위 · 리뷰", v: (myRankCur ? ("현재 " + myRankCur + "위") : ("리뷰 " + myRevCur + "건")) + (rankDelta || revDelta), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + myPhotoCur + "장", to: "nvRankKw" });
       var topRev = Number(v("bncTopRev") || 0), myRev = Number(v("bncMyRev") || 0);
       var gapTxt = topRev > 0 ? ((topRev > myRev ? "-" + (topRev - myRev).toLocaleString() : "충족") + "건") : "1등 샵 비교";
       cards.push({ l: "1등 샵 대비 격차", v: gapTxt, s: ig.user ? ("인스타 30일 게시 " + (igSt.recent30 || 0) + " · 릴스 " + (igSt.reels30 || 0) + "편") : "키워드·사진·리뷰 자동 비교", to: "btnBncRun" });
@@ -9162,6 +9238,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       chartsHtml = '<div class="v2-chart-grid">'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">내 매장 vs 1등 샵 지표 비교</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#cbd5e1"></i>1등 샵</span></div></div>' + leftBars + '</div>'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">' + esc(rightTitle) + '</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#475569"></i>경쟁샵</span></div></div>' + rightBars + '</div>'
+        + '<div class="v2-chart-box v2-chart-wide"><div class="v2-chart-hd"><span class="v2-chart-t">일별 누적 리뷰 추이 (매일 방문 자동 기록)</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>누적 리뷰</span></div></div>' + buildTrendSvg(hist) + '</div>'
         + '</div>';
     }
     var d = document.createElement("div");
