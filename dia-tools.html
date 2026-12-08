@@ -8417,51 +8417,80 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         };
         if (ch.ig) ch.instaUrl = "https://www.instagram.com/" + ch.ig + "/";
         apply(ch);
-        if (ch.placeUrl || ch.blogUrl) {
-          try { localStorage.setItem("dia_channels_v1__" + w, JSON.stringify(ch)); } catch(err){}
-          hideGate();
-        } else if (!localHasCh) {
-          showGate(w, ch);
-        }
+        curCh = Object.assign({}, curCh, ch);
+        try { localStorage.setItem("dia_channels_v1__" + w, JSON.stringify(curCh)); } catch(err){}
+        checkActiveViewGate(w);
       }).catch(function(){});
   }
-  var localHasCh = false;
-  function showGate(w, pre){
-    if (w === "STAFF" || w === "guest") return;
-    if (document.getElementById("diaChGate")) { document.getElementById("diaChGate").style.display = "flex"; return; }
-    var ov = document.createElement("div");
-    ov.id = "diaChGate";
-    ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(28,18,22,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;";
-    ov.innerHTML = '<div style="width:100%;max-width:440px;background:#fff;border-radius:18px;border:1px solid #f0d7e0;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:22px 20px;font-family:inherit;color:#3d3538;">'
-      + '<div style="font-size:17px;font-weight:900;color:#2b2326;line-height:1.35;">🔗 내 채널 1번만 연동하면 바로 이용할 수 있어요</div>'
-      + '<div style="font-size:12.5px;color:#6e5b62;margin-top:6px;line-height:1.5;">네이버 플레이스 또는 블로그 주소를 한 번만 입력해 두시면 47개 마케팅 도구가 내 매장 정보로 자동 채워집니다.</div>'
-      + '<div style="margin-top:14px;display:grid;gap:10px;">'
-      + '<div><div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:4px;">📍 네이버 플레이스 주소</div><input id="dcgPlace" type="url" placeholder="https://m.place.naver.com/place/..." value="' + String((pre && pre.placeUrl) || "").replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 11px;font-size:13px;font-family:inherit;"></div>'
-      + '<div><div style="font-size:11.5px;font-weight:800;color:#2b5dc9;margin-bottom:4px;">📝 네이버 블로그 주소</div><input id="dcgBlog" type="url" placeholder="https://blog.naver.com/..." value="' + String((pre && pre.blogUrl) || "").replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 11px;font-size:13px;font-family:inherit;"></div>'
-      + '<div><div style="font-size:11.5px;font-weight:800;color:#8a7b81;margin-bottom:4px;">📸 인스타그램 아이디 (선택)</div><input id="dcgIg" type="text" placeholder="예: seilin_beauty" value="' + String((pre && pre.ig) || "").replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 11px;font-size:13px;font-family:inherit;"></div>'
+  var curCh = { placeUrl: "", blogUrl: "", ig: "" };
+  var REQ_BY_VIEW = {
+    v_place_all: { key: "placeUrl", title: "📍 네이버 플레이스 연동이 필요합니다", desc: "플레이스 올인원 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
+    v_place_ads: { key: "placeUrl", title: "📍 네이버 플레이스 연동이 필요합니다", desc: "플레이스 광고·소재 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
+    v_blog:      { key: "blogUrl",  title: "📝 네이버 블로그 연동이 필요합니다",   desc: "블로그 올인원 도구를 이용하려면 내 네이버 블로그 주소를 먼저 연동해 주세요.",        label: "네이버 블로그 주소",   ph: "https://blog.naver.com/...",           type: "url" },
+    v_insta:     { key: "ig",       title: "📸 인스타그램 연동이 필요합니다",      desc: "인스타 올인원 도구를 이용하려면 내 인스타그램 아이디를 먼저 연동해 주세요.",          label: "인스타그램 아이디",    ph: "예: seilin_beauty",                    type: "text" }
+  };
+  function activeViewId(){
+    var onBtn = document.querySelector(".s-btn.is-on[data-view]");
+    if (onBtn) return onBtn.getAttribute("data-view") || "";
+    var views = document.querySelectorAll("[id^='v_']");
+    for (var i = 0; i < views.length; i++) {
+      if (views[i].style.display !== "none" && views[i].classList.contains("is-on")) return views[i].id;
+    }
+    return "";
+  }
+  function checkActiveViewGate(w){
+    if (!w || w === "STAFF" || w === "guest") { hideGate(); return; }
+    var vid = activeViewId();
+    var req = REQ_BY_VIEW[vid];
+    if (!req) { hideGate(); return; }
+    if (curCh && curCh[req.key]) { hideGate(); return; }
+    showGate(w, req);
+  }
+  function showGate(w, req){
+    if (!w || w === "STAFF" || w === "guest" || !req) return;
+    var ov = document.getElementById("diaChGate");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "diaChGate";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(28,18,22,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(ov);
+    }
+    ov.style.display = "flex";
+    ov.innerHTML = '<div style="width:100%;max-width:420px;background:#fff;border-radius:18px;border:1px solid #f0d7e0;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:22px 20px;font-family:inherit;color:#3d3538;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">'
+      + '<div style="font-size:16.5px;font-weight:900;color:#2b2326;line-height:1.35;">' + req.title + '</div>'
+      + '<button id="dcgClose" type="button" style="border:0;background:#f7f2f4;color:#6e5b62;width:28px;height:28px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto;">×</button>'
       + '</div>'
-      + '<div id="dcgMsg" style="font-size:12px;color:#c2456a;font-weight:700;margin-top:8px;min-height:16px;">※ 플레이스 또는 블로그 주소 중 최소 1개 이상 입력해 주세요.</div>'
-      + '<button id="dcgSave" type="button" style="margin-top:10px;width:100%;height:42px;border:0;border-radius:11px;background:linear-gradient(135deg,#e26686,#c2456a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;">연동하고 마케팅 프로 시작하기</button>'
-      + '<div style="margin-top:10px;text-align:center;font-size:11.5px;color:#9c8f94;">이미 마이페이지에 저장하셨다면 <a href="dia-mypage.html" style="color:#9e3856;font-weight:700;">마이페이지 확인 ↗</a></div>'
+      + '<div style="font-size:12.5px;color:#6e5b62;margin-top:6px;line-height:1.5;">' + req.desc + '</div>'
+      + '<div style="margin-top:14px;">'
+      + '<div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:5px;">' + req.label + '</div>'
+      + '<input id="dcgInput" type="' + req.type + '" placeholder="' + req.ph + '" style="width:100%;box-sizing:border-box;height:40px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;">'
+      + '</div>'
+      + '<div id="dcgMsg" style="font-size:12px;color:#c2456a;font-weight:700;margin-top:8px;min-height:16px;"></div>'
+      + '<button id="dcgSave" type="button" style="margin-top:8px;width:100%;height:42px;border:0;border-radius:11px;background:linear-gradient(135deg,#e26686,#c2456a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;">연동하고 이 도구 바로 이용하기</button>'
       + '</div>';
-    document.body.appendChild(ov);
+    var closeBtn = document.getElementById("dcgClose");
+    if (closeBtn) closeBtn.addEventListener("click", function(){
+      hideGate();
+      var diagBtn = document.querySelector(".s-btn[data-view='v_diag']");
+      if (diagBtn) diagBtn.click();
+    });
     var btn = document.getElementById("dcgSave");
     if (btn) btn.addEventListener("click", function(){
-      var p = (document.getElementById("dcgPlace").value || "").trim();
-      var b = (document.getElementById("dcgBlog").value || "").trim();
-      var ig = (document.getElementById("dcgIg").value || "").trim().replace(/^@+/, "");
+      var valStr = (document.getElementById("dcgInput").value || "").trim();
+      if (req.key === "ig") valStr = valStr.replace(/^@+/, "");
       var msg = document.getElementById("dcgMsg");
-      if (!p && !b) { msg.textContent = "플레이스 주소 또는 블로그 주소 중 최소 1개를 입력해 주세요."; return; }
+      if (!valStr) { msg.textContent = req.label + "를 입력해 주세요."; return; }
       btn.disabled = true; btn.textContent = "저장 중…";
-      var ch = { placeUrl: p, blogUrl: b, ig: ig };
-      if (ig) ch.instaUrl = "https://www.instagram.com/" + ig + "/";
-      try { localStorage.setItem("dia_channels_v1__" + w, JSON.stringify(ch)); } catch(err){}
+      curCh[req.key] = valStr;
+      if (curCh.ig) curCh.instaUrl = "https://www.instagram.com/" + curCh.ig + "/";
+      try { localStorage.setItem("dia_channels_v1__" + w, JSON.stringify(curCh)); } catch(err){}
       var rawNick = "";
       try { rawNick = String(localStorage.getItem("dia_login_member") || "").trim(); } catch(err){}
       var k = rawNick ? ("__n__" + rawNick.replace(/[^a-zA-Z0-9가-힣_-]/g, "_")) : w;
       var nowIso = new Date().toISOString();
       var payload = { fields: { views: { mapValue: { fields: {} } } } };
-      payload.fields.views.mapValue.fields[w] = { mapValue: { fields: { placeUrl: { stringValue: p }, blogUrl: { stringValue: b }, ig: { stringValue: ig }, at: { stringValue: nowIso } } } };
+      payload.fields.views.mapValue.fields[w] = { mapValue: { fields: { placeUrl: { stringValue: curCh.placeUrl || "" }, blogUrl: { stringValue: curCh.blogUrl || "" }, ig: { stringValue: curCh.ig || "" }, at: { stringValue: nowIso } } } };
       var mask = "updateMask.fieldPaths=" + encodeURIComponent("views." + w);
       if (k !== w) {
         payload.fields.views.mapValue.fields[k] = payload.fields.views.mapValue.fields[w];
@@ -8470,10 +8499,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       fetch(DOC + "?" + mask + "&key=" + FKEY, {
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       }).then(function(){
-        apply(ch);
+        apply(curCh);
         hideGate();
       }).catch(function(){
-        apply(ch);
+        apply(curCh);
         hideGate();
       });
     });
@@ -8487,9 +8516,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!w) return;
     var local = fromLocal(w);
     if (local) {
-      apply(local);
-      if (local.placeUrl || local.blogUrl) localHasCh = true;
+      curCh = Object.assign({}, curCh, local);
+      apply(curCh);
     }
+    document.addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest(".s-btn[data-view], [data-go-view]") : null;
+      if (b) setTimeout(function(){ checkActiveViewGate(w); }, 60);
+    });
     fromServer(w);
     /* 내 매장 채움 코드가 빈칸을 다시 지우는 경우가 있어 한 번 더 맞춥니다. */
     setTimeout(function(){ if (local) apply(local); }, 1800);
