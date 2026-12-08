@@ -8439,15 +8439,17 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   function activeViewId(){
     var onBtn = document.querySelector(".s-btn.is-on[data-view]");
     if (onBtn) return onBtn.getAttribute("data-view") || "";
-    var views = document.querySelectorAll("[id^='v_']");
+    var views = document.querySelectorAll("[id^='view-v_'], [id^='v_']");
     for (var i = 0; i < views.length; i++) {
-      if (views[i].style.display !== "none" && views[i].classList.contains("is-on")) return views[i].id;
+      if (views[i].style.display !== "none" && (views[i].classList.contains("is-on") || views[i].classList.contains("on"))) {
+        return views[i].getAttribute("data-view") || views[i].id.replace(/^view-/, "");
+      }
     }
     return "";
   }
   function clearViewBlur(){
     Object.keys(REQ_BY_VIEW).forEach(function(k){
-      var el = document.getElementById(k);
+      var el = document.getElementById("view-" + k) || document.getElementById(k);
       if (el) {
         el.style.filter = "";
         el.style.pointerEvents = "";
@@ -8463,12 +8465,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var req = REQ_BY_VIEW[vid];
     if (!req) { hideGate(); return; }
     if (curCh && curCh[req.key]) { hideGate(); return; }
-    var targetEl = document.getElementById(vid);
+    var targetEl = document.getElementById("view-" + vid) || document.getElementById(vid);
     if (targetEl) {
-      targetEl.style.filter = "blur(4px)";
+      targetEl.style.filter = "blur(6px)";
       targetEl.style.pointerEvents = "none";
       targetEl.style.userSelect = "none";
-      targetEl.style.opacity = "0.78";
+      targetEl.style.opacity = "0.72";
     }
     showGate(w, req);
   }
@@ -8549,7 +8551,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       apply(curCh);
     }
     document.addEventListener("click", function(e){
-      var b = e.target && e.target.closest ? e.target.closest(".s-btn[data-view], [data-go-view]") : null;
+      var b = e.target && e.target.closest ? e.target.closest(".s-btn[data-view], [data-go-view], [data-goview]") : null;
       if (b) setTimeout(function(){ checkActiveViewGate(w); }, 60);
     });
     fromServer(w);
