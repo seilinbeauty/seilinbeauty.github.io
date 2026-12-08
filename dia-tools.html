@@ -9572,7 +9572,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var ig = window.__diaIG;
     var igSt = (typeof igAct === "function") ? igAct(ig) : null;
     if (ig && ig.user && $("v2BoardIg")) {
-      $("v2BoardIg").innerHTML = "@" + String(ig.user).replace(/[<>&]/g, "") + dot;
+      $("v2BoardIg").innerHTML = "연동됨" + dot;
       $("v2BoardIgSub").textContent = "팔로워 " + fmt(ig.followers) + " · 게시물 " + fmt(ig.posts) + " · 참여율 " + (ig.er != null ? ig.er.toFixed(1) + "%" : "—") +
         (igSt && igSt.lastDays != null ? " · 최근 게시 " + (igSt.lastDays <= 0 ? "오늘" : igSt.lastDays + "일 전") : "");
     } else if ($("v2BoardIg")) {
