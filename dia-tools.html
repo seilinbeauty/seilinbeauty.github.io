@@ -352,7 +352,7 @@
   .v2-step-chip { flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #9aa1ab; border: 1px solid #eceef1; border-radius: 999px; padding: 3px 9px; }
   .bench-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   /* 채널 현황 보드 */
-  .v2-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .v2-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .v2-board-c { display: flex; flex-direction: column; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px; box-shadow: var(--shadow); min-width: 0; }
   .v2-bc-l { font-size: 11px; font-weight: 800; color: #be123c; letter-spacing: .02em; }
   .v2-board-c b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: #111827; }
@@ -517,6 +517,12 @@
           <b id="v2BoardIg">미연동</b>
           <em id="v2BoardIgSub">피드·릴스·하이라이트를 불러오면 자동으로 채워집니다</em>
           <button type="button" class="v2-bc-btn" data-goview="v_insta" data-goblock="x-ig">인스타 연동 열기</button>
+        </div>
+        <div class="v2-board-c">
+          <span class="v2-bc-l">네이버 광고 API</span>
+          <b id="v2BoardAd">미연동</b>
+          <em id="v2BoardAdSub">마이페이지에서 API 키를 연동하면 실시간 검색량·단가가 채워집니다</em>
+          <button type="button" class="v2-bc-btn" onclick="location.href='dia-mypage.html'">API 키 연동하기</button>
         </div>
       </div>
       <div class="mini-note" id="v2BoardNote">연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.</div>
@@ -8413,7 +8419,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         var ch = {
           placeUrl: (e.placeUrl && e.placeUrl.stringValue) || "",
           blogUrl: (e.blogUrl && e.blogUrl.stringValue) || "",
-          ig: (e.ig && e.ig.stringValue) || ""
+          ig: (e.ig && e.ig.stringValue) || "",
+          adLinked: !!(e.adLinked && e.adLinked.booleanValue)
         };
         if (ch.ig) ch.instaUrl = "https://www.instagram.com/" + ch.ig + "/";
         apply(ch);
@@ -9078,6 +9085,18 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
       if (igUrl) { $("v2BoardIg").innerHTML = "연동됨" + dot; $("v2BoardIgSub").textContent = shortUrl(igUrl); }
       else { $("v2BoardIg").innerHTML = "미연동" + redDot; }
+    }
+    if ($("v2BoardAd")) {
+      var hasAd = !!(ch.adLinked);
+      if (!hasAd) {
+        try {
+          var uRaw = String(localStorage.getItem("dia_login_member") || "").trim();
+          var adObj = JSON.parse(localStorage.getItem("dia_naver_ad_v1__" + uRaw) || "null") || JSON.parse(localStorage.getItem("dia_naver_ad_v1") || "null");
+          if (adObj && adObj.customer && adObj.lic && adObj.secret) hasAd = true;
+        } catch(e){}
+      }
+      if (hasAd) { $("v2BoardAd").innerHTML = "연동됨" + dot; $("v2BoardAdSub").textContent = "실시간 검색량 · 광고 단가 조회 연동 중"; }
+      else { $("v2BoardAd").innerHTML = "미연동" + redDot; }
     }
     if ($("v2BoardNote")) {
       var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
