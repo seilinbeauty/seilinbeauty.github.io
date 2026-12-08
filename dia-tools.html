@@ -9180,7 +9180,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var summary = "";
     var hist = [];
     if (viewId === "v_diag") {
-      try { if (typeof autoFillSeoulArea === "function" && !v("areaShops")) autoFillSeoulArea(true); } catch (e) {}
+      try { if (typeof window.__diaAreaFill === "function" && !v("areaShops")) window.__diaAreaFill(); } catch (e) {}
       if (!window.__v2DashRetry) {
         window.__v2DashRetry = 1;
         setTimeout(function(){ window.__v2DashRetry = 0; if ($("v2prog-v_diag") && !$("v2prog-v_diag").hidden) buildDash("v_diag", needList || []); }, 2200);
@@ -9252,7 +9252,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             if (nm && rvN) rMap[nm] = rvN;
           }
         });
-        var nvTrs = document.querySelectorAll("#nvRankList tbody tr");
+        var nvTrs = document.querySelectorAll("#nvRankBody tr");
         for (var ni = 0; ni < nvTrs.length && compRows.length < 5; ni++) {
           var ntds = nvTrs[ni].querySelectorAll("td");
           if (ntds.length >= 2) {
