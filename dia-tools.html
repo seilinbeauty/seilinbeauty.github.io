@@ -8445,12 +8445,31 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     return "";
   }
+  function clearViewBlur(){
+    Object.keys(REQ_BY_VIEW).forEach(function(k){
+      var el = document.getElementById(k);
+      if (el) {
+        el.style.filter = "";
+        el.style.pointerEvents = "";
+        el.style.userSelect = "";
+        el.style.opacity = "";
+      }
+    });
+  }
   function checkActiveViewGate(w){
+    clearViewBlur();
     if (!w || w === "STAFF" || w === "guest") { hideGate(); return; }
     var vid = activeViewId();
     var req = REQ_BY_VIEW[vid];
     if (!req) { hideGate(); return; }
     if (curCh && curCh[req.key]) { hideGate(); return; }
+    var targetEl = document.getElementById(vid);
+    if (targetEl) {
+      targetEl.style.filter = "blur(4px)";
+      targetEl.style.pointerEvents = "none";
+      targetEl.style.userSelect = "none";
+      targetEl.style.opacity = "0.78";
+    }
     showGate(w, req);
   }
   function showGate(w, req){
@@ -8459,11 +8478,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!ov) {
       ov = document.createElement("div");
       ov.id = "diaChGate";
-      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(28,18,22,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;";
       document.body.appendChild(ov);
     }
     ov.style.display = "flex";
-    ov.innerHTML = '<div style="width:100%;max-width:420px;background:#fff;border-radius:18px;border:1px solid #f0d7e0;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:22px 20px;font-family:inherit;color:#3d3538;">'
+    ov.innerHTML = '<div style="pointer-events:auto;width:100%;max-width:420px;background:#fff;border-radius:18px;border:1px solid #f0d7e0;box-shadow:0 20px 55px rgba(0,0,0,.18);padding:22px 20px;font-family:inherit;color:#3d3538;">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">'
       + '<div style="font-size:16.5px;font-weight:900;color:#2b2326;line-height:1.35;">' + req.title + '</div>'
       + '<button id="dcgClose" type="button" style="border:0;background:#f7f2f4;color:#6e5b62;width:28px;height:28px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto;">×</button>'
@@ -8507,14 +8526,17 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       }).then(function(){
         apply(curCh);
+        clearViewBlur();
         hideGate();
       }).catch(function(){
         apply(curCh);
+        clearViewBlur();
         hideGate();
       });
     });
   }
   function hideGate(){
+    clearViewBlur();
     var g = document.getElementById("diaChGate");
     if (g) g.style.display = "none";
   }
