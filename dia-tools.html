@@ -703,21 +703,12 @@
             <div class="ex-box">※ 네이버 지도 검색 API는 외부 서버 자동 조회 시 보안문자(ncaptcha)로 차단될 수 있습니다. 그래서 플레이스 링크의 공개 페이지를 읽어 지표를 채우고, 순위는 아래 ‘네이버 실제 1~5위 매장’에서 바로 확인하세요.</div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">네이버 실제 1~5위 매장</h2><p class="card-sub">키워드 하나로 네이버 플레이스에 실제 노출되는 상위 5곳을 그대로 읽어 옵니다.</p></div></div>
-            <div class="nv-row">
-              <input id="nvRankKw" class="inp" placeholder="예: 화곡동 속눈썹펌 (비우면 위 검색 키워드 사용)">
-              <button type="button" class="btn-primary" id="btnNvRank" style="flex:0 0 auto;min-width:112px;">1~5위 확인</button>
-            </div>
-            <div id="nvRankState" class="mini-note">키워드를 넣고 누르면 실제 노출 순서대로 상위 5곳(상호·카테고리·주소·지도)과 내 매장 순위를 표시합니다.</div>
-            <div class="kw-tbl-wrap" id="nvRankWrap" style="display:none;">
-              <table class="kw-tbl nv-tbl"><thead><tr><th>순위</th><th>상호</th><th>주소</th><th>지도</th></tr></thead><tbody id="nvRankBody"></tbody></table>
-            </div>
-          </section>
-          <section class="card">
             <div class="card-hd"><div><h2 class="card-t">경쟁샵 격차 &amp; 공략 리포트</h2><p class="card-sub">상위 노출을 위해 우선 채워야 할 지표와 실행 전략입니다.</p></div></div>
             <div id="plcOut" class="out-box"></div>
             <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyPlc" style="width:100%;">처방전 복사</button></div>
           </section>
+        </div>
+        <div class="bench" style="margin-top:16px;">
             <section class="card">
               <div class="card-hd"><div><h2 class="card-t">지역 1등 샵 역추적 벤치마킹</h2><p class="card-sub">1등 샵 지표를 직접 확인해 넣으면 우리 매장과의 격차를 계산합니다.</p></div></div>
               <div class="g2">
@@ -744,6 +735,19 @@
               <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>항목</th><th>1등 샵</th><th>우리</th><th>격차</th><th>우선순위</th></tr></thead><tbody id="bncTbl"><tr><td colspan="5" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
               <div id="bncOut" class="out-box" style="min-height:120px;"></div>
             </section>
+        </div>
+        <div class="bench" style="margin-top:16px;">
+          <section class="card">
+            <div class="card-hd"><div><h2 class="card-t">네이버 실제 1~5위 매장</h2><p class="card-sub">키워드 하나로 네이버 플레이스에 실제 노출되는 상위 5곳을 그대로 읽어 옵니다.</p></div></div>
+            <div class="nv-row">
+              <input id="nvRankKw" class="inp" placeholder="예: 화곡동 속눈썹펌 (비우면 위 검색 키워드 사용)">
+              <button type="button" class="btn-primary" id="btnNvRank" style="flex:0 0 auto;min-width:112px;">1~5위 확인</button>
+            </div>
+            <div id="nvRankState" class="mini-note">키워드를 넣고 누르면 실제 노출 순서대로 상위 5곳(상호·카테고리·주소·지도)과 내 매장 순위를 표시합니다.</div>
+            <div class="kw-tbl-wrap" id="nvRankWrap" style="display:none;">
+              <table class="kw-tbl nv-tbl"><thead><tr><th>순위</th><th>상호</th><th>주소</th><th>지도</th></tr></thead><tbody id="nvRankBody"></tbody></table>
+            </div>
+          </section>
             <section class="card">
               <div class="card-hd"><div><h2 class="card-t">지역별 영업·협업 리스트</h2><p class="card-sub">동네와 업종을 넣으면 실제 상위 5곳을 표로 뽑아 그대로 복사할 수 있습니다.</p></div></div>
               <div class="nv-row">
