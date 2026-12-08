@@ -9187,6 +9187,40 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var hist = [];
     if (viewId === "v_diag") {
       try {
+        if (!window.__diaAreaFill && window.DIA_AREA && window.DIA_AREA.d) {
+          try {
+            var da = window.DIA_AREA, locS = String(v("areaLoc") || "").replace(/\s+/g, "").replace(/서울특별시|서울시|서울/g, "");
+            var bizM = { "속눈썹펌":"CS200030","속눈썹연장":"CS200030","피부관리":"CS200030","반영구":"CS200030","왁싱":"CS200030","네일아트":"CS200029" };
+            var mid = bizM[v("areaBiz")] || "CS200030";
+            var codes = (da.a && da.a[locS]) ? da.a[locS] : [];
+            if (!codes.length) {
+              for (var dc in da.d) { if (String(da.d[dc].nm || "").replace(/[.,·\/]/g, "").indexOf(locS) >= 0) codes.push(dc); }
+            }
+            if (codes.length) {
+              var sh = 0, sv = 0, sw = 0, pop = 0, opv = 0, opw = 0, clv = 0, clw = 0, hAcc = [0,0,0,0,0,0], hw = 0;
+              codes.forEach(function(c){
+                var dObj = da.d[c]; if (!dObj) return;
+                pop += Number(dObj.pop || 0);
+                var b = dObj.biz && dObj.biz[mid];
+                if (b) {
+                  var n = Number(b[0] || 0); sh += n;
+                  if (b[1] != null && n) { sv += Number(b[1]) * n; sw += n; }
+                  if (b[2] != null && n) { opv += Number(b[2]) * n; opw += n; }
+                  if (b[3] != null && n) { clv += Number(b[3]) * n; clw += n; }
+                  if (b[7] && n) { for (var hi = 0; hi < 6; hi++) hAcc[hi] += Number(b[7][hi] || 0) * n; hw += n; }
+                }
+              });
+              if ($("areaShops") && sh) $("areaShops").value = Math.round(sh);
+              if ($("areaSales") && sw) $("areaSales").value = Math.round(sv / sw);
+              if ($("areaPop") && pop) $("areaPop").value = Math.round(pop);
+              if ($("areaPeak") && opw) {
+                var hrs = ["00~06시","06~11시","11~14시","14~17시","17~21시","21~24시"];
+                var topH = 0; for (var hi2 = 1; hi2 < 6; hi2++) if (hAcc[hi2] > hAcc[topH]) topH = hi2;
+                $("areaPeak").value = "개업 " + (Math.round(opv / opw * 10) / 10) + "%·폐업 " + (clw ? Math.round(clv / clw * 10) / 10 : 0) + "% · 피크 " + (hw ? hrs[topH] : "-");
+              }
+            }
+          } catch (e) {}
+        }
         if (typeof window.__diaAreaFill === "function" && !v("areaShops")) window.__diaAreaFill();
         else if (!v("areaShops") && !window.__diaAreaLoading) {
           window.__diaAreaLoading = 1;
@@ -9443,13 +9477,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       if (s.req && s.req.length) {
         for (var ri = 0; ri < s.req.length; ri++) { if (!v(s.req[ri])) { missingReq = true; break; } }
       }
-      if (s.b === "btnRdrRun" && $("rdrUrls") && !$("rdrUrls").value.trim()) {
+      if (s.b === "btnRdrRun" && $("rdrRows") && !$("rdrRows").value.trim()) {
         var rLinks = [];
         document.querySelectorAll("#nvRankBody tr").forEach(function(tr){
           var a = tr.querySelector("td:nth-child(2) a[href]");
           if (a && a.href && rLinks.length < 5) rLinks.push(a.href);
         });
-        if (rLinks.length) $("rdrUrls").value = rLinks.join("\n");
+        if (rLinks.length) $("rdrRows").value = rLinks.join("\n");
       }
       var target = $(s.b);
       var ok = false;
