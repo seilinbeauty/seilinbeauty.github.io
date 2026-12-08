@@ -3553,6 +3553,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       note("<b>서울시 상권분석 실측값 · " + D.meta.q + "</b> · " + o.label + " · " + (BIZNM[mid] || mid) + " 기준" +
         (res.alias ? " · 입력 '" + String(loc).replace(/</g, "&") + "' → " + D.d[res.codes[0]].nm : "") +
         (miss.length ? " · <span style='color:#b45309'>표본 부족으로 비운 칸: " + miss.join(", ") + "</span>" : ""));
+      try { var dBox = document.getElementById("v2prog-v_diag"); if (dBox && !dBox.hidden && typeof window.__v2BuildDash === "function") window.__v2BuildDash("v_diag", []); } catch (e) {}
     }
 
     window.__diaAreaFill = fill;
@@ -9174,6 +9175,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       + (pts.length === 1 ? '<div style="font-size:11px;color:#6b7280;margin-top:4px;">오늘 첫 통계가 기록되었습니다. 내일 다시 들어오면 어제 대비 리뷰·순위 변화 그래프가 이어집니다.</div>' : '');
   }
   function buildDash(viewId, needList){
+    window.__v2BuildDash = buildDash;
     var box = $("v2prog-" + viewId);
     if (!box) return;
     var cards = [];
@@ -9244,14 +9246,20 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var compRows = [];
       try {
         var rMap = {};
-        document.querySelectorAll("#radarTable tr").forEach(function(tr){
+        document.querySelectorAll("#rdrTbl tr").forEach(function(tr){
           var tds = tr.querySelectorAll("td");
           if (tds.length >= 2) {
             var nm = String(tds[0].textContent || "").replace(/\s+/g, " ").trim();
-            var rvN = Number(String(tds[1].textContent || "").replace(/[^0-9]/g, "")) || 0;
+            var rawRev = String(tds[1].textContent || "").trim().split(/\s+/)[0] || "";
+            var rvN = Number(rawRev.replace(/[^0-9]/g, "")) || 0;
             if (nm && rvN) rMap[nm] = rvN;
           }
         });
+        if (!Object.keys(rMap).length && Number(v("bncTopRev") || 0) > 0) {
+          var bNote = txt("bncNote");
+          var m1 = bNote.match(/1위\s+([^\s·]+)\s+기준/);
+          if (m1 && m1[1]) rMap[m1[1]] = Number(v("bncTopRev") || 0);
+        }
         var nvTrs = document.querySelectorAll("#nvRankBody tr");
         for (var ni = 0; ni < nvTrs.length && compRows.length < 5; ni++) {
           var ntds = nvTrs[ni].querySelectorAll("td");
@@ -9315,6 +9323,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         { label: "세팅 완료", val: okCnt, color: "#10b981", raw: okCnt + " / " + readyPts.length + "개" },
         { label: "보강 필요", val: Math.max(0, readyPts.length - okCnt), color: "#e5e7eb", raw: (readyPts.length - okCnt) + "개" }
       ], readyPct + "%", "브랜드 준비도");
+      if (!ig.user && (ch.ig || v("igUser")) && !window.__v2IgTried) {
+        window.__v2IgTried = 1;
+        try { if (!v("igUser") && ch.ig && $("igUser")) $("igUser").value = String(ch.ig).replace(/^@/, ""); if ($("v2IgFetch")) $("v2IgFetch").click(); } catch (e) {}
+      }
       var igBoxHtml = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">'
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">팔로워</span><b style="font-size:13px;color:#111827;">' + (ig.followers ? Number(ig.followers).toLocaleString() + "명" : "-") + '</b></div>'
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">총 게시물 · 참여율</span><b style="font-size:13px;color:#111827;">' + (ig.posts ? (Number(ig.posts).toLocaleString() + "개 · " + (igSt.er || 0) + "%") : "-") + '</b></div>'
@@ -9695,6 +9707,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   function renderIg(ig, fromCache){
     if (!ig) return;
     window.__diaIG = ig;
+    try { if ($("v2prog-v_diag") && !$("v2prog-v_diag").hidden && typeof window.__v2BuildDash === "function") window.__v2BuildDash("v_diag", []); } catch (e) {}
     igBadge((ig.via || "연동") + (fromCache ? " · 캐시" : " · 연동됨"), fromCache ? "is-cache" : "is-live");
     if ($("v2IgFollowers")) $("v2IgFollowers").textContent = fmt(ig.followers);
     if ($("v2IgPosts")) $("v2IgPosts").textContent = fmt(ig.posts);
