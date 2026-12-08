@@ -398,6 +398,7 @@
   .v2-block.is-collapsible.is-collapsed > .v2-step-hd { margin-bottom: 0; }
   .v2-block.is-collapsible.is-collapsed > :not(.v2-step-hd) { display: none !important; }
   .v2-step-tog { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #6b7280; padding: 3px 8px; border-radius: 99px; background: #fff; border: 1px solid #e5e7eb; }
+  .v2-engine-hide { display: none !important; }
   .v2-step-n { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; letter-spacing: -.02em; }
   .v2-step-tt { flex: 1 1 auto; min-width: 0; }
   .v2-step-t { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.02em; color: #111827; }
@@ -542,8 +543,8 @@
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
           <h1 class="v2-title">매장 진단·성과</h1>
-          <p class="v2-desc">채널 현황에서 시작해 상권 수요 · 경쟁샵·순위 · 예약 퍼널까지 한 번에 진단합니다.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>채널 현황</span><span class="v2-flow-i"><i>02</i>상권 수요</span><span class="v2-flow-i"><i>03</i>경쟁샵·순위</span><span class="v2-flow-i"><i>04</i>퍼널 누수</span></div>
+          <p class="v2-desc">채널 현황부터 상권 수요 · 경쟁샵 · 네이버 1~5위 · 일별 추이까지 한 번에 통계로 봅니다.</p>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>채널 현황</span><span class="v2-flow-i"><i>02</i>피자·비교 그래프</span><span class="v2-flow-i"><i>03</i>상권·순위 통계</span><span class="v2-flow-i"><i>04</i>일별 추이</span></div>
         </div>
         <div class="v2-hero-r">
           <button type="button" class="v2-run" data-v2run="v_diag"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
@@ -580,7 +581,7 @@
       <div class="mini-note" id="v2BoardNote">연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.</div>
       </div>
       <div class="v2-prog" id="v2prog-v_diag" hidden style="margin:0 0 24px"></div>
-      <div class="v2-block is-collapsible is-collapsed" id="blk-diag-area" data-k="diag-area">
+      <div class="v2-block v2-engine-hide" id="blk-diag-area" data-k="diag-area">
         <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">상권 · 입지 수요</h2><p class="v2-step-s">지역 검색 수요·경쟁 밀도·유동인구로 이 동네 수요를 봅니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">메인 키워드 월간 검색</div><div class="kpi-v" id="kAreaMain">-</div><div class="kpi-d" id="kAreaMainSub">조회 대기</div></div>
@@ -661,7 +662,7 @@
       </div>
       
       </div>
-      <div class="v2-block is-collapsible is-collapsed" id="tab-comp_rank" data-k="comp_rank-radar">
+      <div class="v2-block v2-engine-hide" id="tab-comp_rank" data-k="comp_rank-radar">
         <div class="v2-step-hd"><span class="v2-step-n">03</span><div class="v2-step-tt"><h2 class="v2-step-t">경쟁샵 레이더 · 순위</h2><p class="v2-step-s">우리 동네 네이버 1~5위 매장과 내 순위를 확인합니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
         <div class="bench">
           <section class="card">
@@ -771,7 +772,7 @@
         </div>
       
       </div>
-      <div class="v2-block is-collapsible is-collapsed" id="blk-diag-funnel" data-k="diag-funnel">
+      <div class="v2-block v2-engine-hide" id="blk-diag-funnel" data-k="diag-funnel">
         <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">예약 퍼널 누수</h2><p class="v2-step-s">노출 → 저장 → 문의 → 예약 단계에서 새는 곳을 찾습니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
         <div class="bench">
           <section class="card">
