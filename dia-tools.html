@@ -8406,7 +8406,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           });
           e = best;
         }
-        if (!e) return;
+        if (!e) {
+          if (!localHasCh) showGate(w, null);
+          return;
+        }
         var ch = {
           placeUrl: (e.placeUrl && e.placeUrl.stringValue) || "",
           blogUrl: (e.blogUrl && e.blogUrl.stringValue) || "",
