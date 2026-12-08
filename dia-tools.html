@@ -9058,21 +9058,22 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   function updateBoard(){
     var ch = window.__diaChannels || {};
+    var dot = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);margin-left:7px;vertical-align:1px;" aria-hidden="true"></span>';
     if ($("v2BoardPlace")) {
-      if (ch.placeUrl) { $("v2BoardPlace").textContent = "연동됨"; $("v2BoardPlaceSub").textContent = shortUrl(ch.placeUrl); }
+      if (ch.placeUrl) { $("v2BoardPlace").innerHTML = "연동됨" + dot; $("v2BoardPlaceSub").textContent = shortUrl(ch.placeUrl); }
     }
     if ($("v2BoardBlog")) {
-      if (ch.blogUrl) { $("v2BoardBlog").textContent = "연동됨"; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); }
+      if (ch.blogUrl) { $("v2BoardBlog").innerHTML = "연동됨" + dot; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); }
     }
     var ig = window.__diaIG;
     var igSt = (typeof igAct === "function") ? igAct(ig) : null;
     if (ig && ig.user && $("v2BoardIg")) {
-      $("v2BoardIg").textContent = "@" + ig.user;
+      $("v2BoardIg").innerHTML = "@" + String(ig.user).replace(/[<>&]/g, "") + dot;
       $("v2BoardIgSub").textContent = "팔로워 " + fmt(ig.followers) + " · 게시물 " + fmt(ig.posts) + " · 참여율 " + (ig.er != null ? ig.er.toFixed(1) + "%" : "—") +
         (igSt && igSt.lastDays != null ? " · 최근 게시 " + (igSt.lastDays <= 0 ? "오늘" : igSt.lastDays + "일 전") : "");
     } else if ($("v2BoardIg")) {
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
-      if (igUrl) { $("v2BoardIg").textContent = "주소만 연동"; $("v2BoardIgSub").textContent = "인스타 올인원에서 피드·릴스·하이라이트를 불러오면 성과까지 채워집니다"; }
+      if (igUrl) { $("v2BoardIg").innerHTML = "주소만 연동" + dot; $("v2BoardIgSub").textContent = "인스타 올인원에서 피드·릴스·하이라이트를 불러오면 성과까지 채워집니다"; }
     }
     if ($("v2BoardNote")) {
       var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
