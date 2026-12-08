@@ -9414,9 +9414,44 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         + '<div class="v2-chart-box v2-chart-wide"><div class="v2-chart-hd"><span class="v2-chart-t">일별 누적 리뷰 우상향 추이 (매일 방문 자동 기록)</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>누적 리뷰</span></div></div>' + buildTrendSvg(hist) + '</div>'
         + '</div>';
     }
+    var brandScoreHtml = "";
+    if (viewId === "v_diag") {
+      var chScore = (ch.placeUrl ? 7 : 0) + (ch.blogUrl ? 6 : 0) + ((ig.user || ch.ig) ? 6 : 0) + (hasAdApiKey() ? 6 : 0);
+      var plScore = Math.min(10, Math.round(Math.min(myKw, 5) / 5 * 10)) + Math.min(10, Math.round(Math.min(myPh, 100) / 100 * 10)) + ((ch.placeUrl && myKw >= 3) ? 5 : 0);
+      var rkBase = myRankCur === 1 ? 15 : (myRankCur === 2 ? 13 : (myRankCur === 3 ? 11 : (myRankCur >= 4 && myRankCur <= 5 ? 8 : 2)));
+      var rvRatio = topRv > 0 ? Math.min(10, Math.round((myRv / topRv) * 10)) : (myRv > 0 ? 6 : 0);
+      var rkScore = rkBase + rvRatio;
+      var folNum = Number(ig.followers || 0), r30Num = Number(igSt.recent30 || 0), rlNum = Number(igSt.reels30 || 0);
+      var igScore = (folNum >= 5000 ? 8 : (folNum >= 1000 ? 6 : (folNum > 0 ? 3 : 0))) + Math.min(10, Math.round(Math.min(r30Num, 4) / 4 * 10)) + Math.min(7, Math.round(Math.min(rlNum, 4) / 4 * 7));
+      var totalScore = Math.max(0, Math.min(100, chScore + plScore + rkScore + igScore));
+      var grade = totalScore >= 90 ? "S" : (totalScore >= 80 ? "A" : (totalScore >= 65 ? "B" : (totalScore >= 50 ? "C" : "D")));
+      var gradeCol = totalScore >= 80 ? "#059669" : (totalScore >= 65 ? "#e11d48" : "#d97706");
+      var scoreItems = [
+        { n: "채널 연동", s: chScore, m: 25 },
+        { n: "플레이스 세팅", s: plScore, m: 25 },
+        { n: "순위·리뷰 경쟁력", s: rkScore, m: 25 },
+        { n: "인스타 활성도", s: igScore, m: 25 }
+      ];
+      brandScoreHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 20px;padding:14px 18px;margin-bottom:12px;border-radius:14px;background:linear-gradient(135deg,#fff9fb,#fff);border:1px solid #f4d8e2;">'
+        + '<div style="display:flex;align-items:center;gap:14px;">'
+        + '<div style="width:54px;height:54px;border-radius:14px;background:' + gradeCol + ';color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05;flex-shrink:0;">'
+        + '<span style="font-size:10px;opacity:.9;">등급</span><span style="font-size:20px;">' + grade + '</span></div>'
+        + '<div><div style="font-size:11.5px;color:#8c747d;font-weight:700;">내 브랜드 종합 분석 점수</div>'
+        + '<div style="font-size:24px;font-weight:900;color:#22181c;line-height:1.15;">' + totalScore + '<span style="font-size:13px;font-weight:700;color:#8c747d;"> / 100점</span></div></div>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:10px;flex:1;min-width:260px;">'
+        + scoreItems.map(function(it){
+            var pct = Math.round(it.s / it.m * 100);
+            return '<div style="background:#fff;border:1px solid #f0e4e8;border-radius:10px;padding:7px 10px;">'
+              + '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span style="color:#6d5860;font-weight:600;">' + it.n + '</span><b style="color:#22181c;">' + it.s + '/' + it.m + '</b></div>'
+              + '<div style="height:5px;border-radius:999px;background:#f3e8ec;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:' + gradeCol + ';border-radius:999px;"></div></div>'
+              + '</div>';
+          }).join("")
+        + '</div></div>';
+    }
     var d = document.createElement("div");
     d.className = "v2-dash";
-    d.innerHTML = '<div class="v2-dash-grid">' + cards.map(function(c){
+    d.innerHTML = brandScoreHtml + '<div class="v2-dash-grid">' + cards.map(function(c){
       return '<div class="v2-dc' + (c.warn ? ' is-warn' : '') + '" data-jumpto="' + esc(c.to || '') + '">'
         + '<span class="v2-dc-l">' + esc(c.l) + '</span>'
         + '<b class="v2-dc-v">' + esc(c.v) + '</b>'
