@@ -9021,8 +9021,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   var FLOW = {
     v_diag: [
       { t: "상권 수요 분석", b: "btnAreaRun", d: 1800, to: "blk-diag-area" },
-      { t: "경쟁샵 레이더", b: "btnRdrRun", d: 3500, to: "tab-comp_rank" },
-      { t: "네이버 실제 순위", b: "btnNvRank", d: 1800, to: "nvRankKw" },
+      { t: "네이버 실제 순위", b: "btnNvRank", d: 2400, to: "nvRankKw" },
+      { t: "경쟁샵 레이더", b: "btnRdrRun", d: 4200, to: "tab-comp_rank" },
       { t: "1등 샵 격차 분석", b: "btnBncRun", d: 1500, to: "btnBncRun" }
     ],
     v_margin: [
@@ -9186,7 +9186,16 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var summary = "";
     var hist = [];
     if (viewId === "v_diag") {
-      try { if (typeof window.__diaAreaFill === "function" && !v("areaShops")) window.__diaAreaFill(); } catch (e) {}
+      try {
+        if (typeof window.__diaAreaFill === "function" && !v("areaShops")) window.__diaAreaFill();
+        else if (!v("areaShops") && !window.__diaAreaLoading) {
+          window.__diaAreaLoading = 1;
+          var scA = document.createElement("script");
+          scA.src = "dia-area-data.js?v=" + Date.now();
+          scA.onload = function(){ setTimeout(function(){ if (typeof window.__diaAreaFill === "function") window.__diaAreaFill(); }, 150); };
+          document.head.appendChild(scA);
+        }
+      } catch (e) {}
       if (!window.__v2DashRetry) {
         window.__v2DashRetry = 1;
         setTimeout(function(){ window.__v2DashRetry = 0; if ($("v2prog-v_diag") && !$("v2prog-v_diag").hidden) buildDash("v_diag", needList || []); }, 2200);
@@ -9433,6 +9442,14 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var missingReq = false;
       if (s.req && s.req.length) {
         for (var ri = 0; ri < s.req.length; ri++) { if (!v(s.req[ri])) { missingReq = true; break; } }
+      }
+      if (s.b === "btnRdrRun" && $("rdrUrls") && !$("rdrUrls").value.trim()) {
+        var rLinks = [];
+        document.querySelectorAll("#nvRankBody tr").forEach(function(tr){
+          var a = tr.querySelector("td:nth-child(2) a[href]");
+          if (a && a.href && rLinks.length < 5) rLinks.push(a.href);
+        });
+        if (rLinks.length) $("rdrUrls").value = rLinks.join("\n");
       }
       var target = $(s.b);
       var ok = false;
