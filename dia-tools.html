@@ -9076,7 +9076,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       cards.push({ l: "네이버 순위 · 리뷰", v: rankMatch ? ("현재 " + rankMatch[1]) : ("리뷰 " + (Number(v("plcMyVis")||0) + Number(v("plcMyBlog")||0)) + "건"), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + (v("bncMyPhoto")||0) + "장", to: "nvRankKw" });
       var diagTxt = txt("diagScoreBox");
       var scoreM = diagTxt.match(/(\d+)\s*\/\s*100/);
-      cards.push({ l: "브랜드 세팅 진단", v: scoreM ? (scoreM[1] + " / 100점") : "자동 진단 완료", s: ig.user ? ("인스타 30일 게시 " + igSt.posts30 + " · 릴스 " + igSt.reels30 + "편") : "플레이스·블로그·인스타 자동 판정", to: "tab-diag" });
+      cards.push({ l: "브랜드 세팅 진단", v: scoreM ? (scoreM[1] + " / 100점") : "자동 진단 완료", s: ig.user ? ("인스타 30일 게시 " + (igSt.recent30 || 0) + " · 릴스 " + (igSt.reels30 || 0) + "편") : "플레이스·블로그·인스타 자동 판정", to: "tab-diag" });
       var tips = [];
       if (!ch.placeUrl) tips.push("플레이스 주소 연동 필요");
       if (Number(v("bncMyPhoto")||0) < 10) tips.push("플레이스 사진 10장 이상 보강");
