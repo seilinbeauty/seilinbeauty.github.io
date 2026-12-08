@@ -9073,7 +9073,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         (igSt && igSt.lastDays != null ? " · 최근 게시 " + (igSt.lastDays <= 0 ? "오늘" : igSt.lastDays + "일 전") : "");
     } else if ($("v2BoardIg")) {
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
-      if (igUrl) { $("v2BoardIg").innerHTML = "주소만 연동" + dot; $("v2BoardIgSub").textContent = "인스타 올인원에서 피드·릴스·하이라이트를 불러오면 성과까지 채워집니다"; }
+      if (igUrl) { $("v2BoardIg").innerHTML = "연동됨" + dot; $("v2BoardIgSub").textContent = shortUrl(igUrl); }
     }
     if ($("v2BoardNote")) {
       var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
