@@ -392,6 +392,12 @@
   .v2-block { margin-bottom: 24px; scroll-margin-top: 84px; }
   .v2-block:last-child { margin-bottom: 4px; }
   .v2-step-hd { display: flex; align-items: center; gap: 10px; margin: 0 0 11px; padding-bottom: 8px; border-bottom: 1px solid #f1f2f4; }
+  .v2-block.is-collapsible > .v2-step-hd { cursor: pointer; user-select: none; padding: 10px 12px; border-radius: 12px; background: #fafafa; border: 1px solid #eceef2; transition: background .15s, border-color .15s; }
+  .v2-block.is-collapsible > .v2-step-hd:hover { background: #fff7fa; border-color: #f4dde6; }
+  .v2-block.is-collapsible.is-collapsed { margin-bottom: 10px; }
+  .v2-block.is-collapsible.is-collapsed > .v2-step-hd { margin-bottom: 0; }
+  .v2-block.is-collapsible.is-collapsed > :not(.v2-step-hd) { display: none !important; }
+  .v2-step-tog { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #6b7280; padding: 3px 8px; border-radius: 99px; background: #fff; border: 1px solid #e5e7eb; }
   .v2-step-n { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; background: #111827; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; letter-spacing: -.02em; }
   .v2-step-tt { flex: 1 1 auto; min-width: 0; }
   .v2-step-t { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.02em; color: #111827; }
@@ -574,8 +580,8 @@
       <div class="mini-note" id="v2BoardNote">연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.</div>
       </div>
       <div class="v2-prog" id="v2prog-v_diag" hidden style="margin:0 0 24px"></div>
-      <div class="v2-block" id="blk-diag-area" data-k="diag-area">
-        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">상권 · 입지 수요</h2><p class="v2-step-s">지역 검색 수요·경쟁 밀도·유동인구로 이 동네 수요를 봅니다.</p></div><span class="v2-step-chip">분석</span></div>
+      <div class="v2-block is-collapsible is-collapsed" id="blk-diag-area" data-k="diag-area">
+        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">상권 · 입지 수요</h2><p class="v2-step-s">지역 검색 수요·경쟁 밀도·유동인구로 이 동네 수요를 봅니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
       <div class="kpi-row">
         <div class="kpi"><div class="kpi-l">메인 키워드 월간 검색</div><div class="kpi-v" id="kAreaMain">-</div><div class="kpi-d" id="kAreaMainSub">조회 대기</div></div>
         <div class="kpi"><div class="kpi-l">연관 키워드 총 수요</div><div class="kpi-v" id="kAreaSum">-</div><div class="kpi-d" id="kAreaSumSub">상위 12개 합계</div></div>
@@ -655,8 +661,8 @@
       </div>
       
       </div>
-      <div class="v2-block" id="tab-comp_rank" data-k="comp_rank-radar">
-        <div class="v2-step-hd"><span class="v2-step-n">03</span><div class="v2-step-tt"><h2 class="v2-step-t">경쟁샵 레이더 · 순위</h2><p class="v2-step-s">우리 동네 네이버 1~5위 매장과 내 순위를 확인합니다.</p></div><span class="v2-step-chip">분석</span></div>
+      <div class="v2-block is-collapsible is-collapsed" id="tab-comp_rank" data-k="comp_rank-radar">
+        <div class="v2-step-hd"><span class="v2-step-n">03</span><div class="v2-step-tt"><h2 class="v2-step-t">경쟁샵 레이더 · 순위</h2><p class="v2-step-s">우리 동네 네이버 1~5위 매장과 내 순위를 확인합니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">우리 동네 경쟁샵 레이더</h2><p class="card-sub">경쟁샵 플레이스 링크만 넣으면 상호명·리뷰 수를 자동으로 읽어 우리 매장과 비교합니다.</p></div></div>
@@ -765,8 +771,8 @@
         </div>
       
       </div>
-      <div class="v2-block" id="blk-diag-funnel" data-k="diag-funnel">
-        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">예약 퍼널 누수</h2><p class="v2-step-s">노출 → 저장 → 문의 → 예약 단계에서 새는 곳을 찾습니다.</p></div><span class="v2-step-chip">분석</span></div>
+      <div class="v2-block is-collapsible is-collapsed" id="blk-diag-funnel" data-k="diag-funnel">
+        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">예약 퍼널 누수</h2><p class="v2-step-s">노출 → 저장 → 문의 → 예약 단계에서 새는 곳을 찾습니다.</p></div><span class="v2-step-chip">분석</span><span class="v2-step-tog">열기 ▾</span></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">예약 퍼널 누수 진단기</h2><p class="card-sub">플레이스 통계의 단계별 수치를 넣으면 고객이 어디서 이탈하는지 짚어냅니다.</p></div></div>
@@ -9313,10 +9319,27 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       el.addEventListener("click", function(){
         var tid = el.getAttribute("data-jumpto");
         var tEl = tid ? $(tid) : null;
-        if (tEl) tEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (tEl) {
+          var colBlk = tEl.closest ? tEl.closest(".v2-block.is-collapsed") : null;
+          if (colBlk) {
+            colBlk.classList.remove("is-collapsed");
+            var tg = colBlk.querySelector(".v2-step-tog");
+            if (tg) tg.textContent = "접기 ▴";
+          }
+          tEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
       });
     });
   }
+  document.querySelectorAll(".v2-block.is-collapsible > .v2-step-hd").forEach(function(hd){
+    hd.addEventListener("click", function(){
+      var blk = hd.parentElement;
+      if (!blk) return;
+      var closed = blk.classList.toggle("is-collapsed");
+      var tg = hd.querySelector(".v2-step-tog");
+      if (tg) tg.textContent = closed ? "열기 ▾" : "접기 ▴";
+    });
+  });
   function runFlow(viewId){
     var flow = FLOW[viewId];
     if (!flow || busy[viewId]) return;
