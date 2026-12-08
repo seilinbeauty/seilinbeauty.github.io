@@ -9315,11 +9315,19 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         { label: "세팅 완료", val: okCnt, color: "#10b981", raw: okCnt + " / " + readyPts.length + "개" },
         { label: "보강 필요", val: Math.max(0, readyPts.length - okCnt), color: "#e5e7eb", raw: (readyPts.length - okCnt) + "개" }
       ], readyPct + "%", "브랜드 준비도");
+      var areaKpiHtml = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">'
+        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">동종 업소 수</span><b style="font-size:13px;color:#111827;">' + (v("areaShops") ? (Number(v("areaShops")).toLocaleString() + "개") : "-") + '</b></div>'
+        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">점포당 월평균 매출</span><b style="font-size:13px;color:#111827;">' + (v("areaSales") ? (Number(v("areaSales")).toLocaleString() + "만원") : "-") + '</b></div>'
+        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">일 평균 유동인구</span><b style="font-size:13px;color:#111827;">' + (v("areaPop") ? (Number(v("areaPop")).toLocaleString() + "명") : "-") + '</b></div>'
+        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">검색수요 · 모바일</span><b style="font-size:13px;color:#111827;">' + ((txt("kAreaTotal") && txt("kAreaTotal") !== "-") ? (txt("kAreaTotal") + " / " + (txt("kAreaMob") || "-")) : "API 연동 시 표시") + '</b></div>'
+        + '</div>'
+        + (v("areaPeak") ? '<div style="font-size:11px;color:#4b5563;font-weight:600;">· ' + esc(v("areaPeak")) + (txt("kAreaComp") && txt("kAreaComp") !== "-" ? (' · 업소당 잠재 수요 ' + esc(txt("kAreaComp"))) : '') + '</div>' : '');
       chartsHtml = '<div class="v2-chart-grid">'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">리뷰 구성 비율 (피자 그래프)</span></div>' + revDonut + '</div>'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">브랜드 마케팅 준비도</span></div>' + readyDonut + '</div>'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">내 매장 vs 1등 샵 지표 비교</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#cbd5e1"></i>1등 샵</span></div></div>' + leftBars + '</div>'
         + '<div class="v2-chart-box"><div class="v2-chart-hd"><span class="v2-chart-t">' + esc(rightTitle) + '</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>내 매장</span><span><i style="background:#475569"></i>경쟁샵</span></div></div>' + rightBars + '</div>'
+        + '<div class="v2-chart-box v2-chart-wide"><div class="v2-chart-hd"><span class="v2-chart-t">실시간 상권 · 입지 수요 통계 (' + esc(v("areaLoc") || "우리 동네") + ' · ' + esc(v("areaBiz") || "주력 시술") + ')</span></div>' + areaKpiHtml + '</div>'
         + '<div class="v2-chart-box v2-chart-wide"><div class="v2-chart-hd"><span class="v2-chart-t">일별 누적 리뷰 우상향 추이 (매일 방문 자동 기록)</span><div class="v2-chart-leg"><span><i style="background:#e11d48"></i>누적 리뷰</span></div></div>' + buildTrendSvg(hist) + '</div>'
         + '</div>';
     }
