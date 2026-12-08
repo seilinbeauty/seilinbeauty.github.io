@@ -4851,7 +4851,7 @@ document.addEventListener('DOMContentLoaded', function(){
           </div>
           <div class="mem-wrap"><div class="mem-scroll">
             <table class="mem">
-              <thead><tr><th>No</th><th>닉네임</th><th>직책</th><th>로그인·인스타</th><th>업종</th><th>지역</th><th class="c-pass">완료패스</th><th class="c-visit">방문</th></tr></thead>
+              <thead><tr><th>No</th><th>닉네임</th><th>직책</th><th>로그인·채널 연동</th><th>업종</th><th>지역</th><th class="c-pass">완료패스</th><th class="c-visit">방문</th></tr></thead>
               <tbody id="mem-body">
                 <tr data-nick="STAFF" data-cat="총괄운영" data-reg="본부" data-role="관리자"><td class="c-no">3</td><td class="c-nick">STAFF</td><td><span class="c-role" style="color:#7a4b8f;background:#f5eef8;">관리자</span></td><td>총괄운영</td><td>본부</td><td class="c-pass">-</td><td class="c-visit">-</td></tr>
                 <tr data-nick="세이린뷰티 본점" data-cat="속눈썹펌" data-reg="서울" data-role="관리자"><td class="c-no">4</td><td class="c-nick">세이린뷰티 본점</td><td><span class="c-role" style="color:#7a4b8f;background:#f5eef8;">관리자</span></td><td>속눈썹펌</td><td>서울/강서</td><td class="c-pass">-</td><td class="c-visit">-</td></tr>
@@ -6455,10 +6455,21 @@ document.addEventListener('DOMContentLoaded', function(){
     return '';
   }
   function igBadge(linked, ig){
-    if (linked || ig) return badge('인스타 연동', '#fdeef3', '#b3385d');
-    return badge('미연동', '#f3f1f2', '#8a7b81');
+    if (linked || ig) return badge('인스타', '#fdeef3', '#b3385d');
+    return badge('인스타 X', '#f3f1f2', '#9c8f94');
   }
-  function ensureCells(snsByNick){
+  function chBadges(ch){
+    var h = '';
+    if (ch && ch.placeUrl) h += badge('플레이스', '#eef7f2', '#2e6b4e');
+    else h += badge('플레이스 X', '#f5f4f5', '#a59a9e');
+    if (ch && ch.blogUrl) h += badge('블로그', '#eef4ff', '#2b5dc9');
+    else h += badge('블로그 X', '#f5f4f5', '#a59a9e');
+    if (ch && ch.adLinked) h += badge('광고API', '#fef3c7', '#92400e');
+    else h += badge('광고API X', '#f5f4f5', '#a59a9e');
+    return h;
+  }
+  function ensureCells(snsByNick, chByNick){
+    chByNick = chByNick || {};
     var rows = body.querySelectorAll('tr');
     var existing = {};
     for (var i = 0; i < rows.length; i++) {
@@ -6473,15 +6484,42 @@ document.addEventListener('DOMContentLoaded', function(){
         else tr.appendChild(td);
       }
       var rec = snsByNick[nick];
-      var hasIg = !!(igMap[nick] || (rec && rec.linked));
-      td.innerHTML = (rec ? provBadge(rec.provider) : '') + igBadge(hasIg, igMap[nick]);
+      var ch = chByNick[nick] || null;
+      var hasIg = !!(igMap[nick] || (rec && rec.linked) || (ch && ch.ig));
+      td.innerHTML = (rec ? provBadge(rec.provider) : '') + igBadge(hasIg, igMap[nick]) + chBadges(ch);
     }
     return existing;
   }
-  ensureCells({});
+  ensureCells({}, {});
 
   var url = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/sns_members_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
-  fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+  var chUrl = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+  Promise.all([
+    fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch(chUrl, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+  ]).then(function(arr){
+    var doc = arr[0], chDoc = arr[1];
+    var chViews = (chDoc && chDoc.fields && chDoc.fields.views && chDoc.fields.views.mapValue && chDoc.fields.views.mapValue.fields) || {};
+    var chByNick = {};
+    Object.keys(chViews).forEach(function(k){
+      var mf = (chViews[k] && chViews[k].mapValue && chViews[k].mapValue.fields) || {};
+      var obj = {
+        placeUrl: (mf.placeUrl && mf.placeUrl.stringValue) || '',
+        blogUrl: (mf.blogUrl && mf.blogUrl.stringValue) || '',
+        ig: (mf.ig && mf.ig.stringValue) || '',
+        adLinked: !!(mf.adLinked && mf.adLinked.booleanValue),
+        at: (mf.at && mf.at.stringValue) || ''
+      };
+      var matchNick = k;
+      if (k.indexOf('__n__') === 0 && window.DIA_MEMBERS) {
+        for (var mi = 0; mi < DIA_MEMBERS.length; mi++) {
+          var mNick = DIA_MEMBERS[mi].n;
+          var safeNick = mNick.replace(/[\/\s]+/g, '_');
+          if (k.indexOf(safeNick) > -1 || k.indexOf(mNick) > -1) { matchNick = mNick; break; }
+        }
+      }
+      if (!chByNick[matchNick] || obj.at > (chByNick[matchNick].at || '')) chByNick[matchNick] = obj;
+    });
     var views = (doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields) || {};
     var snsByNick = {};
     var extras = [];
@@ -6498,7 +6536,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (rec.nick) snsByNick[rec.nick] = rec;
       extras.push(rec);
     });
-    var existing = ensureCells(snsByNick);
+    var existing = ensureCells(snsByNick, chByNick);
     var nextNo = body.querySelectorAll('tr').length + 1;
     extras.forEach(function(rec){
       var keyNick = rec.nick || rec.name || rec.email;
@@ -6525,7 +6563,7 @@ document.addEventListener('DOMContentLoaded', function(){
       tr.innerHTML = '<td class="c-no">' + (nextNo++) + '</td>'
         + '<td class="c-nick"></td>'
         + '<td><span class="c-role" style="' + roleCss + '">' + roleTxt + '</span></td>'
-        + '<td class="c-sns">' + provBadge(rec.provider) + igBadge(rec.linked, rec.ig) + '</td>'
+        + '<td class="c-sns">' + provBadge(rec.provider) + igBadge(rec.linked, rec.ig) + chBadges(chByNick[keyNick] || null) + '</td>'
         + '<td>' + catTxt + '</td><td>' + regTxt + '</td><td class="c-pass">-</td><td class="c-visit">-</td>';
       tr.querySelector('.c-nick').textContent = label;
       body.appendChild(tr);

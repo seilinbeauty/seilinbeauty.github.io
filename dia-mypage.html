@@ -193,14 +193,6 @@
         <div style="font-size:13px;color:#3f3035;font-weight:600;">연동 중 <span style="font-size:12px;font-weight:400;color:#8a7b81;">(Customer ID: <b id="mpAdSumCid" style="color:#3f3035;"></b>)</span></div>
         <button type="button" id="mpAdEditBtn" style="padding:5px 11px;border:1px solid #ead8dd;border-radius:999px;background:#fff;color:#6e5b62;font-size:11.5px;font-weight:700;cursor:pointer;">키 변경</button>
       </div>
-      <div id="mpAdSrvNote" style="display:none;font-size:12px;color:#8a7b81;padding:2px 0 6px;">로그인한 본인 확인 후 서버에 보관된 내 키로 연결됩니다.</div>
-      <div id="mpAdPinWrap" style="display:none;">
-        <div class="mp-ch-row first">
-          <div class="mp-ch-top"><span class="mp-ch-nm">🔒 로그인 비밀번호 4자리</span></div>
-          <div class="mp-ch-in"><input type="password" class="mp-ch-inp" id="mpAdPin" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리"></div>
-        </div>
-        <div class="mp-ch-acts"><button type="button" id="mpAdPinLoad">모바일에서 연동한 키 불러오기</button></div>
-      </div>
       <div id="mpAdFormWrap">
         <div class="mp-ch-row first">
           <div class="mp-ch-top"><span class="mp-ch-nm">🅽 Customer ID</span></div>
@@ -1197,7 +1189,7 @@
         if (j && j.ok) {
           SRV = { linked: true, customer: o.customer, licMask: '' };
           paint(o, false);
-          say('저장했습니다. 이 계정으로 로그인하면 모바일·PC 어디서든 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
+          say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
           return;
         }
         if (j && j.error === 'bad_key') { paint(o, true); say('키가 동작하지 않아 확인이 필요합니다.', false); return; }
@@ -1212,20 +1204,6 @@
     paint(localKeys(), true);
     say('', true);
   });
-  var pb = document.getElementById('mpAdPinLoad');
-  if (pb) pb.addEventListener('click', function(){
-    var pinEl = document.getElementById('mpAdPin');
-    var v = (pinEl && pinEl.value || '').replace(/[^0-9]/g, '');
-    if (!/^\d{4}$/.test(v)) { say('숫자 4자리를 넣어 주세요.', false); return; }
-    say('불러오는 중…', true);
-    askStatus(v).then(function(j){
-      applyStatus(j, v);
-      paint(localKeys(), false);
-      if (SRV && SRV.linked) say('이 기기에서도 연동됐습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
-    }).catch(function(){ say('불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.', false); });
-  });
-  var pinEl2 = document.getElementById('mpAdPin');
-  if (pinEl2) pinEl2.addEventListener('input', function(){ this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4); });
   load();
 })();
 </script>
