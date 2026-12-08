@@ -2327,6 +2327,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       try { if (localStorage.getItem("dia_no_track") === "1") return; } catch (e) {}
       var day = getTodayKst();
       var actor = getActor();
+      if (!actor || actor === "guest" || /세이린뷰티|seilin_beauty|test_join|layoutcheck|쀼쀼쀼/i.test(actor)) return;
       var tKey = String(tab || "etc").replace(/[^a-zA-Z0-9_]/g, "");
       var aKey = String(action || "view").replace(/[^a-zA-Z0-9_]/g, "");
       var inc = function(fp){ return { fieldPath: fp, increment: { integerValue: "1" } }; };

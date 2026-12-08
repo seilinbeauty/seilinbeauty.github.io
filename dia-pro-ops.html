@@ -2590,7 +2590,8 @@ window.창고읽기 = function(url){
         html += '</div>';
 
         /* 회원별 사용 내역 */
-        var userRows = Object.keys(totUsers).map(function(k){
+        var isTestActor = function(k){ return !k || k === 'guest' || /세이린뷰티|seilin_beauty|test_join|layoutcheck|쀼쀼쀼/i.test(k); };
+        var userRows = Object.keys(totUsers).filter(function(k){ return !isTestActor(k); }).map(function(k){
           return { key: k, name: memberName(k), td: tdUsers[k] || 0, wk: weekUsers[k] || 0, tot: totUsers[k] || 0 };
         }).sort(function(a, b){ return (b.tot - a.tot) || (b.td - a.td); });
         html += '<div class="pro-cap">회원별 사용 내역 <span style="font-weight:700;color:#b39aa4;font-size:11px;">누적 ' + userRows.length + '명</span></div>';
