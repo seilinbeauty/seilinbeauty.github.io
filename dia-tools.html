@@ -9243,24 +9243,42 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       }).join("");
       var compRows = [];
       try {
-        var rTrs = document.querySelectorAll("#radarTable tr");
-        for (var ri = 0; ri < rTrs.length && compRows.length < 5; ri++) {
-          var tds = rTrs[ri].querySelectorAll("td");
-          if (tds.length >= 3) {
-            var nm = String(tds[1].textContent || "").replace(/\s+/g, " ").trim();
-            var rvNum = Number(String(tds[2].textContent || "").replace(/[^0-9]/g, "")) || 0;
-            if (nm) compRows.push({ name: nm, rev: rvNum, isMe: nm.indexOf(v("plcMyName") || "___") >= 0 });
+        var rMap = {};
+        document.querySelectorAll("#radarTable tr").forEach(function(tr){
+          var tds = tr.querySelectorAll("td");
+          if (tds.length >= 2) {
+            var nm = String(tds[0].textContent || "").replace(/\s+/g, " ").trim();
+            var rvN = Number(String(tds[1].textContent || "").replace(/[^0-9]/g, "")) || 0;
+            if (nm && rvN) rMap[nm] = rvN;
+          }
+        });
+        var nvTrs = document.querySelectorAll("#nvRankList tbody tr");
+        for (var ni = 0; ni < nvTrs.length && compRows.length < 5; ni++) {
+          var ntds = nvTrs[ni].querySelectorAll("td");
+          if (ntds.length >= 2) {
+            var rnkTxt = String(ntds[0].textContent || "").trim();
+            var aEl = ntds[1].querySelector("a");
+            var shopNm = aEl ? String(aEl.textContent || "").trim() : String(ntds[1].textContent || "").trim();
+            var matchedRev = rMap[shopNm] || 0;
+            if (!matchedRev) {
+              Object.keys(rMap).forEach(function(k){ if (!matchedRev && (k.indexOf(shopNm) >= 0 || shopNm.indexOf(k) >= 0)) matchedRev = rMap[k]; });
+            }
+            var isMe = (v("plcMyName") && shopNm.indexOf(v("plcMyName")) >= 0) || (ntds[1].textContent || "").indexOf("내 매장") >= 0;
+            if (!matchedRev && isMe) matchedRev = Number(v("bncMyRev") || 0) || (Number(v("plcMyVis") || 0) + Number(v("plcMyBlog") || 0));
+            if (shopNm) compRows.push({ rank: rnkTxt || ((ni + 1) + "위"), name: shopNm, rev: matchedRev, isMe: isMe, score: 100 - ni * 16 });
           }
         }
       } catch (e) {}
-      var rightTitle = "동네 상위 5곳 리뷰 비교";
+      var rightTitle = "네이버 실제 1~5위 매장";
       var rightBars = "";
       if (compRows.length) {
-        var maxR = Math.max.apply(null, compRows.map(function(r){ return r.rev; }).concat([1]));
-        rightBars = compRows.map(function(r, idx){
-          var pct = Math.max(4, Math.round(r.rev / maxR * 100));
+        var hasRev = compRows.some(function(r){ return r.rev > 0; });
+        var maxR = hasRev ? Math.max.apply(null, compRows.map(function(r){ return r.rev; }).concat([1])) : 100;
+        rightBars = compRows.map(function(r){
+          var pct = hasRev ? (r.rev > 0 ? Math.max(8, Math.round(r.rev / maxR * 100)) : 8) : r.score;
+          var valTxt = r.rev > 0 ? (r.rev.toLocaleString() + "건") : "노출 중";
           return '<div class="v2-bar-row">'
-            + '<div class="v2-bar-meta"><span class="v2-bar-name' + (r.isMe ? ' is-me' : '') + '">' + (idx + 1) + '위 · ' + esc(r.name) + (r.isMe ? ' (내 매장)' : '') + '</span><span class="v2-bar-val">' + r.rev.toLocaleString() + '건</span></div>'
+            + '<div class="v2-bar-meta"><span class="v2-bar-name' + (r.isMe ? ' is-me' : '') + '">' + esc(r.rank) + ' · ' + esc(r.name) + (r.isMe ? ' (내 매장)' : '') + '</span><span class="v2-bar-val">' + valTxt + '</span></div>'
             + '<div class="v2-bar-track"><div class="v2-bar-fill ' + (r.isMe ? 'is-pink' : 'is-dark') + '" style="width:' + pct + '%"></div></div>'
             + '</div>';
         }).join("");
