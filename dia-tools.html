@@ -2905,33 +2905,38 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   ];
   var dl = document.getElementById("diagList");
   var DIAG_KEY = scopedKey("dia_diag_chk_v1");   /* 회원별 분리 */
-  CHECKS.forEach(function(txt, idx){
-    var lb = document.createElement("label");
-    lb.className = "chk-it";
-    lb.innerHTML = "<input type=\"checkbox\" data-idx=\"" + idx + "\"><span>" + txt + "</span>";
-    dl.appendChild(lb);
-  });
   function diagBox(){
+    if (!dl) return;
     var cnt = dl.querySelectorAll("input:checked").length;
-    document.getElementById("diagScoreBox").innerHTML = "현재 매장 세팅 점수: <b>" + (cnt * 10) + " / 100점</b> (" + cnt + " / " + CHECKS.length + " 항목 완료)";
+    var sb = document.getElementById("diagScoreBox");
+    if (sb) sb.innerHTML = "현재 매장 세팅 점수: <b>" + (cnt * 10) + " / 100점</b> (" + cnt + " / " + CHECKS.length + " 항목 완료)";
   }
   function diagSave(){
+    if (!dl) return;
     try {
       var on = [];
       dl.querySelectorAll("input:checked").forEach(function(e){ on.push(Number(e.getAttribute("data-idx"))); });
       localStorage.setItem(DIAG_KEY, JSON.stringify(on));
     } catch (e) {}
   }
-  try {
-    var diagSaved = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
-    if (Array.isArray(diagSaved) && diagSaved.length) {
-      dl.querySelectorAll("input").forEach(function(e){
-        if (diagSaved.indexOf(Number(e.getAttribute("data-idx"))) >= 0) e.checked = true;
-      });
-    }
-  } catch (e) {}
-  diagBox();
-  dl.addEventListener("change", function(){ diagBox(); diagSave(); });
+  if (dl) {
+    CHECKS.forEach(function(txt, idx){
+      var lb = document.createElement("label");
+      lb.className = "chk-it";
+      lb.innerHTML = "<input type=\"checkbox\" data-idx=\"" + idx + "\"><span>" + txt + "</span>";
+      dl.appendChild(lb);
+    });
+    try {
+      var diagSaved = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+      if (Array.isArray(diagSaved) && diagSaved.length) {
+        dl.querySelectorAll("input").forEach(function(e){
+          if (diagSaved.indexOf(Number(e.getAttribute("data-idx"))) >= 0) e.checked = true;
+        });
+      }
+    } catch (e) {}
+    diagBox();
+    dl.addEventListener("change", function(){ diagBox(); diagSave(); });
+  }
 
   function calcRoas(){
     var c = Number(document.getElementById("roasCost").value) || 0;
@@ -9192,7 +9197,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             var da = window.DIA_AREA, locS = String(v("areaLoc") || "").replace(/\s+/g, "").replace(/서울특별시|서울시|서울/g, "");
             var bizM = { "속눈썹펌":"CS200030","속눈썹연장":"CS200030","피부관리":"CS200030","반영구":"CS200030","왁싱":"CS200030","네일아트":"CS200029" };
             var mid = bizM[v("areaBiz")] || "CS200030";
-            var codes = (da.a && da.a[locS]) ? da.a[locS] : [];
+            var av = (da.a && da.a[locS]) ? da.a[locS] : null;
+            var codes = av ? (Array.isArray(av) ? av : [av]) : [];
             if (!codes.length) {
               for (var dc in da.d) { if (String(da.d[dc].nm || "").replace(/[.,·\/]/g, "").indexOf(locS) >= 0) codes.push(dc); }
             }
