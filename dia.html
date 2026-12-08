@@ -11412,11 +11412,45 @@ window.창고읽기 = function(url){
       if (ql && ql.parentNode) ql.parentNode.insertBefore(mb, ql.nextSibling);
     }
   }
-  window.openShortcutGuide = openShortcutGuide;
+  function recordFavUse(mode){
+    try {
+      var nick = String(localStorage.getItem('dia_login_member') || '').trim();
+      if (!nick) {
+        try {
+          var s = JSON.parse(localStorage.getItem('dia_sns_auth') || 'null');
+          if (s && s.name) nick = String(s.name).trim();
+        } catch(e){}
+      }
+      if (!nick || nick === 'STAFF' || nick === 'guest') return;
+      var uKey = '__fav__' + nick.replace(/[^0-9A-Za-z가-힣_]/g, '_');
+      var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+      var FDOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
+      var FKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+      var fieldPath = 'views.' + uKey;
+      var payload = { fields: { views: { mapValue: { fields: {} } } } };
+      payload.fields.views.mapValue.fields[uKey] = {
+        mapValue: { fields: {
+          nick: { stringValue: nick },
+          at: { stringValue: now },
+          mode: { stringValue: String(mode || '버튼클릭') }
+        } }
+      };
+      fetch(FDOC + '?updateMask.fieldPaths=' + encodeURIComponent(fieldPath) + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e){}
+  }
+  window.openShortcutGuide = function(){
+    recordFavUse('버튼클릭');
+    return openShortcutGuide.apply(this, arguments);
+  };
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    setTimeout(function(){ recordFavUse('홈화면실행'); }, 1200);
+  }
   var hdrFav = document.getElementById('hdrFavBtn');
-  if (hdrFav) hdrFav.addEventListener('click', openShortcutGuide);
+  if (hdrFav) hdrFav.addEventListener('click', window.openShortcutGuide);
   var moFav = document.getElementById('moFavBtn');
-  if (moFav) moFav.addEventListener('click', openShortcutGuide);
+  if (moFav) moFav.addEventListener('click', window.openShortcutGuide);
   mountBtns();
   window.addEventListener('load', mountBtns);
 })();
