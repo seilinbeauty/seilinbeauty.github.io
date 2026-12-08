@@ -542,25 +542,12 @@
       <div class="mini-note" id="v2BoardNote">연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.</div>
       </div>
       <div class="v2-block" id="tab-diag" data-k="diag-diag">
-        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">매장 자동 진단 · ROAS</h2><p class="v2-step-s">연동 채널에서 확인되는 항목을 자동 체크하고, 광고비·예약으로 ROAS를 계산합니다.</p></div><span class="v2-step-chip">자동</span></div>
-      <div class="bench">
+        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">매장 자동 진단</h2><p class="v2-step-s">연동된 플레이스·블로그·인스타 데이터로 우리 매장 세팅 점수를 자동 판정합니다.</p></div><span class="v2-step-chip">자동</span></div>
+      <div>
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">내 매장 마케팅 자동 진단</h2><p class="card-sub">연동된 플레이스·인스타 데이터로 가능한 항목을 자동 체크합니다. 나머지 항목만 직접 눌러 주세요.</p></div></div>
           <div class="chk-grid" id="diagList"></div>
           <div id="diagScoreBox" class="ok-pill">현재 매장 세팅 점수: <b>0 / 100점</b></div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">광고 ROAS 계산</h2><p class="card-sub">집행 중인 광고의 예상 매출과 수익률(ROAS)을 계산합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">월 광고비 (원)</label><input id="roasCost" type="number" class="inp" placeholder="예: 300000"></div>
-            <div><label class="lbl">신규 예약 × 객단가 (원)</label><div style="display:flex;gap:6px;"><input id="roasCnt" type="number" class="inp" placeholder="예: 15"><input id="roasPrice" type="number" class="inp" placeholder="예: 60000"></div></div>
-          </div>
-          <div id="roasOut" class="out-box"></div>
-          <div class="ex-box">
-            <b>💡 ROAS 사용 예시</b>
-            · 네이버 파워링크에 월 <b>300,000원</b>을 쓰고 신규 고객 <b>15명</b>(객단가 <b>60,000원</b>)이 오면 → 매출 900,000원 · <b>ROAS 300%</b>입니다.<br>
-            · 보통 뷰티샵은 <b>200% 이상</b>이면 손익분기 통과, <b>300% 이상</b>이면 광고비를 늘려도 되는 효율 좋은 구간입니다.
-          </div>
         </section>
       </div>
       
@@ -1567,8 +1554,22 @@
           </section>
         </div>
       </div>
-    
-      
+      </div>
+      <div class="v2-block" id="blk-ads-roas" data-k="ads-roas" style="margin-top:24px;">
+        <div class="v2-step-hd"><span class="v2-step-n">06</span><div class="v2-step-tt"><h2 class="v2-step-t">광고 ROAS 계산</h2><p class="v2-step-s">집행 중인 네이버 광고비 대비 예상 매출과 수익률(ROAS)을 계산합니다.</p></div><span class="v2-step-chip">수익</span></div>
+        <section class="card">
+          <div class="card-hd"><div><h2 class="card-t">광고 ROAS 계산</h2><p class="card-sub">집행 중인 광고의 예상 매출과 수익률(ROAS)을 계산합니다.</p></div></div>
+          <div class="g2">
+            <div><label class="lbl">월 광고비 (원)</label><input id="roasCost" type="number" class="inp" placeholder="예: 300000"></div>
+            <div><label class="lbl">신규 예약 × 객단가 (원)</label><div style="display:flex;gap:6px;"><input id="roasCnt" type="number" class="inp" placeholder="예: 15"><input id="roasPrice" type="number" class="inp" placeholder="예: 60000"></div></div>
+          </div>
+          <div id="roasOut" class="out-box"></div>
+          <div class="ex-box">
+            <b>💡 ROAS 사용 예시</b>
+            · 네이버 파워링크에 월 <b>300,000원</b>을 쓰고 신규 고객 <b>15명</b>(객단가 <b>60,000원</b>)이 오면 → 매출 900,000원 · <b>ROAS 300%</b>입니다.<br>
+            · 보통 뷰티샵은 <b>200% 이상</b>이면 손익분기 통과, <b>300% 이상</b>이면 광고비를 늘려도 되는 효율 좋은 구간입니다.
+          </div>
+        </section>
       </div>
     </section>
     <section class="v2-view" id="view-v_blog" data-view="v_blog">
@@ -8990,10 +8991,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   /* ───────── ① 원클릭 통합 분석 ───────── */
   var FLOW = {
     v_diag: [
-      { t: "상권 수요 분석", b: "btnAreaRun", d: 1800 },
-      { t: "예약 퍼널 누수", b: "btnFnlRun", d: 1400 },
-      { t: "경쟁샵 진단", b: "btnRdrRun", d: 1500 },
-      { t: "네이버 순위 확인", b: "btnNvRank", d: 1200 }
+      { t: "상권 수요 분석", b: "btnAreaRun", d: 1800, to: "blk-diag-area" },
+      { t: "경쟁샵 레이더", b: "btnRdrRun", d: 1400, to: "tab-comp_rank" },
+      { t: "네이버 실제 순위", b: "btnNvRank", d: 1200, to: "nvRankKw" },
+      { t: "1등 샵 격차 분석", b: "btnBncRun", d: 1200, to: "btnBncRun" }
     ],
     v_margin: [
       { t: "시술 손익·마진 진단", b: "btnMgAi", d: 2200 },
@@ -9055,6 +9056,60 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (name) fillIfEmpty("memCardShop", "");
   }
   var busy = {};
+  function txt(id){ var el = $(id); return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+  function buildDash(viewId, needList){
+    var box = $("v2prog-" + viewId);
+    if (!box) return;
+    var cards = [];
+    var summary = "";
+    if (viewId === "v_diag") {
+      try { if (typeof autoCheckDiag === "function") autoCheckDiag(window.__diaIG); } catch (e) {}
+      var ch = window.__diaChannels || {};
+      var ig = window.__diaIG || {};
+      var igSt = (typeof igAct === "function") ? igAct(ig) : { posts30: 0, reels30: 0, er: 0 };
+      var linkedCnt = (ch.placeUrl ? 1 : 0) + (ch.blogUrl ? 1 : 0) + (ig.user || ch.ig ? 1 : 0);
+      cards.push({ l: "채널 연동", v: linkedCnt + " / 3 연동", s: "플레이스·블로그·인스타", to: "blk-x-board" });
+      var areaMain = txt("kAreaMain");
+      cards.push({ l: "상권 월간 검색수요", v: (areaMain && areaMain !== "-") ? areaMain : "조회 완료", s: (v("areaLoc") || "우리 동네") + " · " + (v("areaBiz") || "주력 시술"), to: "blk-diag-area" });
+      var nvTxt = txt("nvRankState");
+      var rankMatch = nvTxt.match(/(\d+위)/);
+      cards.push({ l: "네이버 순위 · 리뷰", v: rankMatch ? ("현재 " + rankMatch[1]) : ("리뷰 " + (Number(v("plcMyVis")||0) + Number(v("plcMyBlog")||0)) + "건"), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + (v("bncMyPhoto")||0) + "장", to: "nvRankKw" });
+      var diagTxt = txt("diagScoreBox");
+      var scoreM = diagTxt.match(/(\d+)\s*\/\s*100/);
+      cards.push({ l: "브랜드 세팅 진단", v: scoreM ? (scoreM[1] + " / 100점") : "자동 진단 완료", s: ig.user ? ("인스타 30일 게시 " + igSt.posts30 + " · 릴스 " + igSt.reels30 + "편") : "플레이스·블로그·인스타 자동 판정", to: "tab-diag" });
+      var tips = [];
+      if (!ch.placeUrl) tips.push("플레이스 주소 연동 필요");
+      if (Number(v("bncMyPhoto")||0) < 10) tips.push("플레이스 사진 10장 이상 보강");
+      if (ig.user && igSt.reels30 < 4) tips.push("인스타 릴스 월 4편 이상 권장(현재 " + igSt.reels30 + "편)");
+      if (!ch.blogUrl) tips.push("블로그 연동 시 SEO 자동 진단 가능");
+      summary = "<b>내 브랜드 종합 진단</b> · " + (tips.length ? tips.join(" / ") : "주요 브랜드 채널과 지표가 전반적으로 잘 세팅되어 있습니다.") + " (카드를 누르면 해당 섹션으로 바로 이동합니다)";
+    } else {
+      var doneCnt = box.querySelectorAll(".v2-pr.is-done").length;
+      var totalCnt = box.querySelectorAll(".v2-pr").length;
+      cards.push({ l: "자동 실행 완료", v: doneCnt + " / " + totalCnt + " 단계", s: "순서대로 실행 완료", to: "" });
+      cards.push({ l: "직접 입력 대기", v: needList.length ? (needList.length + "개 항목") : "없음", s: needList.length ? needList.join(" · ") : "모든 필수 입력 완료", to: "", warn: needList.length > 0 });
+      summary = "<b>원클릭 요약</b> · 실행 완료 " + doneCnt + "건" + (needList.length ? (" · <span style='color:#b45309;font-weight:700;'>직접 입력 후 확인 필요: " + esc(needList.join(", ")) + "</span>") : " · 전체 완료");
+    }
+    var oldD = box.querySelector(".v2-dash");
+    if (oldD) oldD.remove();
+    var d = document.createElement("div");
+    d.className = "v2-dash";
+    d.innerHTML = '<div class="v2-dash-grid">' + cards.map(function(c){
+      return '<div class="v2-dc' + (c.warn ? ' is-warn' : '') + '" data-jumpto="' + esc(c.to || '') + '">'
+        + '<span class="v2-dc-l">' + esc(c.l) + '</span>'
+        + '<b class="v2-dc-v">' + esc(c.v) + '</b>'
+        + '<em class="v2-dc-s">' + esc(c.s) + '</em>'
+        + '</div>';
+    }).join("") + '</div>' + (summary ? '<div class="v2-dash-note">' + summary + '</div>' : '');
+    box.appendChild(d);
+    d.querySelectorAll("[data-jumpto]").forEach(function(el){
+      el.addEventListener("click", function(){
+        var tid = el.getAttribute("data-jumpto");
+        var tEl = tid ? $(tid) : null;
+        if (tEl) tEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  }
   function runFlow(viewId){
     var flow = FLOW[viewId];
     if (!flow || busy[viewId]) return;
@@ -9064,19 +9119,21 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (btn) btn.classList.add("is-busy");
     if (box) {
       box.hidden = false;
-      box.innerHTML = '<div class="v2-prog-hd"><b>원클릭 통합 분석 진행 중</b><span>0 / ' + flow.length + '</span></div><div class="v2-prog-list"></div>';
+      box.innerHTML = '<div class="v2-prog-hd"><b>원클릭 통합 분석 진행 중…</b><span>0 / ' + flow.length + '</span></div><div class="v2-prog-list"></div>';
     }
     prefill();
     /* 매장·진단 분석을 돌릴 때 인스타 계정도 함께 자동 연동합니다 (이미 채워졌으면 요청 없음) */
     if (viewId === "v_diag" && typeof autoIg === "function") { try { autoIg(); } catch (e) {} }
     var list = box ? box.querySelector(".v2-prog-list") : null;
     var idx = 0;
+    var needList = [];
     function finish(){
       busy[viewId] = false;
       if (btn) btn.classList.remove("is-busy");
       var hd = box ? box.querySelector(".v2-prog-hd b") : null;
-      if (hd) hd.textContent = "원클릭 통합 분석 완료 — 위 카드 순서대로 결과를 확인하세요";
-      toast("원클릭 통합 분석이 끝났습니다");
+      if (hd) hd.textContent = "원클릭 통합 분석 대시보드";
+      buildDash(viewId, needList);
+      toast("원클릭 통합 분석 대시보드가 준비되었습니다");
     }
     function step(){
       if (idx >= flow.length) { finish(); return; }
@@ -9084,19 +9141,31 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var row = document.createElement("div");
       row.className = "v2-pr is-run";
       row.innerHTML = '<i>·</i><span>' + esc(s.t) + '</span>';
+      if (s.to) row.addEventListener("click", function(){ var tEl = $(s.to); if (tEl) tEl.scrollIntoView({ behavior: "smooth", block: "center" }); });
       if (list) list.appendChild(row);
+      var missingReq = false;
+      if (s.req && s.req.length) {
+        for (var ri = 0; ri < s.req.length; ri++) { if (!v(s.req[ri])) { missingReq = true; break; } }
+      }
       var target = $(s.b);
       var ok = false;
-      if (target && !target.disabled) { try { target.click(); ok = true; } catch (e) { ok = false; } }
+      if (!missingReq && target && !target.disabled) { try { target.click(); ok = true; } catch (e) { ok = false; } }
       setTimeout(function(){
-        row.className = "v2-pr " + (ok ? "is-done" : "is-skip");
-        row.querySelector("i").textContent = ok ? "✓" : "–";
-        if (!ok) row.querySelector("span").textContent = s.t + " · 이 화면에서는 바로 실행할 수 없어 건너뜀";
+        if (missingReq) {
+          needList.push(s.t);
+          row.className = "v2-pr is-need";
+          row.querySelector("i").textContent = "✎";
+          row.querySelector("span").textContent = s.t + " · 직접 입력 필요";
+        } else {
+          row.className = "v2-pr " + (ok ? "is-done" : "is-skip");
+          row.querySelector("i").textContent = ok ? "✓" : "–";
+          if (!ok) row.querySelector("span").textContent = s.t + " · 건너뜀";
+        }
         idx += 1;
         var cnt = box ? box.querySelector(".v2-prog-hd span") : null;
         if (cnt) cnt.textContent = idx + " / " + flow.length;
         step();
-      }, s.d || 1200);
+      }, missingReq ? 220 : (s.d || 1100));
     }
     step();
   }
