@@ -9412,7 +9412,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     var brandScoreHtml = "";
     if (viewId === "v_diag") {
-      var chScore = (ch.placeUrl ? 7 : 0) + (ch.blogUrl ? 6 : 0) + ((ig.user || ch.ig) ? 6 : 0) + (hasAdApiKey() ? 6 : 0);
+      var adLinkedOk = ($("v2BoardAd") && ($("v2BoardAd").textContent || "").indexOf("연동됨") >= 0);
+      var chScore = (ch.placeUrl ? 7 : 0) + (ch.blogUrl ? 6 : 0) + ((ig.user || ch.ig) ? 6 : 0) + (adLinkedOk ? 6 : 0);
       var plScore = Math.min(10, Math.round(Math.min(myKw, 5) / 5 * 10)) + Math.min(10, Math.round(Math.min(myPh, 100) / 100 * 10)) + ((ch.placeUrl && myKw >= 3) ? 5 : 0);
       var rkBase = myRankCur === 1 ? 15 : (myRankCur === 2 ? 13 : (myRankCur === 3 ? 11 : (myRankCur >= 4 && myRankCur <= 5 ? 8 : 2)));
       var rvRatio = topRv > 0 ? Math.min(10, Math.round((myRv / topRv) * 10)) : (myRv > 0 ? 6 : 0);
