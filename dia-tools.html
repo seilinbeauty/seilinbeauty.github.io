@@ -3365,8 +3365,12 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 
   /* ── 상권·입지 4개 실측값 자동 채움 (서울시 상권분석서비스 정적 데이터)
      데이터: dia-area-data.js · 기준 분기·업종·행정동을 화면에 같이 표기한다. 가짜 수치 없음. ── */
-  (function(){
+  (function initSeoulArea(tries){
     var D = window.DIA_AREA;
+    if (!D || !D.d) {
+      if ((tries || 0) < 15) setTimeout(function(){ initSeoulArea((tries || 0) + 1); }, 300);
+      return;
+    }
     var locEl = document.getElementById("areaLoc");
     var bizEl = document.getElementById("areaBiz");
     var noteEl = document.getElementById("areaSrcNote");
@@ -3562,8 +3566,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       e.addEventListener("change", fill);
       e.addEventListener("blur", fill);
     });
-    setTimeout(function(){ if ((locEl.value || "").trim()) fill(); }, 400);
-  })();
+    setTimeout(function(){ if ((locEl.value || "").trim()) fill(); }, 250);
+  })(0);
 
   // 14. 시술 손익 · 시간당 마진 계산기
   var mgOut = document.getElementById("mgOut");
@@ -9017,9 +9021,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   var FLOW = {
     v_diag: [
       { t: "상권 수요 분석", b: "btnAreaRun", d: 1800, to: "blk-diag-area" },
-      { t: "경쟁샵 레이더", b: "btnRdrRun", d: 1400, to: "tab-comp_rank" },
-      { t: "네이버 실제 순위", b: "btnNvRank", d: 1200, to: "nvRankKw" },
-      { t: "1등 샵 격차 분석", b: "btnBncRun", d: 1200, to: "btnBncRun" }
+      { t: "경쟁샵 레이더", b: "btnRdrRun", d: 3500, to: "tab-comp_rank" },
+      { t: "네이버 실제 순위", b: "btnNvRank", d: 1800, to: "nvRankKw" },
+      { t: "1등 샵 격차 분석", b: "btnBncRun", d: 1500, to: "btnBncRun" }
     ],
     v_margin: [
       { t: "시술 손익·마진 진단", b: "btnMgAi", d: 2200 },
@@ -9276,7 +9280,14 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
             if (shopNm) compRows.push({ rank: rnkTxt || ((ni + 1) + "위"), name: shopNm, rev: matchedRev, isMe: isMe, score: 100 - ni * 16 });
           }
         }
+        if (Number(v("bncTopRev") || 0) > 0 && compRows && compRows.length) {
+          compRows.forEach(function(r, idx){ if (idx === 0 && !r.rev) r.rev = Number(v("bncTopRev") || 0); });
+        }
       } catch (e) {}
+      if (compRows.length && compRows.filter(function(r){ return r.rev > 0; }).length <= 1 && !window.__v2RdrRetry) {
+        window.__v2RdrRetry = 1;
+        setTimeout(function(){ window.__v2RdrRetry = 0; if ($("v2prog-v_diag") && !$("v2prog-v_diag").hidden) buildDash("v_diag", []); }, 2800);
+      }
       var rightTitle = "네이버 실제 1~5위 매장";
       var rightBars = "";
       if (compRows.length) {
