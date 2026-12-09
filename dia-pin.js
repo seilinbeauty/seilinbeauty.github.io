@@ -27,13 +27,29 @@
       return call('mode=auth&user=' + encodeURIComponent(nick) + '&pw=' + encodeURIComponent(pin))
         .then(function(d){
           if(d && d.ok){
-            // 첫 등록 시 앞자리 0이 시트에서 잘리는 경우 방지
-            if((d.first || d.set) && /^0/.test(pin)) staffSet(nick, pin);
-            // 파이어베이스로 옮긴 뒤: 암호 문서(pins)도 있게 맞춰 둔다(이미 있으면 그대로)
-            if(window.DiaFB && window.DiaFB.ensurePin) window.DiaFB.ensurePin(nick, pin);
-            return { ok: true, first: !!(d.first || d.set) };
+            var sync = ((d.first || d.set) && /^0/.test(pin)) ? staffSet(nick, pin) : Promise.resolve({ ok: true });
+            return sync.then(function(){
+              // 파이어베이스로 옮긴 뒤: 암호 문서(pins)도 있게 맞춰 둔다(이미 있으면 그대로)
+              if(window.DiaFB && window.DiaFB.ensurePin) window.DiaFB.ensurePin(nick, pin);
+              return { ok: true, first: !!(d.first || d.set) };
+            });
           }
-          if(d && d.error === 'wrong') return { ok: false, reason: '틀림' };
+          if(d && d.error === 'wrong'){
+            if(/^0/.test(pin)){
+              return staffList().then(function(pins){
+                var cur = pins && pins[nick] != null ? String(pins[nick]).trim() : '';
+                if(cur && cur.length < 4 && ('0000' + cur).slice(-4) === pin){
+                  return staffSet(nick, pin).then(function(){
+                    if(window.DiaFB && window.DiaFB.setPin) window.DiaFB.setPin(nick, pin);
+                    else if(window.DiaFB && window.DiaFB.ensurePin) window.DiaFB.ensurePin(nick, pin);
+                    return { ok: true, first: false };
+                  });
+                }
+                return { ok: false, reason: '틀림' };
+              });
+            }
+            return { ok: false, reason: '틀림' };
+          }
           return { ok: false, reason: '연결' };
         })
         .catch(function(){ return { ok: false, reason: '연결' }; });
