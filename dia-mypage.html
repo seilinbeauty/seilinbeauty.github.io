@@ -690,7 +690,8 @@
         placeUrl: { stringValue: CH.placeUrl || '' },
         blogUrl: { stringValue: CH.blogUrl || '' },
         ig: { stringValue: CH.ig || '' },
-        at: { stringValue: CH.at || kstNow() }
+        at: { stringValue: CH.at || kstNow() },
+        adLinked: { booleanValue: !!CH.adLinked }
       } } };
       fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + nw + '`') + '&key=' + FKEY, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
@@ -711,7 +712,8 @@
         placeUrl: { stringValue: CH.placeUrl || '' },
         blogUrl: { stringValue: CH.blogUrl || '' },
         ig: { stringValue: CH.ig || '' },
-        at: { stringValue: CH.at || '' }
+        at: { stringValue: CH.at || '' },
+        adLinked: { booleanValue: !!CH.adLinked }
       } } };
       fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + nw + '`') + '&key=' + FKEY, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
@@ -826,7 +828,8 @@
         placeUrl: { stringValue: place },
         blogUrl: { stringValue: blog },
         ig: { stringValue: ig.id },
-        at: { stringValue: CH.at }
+        at: { stringValue: CH.at },
+        adLinked: { booleanValue: !!CH.adLinked }
       } } };
       fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + w + '`') + '&key=' + FKEY, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
@@ -834,6 +837,22 @@
         .then(function(){ btn.disabled = false; say('✅ 저장했습니다. 마케팅 프로 전 기능에 이 주소가 자동으로 들어갑니다.', true); })
         .catch(function(){ btn.disabled = false; say('이 기기에는 저장했습니다. 서버 저장은 잠시 후 다시 눌러 주세요.', false); });
     });
+    window.__diaMarkAdLinked = function(on){
+      CH.adLinked = !!on;
+      try { if (w) localStorage.setItem('dia_channels_v1__' + w, JSON.stringify(CH)); } catch(e){}
+      if (!w) return;
+      var body = { fields: { views: { mapValue: { fields: {} } } } };
+      body.fields.views.mapValue.fields[w] = { mapValue: { fields: {
+        placeUrl: { stringValue: CH.placeUrl || '' },
+        blogUrl: { stringValue: CH.blogUrl || '' },
+        ig: { stringValue: CH.ig || '' },
+        at: { stringValue: CH.at || kstNow() },
+        adLinked: { booleanValue: !!on }
+      } } };
+      fetch(DOC + '?updateMask.fieldPaths=' + encodeURIComponent('views.`' + w + '`') + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).catch(function(){});
+    };
   })();
 
   (function loadMyShops(){
@@ -1124,6 +1143,7 @@
     if (j && j.ok && j.linked) {
       SRV = { linked: true, customer: String(j.customer || ''), licMask: String(j.licMask || '') };
       if (pin && window.DiaPin && DiaPin.remember) { try { DiaPin.remember(ident().name, pin); } catch(e){} }
+      if (window.__diaMarkAdLinked) window.__diaMarkAdLinked(true);
       if (pinWrap) pinWrap.style.display = 'none';
       say('', true);
       return;
@@ -1179,6 +1199,7 @@
     if (!has) {
       SRV = null;
       paint(o, false);
+      if (window.__diaMarkAdLinked) window.__diaMarkAdLinked(false);
       toServer({ mode: 'naver_ad_save_key', nick: nick, del: '1' }).then(function(){ say('키를 지웠습니다.', true); }, function(){ say('키를 지웠습니다.', true); });
       return;
     }
@@ -1189,6 +1210,7 @@
         if (j && j.ok) {
           SRV = { linked: true, customer: o.customer, licMask: '' };
           paint(o, false);
+          if (window.__diaMarkAdLinked) window.__diaMarkAdLinked(true);
           say('저장했습니다. 마케팅 프로 > 플레이스 광고에서 바로 쓰입니다.', true);
           return;
         }
