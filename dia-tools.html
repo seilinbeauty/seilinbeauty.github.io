@@ -9248,7 +9248,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       cards.push({ l: "상권 월간 검색수요", v: (areaMain && areaMain !== "-") ? areaMain : "조회 완료", s: (v("areaLoc") || "우리 동네") + " · " + (v("areaBiz") || "주력 시술"), to: "blk-diag-area" });
       var revDelta = prevSnap ? deltaTag(myRevCur, prevSnap.rev, false) : "";
       var rankDelta = (prevSnap && prevSnap.rank && myRankCur) ? deltaTag(myRankCur, prevSnap.rank, true) : "";
-      cards.push({ l: "네이버 순위 · 리뷰", v: (myRankCur ? ("현재 " + myRankCur + "위") : ("리뷰 " + myRevCur + "건")) + (rankDelta || revDelta), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + myPhotoCur + "장", to: "nvRankKw" });
+      cards.push({ l: "네이버 순위 · 리뷰", v: (myRankCur ? ("현재 " + myRankCur + "위") : ("리뷰 " + myRevCur + "건")), vHtml: esc(myRankCur ? ("현재 " + myRankCur + "위") : ("리뷰 " + myRevCur + "건")) + (rankDelta || revDelta), s: "방문자 " + (v("plcMyVis")||0) + " · 블로그 " + (v("plcMyBlog")||0) + " · 사진 " + myPhotoCur + "장", to: "nvRankKw" });
       var topRev = Number(v("bncTopRev") || 0), myRev = Number(v("bncMyRev") || 0);
       var gapTxt = topRev > 0 ? ((topRev > myRev ? "-" + (topRev - myRev).toLocaleString() : "충족") + "건") : "1등 샵 비교";
       cards.push({ l: "1등 샵 대비 격차", v: gapTxt, s: ig.user ? ("인스타 30일 게시 " + (igSt.recent30 || 0) + " · 릴스 " + (igSt.reels30 || 0) + "편") : "키워드·사진·리뷰 자동 비교", to: "btnBncRun" });
@@ -9386,11 +9386,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">최근 30일 릴스</span><b style="font-size:13px;color:#e11d48;">' + (ig.user ? ((igSt.reels30 || 0) + "편 / 권장 4편") : "-") + '</b></div>'
         + '</div>'
         + '<div class="v2-bar-row"><div class="v2-bar-meta"><span class="v2-bar-name">릴스 월 목표 달성률</span><span class="v2-bar-val">' + Math.min(100, Math.round((igSt.reels30 || 0) / 4 * 100)) + '%</span></div><div class="v2-bar-track"><div class="v2-bar-fill is-pink" style="width:' + Math.min(100, Math.round((igSt.reels30 || 0) / 4 * 100)) + '%"></div></div></div>';
+      var areaAdOk = ($("v2BoardAd") && ($("v2BoardAd").textContent || "").indexOf("연동됨") >= 0);
+      var areaSrchTxt = (txt("kAreaMain") && txt("kAreaMain") !== "-") ? (esc(txt("kAreaMain")) + " / " + esc(txt("kAreaMob") || "-")) : (areaAdOk ? "연동됨 (조회 중)" : "API 연동 시 표시");
       var areaKpiHtml = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">'
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">동종 업소 수</span><b style="font-size:13px;color:#111827;">' + (v("areaShops") ? (Number(v("areaShops")).toLocaleString() + "개") : "-") + '</b></div>'
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">점포당 월평균 매출</span><b style="font-size:13px;color:#111827;">' + (v("areaSales") ? (Number(v("areaSales")).toLocaleString() + "만원") : "-") + '</b></div>'
         + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">일 평균 유동인구</span><b style="font-size:13px;color:#111827;">' + (v("areaPop") ? (Number(v("areaPop")).toLocaleString() + "명") : "-") + '</b></div>'
-        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">검색수요 · 모바일</span><b style="font-size:13px;color:#111827;">' + ((txt("kAreaTotal") && txt("kAreaTotal") !== "-") ? (txt("kAreaTotal") + " / " + (txt("kAreaMob") || "-")) : "API 연동 시 표시") + '</b></div>'
+        + '<div style="background:#fcfbfc;border:1px solid #ece7ea;border-radius:9px;padding:8px 10px;"><span style="display:block;font-size:10px;color:#6b7280;font-weight:700;">검색수요 · 모바일</span><b style="font-size:13px;color:#111827;">' + areaSrchTxt + '</b></div>'
         + '</div>'
         + (v("areaPeak") ? '<div style="font-size:11px;color:#4b5563;font-weight:600;">· ' + esc(v("areaPeak")) + (txt("kAreaComp") && txt("kAreaComp") !== "-" ? (' · 업소당 잠재 수요 ' + esc(txt("kAreaComp"))) : '') + '</div>' : '');
       chartsHtml = '<div class="v2-chart-grid">'
@@ -9444,7 +9446,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     d.innerHTML = brandScoreHtml + '<div class="v2-dash-grid">' + cards.map(function(c){
       return '<div class="v2-dc' + (c.warn ? ' is-warn' : '') + '" data-jumpto="' + esc(c.to || '') + '">'
         + '<span class="v2-dc-l">' + esc(c.l) + '</span>'
-        + '<b class="v2-dc-v">' + esc(c.v) + '</b>'
+        + '<b class="v2-dc-v">' + (c.vHtml || esc(c.v)) + '</b>'
         + '<em class="v2-dc-s">' + esc(c.s) + '</em>'
         + '</div>';
     }).join("") + '</div>' + chartsHtml + (summary ? '<div class="v2-dash-note">' + summary + '</div>' : '');
