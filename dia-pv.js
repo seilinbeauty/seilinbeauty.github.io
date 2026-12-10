@@ -92,4 +92,55 @@
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hit);
   else hit();
+
+  /* 전역 클릭 트래커 (2026-12-11) — 로그인 회원이 어떤 페이지에서 무엇을 눌렀는지 기록 */
+  var _ckQueue = Promise.resolve();
+  var _ckLast = '';
+  var _ckLastAt = 0;
+  function trackClick(e){
+    try{
+      if(skip() || !window.fetch) return;
+      var page = String(location.pathname || '').split('/').pop() || 'index.html';
+      if(page === 'dia-tools.html' || page === 'dia-course.html') return;
+      var t = e.target;
+      var el = t && t.closest ? t.closest('a, button, [role="button"], .crs-card, .shop-card, [data-view], summary, .tab, .nav-btn') : null;
+      if(!el) return;
+      var mem = '';
+      try{
+        var raw = localStorage.getItem('dia_login_member') || '';
+        if(raw.charAt(0) === '{'){ var mo = JSON.parse(raw); mem = String((mo && (mo.insta || mo.id || mo.name)) || '').trim(); }
+        else mem = raw.trim();
+      }catch(ex){}
+      if(!mem || mem === 'guest' || /세이린뷰티|seilin_beauty|test_join|layoutcheck|쀼쀼쀼/i.test(mem)) return;
+      var label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('data-nick') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 32);
+      if(!label) label = el.tagName.toLowerCase();
+      var sig = page + '|' + label;
+      if(sig === _ckLast && (Date.now() - _ckLastAt) < 1200) return;
+      _ckLast = sig; _ckLastAt = Date.now();
+      var uKey = '__tool_logs__' + mem.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
+      var FB_CH = BASE + 'documents/course_views/dia_channels_v1';
+      var d = new Date(Date.now() + 9 * 3600000);
+      var at = d.toISOString().slice(5, 10) + ' ' + d.toISOString().slice(11, 16);
+      var entry = { at: at, t: 'page_click', a: page, q: label };
+      _ckQueue = _ckQueue.then(function(){
+        return fetch(FB_CH + '?key=' + KEY, { cache: 'no-store' })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(doc){
+            var rawL = doc && doc.fields && doc.fields[uKey] && doc.fields[uKey].mapValue && doc.fields[uKey].mapValue.fields && doc.fields[uKey].mapValue.fields.logs && doc.fields[uKey].mapValue.fields.logs.stringValue;
+            var arr = [];
+            try{ if(rawL) arr = JSON.parse(rawL) || []; }catch(ex){}
+            if(!Array.isArray(arr)) arr = [];
+            arr.unshift(entry);
+            if(arr.length > 40) arr.length = 40;
+            var fp = 'fields.`' + uKey + '`';
+            var fieldsObj = {};
+            fieldsObj[uKey] = { mapValue: { fields: { logs: { stringValue: JSON.stringify(arr) }, at: { stringValue: at } } } };
+            return fetch(FB_CH + '?updateMask.fieldPaths=' + encodeURIComponent(fp) + '&key=' + KEY, {
+              method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fieldsObj })
+            });
+          }).catch(function(){});
+      }).catch(function(){});
+    }catch(ex){}
+  }
+  document.addEventListener('click', trackClick, true);
 })();

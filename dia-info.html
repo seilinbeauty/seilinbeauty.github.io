@@ -7223,7 +7223,7 @@ document.addEventListener('DOMContentLoaded', function(){
           qr:'QR 생성', exp:'체험단 모집', ret:'재방문 문자', ana:'통합 진단',
           plc:'플레이스 검색', area:'상권·입지', margin:'마진·손익', sns_agent:'품앗이 댓글',
           place_opt:'플레이스 최적화', membership:'회원권 카드', place_rank:'순위 추적',
-          powerlink:'파워링크', review_kw:'리뷰 키워드', course:'뷰티 수강', etc:'공통'
+          powerlink:'파워링크', review_kw:'리뷰 키워드', course:'뷰티 수강', page_click:'화면 클릭', etc:'공통'
         };
         var TOOL_ACT_NAMES = {
           course_click:'수강 카드 클릭',
@@ -7266,7 +7266,7 @@ document.addEventListener('DOMContentLoaded', function(){
         if (tlLogs.length > 0) {
           tlDetailHtml = '<div style="margin-top:8px;display:grid;gap:5px;max-height:190px;overflow-y:auto;">' + tlLogs.slice(0, 40).map(function(item){
             var tName = TOOL_TAB_NAMES[item.t] || String(item.t || '').replace(/_lock$/, '(잠금)');
-            var aName = TOOL_ACT_NAMES[item.a] || item.a || '-';
+            var aName = (item.t === 'page_click' ? (PAGE_NAMES[item.a] || item.a) : (TOOL_ACT_NAMES[item.a] || item.a)) || '-';
             var qTxt = item.q ? (' · <span style="color:#9e3856;">' + esc(item.q) + '</span>') : '';
             return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#fff;border-radius:7px;border:1px solid #f2e5ea;font-size:12px;">'
               + '<span style="min-width:0;word-break:break-word;"><span style="color:#8a7b81;">' + esc(item.at) + '</span> · <b>' + esc(tName) + '</b> · ' + esc(aName) + qTxt + '</span>'
@@ -7275,7 +7275,7 @@ document.addEventListener('DOMContentLoaded', function(){
         } else if (toolTotal > 0) {
           tlDetailHtml = '<div style="margin-top:6px;font-size:11.5px;color:#8a7b81;">※ 상세 기능 내역은 지금 이후 사용분부터 순서대로 기록됩니다.</div>';
         }
-        html += rowBox('🛠️ 다이아 마케팅 프로 사용 행적',
+        html += rowBox('🛠️ 마케팅 프로 · 전체 클릭 행적',
           toolTotal > 0
             ? '<div>총 <b style="color:#c2456a;">' + toolTotal + '회</b> 사용</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;">' + toolDays.slice(0, 12).map(function(x){return pill(x, '#fff', '#4a4a4a');}).join('') + '</div>' + tlDetailHtml
             : '<div style="color:#9c8f94;">사용 기록이 아직 없습니다.</div>'
