@@ -544,22 +544,22 @@
       </div>
       <div class="v2-block" id="blk-x-board" data-k="x-board" style="margin-bottom:10px;padding:8px;border-radius:12px;background:#fff;border:1px solid #f0e4e8;">
         <div class="v2-board" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;width:100%;">
-          <div class="v2-board-c" data-ch-edit="place" role="button" tabindex="0" title="클릭하여 플레이스 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
+          <div class="v2-board-c" data-ch-edit="place" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">플레이스</span>
             <b id="v2BoardPlace" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardPlaceSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" data-ch-edit="blog" role="button" tabindex="0" title="클릭하여 블로그 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
+          <div class="v2-board-c" data-ch-edit="blog" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">블로그</span>
             <b id="v2BoardBlog" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardBlogSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" data-ch-edit="ig" role="button" tabindex="0" title="클릭하여 인스타 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
+          <div class="v2-board-c" data-ch-edit="ig" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">인스타</span>
             <b id="v2BoardIg" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardIgSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" data-ch-edit="ad" role="button" tabindex="0" title="클릭하여 광고 API 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
+          <div class="v2-board-c" data-ch-edit="ad" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">광고 API</span>
             <b id="v2BoardAd" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardAdSub" style="display:none;"></em>
@@ -8680,6 +8680,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   document.addEventListener("click", function(e){
     var card = e.target && e.target.closest ? e.target.closest(".v2-board-c[data-ch-edit]") : null;
     if (!card) return;
+    if ((card.textContent || "").indexOf("미연동") < 0) return;
     var w = who();
     if (!w || w === "guest") return;
     var kind = card.getAttribute("data-ch-edit");
@@ -9658,23 +9659,24 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var dot = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);margin-left:7px;vertical-align:1px;" aria-hidden="true"></span>';
     var redDot = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);margin-left:7px;vertical-align:1px;" aria-hidden="true"></span>';
     if ($("v2BoardPlace")) {
-      if (ch.placeUrl) { $("v2BoardPlace").innerHTML = "연동됨" + dot; $("v2BoardPlaceSub").textContent = shortUrl(ch.placeUrl); }
-      else { $("v2BoardPlace").innerHTML = "미연동" + redDot; }
+      if (ch.placeUrl) { $("v2BoardPlace").innerHTML = "연동됨" + dot; $("v2BoardPlaceSub").textContent = shortUrl(ch.placeUrl); $("v2BoardPlace").parentNode.style.cursor = "default"; }
+      else { $("v2BoardPlace").innerHTML = "미연동" + redDot; $("v2BoardPlace").parentNode.style.cursor = "pointer"; }
     }
     if ($("v2BoardBlog")) {
-      if (ch.blogUrl) { $("v2BoardBlog").innerHTML = "연동됨" + dot; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); }
-      else { $("v2BoardBlog").innerHTML = "미연동" + redDot; }
+      if (ch.blogUrl) { $("v2BoardBlog").innerHTML = "연동됨" + dot; $("v2BoardBlogSub").textContent = shortUrl(ch.blogUrl); $("v2BoardBlog").parentNode.style.cursor = "default"; }
+      else { $("v2BoardBlog").innerHTML = "미연동" + redDot; $("v2BoardBlog").parentNode.style.cursor = "pointer"; }
     }
     var ig = window.__diaIG;
     var igSt = (typeof igAct === "function") ? igAct(ig) : null;
     if (ig && ig.user && $("v2BoardIg")) {
       $("v2BoardIg").innerHTML = "연동됨" + dot;
+      $("v2BoardIg").parentNode.style.cursor = "default";
       $("v2BoardIgSub").textContent = "팔로워 " + fmt(ig.followers) + " · 게시물 " + fmt(ig.posts) + " · 참여율 " + (ig.er != null ? ig.er.toFixed(1) + "%" : "—") +
         (igSt && igSt.lastDays != null ? " · 최근 게시 " + (igSt.lastDays <= 0 ? "오늘" : igSt.lastDays + "일 전") : "");
     } else if ($("v2BoardIg")) {
       var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
-      if (igUrl) { $("v2BoardIg").innerHTML = "연동됨" + dot; $("v2BoardIgSub").textContent = shortUrl(igUrl); }
-      else { $("v2BoardIg").innerHTML = "미연동" + redDot; }
+      if (igUrl) { $("v2BoardIg").innerHTML = "연동됨" + dot; $("v2BoardIgSub").textContent = shortUrl(igUrl); $("v2BoardIg").parentNode.style.cursor = "default"; }
+      else { $("v2BoardIg").innerHTML = "미연동" + redDot; $("v2BoardIg").parentNode.style.cursor = "pointer"; }
     }
     if ($("v2BoardAd")) {
       var hasAd = !!(ch.adLinked);
@@ -9703,8 +9705,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           }
         } catch(e){}
       }
-      if (hasAd) { $("v2BoardAd").innerHTML = "연동됨" + dot; $("v2BoardAdSub").textContent = "실시간 검색량 · 광고 단가 조회 연동 중"; }
-      else { $("v2BoardAd").innerHTML = "미연동" + redDot; }
+      if (hasAd) { $("v2BoardAd").innerHTML = "연동됨" + dot; $("v2BoardAdSub").textContent = "실시간 검색량 · 광고 단가 조회 연동 중"; $("v2BoardAd").parentNode.style.cursor = "default"; }
+      else { $("v2BoardAd").innerHTML = "미연동" + redDot; $("v2BoardAd").parentNode.style.cursor = "pointer"; }
     }
     if ($("v2BoardNote")) {
       var note = "연동한 채널이 늘어날수록 아래 진단이 실제 데이터로 채워집니다.";
