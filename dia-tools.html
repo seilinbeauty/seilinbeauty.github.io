@@ -544,22 +544,22 @@
       </div>
       <div class="v2-block" id="blk-x-board" data-k="x-board" style="margin-bottom:10px;padding:8px;border-radius:12px;background:#fff;border:1px solid #f0e4e8;">
         <div class="v2-board" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;width:100%;">
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
+          <div class="v2-board-c" data-ch-edit="place" role="button" tabindex="0" title="클릭하여 플레이스 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">플레이스</span>
             <b id="v2BoardPlace" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardPlaceSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
+          <div class="v2-board-c" data-ch-edit="blog" role="button" tabindex="0" title="클릭하여 블로그 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">블로그</span>
             <b id="v2BoardBlog" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardBlogSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
+          <div class="v2-board-c" data-ch-edit="ig" role="button" tabindex="0" title="클릭하여 인스타 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">인스타</span>
             <b id="v2BoardIg" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardIgSub" style="display:none;"></em>
           </div>
-          <div class="v2-board-c" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;">
+          <div class="v2-board-c" data-ch-edit="ad" role="button" tabindex="0" title="클릭하여 광고 API 연동 입력/수정" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;background:#faf7f8;border-radius:10px;border:1px solid #f1e6ea;min-width:0;text-align:center;cursor:pointer;">
             <span class="v2-bc-l" style="font-size:10px;margin:0;white-space:nowrap;">광고 API</span>
             <b id="v2BoardAd" style="font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">미연동</b>
             <em id="v2BoardAdSub" style="display:none;"></em>
@@ -8569,51 +8569,90 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     }
     showGate(w, req);
   }
-  function showGate(w, req){
+  function showGate(w, req, manual){
     if (!w || w === "STAFF" || w === "guest" || !req) return;
     var ov = document.getElementById("diaChGate");
     if (!ov) {
       ov = document.createElement("div");
       ov.id = "diaChGate";
-      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(30,18,22,.32);display:flex;align-items:center;justify-content:center;padding:16px;";
       document.body.appendChild(ov);
     }
+    ov.style.background = manual ? "rgba(30,18,22,.38)" : "rgba(255,255,255,.12)";
+    ov.style.pointerEvents = manual ? "auto" : "none";
     ov.style.display = "flex";
+    var isAd = (req.key === "adLinked");
+    var existingVal = (!isAd && curCh && curCh[req.key]) ? String(curCh[req.key]) : "";
+    var adSaved = {};
+    if (isAd) {
+      try {
+        var uRawAd = String(localStorage.getItem("dia_login_member") || "").trim();
+        adSaved = JSON.parse(localStorage.getItem("dia_naver_ad_v1__" + uRawAd) || "null") || JSON.parse(localStorage.getItem("dia_naver_ad_v1") || "null") || {};
+      } catch(e){}
+    }
+    var inputsHtml = isAd
+      ? ('<div style="margin-top:12px;display:grid;gap:8px;">'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:4px;">고객 ID (CUSTOMER_ID)</div><input id="dcgAdCust" type="text" value="' + String(adSaved.customer || "").replace(/"/g,"&quot;") + '" placeholder="예: 1234567" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;"></div>'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:4px;">액세스 라이선스 (Access License)</div><input id="dcgAdLic" type="text" value="' + String(adSaved.lic || "").replace(/"/g,"&quot;") + '" placeholder="네이버 검색광고 API 액세스 키" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;"></div>'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:4px;">비밀키 (Secret Key)</div><input id="dcgAdSec" type="password" value="' + String(adSaved.secret || "").replace(/"/g,"&quot;") + '" placeholder="네이버 검색광고 API 시크릿 키" style="width:100%;box-sizing:border-box;height:38px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;"></div>'
+        + '</div>')
+      : ('<div style="margin-top:14px;">'
+        + '<div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:5px;">' + req.label + '</div>'
+        + '<input id="dcgInput" type="' + req.type + '" value="' + existingVal.replace(/"/g,"&quot;") + '" placeholder="' + req.ph + '" style="width:100%;box-sizing:border-box;height:40px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;">'
+        + '</div>');
     ov.innerHTML = '<div style="pointer-events:auto;width:100%;max-width:420px;background:#fff;border-radius:18px;border:1px solid #f0d7e0;box-shadow:0 20px 55px rgba(0,0,0,.18);padding:22px 20px;font-family:inherit;color:#3d3538;">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">'
       + '<div style="font-size:16.5px;font-weight:900;color:#2b2326;line-height:1.35;">' + req.title + '</div>'
       + '<button id="dcgClose" type="button" style="border:0;background:#f7f2f4;color:#6e5b62;width:28px;height:28px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto;">×</button>'
       + '</div>'
       + '<div style="font-size:12.5px;color:#6e5b62;margin-top:6px;line-height:1.5;">' + req.desc + '</div>'
-      + '<div style="margin-top:14px;">'
-      + '<div style="font-size:11.5px;font-weight:800;color:#9e3856;margin-bottom:5px;">' + req.label + '</div>'
-      + '<input id="dcgInput" type="' + req.type + '" placeholder="' + req.ph + '" style="width:100%;box-sizing:border-box;height:40px;border:1px solid #e6d4db;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;">'
-      + '</div>'
+      + inputsHtml
       + '<div id="dcgMsg" style="font-size:12px;color:#c2456a;font-weight:700;margin-top:8px;min-height:16px;"></div>'
-      + '<button id="dcgSave" type="button" style="margin-top:8px;width:100%;height:42px;border:0;border-radius:11px;background:linear-gradient(135deg,#e26686,#c2456a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;">연동하고 이 도구 바로 이용하기</button>'
+      + '<button id="dcgSave" type="button" style="margin-top:8px;width:100%;height:42px;border:0;border-radius:11px;background:linear-gradient(135deg,#e26686,#c2456a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;">' + (manual ? "저장하고 연동하기" : "연동하고 이 도구 바로 이용하기") + '</button>'
       + '</div>';
+    if (manual) {
+      ov.onclick = function(ev){ if (ev.target === ov) hideGate(); };
+    } else {
+      ov.onclick = null;
+    }
     var closeBtn = document.getElementById("dcgClose");
     if (closeBtn) closeBtn.addEventListener("click", function(){
       hideGate();
-      var diagBtn = document.querySelector(".s-btn[data-view='v_diag']");
-      if (diagBtn) diagBtn.click();
+      if (!manual) {
+        var diagBtn = document.querySelector(".s-btn[data-view='v_diag']");
+        if (diagBtn) diagBtn.click();
+      }
     });
     var btn = document.getElementById("dcgSave");
     if (btn) btn.addEventListener("click", function(){
-      var valStr = (document.getElementById("dcgInput").value || "").trim();
-      if (req.key === "ig") valStr = valStr.replace(/^@+/, "");
       var msg = document.getElementById("dcgMsg");
-      if (!valStr) { msg.textContent = req.label + "를 입력해 주세요."; return; }
+      if (isAd) {
+        var cId = (document.getElementById("dcgAdCust").value || "").trim();
+        var lic = (document.getElementById("dcgAdLic").value || "").trim();
+        var sec = (document.getElementById("dcgAdSec").value || "").trim();
+        if (!cId || !lic || !sec) { msg.textContent = "고객 ID, 액세스 라이선스, 비밀키를 모두 입력해 주세요."; return; }
+        try {
+          var uRawSave = String(localStorage.getItem("dia_login_member") || "").trim();
+          var objAd = { customer: cId, lic: lic, secret: sec };
+          localStorage.setItem("dia_naver_ad_v1__" + uRawSave, JSON.stringify(objAd));
+          localStorage.setItem("dia_naver_ad_v1", JSON.stringify(objAd));
+        } catch(e){}
+        curCh.adLinked = true;
+      } else {
+        var valStr = (document.getElementById("dcgInput").value || "").trim();
+        if (req.key === "ig") valStr = valStr.replace(/^@+/, "");
+        if (!valStr) { msg.textContent = req.label + "를 입력해 주세요."; return; }
+        curCh[req.key] = valStr;
+        if (curCh.ig) curCh.instaUrl = "https://www.instagram.com/" + curCh.ig + "/";
+      }
       btn.disabled = true; btn.textContent = "저장 중…";
-      curCh[req.key] = valStr;
-      if (curCh.ig) curCh.instaUrl = "https://www.instagram.com/" + curCh.ig + "/";
       try { localStorage.setItem("dia_channels_v1__" + w, JSON.stringify(curCh)); } catch(err){}
       var rawNick = "";
       try { rawNick = String(localStorage.getItem("dia_login_member") || "").trim(); } catch(err){}
       var k = rawNick ? ("__n__" + rawNick.replace(/[^a-zA-Z0-9가-힣_-]/g, "_")) : w;
       var nowIso = new Date().toISOString();
       var payload = { fields: { views: { mapValue: { fields: {} } } } };
-      payload.fields.views.mapValue.fields[w] = { mapValue: { fields: { placeUrl: { stringValue: curCh.placeUrl || "" }, blogUrl: { stringValue: curCh.blogUrl || "" }, ig: { stringValue: curCh.ig || "" }, at: { stringValue: nowIso } } } };
+      payload.fields.views.mapValue.fields[w] = { mapValue: { fields: { placeUrl: { stringValue: curCh.placeUrl || "" }, blogUrl: { stringValue: curCh.blogUrl || "" }, ig: { stringValue: curCh.ig || "" }, adLinked: { booleanValue: !!curCh.adLinked }, at: { stringValue: nowIso } } } };
       var mask = "updateMask.fieldPaths=" + encodeURIComponent("views." + w);
       if (k !== w) {
         payload.fields.views.mapValue.fields[k] = payload.fields.views.mapValue.fields[w];
@@ -8632,6 +8671,20 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       });
     });
   }
+  var REQ_BY_CARD = {
+    place: REQ_BY_VIEW.v_place_all,
+    blog:  REQ_BY_VIEW.v_blog,
+    ig:    REQ_BY_VIEW.v_insta,
+    ad:    { key: "adLinked", title: "🔑 네이버 검색광고 API 연동", desc: "상권 검색수요·실시간 광고 입찰 데이터를 보려면 네이버 검색광고 API 키를 입력해 주세요.", label: "네이버 검색광고 API" }
+  };
+  document.addEventListener("click", function(e){
+    var card = e.target && e.target.closest ? e.target.closest(".v2-board-c[data-ch-edit]") : null;
+    if (!card) return;
+    var w = who();
+    if (!w || w === "guest") return;
+    var kind = card.getAttribute("data-ch-edit");
+    if (REQ_BY_CARD[kind]) showGate(w, REQ_BY_CARD[kind], true);
+  });
   function hideGate(){
     clearViewBlur();
     var g = document.getElementById("diaChGate");
