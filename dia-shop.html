@@ -307,7 +307,7 @@
   <div class="dbox" id="dbox"></div>
 </div>
 
-<script src="dia-shop-data.js?v=5"></script>
+<script src="dia-shop-data.js?v=6"></script>
 <script src="dia-staff.js?v=5" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
@@ -611,7 +611,7 @@ document.addEventListener('DOMContentLoaded', function(){
             '<div>권리금<b>'+esc(it.keyTxt || (Number(it.key)>0?man(it.key):'없음'))+'</b></div>'+
           '</div>'+
           '<div class="dtext">'+esc(it.body || it.summary || '상세 내용은 원글을 확인해 주세요.')+'</div>'+
-          (it.url ? '<div class="dact"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">뷰앤잡 원글 보기 ↗</a></div>' : '')+
+          (it.url ? '<div class="dact"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.source||'뷰앤잡')+' 원글 보기 ↗</a></div>' : '')+
         '</div>';
       document.getElementById('d-close').onclick = function(){ dmodal.setAttribute('data-open', '0'); };
       var pv = document.getElementById('dg-prev'), nx = document.getElementById('dg-next');
