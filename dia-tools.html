@@ -2356,6 +2356,55 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     s = s.replace(/([가-힣]{1,12})(으로|로)(?=[\s.,!?~)\]·]|$)/g, function(m, w){ return jEuro(w); });
     return s;
   }
+  var _tlLogsLoaded = false;
+  var _tlLogsCache = null;
+  var _tlLogsChain = Promise.resolve();
+  function getLogNickKey(){
+    try {
+      var mem = (localStorage.getItem("dia_login_member") || "").trim();
+      if (mem) return mem.replace(/[^a-zA-Z0-9가-힣_.]/g, "_");
+    } catch (e) {}
+    return getActor();
+  }
+  function pushToolDetailLog(tKey, aKey, qSafe){
+    try {
+      var uKey = "__tool_logs__" + getLogNickKey();
+      if (!uKey || uKey === "__tool_logs__guest") return;
+      var FB_CH = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
+      var d = new Date(Date.now() + 9 * 3600000);
+      var at = d.toISOString().slice(5, 10) + " " + d.toISOString().slice(11, 16);
+      var entry = { at: at, t: tKey, a: aKey };
+      if (qSafe) entry.q = qSafe;
+      _tlLogsChain = _tlLogsChain.then(function(){
+        var loadP = _tlLogsLoaded ? Promise.resolve(_tlLogsCache) : fetch(FB_CH, { cache: "no-store" })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(doc){
+            _tlLogsLoaded = true;
+            var raw = doc && doc.fields && doc.fields[uKey] && doc.fields[uKey].mapValue && doc.fields[uKey].mapValue.fields && doc.fields[uKey].mapValue.fields.logs && doc.fields[uKey].mapValue.fields.logs.stringValue;
+            var arr = [];
+            try { if (raw) arr = JSON.parse(raw) || []; } catch (e) {}
+            _tlLogsCache = Array.isArray(arr) ? arr : [];
+            return _tlLogsCache;
+          }).catch(function(){ _tlLogsLoaded = true; _tlLogsCache = []; return []; });
+        return loadP.then(function(arr){
+          arr.unshift(entry);
+          if (arr.length > 40) arr.length = 40;
+          _tlLogsCache = arr;
+          var fp = "fields.`" + uKey + "`";
+          var fieldsObj = {};
+          fieldsObj[uKey] = { mapValue: { fields: {
+            logs: { stringValue: JSON.stringify(arr) },
+            at: { stringValue: at }
+          } } };
+          return fetch("https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1?updateMask.fieldPaths=" + encodeURIComponent(fp) + "&key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fields: fieldsObj })
+          }).catch(function(){});
+        });
+      }).catch(function(){});
+    } catch (e) {}
+  }
   function logTool(tab, action, queryWord){
     try {
       if (/[?&]notrack=1/.test(location.search)) {
@@ -2379,8 +2428,9 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         inc("days.`" + day + "`.users.`" + actor + "`"),
         inc("totals.users.`" + actor + "`")
       ];
+      var qSafe = "";
       if (queryWord) {
-        var qSafe = String(queryWord).trim().replace(/[`."~$*\/\[\]]/g, "").slice(0, 30);
+        qSafe = String(queryWord).trim().replace(/[`."~$*\/\[\]]/g, "").slice(0, 30);
         if (qSafe) {
           trs.push(inc("days.`" + day + "`.queries.`" + qSafe + "`"));
           trs.push(inc("totals.queries.`" + qSafe + "`"));
@@ -2391,6 +2441,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ writes: [{ transform: { document: FB_DOC_PATH, fieldTransforms: trs } }] })
       }).catch(function(){});
+      pushToolDetailLog(tKey, aKey, qSafe);
     } catch (err) {}
   }
 

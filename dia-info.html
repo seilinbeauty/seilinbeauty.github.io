@@ -7181,7 +7181,7 @@ document.addEventListener('DOMContentLoaded', function(){
         var igId = (roster && roster.i) || (snsRec && snsRec.ig) || (chRec && chRec.ig) || '';
         var daysMap = (d.tools && d.tools.fields && d.tools.fields.days && d.tools.fields.days.mapValue && d.tools.fields.days.mapValue.fields) || {};
         var toolTotal = 0;
-        var toolDays = [];
+        var toolDayMap = {};
         var cleanNick = nick.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
         Object.keys(daysMap).sort().reverse().forEach(function(dayKey){
           var uMap = (daysMap[dayKey] && daysMap[dayKey].mapValue && daysMap[dayKey].mapValue.fields && daysMap[dayKey].mapValue.fields.users && daysMap[dayKey].mapValue.fields.users.mapValue && daysMap[dayKey].mapValue.fields.users.mapValue.fields) || {};
@@ -7190,11 +7190,12 @@ document.addEventListener('DOMContentLoaded', function(){
               var cnt = parseInt((uMap[uk] && uMap[uk].integerValue) || '0', 10) || 0;
               if (cnt > 0) {
                 toolTotal += cnt;
-                toolDays.push(dayKey + ' (' + cnt + '회)');
+                toolDayMap[dayKey] = (toolDayMap[dayKey] || 0) + cnt;
               }
             }
           });
         });
+        var toolDays = Object.keys(toolDayMap).sort().reverse().map(function(dk){ return dk + ' (' + toolDayMap[dk] + '회)'; });
 
         var html = '';
         html += rowBox('📌 품앗이 · 접속 활동',
@@ -7216,9 +7217,66 @@ document.addEventListener('DOMContentLoaded', function(){
         chHtml += '</div>';
         html += rowBox('🔗 로그인 · 채널 연동', chHtml);
 
+        var TOOL_TAB_NAMES = {
+          diag:'매장·진단', workspace:'원클릭 분석', seo:'블로그 SEO', kw:'키워드 검색',
+          rev:'AI 원고', copy:'카피 문구', crm:'CRM 문자', ba:'비포애프터',
+          qr:'QR 생성', exp:'체험단 모집', ret:'재방문 문자', ana:'통합 진단',
+          plc:'플레이스 검색', area:'상권·입지', margin:'마진·손익', sns_agent:'품앗이 댓글',
+          place_opt:'플레이스 최적화', membership:'회원권 카드', place_rank:'순위 추적',
+          powerlink:'파워링크', review_kw:'리뷰 키워드', etc:'공통'
+        };
+        var TOOL_ACT_NAMES = {
+          tab_open:'탭 열기', locked_click:'잠금 탭 클릭', copy_result:'결과 복사',
+          workspace_run:'원클릭 실행', ana_run:'진단 실행', seo_ai_write:'AI 글쓰기',
+          seo_fix_copy:'SEO 보완 복사', kw_live_search:'실시간 검색', kw_combo_gen:'키워드 조합',
+          rev_ai_gen:'원고 생성', copy_ai_gen:'카피 생성', crm_ai_gen:'CRM 생성',
+          ba_make:'비포애프터 제작', ba_down:'이미지 저장', qr_gen:'QR 생성', qr_down:'QR 저장',
+          exp_ai_gen:'모집글 생성', ret_add:'고객 추가', ret_copy:'문자 복사',
+          plc_open_naver:'네이버 플레이스 열기', plc_ai_gen:'플레이스 분석', plc_auto_load:'자동 불러오기',
+          area_run:'상권 분석', area_open_map:'지도 열기', margin_ai:'손익 진단',
+          po_gen:'키워드·소개 생성', po_diag:'플레이스 진단', po_diag_auto:'자동 진단',
+          po_autofix:'자동 보완', po_safe_fix:'안전 보완', po_copy_kw:'키워드 복사',
+          po_copy_way:'길안내 복사', po_copy_intro:'소개글 복사',
+          mem_calc:'회원권 계산', mem_card:'카드 생성', mem_png:'카드 저장',
+          rk_add:'순위 등록', rk_del:'순위 삭제', pw_calc:'광고 계산',
+          ai_one:'댓글 1개 생성', ai_comment3:'댓글 3개 생성', enqueue:'댓글 등록',
+          load_today_links:'오늘 링크 불러오기', load_yday_links:'어제 링크 불러오기',
+          pick_today_link:'링크 선택', toggle_done:'완료 체크', tone_change:'말투 변경',
+          rkw_run:'리뷰 분석', rkw_copy:'리뷰 복사', geo_run:'GEO 분석',
+          bnc_run:'벤치마킹 분석', trd_run:'트렌드 분석', cnt_run:'콘텐츠 분석',
+          vrl_run:'바이럴 분석', inf_run:'인플루언서 분석', rdr_run:'경쟁 레이더',
+          pau_run:'플레이스 자동화', pkg_run:'패키지 생성', ql_run:'품질 진단',
+          lk_run:'이탈 진단', fkr_run:'어뷰징 진단', fnl_run:'퍼널 분석', fac_run:'페이스 분석'
+        };
+        var tlLogs = [];
+        Object.keys(chViews).forEach(function(k){
+          if (k.indexOf('__tool_logs__') !== 0) return;
+          var suffix = k.slice('__tool_logs__'.length);
+          if (suffix === cleanNick || suffix === nick || (igId && suffix.toLowerCase().indexOf(igId.toLowerCase()) > -1)) {
+            var rawL = chViews[k] && chViews[k].mapValue && chViews[k].mapValue.fields && chViews[k].mapValue.fields.logs && chViews[k].mapValue.fields.logs.stringValue;
+            try {
+              var arrL = rawL ? JSON.parse(rawL) : [];
+              if (Array.isArray(arrL)) tlLogs = tlLogs.concat(arrL);
+            } catch(e){}
+          }
+        });
+        tlLogs.sort(function(a, b){ return String(b.at || '').localeCompare(String(a.at || '')); });
+        var tlDetailHtml = '';
+        if (tlLogs.length > 0) {
+          tlDetailHtml = '<div style="margin-top:8px;display:grid;gap:5px;max-height:190px;overflow-y:auto;">' + tlLogs.slice(0, 40).map(function(item){
+            var tName = TOOL_TAB_NAMES[item.t] || String(item.t || '').replace(/_lock$/, '(잠금)');
+            var aName = TOOL_ACT_NAMES[item.a] || item.a || '-';
+            var qTxt = item.q ? (' · <span style="color:#9e3856;">' + esc(item.q) + '</span>') : '';
+            return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#fff;border-radius:7px;border:1px solid #f2e5ea;font-size:12px;">'
+              + '<span style="min-width:0;word-break:break-word;"><span style="color:#8a7b81;">' + esc(item.at) + '</span> · <b>' + esc(tName) + '</b> · ' + esc(aName) + qTxt + '</span>'
+              + '</div>';
+          }).join('') + '</div>';
+        } else if (toolTotal > 0) {
+          tlDetailHtml = '<div style="margin-top:6px;font-size:11.5px;color:#8a7b81;">※ 상세 기능 내역은 지금 이후 사용분부터 순서대로 기록됩니다.</div>';
+        }
         html += rowBox('🛠️ 다이아 마케팅 프로 사용 행적',
           toolTotal > 0
-            ? '<div>총 <b style="color:#c2456a;">' + toolTotal + '회</b> 사용</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;">' + toolDays.slice(0, 12).map(function(x){return pill(x, '#fff', '#4a4a4a');}).join('') + '</div>'
+            ? '<div>총 <b style="color:#c2456a;">' + toolTotal + '회</b> 사용</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;">' + toolDays.slice(0, 12).map(function(x){return pill(x, '#fff', '#4a4a4a');}).join('') + '</div>' + tlDetailHtml
             : '<div style="color:#9c8f94;">사용 기록이 아직 없습니다.</div>'
         );
 
