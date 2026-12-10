@@ -3130,10 +3130,17 @@ window.창고읽기 = function(url){
                   var fbEl = document.getElementById('firstBadgeCard');
                   if(yData && fbEl && (yData.firstJoin || yData.fastAuth)){
                     function parseNmCat(s){
-                      var parts = String(s||'').split('/');
-                      var nm = parts.length >= 2 ? parts[1] : s;
+                      var raw = String(s||'').trim();
+                      var m = (window.DIA_MEMBERS||[]).find(function(x){ return x && x.n === raw; });
+                      if(m && m.i) return {nm:m.i, cat:m.c||'', q:raw, ig:String(m.i).replace(/[^a-zA-Z0-9._]/g,'')};
+                      var parts = raw.split('/');
+                      var nm = parts.length >= 2 ? parts[1] : raw;
                       var cat = parts.length >= 3 ? parts[2] : '';
-                      return {nm:nm, cat:cat, q:s, ig:nm.replace(/[^a-zA-Z0-9._]/g,'')};
+                      if(parts.length === 2 && /^(속눈썹|반영구|네일|왁싱|피부|토탈|뷰티)/.test(parts[1].trim())){
+                        var mId = parts[0].match(/[a-zA-Z0-9._]{3,}/);
+                        if(mId){ nm = mId[0]; cat = parts[1].trim(); }
+                      }
+                      return {nm:nm, cat:cat, q:raw, ig:nm.replace(/[^a-zA-Z0-9._]/g,'')};
                     }
                     var fj = yData.firstJoin ? parseNmCat(yData.firstJoin.sender) : null;
                     if(fj) fj.tm = yData.firstJoin.time;
@@ -3908,6 +3915,7 @@ window.창고읽기 = function(url){
                 return null;
               }
               function 짧은이름(m){
+                if(m && m.i) return String(m.i).trim();
                 var parts = String(m.n || '').split('/').map(function(x){ return x.trim(); }).filter(Boolean);
                 return parts.length > 1 ? parts[1] : m.n;
               }
@@ -4321,9 +4329,16 @@ window.창고읽기 = function(url){
         }
         function one(x){
           if(!x || !x.sender) return null;
-          var parts = String(x.sender).split('/');
-          var nm = parts.length >= 2 ? parts[1] : x.sender;
+          var raw = String(x.sender).trim();
+          var m = (window.DIA_MEMBERS||[]).find(function(it){ return it && it.n === raw; });
+          if(m && m.i) return { nm: m.i, cat: m.c || '', tm: x.time || '', q: x.sender, ig: String(m.i).replace(/[^a-zA-Z0-9._]/g, '') };
+          var parts = raw.split('/');
+          var nm = parts.length >= 2 ? parts[1] : raw;
           var cat = parts.length >= 3 ? parts[2] : '';
+          if(parts.length === 2 && /^(속눈썹|반영구|네일|왁싱|피부|토탈|뷰티)/.test(parts[1].trim())){
+            var mId = parts[0].match(/[a-zA-Z0-9._]{3,}/);
+            if(mId){ nm = mId[0]; cat = parts[1].trim(); }
+          }
           return { nm: nm, cat: cat, tm: x.time || '', q: x.sender, ig: String(nm).replace(/[^a-zA-Z0-9._]/g, '') };
         }
         function slot(badge, title, o){
