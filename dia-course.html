@@ -3750,6 +3750,33 @@ body{padding-bottom:76px !important;}
     var cid = card.getAttribute('data-nick') || '';
     if(!cid || !window.DiaFB || !DiaFB.hitCourse) return;
     DiaFB.hitCourse(cid);
+    try {
+      if (navigator.webdriver === true || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+      if (localStorage.getItem('dia_no_track') === '1') return;
+      var mem = (localStorage.getItem('dia_login_member') || '').trim();
+      if (!mem || /세이린뷰티|seilin_beauty|test_join|layoutcheck|쀼쀼쀼/i.test(mem)) return;
+      var uKey = '__tool_logs__' + mem.replace(/[^a-zA-Z0-9가-힣_.]/g, '_');
+      var FB_CH = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
+      var FK = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+      var d = new Date(Date.now() + 9 * 3600000);
+      var at = d.toISOString().slice(5, 10) + ' ' + d.toISOString().slice(11, 16);
+      fetch(FB_CH + '?key=' + FK, { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(doc){
+          var raw = doc && doc.fields && doc.fields[uKey] && doc.fields[uKey].mapValue && doc.fields[uKey].mapValue.fields && doc.fields[uKey].mapValue.fields.logs && doc.fields[uKey].mapValue.fields.logs.stringValue;
+          var arr = [];
+          try { if (raw) arr = JSON.parse(raw) || []; } catch(ex){}
+          if (!Array.isArray(arr)) arr = [];
+          arr.unshift({ at: at, t: 'course', a: 'course_click', q: String(cid).slice(0, 30) });
+          if (arr.length > 40) arr.length = 40;
+          var fp = 'fields.`' + uKey + '`';
+          var fieldsObj = {};
+          fieldsObj[uKey] = { mapValue: { fields: { logs: { stringValue: JSON.stringify(arr) }, at: { stringValue: at } } } };
+          return fetch(FB_CH + '?updateMask.fieldPaths=' + encodeURIComponent(fp) + '&key=' + FK, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fieldsObj })
+          });
+        }).catch(function(){});
+    } catch(ex){}
   }, true);
 })();
 </script>
