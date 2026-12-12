@@ -1160,14 +1160,23 @@
       word-break: keep-all;
     }
 
+    .diff-viewport {
+      overflow: hidden;
+      padding: 2px;
+      margin: -2px;
+    }
+
     .diff-list {
-      display: grid;
-      grid-template-columns: 1fr;
+      display: flex;
       gap: 12px;
-      align-items: start;
+      align-items: stretch;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .diff-row {
+      flex: 0 0 100%;
+      box-sizing: border-box;
       display: flex;
       gap: 12px;
       align-items: flex-start;
@@ -1712,12 +1721,11 @@
         display: none;
       }
       .diff-list {
-        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
         align-items: stretch;
-        grid-auto-rows: 1fr;
       }
       .diff-row {
+        flex: 0 0 calc((100% - 24px) / 3);
         min-height: 100%;
       }
       .diff-card {
@@ -2583,6 +2591,7 @@
         <span class="diff-kicker">WHY SEILIN</span>
         <h2 class="diff-title">다른 곳과 무엇이 다른가</h2>
 
+        <div class="diff-viewport">
         <div class="diff-list">
           <div class="diff-row">
             <div class="diff-mark">01</div>
@@ -2631,6 +2640,7 @@
               <p class="diff-p">뷰티 산업 발전을 위해 서울사이버대학교 뷰티학과와 산학협력 협약 체결.</p>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -4193,6 +4203,71 @@
       Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) {
         img.setAttribute('draggable', 'false');
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      /* 차별점 자동 슬라이드 — 보이는 칸 수만큼씩 오른쪽에서 왼쪽으로 넘김 */
+      var vp = document.querySelector('.diff-viewport');
+      if (!vp) return;
+      var track = vp.querySelector('.diff-list');
+      if (!track) return;
+      var items = Array.prototype.slice.call(track.children);
+      if (items.length < 2) return;
+
+      var idx = 0;
+      var timer = null;
+
+      function visibleCount() {
+        var w = items[0].getBoundingClientRect().width;
+        var vw = vp.getBoundingClientRect().width;
+        if (!w) return 1;
+        return Math.max(1, Math.min(items.length, Math.round((vw + 12) / (w + 12))));
+      }
+
+      function maxIdx() {
+        return Math.max(0, items.length - visibleCount());
+      }
+
+      function go(i) {
+        var step = items[0].getBoundingClientRect().width + 12;
+        track.style.transform = 'translateX(' + (-i * step).toFixed(2) + 'px)';
+      }
+
+      function tick() {
+        idx = idx + 1;
+        if (idx > maxIdx()) idx = 0;
+        go(idx);
+      }
+
+      function start() {
+        if (timer) return;
+        timer = setInterval(tick, 4000);
+      }
+
+      function stop() {
+        if (!timer) return;
+        clearInterval(timer);
+        timer = null;
+      }
+
+      go(0);
+      setTimeout(start, 1500);
+
+      window.addEventListener('resize', function () {
+        idx = 0;
+        go(0);
+      });
+
+      /* 화면 밖에 있을 때는 돌리지 않는다 */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) start(); else stop();
+          });
+        }, { threshold: 0.2 }).observe(vp);
+      }
     })();
   </script>
 
