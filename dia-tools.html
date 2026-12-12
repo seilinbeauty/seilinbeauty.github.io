@@ -1823,9 +1823,6 @@
           <p class="v2-desc">내 피드·릴스·하이라이트 연동 → 품앗이 댓글 → 카피 → 해시태그 → 비포·애프터 → 인플루언서 매칭.</p>
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>피드 연동</span><span class="v2-flow-i"><i>02</i>품앗이 댓글</span><span class="v2-flow-i"><i>03</i>카피</span><span class="v2-flow-i"><i>04</i>해시태그</span><span class="v2-flow-i"><i>05</i>비포·애프터</span><span class="v2-flow-i"><i>06</i>인플루언서</span></div>
         </div>
-        <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_insta"><b>⚡ 원클릭 통합 분석</b><em>5단계 자동 실행</em></button>
-        </div>
       </div>
       <div class="v2-flow-note">불러온 피드는 읽기만 합니다. 좋아요·댓글·팔로우를 자동으로 실행하지 않습니다.</div>
       <div class="v2-prog" id="v2prog-v_insta" hidden></div>
@@ -1839,21 +1836,8 @@
           </div>
           <div class="v2-ig-row">
             <input id="v2IgUser" class="inp" placeholder="인스타 아이디 또는 프로필 주소 (예: @seilin_beauty)">
-            <button type="button" class="btn-primary" id="v2IgLoad">불러오기</button>
           </div>
-          <div id="v2IgState" class="status-line">아이디를 넣고 불러오기를 누르면 피드·릴스·하이라이트를 읽습니다.</div>
-          <details class="v2-ig-keys">
-            <summary>고급 · 개인 API 키 (선택 · 보통은 쓰지 않습니다)</summary>
-            <label class="lbl">Apify API 토큰 (1순위)</label>
-            <input id="v2IgApify" class="inp" placeholder="apify_api_...">
-            <label class="lbl">RapidAPI 키 (2순위 · instagram-scraper-api2)</label>
-            <input id="v2IgRapid" class="inp" placeholder="RapidAPI X-RapidAPI-Key">
-            <div class="btn-row">
-              <button type="button" class="btn-primary" id="v2IgKeySave">키 저장</button>
-              <button type="button" class="btn-ghost" id="v2IgKeyClear">키 삭제</button>
-            </div>
-            <div class="mini-note">키는 회원 계정별로 이 기기(localStorage)에만 저장합니다. 외부에 공개되는 서버 문서에는 저장하지 않습니다.<br>Apify: console.apify.com → Settings → Integrations → Personal API token · RapidAPI: rapidapi.com → instagram-scraper-api2 → BASIC(무료) 구독 후 키 복사</div>
-          </details>
+          <div id="v2IgState" class="status-line">연동된 인스타그램 계정의 피드·릴스·하이라이트를 자동으로 불러옵니다.</div>
           <div class="v2-ig-kpi">
             <div><span>팔로워</span><b id="v2IgFollowers">—</b></div>
             <div><span>게시물</span><b id="v2IgPosts">—</b></div>
@@ -8969,7 +8953,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       { t: "5종 패키지", b: "btnPkgRun", d: 1600 }
     ],
     v_insta: [
-      { t: "내 인스타 피드 불러오기", b: "v2IgLoad", d: 2500 },
       { t: "오늘 품앗이 댓글", b: "btnSaLoadLinks", d: 1600 },
       { t: "릴스 카피", b: "btnGenCopy", d: 2400 },
       { t: "해시태그 20선", b: "btnIgTag", d: 800 }
@@ -9817,27 +9800,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       personal().then(done, function(e){ fail(String(e && e.message ? e.message : e)); });
     });
   }
-  function igKeySave(){
-    var a = v("v2IgApify"), r = v("v2IgRapid");
-    if (!a && !r) { toast("저장할 키가 없습니다"); return; }
-    var obj = igKeys();
-    if (a) obj[KEYS_APIFY] = a;
-    if (r) obj[KEYS_RAPID] = r;
-    lset(K_KEYS + actor(), JSON.stringify(obj));
-    toast("API 키를 이 기기에 저장했습니다");
-    igState("키를 저장했습니다. 이제 불러오기를 누르세요.");
-    try { document.dispatchEvent(new CustomEvent("dia:igkeys")); } catch (e) {}
-  }
-  function igKeyClear(){
-    try { localStorage.removeItem(K_KEYS + actor()); } catch (e) {}
-    if ($("v2IgApify")) $("v2IgApify").value = "";
-    if ($("v2IgRapid")) $("v2IgRapid").value = "";
-    toast("저장된 키를 지웠습니다");
-  }
   function igBoot(){
-    var k = igKeys();
-    if ($("v2IgApify")) $("v2IgApify").value = k[KEYS_APIFY] || "";
-    if ($("v2IgRapid")) $("v2IgRapid").value = k[KEYS_RAPID] || "";
     var u = lget(K_USER + actor());
     if (u && $("v2IgUser") && !String($("v2IgUser").value || "").trim()) $("v2IgUser").value = u;
     var c = cachedIg();
@@ -9846,6 +9809,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
     if (igUrl && $("v2IgUser") && !String($("v2IgUser").value || "").trim()) $("v2IgUser").value = igUrl;
     updateBoard();
+    if (!c && igGuess()) autoLoadIg(false);
   }
   function igToCopy(){
     var ig = window.__diaIG;
@@ -10015,10 +9979,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
 
   function bind(id, ev, fn){ var el = $(id); if (el) el.addEventListener(ev, fn); }
   bind("v2PrRun", "click", promoRun);
-  bind("v2IgLoad", "click", function(){ igLoad(true); });
+  bind("v2IgUser", "change", function(){ if (parseUser($("v2IgUser") && $("v2IgUser").value)) igLoad(true); });
   bind("v2IgUser", "keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); igLoad(true); } });
-  bind("v2IgKeySave", "click", igKeySave);
-  bind("v2IgKeyClear", "click", igKeyClear);
+  document.addEventListener("dia:v2open", function(ev){
+    if (ev && ev.detail && ev.detail.view === "v_insta") {
+      if (!window.__diaIG && igGuess()) autoLoadIg(false);
+    }
+  });
   bind("v2IgToCopy", "click", igToCopy);
   bind("v2IgToDiag", "click", function(){
     if (!window.__diaIG) { toast("먼저 피드를 불러와 주세요"); return; }
