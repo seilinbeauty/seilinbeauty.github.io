@@ -1118,6 +1118,21 @@
         flex: 0 0 88%;
         scroll-snap-align: center;
       }
+      /* 추가 심화 클래스 — 모바일은 한 장씩 넘기기 */
+      #addon .course-grid {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 6px;
+      }
+      #addon .course-grid::-webkit-scrollbar { display: none; }
+      #addon .course-card {
+        flex: 0 0 88%;
+        scroll-snap-align: center;
+      }
       .pc-only { display: none; }
       .stat-label { font-size: 10.5px; }
     }
