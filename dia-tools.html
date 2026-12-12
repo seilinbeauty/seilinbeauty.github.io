@@ -4066,10 +4066,10 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     function pmClean(t){
       return String(t || "").replace(PM_EMOJI, "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
     }
-    var TAILS = ["", " 오늘도 응원합니다!", " 좋은 하루 보내세요 :)", " 다음 작업도 기대할게요!", " 피드 잘 보고 갑니다!"];
+    var TAILS = ["", " 오늘도 응원합니다!", " 다음 작업도 기대할게요!", " 피드 잘 보고 갑니다!"];
     function pmFill(t, ind, region){
       var reg = String(region || "").replace(/[0-9]/g, "").trim();
-      if (!reg) return "";
+      if (String(t).indexOf("{region}") >= 0 && !reg) return "";
       return pmClean(String(t).split("{ind}").join(String(ind || "시술").replace(/[0-9]/g, "")).split("{region}").join(reg));
     }
     function makeSet(ind, tone, seed, region, used){
