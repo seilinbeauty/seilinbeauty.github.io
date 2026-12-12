@@ -2302,22 +2302,19 @@
       box-shadow: inset 0 20px 40px -32px rgba(150, 82, 106, 0.4);
     }
 
-    /* B) 스크롤 스냅 — 섹션 경계에 부드럽게 착 감기게 (긴 섹션 내부는 자유롭게) */
+    /* B) 스크롤 이동만 부드럽게 (섹션에 끊겨 걸리는 스냅은 제거) */
     html {
       scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
     }
 
     header,
     section {
-      scroll-snap-align: start;
       scroll-margin-top: 64px;
     }
 
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
-        scroll-snap-type: none;
       }
     }
 
