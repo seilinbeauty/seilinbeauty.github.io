@@ -1820,8 +1820,8 @@
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
           <h1 class="v2-title">인스타 올인원</h1>
-          <p class="v2-desc">내 피드·릴스·하이라이트 연동 → 품앗이 댓글 → 해시태그 → 비포·애프터 → 인플루언서 매칭.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>피드 연동</span><span class="v2-flow-i"><i>02</i>품앗이 댓글</span><span class="v2-flow-i"><i>03</i>해시태그</span><span class="v2-flow-i"><i>04</i>비포·애프터</span><span class="v2-flow-i"><i>05</i>인플루언서</span></div>
+          <p class="v2-desc">내 피드·릴스·하이라이트 연동 → 품앗이 댓글 → 해시태그 → 인플루언서 매칭.</p>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>피드 연동</span><span class="v2-flow-i"><i>02</i>품앗이 댓글</span><span class="v2-flow-i"><i>03</i>해시태그</span><span class="v2-flow-i"><i>04</i>인플루언서</span></div>
         </div>
       </div>
       <div class="v2-flow-note">불러온 피드는 읽기만 합니다. 좋아요·댓글·팔로우를 자동으로 실행하지 않습니다.</div>
@@ -1900,30 +1900,8 @@
 </div>
       
       </div>
-      <div class="v2-block" id="blk-copy-ba" data-k="copy-ba">
-        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">비포 · 애프터 카드</h2><p class="v2-step-s">시술 전·후 사진으로 워터마크 카드를 만듭니다.</p></div><span class="v2-step-chip">분석</span></div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">비포 · 애프터 카드 &amp; 워터마크 제작</h2><p class="card-sub">시술 전/후 사진 2장을 올리면 샵 아이디 워터마크가 박힌 인스타용 이미지를 바로 만듭니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">Before 사진</label><input type="file" id="baFile1" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="inp"></div>
-            <div><label class="lbl">After 사진</label><input type="file" id="baFile2" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="inp"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">샵 워터마크 (인스타 ID)</label><input id="baWm" class="inp" placeholder="예: @내샵아이디"></div>
-            <div><label class="lbl">상단 제목 문구</label><input id="baCap" class="inp" value="BEFORE & AFTER"></div>
-          </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnBaMake">이미지 만들기</button><button type="button" class="btn-ghost" id="btnBaDown">PNG 저장</button></div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">미리보기</h2><p class="card-sub">1080 × 1080 정사각형 피드 규격으로 저장됩니다.</p></div></div>
-          <canvas id="baCanvas" width="1080" height="1080" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
-        </section>
-      </div>
-      
-      </div>
       <div class="v2-block" id="blk-exp-influencer" data-k="exp-influencer">
-        <div class="v2-step-hd"><span class="v2-step-n">05</span><div class="v2-step-tt"><h2 class="v2-step-t">인플루언서 매칭</h2><p class="v2-step-s">지역 인플루언서 후보를 예산에 맞춰 점수화합니다.</p></div><span class="v2-step-chip">분석</span></div>
+        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">인플루언서 매칭</h2><p class="v2-step-s">지역 인플루언서 후보를 예산에 맞춰 점수화합니다.</p></div><span class="v2-step-chip">분석</span></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">지역 인플루언서 · 체험단 매칭기</h2><p class="card-sub">후보 계정 정보를 넣으면 우리 매장 적합도를 점수로 매깁니다.</p></div></div>
@@ -2345,7 +2323,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-traffic", "place_fullauto-weekly"] },
     v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
     v_blog_macro:  { group: "f_blog",  locked: true, stat: "blog_macro",  blocks: ["blog_macro-blog"] },
-    v_insta:       { group: "f_sns",   locked: false, stat: "sns_agent", blocks: ["x-ig", "sns_agent-home", "copy-tag", "copy-ba", "exp-influencer"] },
+    v_insta:       { group: "f_sns",   locked: false, stat: "sns_agent", blocks: ["x-ig", "sns_agent-home", "copy-tag", "exp-influencer"] },
     v_insta_macro: { group: "f_sns",   locked: true, stat: "macro",  blocks: ["macro-insta"] },
     v_crm:         { group: "f_crm",   locked: false, stat: "crm", blocks: ["crm-crm", "crm-ret", "crm-qr", "face_lock-home"] }
   };
@@ -2805,60 +2783,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
   }
   ["roasCost","roasCnt","roasPrice"].forEach(function(id){ document.getElementById(id).addEventListener("input", calcRoas); });
   calcRoas();
-
-  // 7. 비포·애프터 Canvas 생성
-  var baImg1 = null, baImg2 = null;
-  function loadFileImg(inp, cb){
-    var f = inp && inp.files && inp.files[0]; if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function(ev){
-      var im = new Image();
-      im.onload = function(){ cb(im); drawBa(); };
-      im.src = ev.target.result;
-    };
-    rd.readAsDataURL(f);
-  }
-  function drawBa(){
-    var cv = document.getElementById("baCanvas"); if (!cv) return;
-    var ctx = cv.getContext("2d");
-    ctx.fillStyle = "#181316"; ctx.fillRect(0, 0, 1080, 1080);
-    function drawHalf(im, x, label){
-      if (im) {
-        var r = Math.max(536 / im.width, 940 / im.height);
-        var w = im.width * r, h = im.height * r;
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x, 90, 536, 940); ctx.clip();
-        ctx.drawImage(im, x + (536 - w) / 2, 90 + (940 - h) / 2, w, h);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = "#2b2226"; ctx.fillRect(x, 90, 536, 940);
-        ctx.fillStyle = "#9ca3af"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(label + " 사진 선택", x + 268, 560);
-      }
-      ctx.fillStyle = "rgba(17,24,39,0.72)";
-      ctx.fillRect(x + 20, 114, 150, 44);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(label, x + 95, 144);
-    }
-    drawHalf(baImg1, 0, "BEFORE");
-    drawHalf(baImg2, 544, "AFTER");
-    ctx.fillStyle = "#fff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText((document.getElementById("baCap").value || "BEFORE & AFTER").trim(), 540, 58);
-    ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "bold 26px sans-serif";
-    ctx.fillText((document.getElementById("baWm").value || "").trim(), 540, 1064);
-  }
-  var f1 = document.getElementById("baFile1"), f2 = document.getElementById("baFile2");
-  if (f1) f1.addEventListener("change", function(){ loadFileImg(f1, function(im){ baImg1 = im; }); });
-  if (f2) f2.addEventListener("change", function(){ loadFileImg(f2, function(im){ baImg2 = im; }); });
-  var bMake = document.getElementById("btnBaMake"), bDown = document.getElementById("btnBaDown");
-  if (bMake) bMake.addEventListener("click", function(){ logTool("ba", "ba_make"); drawBa(); });
-  if (bDown) bDown.addEventListener("click", function(){
-    logTool("ba", "ba_down");
-    drawBa();
-    var cv = document.getElementById("baCanvas");
-    var a = document.createElement("a"); a.download = "before-after.png"; a.href = cv.toDataURL("image/png"); a.click();
-  });
-  drawBa();
 
   // 8. QR 생성
   function genQr(){
