@@ -1906,7 +1906,7 @@
           </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">주변 경쟁 매장 인스타 비교</h2><p class="card-sub">최근 공개 피드 기준 실측 데이터입니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>매장명</th><th>인스타</th><th>피드</th><th>릴스</th><th>최근 업로드</th><th>평균 댓글</th><th>주요 해시태그</th></tr></thead><tbody id="locIgTbl"><tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
+            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>매장명</th><th>인스타</th><th>팔로워</th><th>게시물</th><th>릴스 비중</th><th>최근 업로드</th><th>평균 반응</th><th>주요 해시태그</th></tr></thead><tbody id="locIgTbl"><tr><td colspan="8" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
           </section>
         </div>
       </div>
@@ -9853,15 +9853,16 @@
   function runLocalIgComp(){
     var areaEl = $("locIgArea"), bizEl = $("locIgBiz");
     var area = (areaEl && areaEl.value || ($("igTagLoc") && $("igTagLoc").value) || "까치산역").trim();
-    var biz = (bizEl && bizEl.value || ($("igTagBiz") && $("igTagBiz").value) || "속눈썹").trim();
+    var rawBiz = (bizEl && bizEl.value || ($("igTagBiz") && $("igTagBiz").value) || "속눈썹").trim();
+    var biz = rawBiz.split(/[,/|]+/)[0].trim() || "속눈썹";
     if (areaEl && !areaEl.value.trim()) areaEl.value = area;
     if (bizEl && !bizEl.value.trim()) bizEl.value = biz;
     var btn = $("btnLocIgRun"), sum = $("locIgSummary"), tbl = $("locIgTbl");
     if (!btn || !sum || !tbl) return;
-    var myIg = String(($("v2IgUser") && $("v2IgUser").value) || "").replace(/^@+/, "").toLowerCase();
+    var myIg = String(($("v2IgUser") && $("v2IgUser").value) || "").replace(/.*instagram\.com\/([^/?#]+).*/i, "$1").replace(/^@+/, "").toLowerCase();
     btn.disabled = true; btn.textContent = "주변 매장 조회 중...";
     sum.textContent = "'" + area + " " + biz + "' 주변 매장과 인스타 계정을 찾고 있습니다...";
-    tbl.innerHTML = '<tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px;">조회 중...</td></tr>';
+    tbl.innerHTML = '<tr><td colspan="8" style="color:#6b7280;text-align:center;padding:16px;">조회 중...</td></tr>';
 
     kakaoSearchJsonp(area + " " + biz).then(function(res){
       var list = (res && res.place) || [];
@@ -9870,14 +9871,14 @@
         if (picked.length >= 6) return;
         var ig = igFromUrl(p && p.homepage);
         if (!ig || seen[ig]) return;
-        if (myIg && ig === myIg) return;
+        if (myIg && (ig === myIg || ig.indexOf("seilin_beauty") === 0 && myIg.indexOf("seilin_beauty") === 0)) return;
         seen[ig] = 1;
         picked.push({ name: p.name || ig, ig: ig, addr: p.address || "" });
       });
       if (!picked.length) {
         btn.disabled = false; btn.textContent = "주변 경쟁 인스타 분석";
         sum.textContent = "'" + area + " " + biz + "' 주변 검색 결과에서 인스타 계정이 등록된 경쟁 매장을 찾지 못했습니다. 역명이나 업종을 바꿔 다시 시도해 주세요.";
-        tbl.innerHTML = '<tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px;">인스타가 등록된 주변 매장이 없습니다.</td></tr>';
+        tbl.innerHTML = '<tr><td colspan="8" style="color:#6b7280;text-align:center;padding:16px;">인스타가 등록된 주변 매장이 없습니다.</td></tr>';
         return;
       }
       btn.textContent = "경쟁 인스타 " + picked.length + "곳 분석 중...";
@@ -9885,34 +9886,40 @@
         return fetchIgProfile(item.ig).then(function(d){ return { item: item, d: d }; });
       })).then(function(results){
         btn.disabled = false; btn.textContent = "주변 경쟁 인스타 분석";
-        var html = "", okCnt = 0, reelsSum = 0, cmtSum = 0, tagPool = {};
+        var html = "", okCnt = 0, reelsSum = 0, cmtSum = 0, folSum = 0, folCnt = 0, tagPool = {};
         results.forEach(function(r){
           var it = r.item, d = r.d;
-          var feed = (d && d.ok && Array.isArray(d.feed)) ? d.feed : [];
+          var feed = (d && d.ok && Array.isArray(d.posts)) ? d.posts : ((d && d.ok && Array.isArray(d.feed)) ? d.feed : []);
+          var prof = (d && d.profile) || {};
+          var followers = Number(prof.followersCount || 0);
+          var postsCnt = Number(prof.postsCount || feed.length || 0);
           var link = '<a href="https://www.instagram.com/' + encodeURIComponent(it.ig) + '/" target="_blank" rel="noopener noreferrer" style="color:#be185d;font-weight:700;text-decoration:underline;">@' + esc(it.ig) + ' ↗</a>';
-          if (!feed.length) {
-            html += '<tr><td><b>' + esc(it.name) + '</b></td><td>' + link + '</td><td colspan="5" style="color:#6b7280;">비공개 또는 최근 피드 미수집</td></tr>';
+          if (!feed.length && !followers) {
+            html += '<tr><td><b>' + esc(it.name) + '</b></td><td>' + link + '</td><td colspan="6" style="color:#6b7280;">비공개 또는 공개 정보 미제공</td></tr>';
             return;
           }
           okCnt++;
+          if (followers > 0) { folSum += followers; folCnt++; }
           var reels = feed.filter(function(x){ return x.isVideo || x.type === "Video"; }).length;
-          var reelPct = Math.round((reels / feed.length) * 100);
-          var avgCmt = (feed.reduce(function(a, x){ return a + (Number(x.comments) || 0); }, 0) / feed.length).toFixed(1);
+          var reelPct = feed.length ? Math.round((reels / feed.length) * 100) : 0;
+          var avgCmt = feed.length ? (feed.reduce(function(a, x){ return a + (Number(x.commentsCount != null ? x.commentsCount : x.comments) || 0); }, 0) / feed.length) : 0;
+          var avgLike = feed.length ? (feed.reduce(function(a, x){ return a + (Number(x.likesCount != null ? x.likesCount : x.likes) || 0); }, 0) / feed.length) : 0;
           var latestTs = 0;
-          feed.forEach(function(x){ var t = Number(x.ts || x.timestamp || 0); if (t > latestTs) latestTs = t; });
+          feed.forEach(function(x){ var t = Number(x.timestamp || x.ts || 0); if (t > latestTs) latestTs = t; });
           var tags = topTags(feed);
           tags.forEach(function(t){ tagPool[t] = (tagPool[t] || 0) + 1; });
           reelsSum += reelPct;
-          cmtSum += Number(avgCmt);
-          html += '<tr><td><b>' + esc(it.name) + '</b></td><td>' + link + '</td><td>' + feed.length + '건</td><td>' + reelPct + '%</td><td>' + esc(daysAgoText(latestTs)) + '</td><td>' + avgCmt + '개</td><td>' + esc(tags.join(" ") || "-") + '</td></tr>';
+          cmtSum += avgCmt;
+          var reactTxt = (avgLike > 0 ? ("♥" + avgLike.toFixed(0) + " · ") : "") + "💬" + avgCmt.toFixed(1);
+          html += '<tr><td><b>' + esc(it.name) + '</b></td><td>' + link + '</td><td>' + (followers ? followers.toLocaleString("ko-KR") : "-") + '</td><td>' + (postsCnt ? postsCnt.toLocaleString("ko-KR") : "-") + '</td><td>' + reelPct + '%</td><td>' + esc(daysAgoText(latestTs)) + '</td><td>' + reactTxt + '</td><td>' + esc(tags.join(" ") || "-") + '</td></tr>';
         });
         tbl.innerHTML = html;
         var topPool = Object.keys(tagPool).sort(function(a,b){ return tagPool[b] - tagPool[a]; }).slice(0, 5);
         if (okCnt > 0) {
-          sum.textContent = "[" + area + " " + biz + " 주변 경쟁 인스타 요약]\n"
-            + "- 인스타 등록 매장 " + picked.length + "곳 중 공개 피드 분석 완료: " + okCnt + "곳\n"
-            + "- 평균 릴스 비중: " + Math.round(reelsSum / okCnt) + "% · 평균 댓글: " + (cmtSum / okCnt).toFixed(1) + "개\n"
-            + "- 경쟁샵 공통 상위 해시태그: " + (topPool.length ? topPool.join(" ") : "집계된 태그 없음");
+          sum.textContent = "[" + area + " " + biz + " 주변 경쟁 인스타 분석]\n"
+            + "- 인스타 등록 매장 " + picked.length + "곳 중 실측 완료: " + okCnt + "곳" + (folCnt ? (" (평균 팔로워 " + Math.round(folSum / folCnt).toLocaleString("ko-KR") + "명)") : "") + "\n"
+            + "- 평균 릴스 비중: " + Math.round(reelsSum / okCnt) + "% · 게시물당 평균 댓글: " + (cmtSum / okCnt).toFixed(1) + "개\n"
+            + "- 경쟁샵 공통 해시태그 TOP: " + (topPool.length ? topPool.join(" ") : "집계된 태그 없음");
         } else {
           sum.textContent = "주변 인스타 계정 " + picked.length + "곳을 찾았지만 현재 모두 비공개이거나 공개 피드를 읽어오지 못했습니다. 아이디 링크를 눌러 직접 확인해 보세요.";
         }
@@ -9920,7 +9927,7 @@
     }).catch(function(){
       btn.disabled = false; btn.textContent = "주변 경쟁 인스타 분석";
       sum.textContent = "주변 매장 조회 중 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
-      tbl.innerHTML = '<tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px;">조회 실패</td></tr>';
+      tbl.innerHTML = '<tr><td colspan="8" style="color:#6b7280;text-align:center;padding:16px;">조회 실패</td></tr>';
     });
   }
   var bLoc = $("btnLocIgRun");
