@@ -1820,8 +1820,8 @@
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
           <h1 class="v2-title">인스타 올인원</h1>
-          <p class="v2-desc">내 피드·릴스·하이라이트 연동 → 품앗이 댓글 → 해시태그 → 인플루언서 매칭.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>피드 연동</span><span class="v2-flow-i"><i>02</i>품앗이 댓글</span><span class="v2-flow-i"><i>03</i>해시태그</span><span class="v2-flow-i"><i>04</i>인플루언서</span></div>
+          <p class="v2-desc">내 피드·릴스·하이라이트 연동 → 품앗이 댓글 → 해시태그.</p>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>피드 연동</span><span class="v2-flow-i"><i>02</i>품앗이 댓글</span><span class="v2-flow-i"><i>03</i>해시태그</span></div>
         </div>
       </div>
       <div class="v2-flow-note">불러온 피드는 읽기만 합니다. 좋아요·댓글·팔로우를 자동으로 실행하지 않습니다.</div>
@@ -1899,28 +1899,6 @@
   </section>
 </div>
       
-      </div>
-      <div class="v2-block" id="blk-exp-influencer" data-k="exp-influencer">
-        <div class="v2-step-hd"><span class="v2-step-n">04</span><div class="v2-step-tt"><h2 class="v2-step-t">인플루언서 매칭</h2><p class="v2-step-s">지역 인플루언서 후보를 예산에 맞춰 점수화합니다.</p></div><span class="v2-step-chip">분석</span></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">지역 인플루언서 · 체험단 매칭기</h2><p class="card-sub">후보 계정 정보를 넣으면 우리 매장 적합도를 점수로 매깁니다.</p></div></div>
-            <label class="lbl">후보 (아이디, 팔로워, 평균 조회수, 지역, 카테고리)</label>
-            <textarea id="infRows" class="ta ta-sm" placeholder="minji_hwagok, 8200, 2400, 화곡동, 뷰티">minji_hwagok, 8200, 2400, 화곡동, 뷰티
-daily_kki, 31000, 1800, 강서구, 일상
-lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
-            <label class="lbl">체험단 1인 예산 (원)</label>
-            <input id="infBudget" type="number" class="inp" placeholder="예: 80000 (내부 예산)">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnInfRun">매칭 점수 계산</button></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">매칭 점수 · 협찬 문구</h2><p class="card-sub">상위 후보에게 바로 보낼 수 있는 문구를 만듭니다.</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>계정</th><th>팔로워</th><th>조회율</th><th>실팔로워(추정)</th><th>지역</th><th>점수</th><th>판정</th></tr></thead><tbody id="infTbl"><tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px;">계산 버튼을 눌러 주세요.</td></tr></tbody></table></div>
-            <div id="infOut" class="out-box" style="min-height:130px;"></div>
-          </section>
-        </div>
-      
-      </div>
     </section>
     <section class="v2-view v2-locked" id="view-v_insta_macro" data-view="v_insta_macro">
       <div class="v2-hero">
@@ -2323,7 +2301,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-traffic", "place_fullauto-weekly"] },
     v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
     v_blog_macro:  { group: "f_blog",  locked: true, stat: "blog_macro",  blocks: ["blog_macro-blog"] },
-    v_insta:       { group: "f_sns",   locked: false, stat: "sns_agent", blocks: ["x-ig", "sns_agent-home", "copy-tag", "exp-influencer"] },
+    v_insta:       { group: "f_sns",   locked: false, stat: "sns_agent", blocks: ["x-ig", "sns_agent-home", "copy-tag"] },
     v_insta_macro: { group: "f_sns",   locked: true, stat: "macro",  blocks: ["macro-insta"] },
     v_crm:         { group: "f_crm",   locked: false, stat: "crm", blocks: ["crm-crm", "crm-ret", "crm-qr", "face_lock-home"] }
   };
@@ -6247,50 +6225,6 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       document.addEventListener("dia:v2open", function(ev){
         var d = ev.detail || {};
         if ((d.blocks || []).indexOf("comp_rank-radar") >= 0) setTimeout(function(){ try { fillNearby(false); } catch (e) {} }, 120);
-      });
-    })();
-
-    /* ---------- 7. 지역 인플루언서 · 체험단 매칭기 ---------- */
-    (function(){
-      var b = g("btnInfRun"); if (!b) return;
-      b.addEventListener("click", function(){
-        var budget = num("infBudget");
-        var arr = lines("infRows").map(function(l){
-          var p = l.split(/[,\t|]+/).map(function(s){ return s.trim(); });
-          if (p.length < 2) return null;
-          var f = parseFloat(String(p[1]).replace(/,/g, "")) || 0, v = parseFloat(String(p[2]).replace(/,/g, "")) || 0;
-          return { id: p[0], f: f, v: v, region: p[3] || "", cat: p[4] || "" };
-        }).filter(Boolean);
-        arr.forEach(function(o){
-          var s = 0;
-          if (o.f >= 1000 && o.f <= 50000) s += 40; else if (o.f > 50000) s += 25; else s += 15;
-          var rate = o.f > 0 ? (o.v / o.f) * 100 : 0;
-          s += Math.min(30, Math.round(rate * 3));
-          if (/화곡|까치산|강서|등촌|신월/.test(o.region)) s += 20;
-          if (/뷰티|속눈썹|네일|피부/.test(o.cat)) s += 10;
-          o.score = Math.min(100, s); o.rate = rate;
-        });
-        arr.sort(function(a, b){ return b.score - a.score; });
-        var html = "";
-        arr.forEach(function(o){
-          var igClean = String(o.id || "").replace(/^@+/, "").replace(/[^a-zA-Z0-9_.]/g, "");
-          var igCell = igClean ? '<a href="https://www.instagram.com/' + encodeURIComponent(igClean) + '/" target="_blank" rel="noopener noreferrer" style="color:#be185d;font-weight:700;text-decoration:underline;">@' + igClean + ' ↗</a>' : "-";
-          var r = o.rate || 0;
-          var realPct = r >= 25 ? 90 : (r >= 15 ? 78 : (r >= 8 ? 60 : (r >= 3 ? 38 : 18)));
-          var realTag = r >= 15 ? '<span class="badge-st ok">약 ' + realPct + '% · 양호</span>' : (r >= 8 ? '<span class="badge-st warn">약 ' + realPct + '% · 확인</span>' : '<span class="badge-st bad">약 ' + realPct + '% · 구매의심</span>');
-          html += "<tr><td>" + igCell + "</td><td>" + fmt(o.f) + "</td><td>" + o.rate.toFixed(1) + "%</td><td>" + realTag + "</td><td>" + (o.region || "-") + "</td><td><b>" + o.score + "</b></td><td>" + (o.score >= 75 ? '<span class="badge-st ok">우선 협찬</span>' : (o.score >= 55 ? '<span class="badge-st warn">검토</span>' : '<span class="badge-st bad">후순위</span>')) + "</td></tr>";
-        });
-        setHtml("infTbl", html);
-        var top = arr[0];
-        if (!top) { setTxt("infOut", "후보를 한 줄 이상 입력해 주세요."); return; }
-        var shopName = "";
-        try {
-          var poSaved = JSON.parse(localStorage.getItem(scopedKey("dia_place_opt_v1")) || "null");
-          if (poSaved && poSaved.shop) shopName = String(poSaved.shop).trim();
-        } catch (e) {}
-        setTxt("infOut", "추천 1순위: " + top.id + " (점수 " + top.score + ")\n※ 실팔로워(추정)는 팔로워 대비 평균 조회율 기준 추정치이므로, 계정 링크를 눌러 댓글·팔로워 구성을 함께 확인해 주세요.\n\n[협찬 제안 문구]\n안녕하세요, " + (shopName || "저희 매장") + "입니다. " + (top.region ? top.region + "에서 활동 중이신 " : "") + top.id + "님께 매장 체험을 제안드리고 싶습니다. 부담 없이 일정 조율 가능하시면 답장 주세요." + (budget > 0 ? "\n\n[내부 참고 — 발송 문구에 넣지 마세요] 후보 1인 예산 상한 " + fmt(budget) + "원. 현금 협찬을 걸지는 직접 정하고, 필요하면 문구에 직접 추가하세요." : ""));
-        logTool("influencer_lock", "inf_run");
-        toast("매칭 점수를 계산했습니다");
       });
     })();
 
