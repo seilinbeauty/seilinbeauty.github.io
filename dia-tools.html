@@ -3622,12 +3622,26 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
     if (!elList) return;
 
     var key = "dia_sns_agent_q_" + getActor();
-    function loadQ(){ try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; } }
-    function saveQ(arr){ try { localStorage.setItem(key, JSON.stringify(arr)); } catch(e){} }
     function kstDate(offsetDays){
       var d = new Date(Date.now() + 9 * 3600000 - (offsetDays || 0) * 86400000);
       return d.toISOString().slice(0, 10);
     }
+    function loadQ(){
+      try {
+        var arr = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(arr)) return [];
+        var today = kstDate(0);
+        var filtered = arr.filter(function(it){
+          if (!it) return false;
+          if (it.sample) return true;
+          if (it.day && it.day !== today) return false;
+          return true;
+        });
+        if (filtered.length !== arr.length) saveQ(filtered);
+        return filtered;
+      } catch(e){ return []; }
+    }
+    function saveQ(arr){ try { localStorage.setItem(key, JSON.stringify(arr)); } catch(e){} }
 
     var REGIONS = ["까치산","화곡","강서","마포","목동","신촌","홍대","잠실","일산","분당","수원","부천","서울","경기","인천","대전","대구","광주","울산","세종","충북","충남","전북","전남","경북","경남","강원","제주","부산"];
 
@@ -4129,10 +4143,13 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       g("kSaTotal").textContent = arr.length + "건";
 
       if (!arr.length) {
+        var kstHour = (new Date(Date.now() + 9 * 3600000)).getUTCHours();
+        var emptyMsg = kstHour < 9
+          ? '밤 12시 완료 마감 이후에는 지난 품앗이 목록이 표시되지 않습니다.<br>오전 9시 이후 오늘 참여 링크가 등록되면 자동으로 채워집니다.'
+          : '아직 불러온 오늘 참여 링크가 없습니다.<br>오늘 참여 링크가 등록되면 원장님별 맞춤 댓글이 한 번에 채워집니다.';
         elList.innerHTML = '<div class="pm-empty">'
-          + '<p>아직 불러온 참여 링크가 없습니다.<br>오늘 참여 링크를 불러오면 원장님별 맞춤 댓글이 한 번에 채워집니다.</p>'
+          + '<p>' + emptyMsg + '</p>'
           + '<div class="pm-btns">'
-          + '<button type="button" class="pm-btn is-main sa-yday">어제 참여 링크 불러오기</button>'
           + '<button type="button" class="pm-btn sa-demo">샘플 원장님 목록 테스트</button>'
           + '</div></div>';
         return;
