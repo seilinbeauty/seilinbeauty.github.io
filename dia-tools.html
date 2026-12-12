@@ -4223,8 +4223,8 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           + '<div class="pm-cmt">' + esc(it.comment || "댓글을 준비 중입니다.") + '</div>'
           + '<div class="sa-tone-row"><span class="sa-tone-l">톤</span>'
           + '<select class="sa-tone" data-i="' + idx + '" aria-label="댓글 톤">' + toneOpts + '</select></div>'
-          + '<details class="sa-post-row"' + ((it.post || it.kw) ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
-          + '<textarea class="sa-post" data-i="' + idx + '" rows="3" placeholder="인스타 게시물 내용을 붙여넣거나 링크에서 불러옵니다">' + esc(it.post || it.kw || "") + '</textarea>'
+          + '<details class="sa-post-row" style="width:100%;"' + ((it.post || it.kw) ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
+          + '<textarea class="sa-post" data-i="' + idx + '" rows="4" style="width:100%;box-sizing:border-box;min-height:92px;margin-top:6px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13.5px;line-height:1.5;resize:vertical;" placeholder="인스타 게시물 내용을 붙여넣거나 링크에서 불러옵니다">' + esc(it.post || it.kw || "") + '</textarea>'
           + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
           + (link ? '<button type="button" class="pm-btn sa-post-fetch" data-i="' + idx + '">링크에서 내용 불러오기</button>' : '')
           + '<button type="button" class="pm-btn is-main sa-post-go" data-i="' + idx + '">이 내용으로 다시 쓰기</button></div></details>'
