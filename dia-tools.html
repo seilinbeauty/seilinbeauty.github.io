@@ -4172,13 +4172,11 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
           + '<div class="sa-tone-row"><span class="sa-tone-l">톤</span>'
           + '<select class="sa-tone" data-i="' + idx + '" aria-label="댓글 톤">' + toneOpts + '</select></div>'
           + '<details class="sa-post-row" style="width:100%;"' + ((it.post || it.kw) ? " open" : "") + '><summary>게시물 내용 넣기</summary>'
-          + '<textarea class="sa-post" data-i="' + idx + '" rows="4" style="width:100%;box-sizing:border-box;min-height:92px;margin-top:6px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13.5px;line-height:1.5;resize:vertical;" placeholder="인스타 게시물 내용을 붙여넣거나 링크에서 불러옵니다">' + esc(it.post || it.kw || "") + '</textarea>'
-          + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'
-          + '<button type="button" class="pm-btn is-main sa-post-go" data-i="' + idx + '">이 내용으로 다시 쓰기</button></div></details>'
+          + '<textarea class="sa-post" data-i="' + idx + '" rows="4" style="width:100%;box-sizing:border-box;min-height:92px;margin-top:6px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:13.5px;line-height:1.5;resize:vertical;" placeholder="인스타 게시물 내용을 붙여넣으면 댓글에 반영됩니다">' + esc(it.post || it.kw || "") + '</textarea></details>'
           + '<div class="pm-btns">'
           + (link ? '<a class="pm-btn" href="' + esc(link) + '" target="_blank" rel="noopener">인스타 열기 ↗</a>' : '')
           + '<button type="button" class="pm-btn sa-copy" data-i="' + idx + '">복사</button>'
-          + '<button type="button" class="pm-btn sa-ai" data-i="' + idx + '">AI로 다시 쓰기</button>'
+          + '<button type="button" class="pm-btn sa-ai" data-i="' + idx + '">다시 쓰기</button>'
           + '<button type="button" class="pm-btn ' + (it.done ? "is-done" : "is-main") + ' sa-done" data-i="' + idx + '">' + (it.done ? "완료됨" : "완료") + '</button>'
           + '<button type="button" class="pm-btn is-del sa-del" data-i="' + idx + '">삭제</button>'
           + '</div>';
@@ -4201,62 +4199,37 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var dl = e.target.closest(".sa-del");
       var yd = e.target.closest(".sa-yday");
       var dm = e.target.closest(".sa-demo");
-      var pg = e.target.closest(".sa-post-go");
-      var pf = e.target.closest(".sa-post-fetch");
       var arr = loadQ();
-      if (pf) {
-        var fi = Number(pf.getAttribute("data-i"));
-        var fit = arr[fi];
-        if (!fit || !fit.url) return;
-        pf.disabled = true; pf.textContent = "불러오는 중...";
-        fetchIgCaption(fit.url, true).then(function(cap){
-          pf.disabled = false; pf.textContent = "링크에서 내용 불러오기";
-          if (!cap) { toast("이 링크의 게시물 내용을 불러오지 못했습니다"); return; }
-          var a2 = loadQ();
-          if (!a2[fi]) return;
-          a2[fi].post = cap;
-          a2[fi].kw = cap.slice(0, 400);
-          a2[fi].postFetched = true;
-          var gi = guessInd((a2[fi].user || "") + " " + cap);
-          if (gi) a2[fi].ind = gi;
-          /* AI로 다시 쓴 댓글은 덮어쓰지 않는다 — 다시 쓰려면 '이 내용으로 다시 쓰기'를 누른다 */
-          if (a2[fi].ai && a2[fi].comment) {
-            saveQ(a2); renderQ();
-            toast("게시물 내용만 반영했습니다. 댓글을 새로 쓰려면 '이 내용으로 다시 쓰기'를 눌러 주세요");
-            return;
-          }
-          delete a2[fi].comment; delete a2[fi].set;
-          SA_BOOT = false;
-          ensureComments(a2);
-          saveQ(a2); renderQ();
-          toast("게시물 내용을 불러와 반영했습니다");
-        });
-        return;
-      }
-      if (pg) {
-        var pi = Number(pg.getAttribute("data-i"));
-        var pit = arr[pi];
-        var tx = document.querySelector('.sa-post[data-i="' + pi + '"]');
-        var body = tx ? String(tx.value || "").trim() : "";
-        if (!pit) return;
-        if (!body) { toast("게시물 내용을 먼저 붙여넣어 주세요"); return; }
-        var gind = guessInd(body);
-        pit.post = body;
-        pit.kw = body.slice(0, 400);
-        if (gind) pit.ind = gind;
-        delete pit.comment; delete pit.set;
-        SA_BOOT = false;
-        ensureComments(arr);
-        saveQ(arr); renderQ();
-        toast(gind ? (gind + " 게시물로 인식해 다시 썼습니다") : "업종을 못 알아봐 기본 문장으로 다시 썼습니다");
-        return;
-      }
       if (cp) {
         var it = arr[Number(cp.getAttribute("data-i"))];
         if (it && it.comment) cpTxt(it.comment);
         return;
       }
-      if (ai) { aiRewriteOne(Number(ai.getAttribute("data-i")), ai); return; }
+      if (ai) {
+        var ri = Number(ai.getAttribute("data-i"));
+        var rit = arr[ri];
+        if (!rit) return;
+        var tx = document.querySelector('.sa-post[data-i="' + ri + '"]');
+        var body = tx ? String(tx.value || "").trim() : "";
+        if (body) {
+          var gind = guessInd(body);
+          rit.post = body;
+          rit.kw = body.slice(0, 400);
+          if (gind) rit.ind = gind;
+          saveQ(arr);
+        }
+        if (Math.random() < 0.5) {
+          aiRewriteOne(ri, ai);
+        } else {
+          var set = makeSet(indOf(rit), rit.tone || "원장님 공감형", Math.floor(Math.random() * 99999), regionOfItem(rit), rit.kw || rit.post || "");
+          rit.set = set;
+          rit.comment = (set.long && !pmBanned(set.long)) ? set.long : set.short;
+          rit.ai = false;
+          saveQ(arr); renderQ();
+          logTool("sns_agent", "rewrite_template");
+        }
+        return;
+      }
       if (dn) {
         var i = Number(dn.getAttribute("data-i"));
         if (arr[i]) { arr[i].done = !arr[i].done; saveQ(arr); renderQ(); logTool("sns_agent", "toggle_done"); }
@@ -4293,7 +4266,7 @@ lina.beauty, 2600, 900, 까치산, 뷰티</textarea>
       var user = cleanNick(it.user || ""), kw = pmTrimEdges(it.kw || "");
       var old = btn ? btn.textContent : "";
       if (btn) { btn.disabled = true; btn.textContent = "쓰는 중..."; }
-      function restore(){ if (btn) { btn.disabled = false; btn.textContent = old || "AI로 다시 쓰기"; } }
+      function restore(){ if (btn) { btn.disabled = false; btn.textContent = old || "다시 쓰기"; } }
       var pr = "인스타그램에서 같은 업종 원장님 게시물에 다는 품앗이 댓글을 써 줘.\n"
         + "- 시술 업종: " + ind + "\n- 댓글 어조: " + tone + "\n- 상대 원장님: " + (user || "미입력") + "\n- 게시물 내용/키워드: " + (kw || "미입력") + "\n"
         + "상대 닉네임에 붙은 숫자·날짜·휴식·완료패스 표시는 절대 댓글에 쓰지 마. 닉네임 자체를 문장에 넣지 마.\n"
