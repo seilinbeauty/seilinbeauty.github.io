@@ -582,12 +582,6 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://seilinbeauty.com/ig.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://seilinbeauty.com/dia.html</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
@@ -616,12 +610,6 @@
     <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://seilinbeauty.com/dia-board-notice.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://seilinbeauty.com/dia-notice.html</loc>
