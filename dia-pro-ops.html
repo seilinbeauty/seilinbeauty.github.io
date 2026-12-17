@@ -2628,7 +2628,7 @@ window.창고읽기 = function(url){
           html += '<table class="pro-tb"><colgroup><col style="width:58%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup>' +
             '<thead><tr><th>회원</th><th>오늘</th><th>7일</th><th>누적</th></tr></thead><tbody>';
           userRows.slice(0, 40).forEach(function(r){
-            html += '<tr><td title="' + esc(r.key) + '"><button type="button" class="pro-user-btn" data-ukey="' + esc(r.key) + '" data-uname="' + esc(r.name) + '" data-utd="' + r.td + '" data-uwk="' + r.wk + '" data-utot="' + r.tot + '" style="all:unset;cursor:pointer;color:#7a3e54;font-weight:700;text-decoration:underline;text-decoration-color:#e4bfd0;text-underline-offset:3px;">' + esc(r.name) + '</button></td><td>' + num(r.td) + '</td><td>' + num(r.wk) + '</td><td>' + num(r.tot) + '</td></tr>';
+            html += '<tr><td title="' + esc(r.key) + '"><button type="button" class="pro-user-btn" data-ukey="' + esc(r.key) + '" data-uname="' + esc(r.name) + '" data-utd="' + r.td + '" data-uwk="' + r.wk + '" data-utot="' + r.tot + '" style="background:none;border:0;padding:2px 0;margin:0;font:inherit;text-align:left;cursor:pointer;color:#7a3e54;font-weight:700;text-decoration:underline;text-decoration-color:#e4bfd0;text-underline-offset:3px;-webkit-tap-highlight-color:rgba(213,85,118,.15);">' + esc(r.name) + '</button></td><td>' + num(r.td) + '</td><td>' + num(r.wk) + '</td><td>' + num(r.tot) + '</td></tr>';
           });
           html += '</tbody></table>';
           if (userRows.length > 40) html += '<div class="pro-note">누적 사용 많은 회원 40명까지 표시합니다.</div>';
@@ -2751,8 +2751,9 @@ window.창고읽기 = function(url){
           });
         };
 
-        bodyBox.querySelectorAll('.pro-user-btn').forEach(function(btn){
-          btn.addEventListener('click', function(){ openUserTrace(btn); });
+        bodyBox.addEventListener('click', function(e){
+          var btn = e.target && e.target.closest ? e.target.closest('.pro-user-btn') : null;
+          if (btn) openUserTrace(btn);
         });
       })
       .catch(function(){

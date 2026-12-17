@@ -2203,7 +2203,7 @@
           arr.unshift(entry);
           if (arr.length > 40) arr.length = 40;
           _tlLogsCache = arr;
-          var fp = "fields.`" + uKey + "`";
+          var fp = "`" + uKey + "`";
           var fieldsObj = {};
           fieldsObj[uKey] = { mapValue: { fields: {
             logs: { stringValue: JSON.stringify(arr) },

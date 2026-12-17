@@ -132,7 +132,7 @@
             if(!Array.isArray(arr)) arr = [];
             arr.unshift(entry);
             if(arr.length > 40) arr.length = 40;
-            var fp = 'fields.`' + uKey + '`';
+            var fp = '`' + uKey + '`';
             var fieldsObj = {};
             fieldsObj[uKey] = { mapValue: { fields: { logs: { stringValue: JSON.stringify(arr) }, at: { stringValue: at } } } };
             return fetch(FB_CH + '?updateMask.fieldPaths=' + encodeURIComponent(fp) + '&key=' + KEY, {
