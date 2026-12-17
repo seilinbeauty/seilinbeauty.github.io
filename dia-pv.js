@@ -126,15 +126,16 @@
         return fetch(FB_CH + '?key=' + KEY, { cache: 'no-store' })
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(doc){
-            var rawL = doc && doc.fields && doc.fields[uKey] && doc.fields[uKey].mapValue && doc.fields[uKey].mapValue.fields && doc.fields[uKey].mapValue.fields.logs && doc.fields[uKey].mapValue.fields.logs.stringValue;
+            var vf = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
+            var rawL = vf && vf[uKey] && vf[uKey].mapValue && vf[uKey].mapValue.fields && vf[uKey].mapValue.fields.logs && vf[uKey].mapValue.fields.logs.stringValue;
             var arr = [];
             try{ if(rawL) arr = JSON.parse(rawL) || []; }catch(ex){}
             if(!Array.isArray(arr)) arr = [];
             arr.unshift(entry);
             if(arr.length > 40) arr.length = 40;
-            var fp = '`' + uKey + '`';
-            var fieldsObj = {};
-            fieldsObj[uKey] = { mapValue: { fields: { logs: { stringValue: JSON.stringify(arr) }, at: { stringValue: at } } } };
+            var fp = 'views.`' + uKey + '`';
+            var fieldsObj = { views: { mapValue: { fields: {} } } };
+            fieldsObj.views.mapValue.fields[uKey] = { mapValue: { fields: { logs: { stringValue: JSON.stringify(arr) }, at: { stringValue: at } } } };
             return fetch(FB_CH + '?updateMask.fieldPaths=' + encodeURIComponent(fp) + '&key=' + KEY, {
               method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fieldsObj })
             });

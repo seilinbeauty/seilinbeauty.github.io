@@ -2193,7 +2193,8 @@
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(doc){
             _tlLogsLoaded = true;
-            var raw = doc && doc.fields && doc.fields[uKey] && doc.fields[uKey].mapValue && doc.fields[uKey].mapValue.fields && doc.fields[uKey].mapValue.fields.logs && doc.fields[uKey].mapValue.fields.logs.stringValue;
+            var vf = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
+            var raw = vf && vf[uKey] && vf[uKey].mapValue && vf[uKey].mapValue.fields && vf[uKey].mapValue.fields.logs && vf[uKey].mapValue.fields.logs.stringValue;
             var arr = [];
             try { if (raw) arr = JSON.parse(raw) || []; } catch (e) {}
             _tlLogsCache = Array.isArray(arr) ? arr : [];
@@ -2203,9 +2204,9 @@
           arr.unshift(entry);
           if (arr.length > 40) arr.length = 40;
           _tlLogsCache = arr;
-          var fp = "`" + uKey + "`";
-          var fieldsObj = {};
-          fieldsObj[uKey] = { mapValue: { fields: {
+          var fp = "views.`" + uKey + "`";
+          var fieldsObj = { views: { mapValue: { fields: {} } } };
+          fieldsObj.views.mapValue.fields[uKey] = { mapValue: { fields: {
             logs: { stringValue: JSON.stringify(arr) },
             at: { stringValue: at }
           } } };

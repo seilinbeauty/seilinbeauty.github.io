@@ -2716,7 +2716,8 @@ window.창고읽기 = function(url){
           p.then(function(doc){
             var box = document.getElementById('proTraceBody');
             if (!box) return;
-            var logs = pickLogsForUser(doc && doc.fields, uKey, uName);
+            var vf = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
+            var logs = pickLogsForUser(vf || (doc && doc.fields), uKey, uName);
             if (!logs.length) {
               box.innerHTML = '<div class="pro-empty">이 회원의 상세 페이지 로그가 아직 없습니다.<br><span style="font-size:11px;color:#b39aa4;">(상세 로그 저장 이전에 사용한 횟수이거나, 아직 새 기록이 쌓이기 전입니다.)</span></div>';
               return;
