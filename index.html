@@ -3852,9 +3852,9 @@
     var POOL = {
       h: [
         '<span class="pink-text">실전에 가장 강한<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>수강생으로 와서, 대표 원장으로',
-        '<span class="pink-text">배웠는데 손이 멈춘다면<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>처음부터 1:1 실전으로 배우세요',
-        '<span class="pink-text">다인원 수업 대신<br>대표 원장 단독 직강</span><span class="hero-title-gap"></span>바로 써먹는 속눈썹펌 창업',
-        '<span class="pink-text">실습 모델 걱정 없이<br>매장 100% 지원</span><span class="hero-title-gap"></span>수강생으로 와서, 대표 원장으로'
+        '<span class="pink-text">실전에 가장 강한<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>수강생으로 와서, 대표 원장으로',
+        '<span class="pink-text">실전에 가장 강한<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>수강생으로 와서, 대표 원장으로',
+        '<span class="pink-text">실전에 가장 강한<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>수강생으로 와서, 대표 원장으로'
       ],
       d: [
         '서울사이버대학교 뷰티학과 산학협력 공식 인증 기관<br>대표 원장 단독 1:1 밀착 직강<br>자격증 시험 스트레스 없이, 손에 바로 쥐는 공식 인증 루트.',
@@ -4500,6 +4500,43 @@
           setTimeout(function () { root.style.visibility = ''; }, 900);
         }
       }, { passive: false });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      /* GA4 전환 클릭 이벤트 추적 (카톡 문의 · 커리큘럼 · 셀프 진단 · 시술 예약) */
+      document.addEventListener('click', function (e) {
+        if (window.__diaNoTrack || typeof window.gtag !== 'function') return;
+        var target = e.target && e.target.closest ? e.target.closest('a, button') : null;
+        if (!target) return;
+        var href = target.getAttribute('href') || '';
+        var label = (target.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+        if (href.indexOf('pf.kakao.com') !== -1) {
+          window.gtag('event', 'kakao_inquiry_click', {
+            button_text: label,
+            button_class: target.className || ''
+          });
+        } else if (href.indexOf('curriculum.html') !== -1) {
+          window.gtag('event', 'curriculum_click', {
+            button_text: label
+          });
+        } else if (href.indexOf('booking.naver.com') !== -1 || href.indexOf('map.naver.com') !== -1) {
+          window.gtag('event', 'reservation_click', {
+            button_text: label
+          });
+        } else if (target.id === 'diagBtn' || (target.className && target.className.indexOf('diag') !== -1 && target.tagName === 'BUTTON')) {
+          setTimeout(function () {
+            var res = document.getElementById('diagResult');
+            if (res && !res.hidden) {
+              window.gtag('event', 'self_diagnosis_complete', {
+                button_text: label
+              });
+            }
+          }, 120);
+        }
+      }, true);
     })();
   </script>
 
