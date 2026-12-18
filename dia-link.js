@@ -80,6 +80,20 @@
     }catch(e){}
     return false;
   }
+  /* 품앗이방을 나간 회원(퇴장자)은 홈페이지 로그인은 되지만 참여 링크는 남길 수 없다 (2026-12-19 지시) */
+  function isLeftMember(nick){
+    if(!nick) return false;
+    try{
+      var L = window.DIA_LEFT_MEMBERS || [];
+      var low = String(nick).trim().toLowerCase();
+      for(var i = 0; i < L.length; i++){
+        var x = L[i] || {};
+        if(String(x.n || '').trim().toLowerCase() === low) return true;
+        if(x.i && String(x.i).toLowerCase() === low.replace(/^@+/, '')) return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function pinOf(nick){ return window.DiaPin && nick ? window.DiaPin.remembered(nick) : ''; }
   // 명부에 오르기 전 인스타 아이디 그대로 남은 링크도 같은 회원으로 본다
   //  (예: 'meriel_lash' 로 남은 기록 ↔ 지금 이름 '서울/meriel_lash/속눈썹')
@@ -311,6 +325,18 @@
       syncPassCount(nick);
       return;
     }
+    if(isLeftMember(nick)){
+      if(shownFor === '__left__' + nick) return;
+      shownFor = '__left__' + nick;
+      kind = ''; editKey = null; delKey = null; items = [];
+      box.innerHTML =
+        '<div class="dl">' +
+          '<div class="dl-h"><span class="dl-t">📎 오늘 내 링크 남기기</span><span class="dl-badge off">참여 종료</span></div>' +
+          '<div class="dl-msg err" style="margin:8px 0 10px;">품앗이방을 나간 회원은 참여 링크를 등록할 수 없어요.</div>' +
+          '<div class="dl-foot"><a class="dl-list" href="dia-link.html">오늘 참여 링크 보기</a></div>' +
+        '</div>';
+      return;
+    }
     if(shownFor === nick){ syncPassCount(nick); refresh(); return; }
     shownFor = nick; kind = ''; editKey = null; delKey = null;
     box.innerHTML =
@@ -356,6 +382,7 @@
       if(load().some(function(it){ return it.url === url; })){ msg.textContent = '이미 올라온 주소예요.'; return; }
       var nick = me(), pin = pinOf(nick);
       if(isResting(nick)){ msg.textContent = '💙 휴식 중인 회원은 참여 링크를 등록할 수 없어요.'; return; }
+      if(isLeftMember(nick)){ msg.textContent = '품앗이방을 나간 회원은 참여 링크를 등록할 수 없어요.'; return; }
       if(!window.DiaPin || !window.DiaPin.okPin(pin)){
         var pb = document.getElementById('dlPinBox'), pi = document.getElementById('dlPinIn');
         if(pb){ pb.hidden = false; if(pi) pi.focus(); }

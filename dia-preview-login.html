@@ -316,7 +316,8 @@ document.addEventListener('DOMContentLoaded', function(){
   // ── 명부 초성·아이디 자동검색 (오른쪽 쭈르륵) ──
   var sug = document.getElementById('igSug');
   var wrap = document.getElementById('igWrap');
-  var list = (window.DIA_MEMBERS || []).slice();
+  /* 현행 명부 + 퇴장자(홈페이지 로그인 유지 · 2026-12-19 지시). 퇴장자도 기존 PIN·간편로그인으로 계속 로그인 */
+  var list = (window.DIA_MEMBERS || []).slice().concat((window.DIA_LEFT_MEMBERS || []).slice());
 
   function indexMember(m){
     var parts = [m.n || '', m.i || '', m.o || '', m.n === 'STAFF' ? '스태프' : ''];
@@ -418,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <script src="dia-search.js?v=3"></script>
-<script src="dia-members.js?v=6"></script>
+<script src="dia-members.js?v=7"></script>
 <script src="dia-fb.js?v=15"></script>
 <script src="dia-pin.js?v=4"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

@@ -49,6 +49,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="dia-search.js?v=3"></script>
+  <script src="dia-members.js?v=7"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -3067,7 +3068,7 @@ window.창고읽기 = function(url){
                 return out;
               }
               function 자모만(t){ return /^[ㄱ-ㅎ]+$/.test(t); }
-              var 색인 = 명부.map(function(m){
+              function 색인행(m){
                 if(window.DIA_SEARCH){
                   return {m:m, k:DIA_SEARCH.buildKeys([m.n, m.i, m.o, m.r, m.c, m.pk])};
                 }
@@ -3076,7 +3077,13 @@ window.창고읽기 = function(url){
                   .concat(String(m.o||'').replace(/[()]/g,' ').split(/\s+/).map(정규))
                   .filter(function(x){ return x && x.length >= 2; });
                 return {m:m, k:k};
-              });
+              }
+              var 색인 = 명부.map(색인행);
+              /* 홈페이지 로그인·검색 대상에는 퇴장자(DIA_LEFT_MEMBERS)도 포함한다 — 현행 명부(97명)는 그대로 (2026-12-19 지시) */
+              function 로그인색인(){
+                var L = window.DIA_LEFT_MEMBERS || [];
+                return L.length ? 색인.concat(L.map(색인행)) : 색인;
+              }
               var 요일명 = ['월','화','수','목','금','토','일'];
 
               // 새 주가 되면 지난주 요일 칸이 이번 주에 섞이지 않게 비운다
@@ -3895,8 +3902,10 @@ window.창고읽기 = function(url){
                 var s = String(raw || '').trim().replace(/^@+/, '');
                 var q = 정규(s);
                 if(!q || q.length < 2) return null;
-                for(var i = 0; i < 명부.length; i++){
-                  var m = 명부[i];
+                /* 현행 명부 먼저, 없으면 퇴장자(홈페이지 로그인 유지 · 2026-12-19 지시) */
+                var 명단 = 명부.concat(window.DIA_LEFT_MEMBERS || []);
+                for(var i = 0; i < 명단.length; i++){
+                  var m = 명단[i];
                   if((m.i && 정규(m.i) === q) || 정규(m.n) === q) return m;
                   var parts = String(m.n || '').split('/');
                   for(var p = 0; p < parts.length; p++){
@@ -3908,8 +3917,8 @@ window.창고읽기 = function(url){
                 for(var s2 = 0; s2 < segs.length; s2++){
                   var q2 = 정규(segs[s2]);
                   if(!q2 || q2.length < 2) continue;
-                  for(var j = 0; j < 명부.length; j++){
-                    if(명부[j].i && 정규(명부[j].i) === q2) return 명부[j];
+                  for(var j = 0; j < 명단.length; j++){
+                    if(명단[j].i && 정규(명단[j].i) === q2) return 명단[j];
                   }
                 }
                 return null;
@@ -4101,8 +4110,9 @@ window.창고읽기 = function(url){
                 var q = 정규(raw);
                 if(!q){ lgPick.innerHTML = ''; return; }
                 var hits;
+                var 검색색인 = 로그인색인();
                 if(window.DIA_SEARCH){
-                  hits = 색인.map(function(x){
+                  hits = 검색색인.map(function(x){
                     return {m: x.m, s: DIA_SEARCH.matchKeys(x.k, raw)};
                   }).filter(function(o){ return o.s > 0; })
                     .sort(function(a, b){ return b.s - a.s; })
@@ -4110,7 +4120,7 @@ window.창고읽기 = function(url){
                     .map(function(o){ return o.m; });
                 } else {
                   var 초 = 자모만(q);
-                  hits = 색인.filter(function(x){
+                  hits = 검색색인.filter(function(x){
                     if(초) return 초성화(x.m.n).indexOf(초) >= 0;
                     return x.k.some(function(s){ return s.indexOf(q) >= 0; });
                   }).slice(0, 6).map(function(x){ return x.m; });
@@ -7359,7 +7369,7 @@ window.창고읽기 = function(url){
   }catch(e){}
 })();
 </script>
-<script src="dia-tag.js?v=2" defer></script><script src="dia-fb.js?v=14" defer></script><script src="dia-pin.js?v=4" defer></script><script src="dia-pin-gate.js?v=2" defer></script><script src="dia-link.js?v=23" defer></script><script src="dia-chat.js?v=12" defer></script><script src="dia-ask.js?v=3" defer></script><script src="dia-notice-bar.js?v=1" defer></script>
+<script src="dia-tag.js?v=2" defer></script><script src="dia-fb.js?v=14" defer></script><script src="dia-pin.js?v=4" defer></script><script src="dia-pin-gate.js?v=2" defer></script><script src="dia-link.js?v=24" defer></script><script src="dia-chat.js?v=12" defer></script><script src="dia-ask.js?v=3" defer></script><script src="dia-notice-bar.js?v=1" defer></script>
 <!--nav-fold-js-->
 <script>
 /* 공지사항 접이식 메뉴 — 페이지 내 CSS 충돌과 무관하게 인라인 스타일로 확실히 여닫는다 */
@@ -11583,7 +11593,7 @@ window.창고읽기 = function(url){
       var linkedIg = localStorage.getItem('dia_sns_linked_ig') || '';
       if (curMem && !linkedIg) {
         if (localStorage.getItem('dia_sns_need_ig') === '1') need = true;
-        else if (window.DIA_MEMBERS && !window.DIA_MEMBERS.some(function(m){ return m.n === curMem; })) need = true;
+        else if (window.DIA_MEMBERS && !window.DIA_MEMBERS.some(function(m){ return m.n === curMem; }) && !(window.DIA_LEFT_MEMBERS || []).some(function(m){ return m.n === curMem; })) need = true;
       }
     } catch(e){}
     if (need) {
@@ -11666,9 +11676,9 @@ window.창고읽기 = function(url){
       try {
         if (window.DIA_MEMBERS) {
           var vLow = v.toLowerCase();
-          var hitM = window.DIA_MEMBERS.find(function(m){
+          var hitM = window.DIA_MEMBERS.concat(window.DIA_LEFT_MEMBERS || []).find(function(m){
             var p = String(m.n || '').split('/');
-            return p[1] && p[1].toLowerCase() === vLow;
+            return (m.i && String(m.i).toLowerCase() === vLow) || (p[1] && p[1].toLowerCase() === vLow);
           });
           if (hitM) nick = hitM.n;
         }
@@ -11797,7 +11807,6 @@ window.창고읽기 = function(url){
   else initInviteModal();
 })();
 </script>
-<script src="dia-members.js?v=6"></script>
 <script src="dia-staff.js?v=5" defer></script>
 <script>
 /* 상단 헤더 — 스크롤하면 알로하 클로젯처럼 55px 띠 + 로고 위치 이동 (PC) */

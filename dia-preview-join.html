@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function(){
       var nick = regVal + '/' + rawIg + '/' + catVal;
       if (window.DIA_MEMBERS) {
         var lowIg = rawIg.toLowerCase();
-        var hitM = window.DIA_MEMBERS.find(function(m){
+        var hitM = window.DIA_MEMBERS.concat(window.DIA_LEFT_MEMBERS || []).find(function(m){
           var p = String(m.n || '').split('/');
           return (m.i && m.i.toLowerCase() === lowIg) || (p[1] && p[1].toLowerCase() === lowIg);
         });
@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
 <script src="https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js"></script>
-<script src="dia-members.js?v=6"></script>
+<script src="dia-members.js?v=7"></script>
 <script src="dia-auth.js?v=6"></script>
 <script src="preview-cursor.js?v=2"></script>
 <script src="preview-live.js?v=1"></script>

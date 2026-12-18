@@ -81,7 +81,7 @@
     if (!ig) { try { ig = String(localStorage.getItem('dia_sns_linked_ig') || '').trim(); } catch (e3) {} }
     if (!ig && name) {
       try {
-        var M = window.DIA_MEMBERS || [];
+        var M = (window.DIA_MEMBERS || []).concat(window.DIA_LEFT_MEMBERS || []);
         for (var i = 0; i < M.length; i++) { if (String(M[i].n) === name) { ig = String(M[i].i || ''); break; } }
       } catch (e4) {}
     }
@@ -2134,8 +2134,9 @@
       }
     } catch (e) {}
     if ((!reg || !cat) && Array.isArray(window.DIA_MEMBERS) && id && id !== 'guest') {
-      for (var i = 0; i < window.DIA_MEMBERS.length; i++) {
-        var x = window.DIA_MEMBERS[i];
+      var ML = window.DIA_MEMBERS.concat(window.DIA_LEFT_MEMBERS || []);   /* 퇴장자도 홈페이지 로그인·도구는 유지 (2026-12-19) */
+      for (var i = 0; i < ML.length; i++) {
+        var x = ML[i];
         if (x && String(x.i || '').replace(/^@+/, '').toLowerCase() === id) {
           if (!reg && x.r) reg = String(x.r).trim();
           if (!cat && x.c) cat = String(x.c).trim();

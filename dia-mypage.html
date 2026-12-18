@@ -230,7 +230,7 @@
   </div>
 </main>
 
-<script src="dia-members.js?v=6"></script>
+<script src="dia-members.js?v=7"></script>
 <script src="dia-pin.js?v=4"></script>
 <script>
 (function(){
@@ -257,7 +257,8 @@
     });
   }
 
-  var list = Array.isArray(window.DIA_MEMBERS) ? window.DIA_MEMBERS : [];
+  /* 현행 명부 + 퇴장자(홈페이지 로그인 유지 · 2026-12-19 지시) */
+  var list = (Array.isArray(window.DIA_MEMBERS) ? window.DIA_MEMBERS : []).concat(window.DIA_LEFT_MEMBERS || []);
   var m = null;
   if (rawMem) {
     try {
@@ -1080,7 +1081,7 @@
     if (!ig) { try { ig = String(localStorage.getItem('dia_sns_linked_ig') || '').trim(); } catch(e3){} }
     if (!ig && name) {
       try {
-        var M = window.DIA_MEMBERS || [];
+        var M = (window.DIA_MEMBERS || []).concat(window.DIA_LEFT_MEMBERS || []);
         for (var i = 0; i < M.length; i++) { if (String(M[i].n) === name) { ig = String(M[i].i || ''); break; } }
       } catch(e4){}
     }
