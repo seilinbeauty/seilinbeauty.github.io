@@ -296,63 +296,134 @@
       .hero-live { margin-bottom: 10px; font-size: clamp(22px, 6vw, 26px); letter-spacing: 0; }
     }
 
-    .hero-badge {
+    /* 히어로 상단 라벨 — SEILIN BEAUTY ACADEMY · 1:1 창업 원패스 */
+    .hero-eyebrow {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+
+    .hero-eyebrow-line {
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(190, 70, 94, 0), rgba(190, 70, 94, 0.55));
+    }
+
+    .hero-eyebrow-line:last-child {
+      transform: scaleX(-1);
+    }
+
+    .hero-eyebrow-en {
+      font-family: var(--font-en);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      color: var(--pink-deep);
+    }
+
+    .hero-eyebrow-sep {
+      color: var(--pink-main);
+      font-weight: 800;
+    }
+
+    .hero-eyebrow-kr {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #4a4653;
+    }
+
+    .hero .hero-title {
+      margin: 0 0 16px;
+      font-size: clamp(28px, 7.5vw, 52px);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.045em;
+      color: #242229;
+      position: relative;
+      z-index: 1;
+      word-break: keep-all;
+    }
+
+    .hero .hero-title .hero-head-line {
+      display: block;
+    }
+
+    .hero .hero-title .hero-pink {
+      color: #d55576;
+    }
+
+    .hero-brand-sub {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 20px;
+      font-size: clamp(16px, 4.2vw, 20px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.45;
+      color: #3a3542;
+      word-break: keep-all;
+    }
+
+    .hero-facts {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      list-style: none;
+      margin: 0 auto 26px;
+      padding: 0;
+    }
+
+    .hero-facts li {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 18px;
-      background: var(--pink-light);
+      gap: 7px;
+      padding: 7px 16px 7px 11px;
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--pink-border);
-      border-radius: 30px;
-      font-size: 12px;
-      color: var(--pink-deep);
-      font-weight: 800;
-      margin-bottom: 12px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-title {
-      font-size: 34px;
-      font-weight: 800;
-      line-height: 1.35;
-      letter-spacing: -0.5px;
-      margin-bottom: 12px;
-      color: var(--text-main);
-      position: relative;
-      z-index: 1;
-    }
-
-    .pink-text {
-      color: var(--pink-main);
-    }
-
-    /* 히어로 제목 줄 사이 간격(기존 14px 인라인 스페이서를 클래스로) */
-    .hero-title-gap {
-      display: block;
-      height: 8px;
-    }
-
-    .hero-desc {
-      font-size: 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
       color: #4a4653;
-      font-weight: 600;
-      line-height: 1.7;
-      max-width: 620px;
-      margin: 0 auto 20px;
-      word-break: keep-all;
-      position: relative;
-      z-index: 1;
+      letter-spacing: -0.01em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(190, 110, 135, 0.12);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+
+    .hero-check {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hero-check svg {
+      display: block;
     }
 
     .hero-actions {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      justify-content: center;
       gap: 12px;
-      max-width: 420px;
-      margin: 0 auto 16px;
+      margin: 0 auto 18px;
       position: relative;
       z-index: 1;
+    }
+
+    .hero-actions .btn-hero-primary {
+      padding: 16px 30px;
+    }
+
+    .hero-actions .btn-hero-secondary {
+      padding: 15px 26px;
     }
 
     .btn-hero-primary {
@@ -1090,18 +1161,20 @@
         font-size: 10px;
         padding: 4px 7px;
       }
-      .hero-title {
-        font-size: 26px;
-        line-height: 1.4;
-        word-break: keep-all;
-      }
       /* 히어로 상하 여백 조이기 — 모바일만 (PC는 768px 이상 규칙 그대로) */
       .hero { padding: 80px 0 34px; }
-      .hero-badge { padding: 6px 13px; font-size: 11.5px; margin-bottom: 8px; }
-      .hero-title { margin-bottom: 6px; }
-      .hero-title-gap { height: 5px; }
-      .hero-desc { font-size: 13.5px; line-height: 1.65; margin-bottom: 14px; }
-      .hero-actions { margin-bottom: 12px; }
+      .hero-eyebrow { gap: 6px; margin-bottom: 12px; }
+      .hero-eyebrow-line { width: 14px; }
+      .hero-eyebrow-en { font-size: 10px; letter-spacing: 1.6px; }
+      .hero-eyebrow-kr { font-size: 11px; }
+      .hero .hero-title { margin-bottom: 10px; line-height: 1.26; }
+      .hero-brand-sub { margin-bottom: 14px; }
+      .hero-facts { gap: 6px; margin-bottom: 18px; }
+      .hero-facts li { gap: 5px; padding: 6px 11px 6px 8px; font-size: 11.5px; }
+      .hero-check svg { width: 13px; height: 13px; }
+      .hero-actions { flex-direction: column; max-width: 400px; gap: 10px; margin-bottom: 12px; }
+      .hero-actions .btn-hero-primary { padding: 15px 20px; }
+      .hero-actions .btn-hero-secondary { padding: 14px 18px; }
       .hero-note { margin-top: 8px; }
       .mo-only { display: inline; }
       /* 정규 클래스 — 모바일은 한 장씩 옆으로 넘기기 */
@@ -1145,6 +1218,11 @@
       .nav-btn { padding: 8px 10px; font-size: 11.5px; gap: 4px; white-space: nowrap; }
       .nav-mobile-links { margin-right: 0; }
       .nav-mobile-link { padding: 4px 5px; }
+      /* 히어로 상단 라벨이 좁은 화면에서 넘치지 않게 */
+      .hero-eyebrow { gap: 4px; }
+      .hero-eyebrow-line { width: 10px; }
+      .hero-eyebrow-en { font-size: 9.5px; letter-spacing: 1.2px; }
+      .hero-eyebrow-kr { font-size: 10.5px; }
     }
 
     /* Difference (26장: 숫자 대신 사실과 장면) */
@@ -1685,9 +1763,6 @@
         width: 1px;
         height: 16px;
         background: var(--pink-border);
-      }
-      .hero-title {
-        font-size: 46px;
       }
       .why-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -2518,19 +2593,23 @@
           <img src="images/hero-real-banner.jpg?v=2" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음" draggable="false">
         </picture>
       </a>
-      <div class="hero-badge">
-        <span>자격증·실전·오픈까지, 한 번에 끝내는 1:1 창업 원패스</span>
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-line" aria-hidden="true"></span>
+        <span class="hero-eyebrow-en">SEILIN BEAUTY ACADEMY</span>
+        <span class="hero-eyebrow-sep" aria-hidden="true">·</span>
+        <span class="hero-eyebrow-kr">1:1 창업 원패스</span>
+        <span class="hero-eyebrow-line" aria-hidden="true"></span>
       </div>
       <h1 class="hero-title">
-        <span class="pink-text">결과로 증명하는<br>세이린뷰티 아카데미</span>
-        <span class="hero-title-gap"></span>
-        손님 줄 세우는 실전 기술만 가르칩니다
+        <span class="hero-head-line">손님 줄 세우는</span>
+        <span class="hero-head-line"><span class="hero-pink">실전 기술</span>만 가르칩니다</span>
       </h1>
-      <p class="hero-desc">
-        서울사이버대학교 뷰티학과 산학협력 공식 인증 기관<br>
-        대표 원장 단독 1:1 밀착 직강<br>
-        자격증 시험 스트레스 없이, 손에 바로 쥐는 공식 인증 루트.
-      </p>
+      <p class="hero-brand-sub">결과로 증명하는 세이린뷰티 아카데미</p>
+      <ul class="hero-facts">
+        <li><span class="hero-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#e88295"/><path d="M7.4 12.5l3.1 3.1 6.1-6.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>산학협력 공식 인증</li>
+        <li><span class="hero-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#e88295"/><path d="M7.4 12.5l3.1 3.1 6.1-6.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>대표 원장 1:1 직강</li>
+        <li><span class="hero-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#e88295"/><path d="M7.4 12.5l3.1 3.1 6.1-6.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>무시험 공식 인증</li>
+      </ul>
 
       <div class="hero-actions">
         <a href="http://pf.kakao.com/_heLDxj/chat" target="_blank" class="btn-hero-primary">
@@ -3851,15 +3930,15 @@
     var FB_DOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/analytics/ab_hero_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
     var POOL = {
       h: [
-        '<span class="pink-text">결과로 증명하는<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>손님 줄 세우는 실전 기술만 가르칩니다',
-        '<span class="pink-text">결과로 증명하는<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>손님 줄 세우는 실전 기술만 가르칩니다',
-        '<span class="pink-text">결과로 증명하는<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>손님 줄 세우는 실전 기술만 가르칩니다',
-        '<span class="pink-text">결과로 증명하는<br>세이린뷰티 아카데미</span><span class="hero-title-gap"></span>손님 줄 세우는 실전 기술만 가르칩니다'
+        '<span class="hero-head-line">손님 줄 세우는</span><span class="hero-head-line"><span class="hero-pink">실전 기술</span>만 가르칩니다</span>',
+        '<span class="hero-head-line">손님 줄 세우는</span><span class="hero-head-line"><span class="hero-pink">실전 기술</span>만 가르칩니다</span>',
+        '<span class="hero-head-line">손님 줄 세우는</span><span class="hero-head-line"><span class="hero-pink">실전 기술</span>만 가르칩니다</span>',
+        '<span class="hero-head-line">손님 줄 세우는</span><span class="hero-head-line"><span class="hero-pink">실전 기술</span>만 가르칩니다</span>'
       ],
       d: [
-        '서울사이버대학교 뷰티학과 산학협력 공식 인증 기관<br>대표 원장 단독 1:1 밀착 직강<br>자격증 시험 스트레스 없이, 손에 바로 쥐는 공식 인증 루트.',
-        '서울사이버대학교 뷰티학과 산학협력 공식 인증 기관<br>실습 모델 매장 전액 지원 · 개인 오픈까지 1:1 피드백<br>초보도 현장에 바로 서는 실전 중심 커리큘럼.',
-        '눈매별 맞춤 롯드 공식부터 실제 고객 응대까지<br>대표 원장 단독 1:1 밀착 직강<br>수강 후에도 이어지는 실전 운영 케어.'
+        '결과로 증명하는 세이린뷰티 아카데미',
+        '결과로 증명하는 세이린뷰티 아카데미',
+        '결과로 증명하는 세이린뷰티 아카데미'
       ],
       c: [
         '카카오톡으로 수강 문의하기',
@@ -3895,7 +3974,7 @@
     }
     function applyArm(arm){
       var tEl = document.querySelector('.hero-title');
-      var dEl = document.querySelector('.hero-desc');
+      var dEl = document.querySelector('.hero-brand-sub');
       var cEl = document.querySelector('.btn-hero-primary span');
       if (tEl && POOL.h[arm.h]) tEl.innerHTML = POOL.h[arm.h];
       if (dEl && POOL.d[arm.d]) dEl.innerHTML = POOL.d[arm.d];
