@@ -2321,6 +2321,7 @@
   {
     "@context": "https://schema.org",
     "@type": "BeautySalon",
+    "@id": "https://seilinbeauty.com/#organization",
     "name": "세이린뷰티",
     "url": "https://seilinbeauty.com/",
     "telephone": "0507-1358-3673",
@@ -2360,27 +2361,24 @@
   {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    "@id": "https://seilinbeauty.com/#courses",
     "itemListElement": [
       {
         "@type": "Course",
+        "@id": "https://seilinbeauty.com/#course-startup",
         "name": "세이린뷰티 속눈썹펌 1:1 창업 전문 클래스",
         "description": "눈매 분석, 롯드 선정, 연화·셋팅 이론, 실전 데모 실습과 창업 마케팅 노하우까지 1:1 밀착 지도로 배우는 속눈썹펌 창업 과정",
         "provider": {
-          "@type": "Organization",
-          "name": "세이린뷰티 아카데미",
-          "telephone": "0507-1358-3673",
-          "sameAs": "https://seilinbeauty.com/"
+          "@id": "https://seilinbeauty.com/#organization"
         }
       },
       {
         "@type": "Course",
+        "@id": "https://seilinbeauty.com/#course-oneday",
         "name": "세이린뷰티 속눈썹펌 원데이 클래스",
         "description": "현직 원장님 및 예비 수강생을 위한 1:1 맞춤 속눈썹펌 실무 테크닉 및 브로우리프트 보완 원데이 수강 과정",
         "provider": {
-          "@type": "Organization",
-          "name": "세이린뷰티 아카데미",
-          "telephone": "0507-1358-3673",
-          "sameAs": "https://seilinbeauty.com/"
+          "@id": "https://seilinbeauty.com/#organization"
         }
       }
     ]
@@ -2390,6 +2388,10 @@
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": "https://seilinbeauty.com/#faq",
+    "publisher": {
+      "@id": "https://seilinbeauty.com/#organization"
+    },
     "mainEntity": [
       {
         "@type": "Question",
@@ -2476,7 +2478,7 @@
       <a href="#reviews" class="hero-top-banner" aria-label="실제 수업과 수강생 후기 보기">
         <picture>
           <source media="(min-width: 768px)" srcset="images/hero-real-banner-pc.jpg?v=2">
-          <img src="images/hero-real-banner.jpg?v=2" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음" draggable="false">
+          <img src="images/hero-real-banner.jpg?v=2" alt="세이린뷰티 아카데미 실제 1:1 수업 사진과 수강생 카톡 후기 모음" fetchpriority="high" draggable="false">
         </picture>
       </a>
       <div class="hero-eyebrow">
