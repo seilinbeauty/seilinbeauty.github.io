@@ -451,6 +451,53 @@
   .v2-block .ad-hero-t { font-size: 16px; }
   .v2-block .ad-hero-s { font-size: 12px; line-height: 1.6; }
 
+  /* 🗺️ 내 주변 키워드 5개 순위 지도 · 1위 업체 통계 (2026-12-22) */
+  .rm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;}
+  .rm-row .inp{flex:1 1 200px;min-width:0;}
+  .rm-map{height:320px;border-radius:12px;border:1px solid var(--line);margin-top:10px;overflow:hidden;position:relative;z-index:0;background:#eef1f5;}
+  @media(max-width:560px){.rm-map{height:320px;}.rm-row .inp{flex:1 1 100%;}.rm-row .btn-primary{flex:1 1 100%;width:100%;}}
+  .rm-map-err{display:flex;align-items:center;justify-content:center;height:100%;padding:16px;font-size:12px;color:#6b7280;text-align:center;line-height:1.55;}
+  .rm-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:#6b7280;line-height:1.5;}
+  .rm-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .rm-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+  .rm-legend i.rm-lg-shop{width:14px;height:14px;border-radius:50%;background:#e11d48;box-shadow:inset 0 0 0 2px #fff;}
+  .rm-pin-wrap{background:transparent;border:0;}
+  .rm-pin{display:inline-block;padding:2px 7px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.28);color:#fff;font-size:11px;font-weight:800;line-height:1.3;white-space:nowrap;font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;}
+  .rm-pin-me{background:#e11d48;}
+  .rm-list{margin-top:12px;display:flex;flex-direction:column;gap:7px;}
+  .rm-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;min-width:0;}
+  .rm-item:hover{background:#f9fafb;}
+  .rm-dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+  .rm-it-main{flex:1 1 150px;min-width:0;}
+  .rm-it-kw{font-size:12.8px;font-weight:800;color:#111827;word-break:break-word;}
+  .rm-it-sub{font-size:11.5px;color:#6b7280;margin-top:2px;line-height:1.45;word-break:break-word;}
+  .rm-badge{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:#f9fafb;white-space:nowrap;}
+  .rm-topbox{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;}
+  .rm-tb-hd{display:flex;align-items:baseline;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;}
+  .rm-tb-hd b{font-size:13.5px;font-weight:800;color:#111827;}
+  .rm-tb-hd span{font-size:11.5px;color:#6b7280;line-height:1.45;}
+  .rm-tb-sum{margin-top:8px;padding:10px 12px;border-radius:11px;background:#f9fafb;border:1px solid var(--line);font-size:12px;color:#4b5563;line-height:1.55;word-break:break-word;}
+  .rm-tb-sum b{color:#111827;font-size:14px;}
+  .rm-tb-row{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:8px 2px;border-bottom:1px solid #f3f4f6;font-size:12px;}
+  .rm-tb-row:last-child{border-bottom:0;}
+  .rm-tb-l{min-width:0;flex:1 1 170px;}
+  .rm-tb-l b{display:block;font-size:12.5px;color:#111827;word-break:break-word;}
+  .rm-tb-l span{display:block;color:#6b7280;font-size:11.5px;margin-top:1px;word-break:break-word;}
+  .rm-tb-r{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#4b5563;align-items:center;}
+  .rm-tb-r b{color:#111827;}
+  .rm-pop{font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;min-width:180px;max-width:250px;line-height:1.5;color:#111827;}
+  .rm-pop-k{font-size:13px;font-weight:800;margin-bottom:5px;word-break:break-word;}
+  .rm-pop-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#4b5563;padding:2px 0;}
+  .rm-pop-row b{color:#111827;text-align:right;word-break:break-word;}
+  .rm-pop-vol{font-size:12px;color:#4b5563;padding:2px 0;}
+  .rm-pop-vol b{color:#111827;}
+  .rm-pop-vol span{display:block;font-size:11px;color:#6b7280;}
+  .rm-pop-sub{font-size:11px;font-weight:800;color:#6b7280;margin:7px 0 2px;}
+  .rm-pop ol{margin:0;padding-left:16px;font-size:12px;color:#374151;}
+  .rm-pop li{margin:1px 0;word-break:break-word;}
+  .rm-pop-note{font-size:11px;color:#6b7280;margin-top:6px;line-height:1.45;}
+  .leaflet-container{font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;}
+  .leaflet-popup-content{margin:11px 12px;}
 </style>
 </head>
 <body>
@@ -1219,6 +1266,29 @@
         </section>
       </div>
       
+      </div>
+      <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
+        <div class="bench" style="grid-template-columns:minmax(0,1fr);">
+          <section class="card" id="rmCard">
+            <div class="card-hd"><div><h2 class="card-t">🗺️ 내 주변 키워드 5개 순위 지도</h2><p class="card-sub">키워드 5개마다 내 샵 실제 순위(네이버 상위 5곳 기준)·상위 1~3위 경쟁샵·월간 조회수를 지도 핀과 목록으로 보여줍니다. 조회 전이거나 결과가 없으면 숫자를 지어내지 않고 ‘조회 필요’·‘순위권 외’로 표시합니다.</p></div></div>
+            <label class="lbl" for="rmKwInput">키워드 5개 (쉼표로 구분 · 지역+시술로 바꿔 다시 조회할 수 있습니다)</label>
+            <div class="rm-row">
+              <input id="rmKwInput" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌, 강서 속눈썹펌, 발산 속눈썹펌, 목동 속눈썹펌">
+              <button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button>
+            </div>
+            <div id="rmState" class="mini-note">버튼을 누르면 각 키워드의 네이버 플레이스 상위 5곳, 내 샵 순위, 월간 조회수(검색광고), 1위 업체 리뷰 수를 실제 조회값으로 표시합니다.</div>
+            <div id="rmMap" class="rm-map"></div>
+            <div class="rm-legend">
+              <span><i style="background:#16a34a"></i>1~5위</span>
+              <span><i style="background:#d97706"></i>6~10위</span>
+              <span><i style="background:#dc2626"></i>11위 밖 · 순위권 외</span>
+              <span><i style="background:#9ca3af"></i>미조회</span>
+              <span><i class="rm-lg-shop"></i>내 샵</span>
+            </div>
+            <div id="rmList" class="rm-list"></div>
+            <div id="rmTopBox" class="rm-topbox"></div>
+          </section>
+        </div>
       </div>
     </section>
     <section class="v2-view" id="view-v_place_ads" data-view="v_place_ads">
@@ -2270,7 +2340,7 @@
   var V2_VIEWS = {
     v_diag:        { group: "f_diag",  locked: false, stat: "diag", blocks: ["x-board", "diag-area", "comp_rank-radar", "diag-funnel"] },
     v_margin:      { group: "f_diag",  locked: false, stat: "margin", blocks: ["margin-margin", "margin-membership", "x-promo"] },
-    v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
+    v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank", "place_opt-rankmap"] },
     v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-time", "place_ads-ab"] },
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-weekly"] },
     v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
@@ -6869,6 +6939,10 @@
     out.phone = (phv && phv[1]) ? phv[1].trim() : ((php && php[1]) ? php[1].trim() : "");
     out.hasCoupon = /"hasCoupon":\{[^}]*?"count":[1-9]/.test(h) || /"couponCount":[1-9]/.test(h) || /"hasCoupon":true/.test(h);
     out.hasNews = /"newsCount":[1-9]/.test(h) || /"hasNews":true/.test(h);
+    /* 좌표 (경도 x · 위도 y) — 키워드 순위 지도 내 샵 핀에 쓴다 (2026-12-22) */
+    var cor = seg.match(/"coordinate":\{[^{}]*?"x":"([0-9.]+)"[^{}]*?"y":"([0-9.]+)"/);
+    out.x = cor ? Number(cor[1]) : 0;
+    out.y = cor ? Number(cor[2]) : 0;
     return out;
   }
 
@@ -7174,7 +7248,8 @@
       src: { desc: !!desc, kws: full.keywords.length, menus: menus.length, hours: !!(i.hours || full.hours), park: !!park, links: homeLinks.length, talk: hasTalk },
       placeDesc: desc,
       placeRoad: full.road,
-      placeKws: full.keywords
+      placeKws: full.keywords,
+      x: i.x || 0, y: i.y || 0
     };
   }
   /* 매장명·지역·주력 시술을 다른 카드(5종 패키지·지역×업종 키워드·해시태그·상권)의 빈 칸에만 넣는다.
@@ -9881,6 +9956,715 @@
   if (bLoc) bLoc.addEventListener("click", runLocalIgComp);
 })();
 
+</script>
+<script>
+/* ── 🗺️ 플레이스 올인원: 내 주변 키워드 5개 순위 지도 + 1위 업체 통계 (2026-12-22 · 커비) ──────
+   - 키워드 5개(지역+시술)마다 네이버 플레이스 실제 상위 5곳(NVLocal.search)과 내 샵 순위,
+     상위 1~3위 경쟁샵 이름을 지도 핀·팝업에 표시한다. 숫자를 지어내지 않는다.
+   - 월간 조회수는 기존 검색광고 키워드 도구(GAS mode=kw) 실응답의 pc·mo만 표시한다.
+   - 각 키워드 1위 업체의 방문자·블로그 리뷰 수는 기존 __diaPlaceLoad(플레이스 공개 페이지) 실값만 표시한다.
+   - 지도: Leaflet 1.9.4(unpkg → jsdelivr 폴백) + OpenStreetMap 타일(무료·키 불필요).
+   - 기존 변수·함수·DOM·ID는 건드리지 않고 새 ID(rm*)만 쓴다. DB 쓰기 없음. */
+(function(){
+  "use strict";
+  var GAS = "https://script.google.com/macros/s/AKfycbxLu7nD0RH1FkCKdmgQkP7AybLKit34KN9ISnuW_pHwYrLW7EaqsWddNWBSGWfJ0S-V5A/exec";
+  var LF_CSS = ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"];
+  var LF_JS = ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"];
+  var OSM_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  var OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+  var COL_OK = "#16a34a", COL_MID = "#d97706", COL_OUT = "#dc2626", COL_IDLE = "#9ca3af", COL_ME = "#e11d48";
+  var CENTER = [37.5351, 126.8457];   /* 좌표를 하나도 못 찾았을 때만 쓰는 기본 중심(서울 강서구 화곡동) */
+  var MAP_EL = "rmMap";
+
+  /* 주요 지역·역 좌표 (Nominatim 실측 2026-12-22) — 키워드의 지역 부분을 찾아 핀을 찍는다 */
+  var COORD = {
+    "까치산":[37.53191,126.84668], "화곡":[37.54213,126.84418], "강서":[37.56142,126.82327],
+    "발산":[37.55853,126.83902], "목동":[37.52612,126.86452], "양천":[37.5171,126.8663],
+    "우장산":[37.54782,126.83613], "마곡":[37.55974,126.82602], "가양":[37.56038,126.85654],
+    "등촌":[37.55157,126.86396], "염창":[37.54685,126.87277], "신정":[37.52479,126.85378],
+    "신월":[37.5249,126.83142], "방화":[37.57864,126.8132], "영등포":[37.51557,126.9075],
+    "당산":[37.53307,126.90106], "문래":[37.5191,126.89429], "여의도":[37.52167,126.9243],
+    "신길":[37.5175,126.91661], "구로":[37.50464,126.88188], "가산":[37.48082,126.88164],
+    "개봉":[37.49517,126.85874], "오류":[37.49569,126.84317], "신림":[37.48517,126.92963],
+    "봉천":[37.48326,126.94201], "사당":[37.47437,126.98198], "강남":[37.50023,127.02681],
+    "역삼":[37.50166,127.0363], "선릉":[37.50476,127.05046], "삼성":[37.50884,127.06314],
+    "대치":[37.49892,127.06579], "청담":[37.5189,127.04939], "신사":[37.51279,127.02062],
+    "압구정":[37.52712,127.02872], "논현":[37.51105,127.02127], "도곡":[37.49096,127.05499],
+    "양재":[37.48376,127.03464], "서초":[37.49292,127.00737], "반포":[37.50824,127.01191],
+    "방배":[37.48166,126.99712], "잠원":[37.51293,127.01175], "홍대":[37.55741,126.92377],
+    "신촌":[37.55978,126.94236], "합정":[37.55054,126.91501], "상수":[37.54776,126.92297],
+    "망원":[37.55495,126.91084], "마포":[37.53964,126.94599], "공덕":[37.5435,126.95081],
+    "용산":[37.5298,126.96464], "이태원":[37.5345,126.99437], "한남":[37.53822,127.0074],
+    "약수":[37.55479,127.01061], "동작":[37.50319,126.97715], "흑석":[37.50766,126.96545],
+    "보라매":[37.49972,126.91972], "건대":[37.54185,127.07711], "성수":[37.54398,127.05697],
+    "군자":[37.55723,127.07954], "왕십리":[37.56113,127.03547], "잠실":[37.51275,127.09734],
+    "송파":[37.50072,127.11122], "가락":[37.49251,127.11857], "강동":[37.53588,127.13249],
+    "천호":[37.53793,127.12562], "노원":[37.65637,127.06348], "중계":[37.6473,127.06288],
+    "상계":[37.65971,127.07222], "길음":[37.60171,127.02421], "성신여대":[37.5927,127.01647],
+    "연신내":[37.61796,126.91962], "불광":[37.60899,126.93194], "응암":[37.59786,126.91558],
+    "종로":[37.57044,126.99232], "광화문":[37.57017,126.97659], "명동":[37.55621,126.98569],
+    "신당":[37.56535,127.01622], "부천":[37.50144,126.76601], "부천시청":[37.50468,126.764],
+    "일산":[37.6588,126.775], "분당":[37.3826,127.1188], "수원":[37.26333,127.02875],
+    "안양":[37.39231,126.95131], "인천":[37.456,126.7052], "부평":[37.50702,126.72201],
+    "송도":[37.4098,126.6787], "구월":[37.44982,126.70165], "김포":[37.61557,126.71578],
+    "광명":[37.47855,126.86439], "하남":[37.53925,127.21487], "남양주":[37.63594,127.21651],
+    "용인":[37.32229,127.09721], "성남":[37.42016,127.12621], "의정부":[37.73807,127.03397],
+    "대전":[36.3497,127.3849], "대구":[35.8713,128.6018], "부산":[35.17995,129.07524],
+    "서면":[35.15777,129.05926], "해운대":[35.1629,129.1638], "광주":[35.15581,126.83064],
+    "울산":[35.53917,129.31191], "제주":[33.48877,126.49871]
+  };
+
+  /* 샵 지역 → 주변 5개 지역 기본값 (본점 까치산 기준: 까치산·화곡·강서·발산·목동) */
+  var NEAR = {
+    "까치산":["까치산","화곡동","강서","발산","목동"], "화곡":["까치산","화곡동","강서","발산","목동"],
+    "강서":["까치산","화곡동","강서","발산","목동"], "발산":["까치산","화곡동","강서","발산","목동"],
+    "목동":["까치산","화곡동","강서","발산","목동"], "양천":["까치산","화곡동","강서","발산","목동"],
+    "우장산":["까치산","화곡동","강서","발산","목동"], "마곡":["까치산","화곡동","강서","발산","목동"],
+    "가양":["까치산","화곡동","강서","발산","목동"], "등촌":["까치산","화곡동","강서","발산","목동"],
+    "염창":["까치산","화곡동","강서","발산","목동"], "신월":["까치산","화곡동","강서","발산","목동"],
+    "신정":["까치산","화곡동","강서","발산","목동"], "방화":["까치산","화곡동","강서","발산","목동"],
+    "강남":["강남","역삼","선릉","삼성","대치"], "역삼":["강남","역삼","선릉","삼성","대치"],
+    "선릉":["강남","역삼","선릉","삼성","대치"], "삼성":["강남","역삼","선릉","삼성","대치"],
+    "대치":["강남","역삼","선릉","삼성","대치"], "압구정":["압구정","청담","신사","논현","강남"],
+    "청담":["압구정","청담","신사","논현","강남"], "신사":["압구정","청담","신사","논현","강남"],
+    "논현":["압구정","청담","신사","논현","강남"], "도곡":["도곡","대치","역삼","선릉","양재"],
+    "서초":["서초","반포","방배","양재","잠원"], "반포":["서초","반포","방배","양재","잠원"],
+    "방배":["서초","반포","방배","양재","잠원"], "양재":["서초","반포","방배","양재","잠원"],
+    "잠원":["서초","반포","방배","양재","잠원"], "홍대":["홍대","신촌","합정","상수","망원"],
+    "합정":["홍대","신촌","합정","상수","망원"], "상수":["홍대","신촌","합정","상수","망원"],
+    "망원":["홍대","신촌","합정","상수","망원"], "신촌":["신촌","홍대","공덕","마포","합정"],
+    "마포":["마포","공덕","홍대","신촌","상수"], "공덕":["마포","공덕","홍대","신촌","상수"],
+    "용산":["용산","이태원","한남","공덕","약수"], "이태원":["용산","이태원","한남","공덕","약수"],
+    "한남":["용산","이태원","한남","공덕","약수"], "잠실":["잠실","송파","가락","강동","천호"],
+    "송파":["잠실","송파","가락","강동","천호"], "가락":["잠실","송파","가락","강동","천호"],
+    "강동":["천호","강동","잠실","송파","가락"], "천호":["천호","강동","잠실","송파","가락"],
+    "영등포":["영등포","당산","문래","여의도","신길"], "당산":["영등포","당산","문래","여의도","신길"],
+    "문래":["영등포","당산","문래","여의도","신길"], "여의도":["영등포","당산","문래","여의도","신길"],
+    "신길":["영등포","당산","문래","여의도","신길"], "신림":["신림","봉천","사당","보라매","구로"],
+    "봉천":["신림","봉천","사당","보라매","구로"], "사당":["사당","동작","흑석","방배","봉천"],
+    "동작":["사당","동작","흑석","방배","봉천"], "흑석":["사당","동작","흑석","방배","봉천"],
+    "구로":["구로","개봉","가산","오류","신림"], "가산":["구로","개봉","가산","오류","신림"],
+    "개봉":["구로","개봉","가산","오류","신림"], "오류":["구로","개봉","가산","오류","신림"],
+    "노원":["노원","중계","상계","길음","성신여대"], "중계":["노원","중계","상계","길음","성신여대"],
+    "상계":["노원","중계","상계","길음","성신여대"], "성신여대":["성신여대","길음","왕십리","노원","종로"],
+    "길음":["성신여대","길음","왕십리","노원","종로"], "왕십리":["왕십리","성수","건대","군자","천호"],
+    "성수":["건대","성수","군자","왕십리","천호"], "건대":["건대","성수","군자","왕십리","천호"],
+    "군자":["건대","성수","군자","왕십리","천호"], "연신내":["연신내","불광","응암","종로","광화문"],
+    "불광":["연신내","불광","응암","종로","광화문"], "응암":["응암","연신내","불광","마포","광화문"],
+    "광화문":["광화문","종로","명동","신당","약수"], "종로":["광화문","종로","명동","신당","약수"],
+    "명동":["광화문","종로","명동","신당","약수"], "신당":["광화문","종로","명동","신당","약수"],
+    "약수":["광화문","종로","명동","신당","약수"], "부천":["부천","오류","개봉","광명","구로"],
+    "부천시청":["부천","오류","개봉","광명","구로"], "일산":["일산","불광","연신내","김포","마포"],
+    "분당":["분당","성남","수원","용인","강남"], "수원":["수원","안양","용인","분당","성남"],
+    "안양":["안양","수원","광명","구로","가산"], "인천":["인천","부평","구월","송도","김포"],
+    "부평":["인천","부평","구월","송도","김포"], "송도":["인천","부평","구월","송도","김포"],
+    "구월":["인천","부평","구월","송도","김포"], "김포":["김포","일산","방화","마곡","강서"],
+    "광명":["광명","구로","가산","안양","영등포"], "하남":["하남","천호","강동","잠실","남양주"],
+    "남양주":["남양주","하남","노원","중계","상계"], "용인":["용인","수원","분당","성남","안양"],
+    "성남":["성남","분당","수원","용인","잠실"], "의정부":["의정부","노원","상계","중계","길음"]
+  };
+
+  var KWKEY = "dia_rankmap_kw_v1__";
+  var RM = { kws: [], rows: [], map: null, layer: null, markers: {}, meMarker: null, openIdx: -1,
+             meCoord: null, meSrc: "", running: false, fitCount: 0, booted: false, lastGeo: 0, lfPromise: null };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function lget(k){ try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lset(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  function sget(k){ try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function sset(k, v){ try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function val(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function fmtN(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function norm(s){ return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
+  function actor(){
+    var a = "";
+    try { a = String(localStorage.getItem("dia_login_member") || "").trim(); } catch (e) {}
+    return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32) || "guest";
+  }
+  function nowKst(){
+    try { return new Date(Date.now() + 9 * 3600000).toISOString().slice(5, 16).replace("T", " "); } catch (e) { return ""; }
+  }
+  function parseKws(raw){
+    var arr = String(raw || "").split(/[,\n|]+/).map(function(s){ return s.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    var out = [];
+    arr.forEach(function(k){ if (out.indexOf(k) < 0 && out.length < 5) out.push(k); });
+    return out;
+  }
+  function firstSvc(s){
+    var a = String(s || "").split(/[,\/·、]/).map(function(x){ return x.trim(); }).filter(Boolean);
+    return a[0] || "";
+  }
+  function shopInfo(){
+    var sp = window.__diaShopProfile || {};
+    var last = window.__diaPlaceLast || {};
+    var svc = firstSvc(val("poSvc")) || firstSvc(last.svc) || firstSvc(sp.svc) || firstSvc(val("kwBiz")) || "속눈썹펌";
+    var loc = val("poLoc") || last.loc || sp.loc || val("areaLoc") || "";
+    var name = val("poShop") || last.shop || sp.shop || val("plcMyName") || val("geoShop") || "";
+    var url = val("plcMyUrl") || val("rdrMyUrl") || val("rkUrl") || val("poUrl") || val("qlpUrl") ||
+              ((window.__diaChannels && window.__diaChannels.placeUrl) || "");
+    var id = "";
+    try { id = (window.NVLocal && window.NVLocal.placeId(url)) || ""; } catch (e) {}
+    if (!id && last.id) id = String(last.id);
+    var x = Number(last.x || 0), y = Number(last.y || 0);
+    return { svc: svc, loc: loc, name: name, url: url, id: id, x: x, y: y };
+  }
+
+  /* 지역 이름 찾기: 좌표 맵의 키와 맞춰 본다 (까치산역→까치산, 화곡동→화곡, 강서구청→강서) */
+  function areaKey(tok){
+    var raw = String(tok || "").replace(/\s+/g, "");
+    if (!raw) return "";
+    if (COORD[raw]) return raw;
+    var t = raw.replace(/(역|동|구|시|읍|면)$/, "");
+    if (t && COORD[t]) return t;
+    var cand = [t, raw];
+    for (var j = 0; j < cand.length; j++) {
+      for (var k in COORD) {
+        if (COORD.hasOwnProperty(k) && k.length >= 2 && cand[j].indexOf(k) === 0) return k;
+      }
+    }
+    return "";
+  }
+  function kwArea(kw){
+    var toks = String(kw || "").split(/\s+/).filter(Boolean);
+    for (var i = 0; i < toks.length; i++) {
+      var k = areaKey(toks[i]);
+      if (k) return { key: k, coord: COORD[k] };
+    }
+    return null;
+  }
+  function km(a, b){
+    var la = (a[0] + b[0]) / 2 * Math.PI / 180;
+    var dy = (a[0] - b[0]) * 111.32;
+    var dx = (a[1] - b[1]) * 111.32 * Math.cos(la);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function nearOf(key){
+    if (NEAR[key]) return NEAR[key].slice(0, 5);
+    if (COORD[key]) {
+      var arr = [];
+      for (var k in COORD) { if (COORD.hasOwnProperty(k) && k !== key) arr.push([k, km(COORD[key], COORD[k])]); }
+      arr.sort(function(a, b){ return a[1] - b[1]; });
+      if (arr.length >= 4 && arr[3][1] <= 25) {
+        return [key].concat(arr.slice(0, 4).map(function(x){ return x[0]; }));
+      }
+      return [key];
+    }
+    return ["까치산", "화곡동", "강서", "발산", "목동"];
+  }
+  function defaultKws(){
+    var si = shopInfo();
+    var key = areaKey(si.loc) || "까치산";
+    return nearOf(key).map(function(r){ return (r + " " + si.svc).trim(); });
+  }
+
+  /* ---------- Leaflet 불러오기 (unpkg → jsdelivr) ---------- */
+  function addCss(href){
+    var ls = document.getElementsByTagName("link");
+    for (var i = 0; i < ls.length; i++) {
+      var h = ls[i].href || "";
+      if (ls[i].rel === "stylesheet" && h.indexOf("leaflet") >= 0) return;
+    }
+    var l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = href;
+    document.head.appendChild(l);
+  }
+  function loadOneScript(list, idx, resolve, reject){
+    if (idx >= list.length) { reject(new Error("leaflet_load_failed")); return; }
+    addCss(LF_CSS[idx] || LF_CSS[0]);
+    var s = document.createElement("script");
+    s.src = list[idx]; s.async = true;
+    s.onload = function(){
+      if (window.L && window.L.map) { resolve(window.L); return; }
+      loadOneScript(list, idx + 1, resolve, reject);
+    };
+    s.onerror = function(){ loadOneScript(list, idx + 1, resolve, reject); };
+    document.head.appendChild(s);
+  }
+  function ensureLeaflet(){
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (RM.lfPromise) return RM.lfPromise;
+    RM.lfPromise = new Promise(function(resolve, reject){
+      loadOneScript(LF_JS, 0, resolve, reject);
+    });
+    RM.lfPromise.catch(function(){ RM.lfPromise = null; });
+    return RM.lfPromise;
+  }
+  function mapVisible(){
+    var e = $(MAP_EL);
+    return !!(e && e.offsetWidth > 0 && e.offsetHeight > 0);
+  }
+  function ensureMap(){
+    if (RM.map) return Promise.resolve(RM.map);
+    if (!mapVisible()) return Promise.resolve(null);
+    return ensureLeaflet().then(function(L){
+      var el = $(MAP_EL);
+      if (!el || RM.map) return RM.map || null;
+      RM.map = L.map(el, { center: CENTER, zoom: 12, scrollWheelZoom: false, zoomControl: false });
+      L.control.zoom({ position: "topright" }).addTo(RM.map);   /* 왼쪽 위 핀과 겹치지 않게 오른쪽 위에 둔다 */
+      L.tileLayer(OSM_URL, { maxZoom: 19, attribution: OSM_ATTR }).addTo(RM.map);
+      RM.layer = L.layerGroup().addTo(RM.map);
+      paintMarkers();
+      return RM.map;
+    }).catch(function(){
+      var el = $(MAP_EL);
+      if (el) el.innerHTML = '<div class="rm-map-err">지도를 불러오지 못했습니다(Leaflet·OpenStreetMap 연결 실패). 아래 키워드 목록과 1위 업체 통계만 표시합니다.</div>';
+      return null;
+    });
+  }
+
+  /* ---------- 조회 상태와 문구 ---------- */
+  function pinColor(r){
+    if (r.status === "ok" && r.mineKnown !== false) {
+      if (r.rank >= 1 && r.rank <= 5) return COL_OK;
+      if (r.rank >= 6 && r.rank <= 10) return COL_MID;
+      return COL_OUT;
+    }
+    return COL_IDLE;
+  }
+  function pinText(r){
+    if (r.status === "loading") return "…";
+    if (r.status === "ok") return r.mineKnown === false ? "?" : (r.rank ? (r.rank + "위") : "권외");
+    if (r.status === "blocked") return "차단";
+    return "?";
+  }
+  function rankText(r){
+    if (r.status === "ok") {
+      if (r.mineKnown === false) return "내 매장 정보 없음 (플레이스 주소·매장명을 먼저 넣어 주세요)";
+      return r.rank ? (r.rank + "위") : "순위권 외 (상위 5곳 밖)";
+    }
+    if (r.status === "blocked") return "조회 차단됨 (네이버 자동 조회 제한)";
+    if (r.status === "empty") return "확인 필요 (검색 결과 없음)";
+    if (r.status === "error") return "조회 필요 (조회 실패)";
+    if (r.status === "loading") return "조회 중…";
+    return "조회 필요";
+  }
+  function rankShort(r){
+    if (r.status === "ok") {
+      if (r.mineKnown === false) return "내 샵 미확인";
+      return r.rank ? (r.rank + "위") : "순위권 외";
+    }
+    if (r.status === "blocked") return "차단됨";
+    if (r.status === "loading") return "조회 중";
+    if (r.status === "empty") return "확인 필요";
+    if (r.status === "error") return "조회 실패";
+    return "조회 필요";
+  }
+  function cnt(x){
+    if (typeof x === "number" && isFinite(x)) return { n: x, exact: true };
+    var s = String(x == null ? "" : x).trim();
+    var m = s.match(/^<\s*(\d+(?:\.\d+)?)$/);
+    if (m) return { n: Number(m[1]), exact: false };
+    if (/^\d+(\.\d+)?$/.test(s)) return { n: Number(s), exact: true };
+    return null;
+  }
+  function volInfo(vol){
+    if (!vol || !vol.ok) return { main: "월 조회수 미확인", sub: "" };
+    var a = cnt(vol.pc), b = cnt(vol.mo);
+    var parts = [];
+    if (a) parts.push("PC " + (a.exact ? fmtN(a.n) : ("<" + fmtN(a.n))));
+    if (b) parts.push("모바일 " + (b.exact ? fmtN(b.n) : ("<" + fmtN(b.n))));
+    var sub = parts.join(" · ");
+    if (!a || !b) return { main: "월 조회수 미확인", sub: sub };
+    if (a.exact && b.exact) return { main: "월 조회수 " + fmtN(a.n + b.n) + "회", sub: sub };
+    if (!a.exact && !b.exact) return { main: "월 조회수 " + fmtN(a.n + b.n) + "회 미만", sub: sub };
+    return { main: "월 조회수 " + fmtN(a.exact ? a.n : b.n) + "회 이상", sub: sub };
+  }
+  function cntText(n){
+    return (typeof n === "number" && isFinite(n) && n >= 0) ? (fmtN(n) + "건") : "-";
+  }
+  function rowCoord(r){
+    if (r.coord) return r.coord;
+    var a = kwArea(r.kw);
+    if (a) return a.coord;
+    if (r.items && r.items[0]) {
+      var it = r.items[0];
+      var la = Number(it.y), lo = Number(it.x);
+      if (isFinite(la) && isFinite(lo) && la > 30 && la < 45 && lo > 120 && lo < 135) return [la, lo];
+    }
+    return null;
+  }
+  function shopCoord(){
+    if (RM.meCoord) return RM.meCoord;
+    var si = shopInfo();
+    if (isFinite(si.x) && isFinite(si.y) && si.x > 120 && si.x < 135 && si.y > 30 && si.y < 45) return [si.y, si.x];
+    var k = areaKey(si.loc);
+    if (k && COORD[k]) return COORD[k];
+    return null;
+  }
+
+  function popupHtml(r){
+    var v = volInfo(r.vol);
+    var h = '<div class="rm-pop"><div class="rm-pop-k">' + esc(r.kw) + '</div>';
+    h += '<div class="rm-pop-row"><span>내 샵 순위</span><b style="color:' + pinColor(r) + '">' + esc(rankText(r)) + '</b></div>';
+    h += '<div class="rm-pop-vol"><b>' + esc(v.main) + '</b>' + (v.sub ? '<span>' + esc(v.sub) + '</span>' : '') + '</div>';
+    if (r.status === "ok") {
+      var top3 = (r.items || []).slice(0, 3);
+      if (top3.length) {
+        h += '<div class="rm-pop-sub">상위 1~3위 경쟁샵</div><ol>';
+        top3.forEach(function(it){ h += '<li>' + esc(it.name || "-") + '</li>'; });
+        h += '</ol>';
+      }
+      if (!r.mineKnown) h += '<div class="rm-pop-note">내 매장(플레이스 주소·매장명)을 넣으면 내 순위가 표시됩니다.</div>';
+      else if (!r.rank) h += '<div class="rm-pop-note">네이버 상위 5곳에 내 샵이 없습니다. (순위권 외)</div>';
+      if (r.at) h += '<div class="rm-pop-note">' + esc(r.at) + ' 조회 기준</div>';
+    } else if (r.status === "blocked") {
+      h += '<div class="rm-pop-note">네이버가 자동 조회를 잠시 막았습니다. 잠시 뒤 다시 눌러 주세요. 숫자를 지어내지 않았습니다.</div>';
+    } else if (r.status === "loading") {
+      h += '<div class="rm-pop-note">조회 중입니다…</div>';
+    } else if (r.status === "idle") {
+      h += '<div class="rm-pop-note">아직 조회하지 않았습니다. ‘순위 지도 보기’를 누르면 실제 순위와 월 조회수를 조회합니다.</div>';
+    } else {
+      h += '<div class="rm-pop-note">순위를 확정하지 못했습니다. 잠시 뒤 다시 눌러 주세요.</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function mePopupHtml(){
+    var si = shopInfo();
+    return '<div class="rm-pop"><div class="rm-pop-k">★ 내 샵</div>'
+      + '<div class="rm-pop-row"><span>매장명</span><b>' + esc(si.name || "미확인") + '</b></div>'
+      + (si.loc ? '<div class="rm-pop-row"><span>지역</span><b>' + esc(si.loc) + '</b></div>' : '')
+      + '<div class="rm-pop-note">' + esc(RM.meSrc || "플레이스 주소·매장 지역 기준") + '</div></div>';
+  }
+
+  /* ---------- 지도 핀 그리기 ---------- */
+  function paintMarkers(){
+    if (!RM.map || !window.L) return;
+    var L = window.L;
+    var keep = RM.openIdx;
+    RM.layer.clearLayers();
+    RM.markers = {};
+    RM.meMarker = null;
+    var pts = [];
+    RM.rows.forEach(function(r, i){
+      var c = rowCoord(r);
+      if (!c) return;
+      var html = '<div class="rm-pin" style="background:' + pinColor(r) + '">' + esc(pinText(r)) + '</div>';
+      var ic = L.divIcon({ className: "rm-pin-wrap", html: html, iconSize: [40, 24], iconAnchor: [20, 12], popupAnchor: [0, -10] });
+      var m = L.marker(c, { icon: ic, title: r.kw + " · " + rankShort(r) });
+      m.bindPopup(popupHtml(r), { maxWidth: 270, minWidth: 190 });
+      (function(idx){
+        m.on("popupopen", function(){ RM.openIdx = idx; });
+        m.on("popupclose", function(){ if (RM.openIdx === idx) RM.openIdx = -1; });
+      })(i);
+      m.addTo(RM.layer);
+      RM.markers[i] = m;
+      pts.push(c);
+    });
+    var sc = shopCoord();
+    if (sc) {
+      /* 내 샵 핀은 1~5위 핀과 겹치지 않게 조금 위로 띄워 표시한다 */
+      var mic = L.divIcon({ className: "rm-pin-wrap", html: '<div class="rm-pin rm-pin-me">★ 내 샵</div>', iconSize: [60, 24], iconAnchor: [30, 26], popupAnchor: [0, -24] });
+      RM.meMarker = L.marker(sc, { icon: mic, title: "내 샵" });
+      RM.meMarker.bindPopup(mePopupHtml(), { maxWidth: 270, minWidth: 190 });
+      RM.meMarker.addTo(RM.layer);
+      pts.push(sc);
+    }
+    if (pts.length && pts.length > RM.fitCount) {
+      RM.fitCount = pts.length;
+      var b = L.latLngBounds(pts.map(function(p){ return L.latLng(p[0], p[1]); }));
+      /* 아래쪽은 출처 표시(attribution)가 가리지 않게 조금 더 띄운다 */
+      RM.map.fitBounds(b, { paddingTopLeft: [14, 14], paddingBottomRight: [14, 26], maxZoom: 14 });
+    }
+    if (keep >= 0 && RM.markers[keep]) { RM.openIdx = keep; RM.markers[keep].openPopup(); }
+  }
+
+  /* ---------- 목록·1위 통계 그리기 ---------- */
+  function renderList(){
+    var box = $("rmList");
+    if (!box) return;
+    if (!RM.rows.length) { box.innerHTML = ""; return; }
+    var h = "";
+    RM.rows.forEach(function(r, i){
+      var col = pinColor(r);
+      var v = volInfo(r.vol);
+      var top1 = (r.items && r.items[0]) ? r.items[0].name : "";
+      var sub;
+      if (r.status === "idle") sub = "아직 조회 전 · ‘순위 지도 보기’를 누르면 내 순위·월 조회수·1위 업체를 조회합니다";
+      else sub = "내 샵 " + rankShort(r) + " · " + v.main + (v.sub ? " (" + v.sub + ")" : "") + (top1 ? " · 1위 " + top1 : "");
+      h += '<div class="rm-item" data-rm-i="' + i + '" role="button" tabindex="0">'
+        + '<span class="rm-dot" style="background:' + col + '"></span>'
+        + '<div class="rm-it-main"><div class="rm-it-kw">' + esc(r.kw) + '</div><div class="rm-it-sub">' + esc(sub) + '</div></div>'
+        + '<span class="rm-badge" style="color:' + col + ';border-color:' + col + '55;background:' + col + '14;">' + esc(rankShort(r)) + '</span>'
+        + '</div>';
+    });
+    box.innerHTML = h;
+  }
+  function renderTopBox(){
+    var box = $("rmTopBox");
+    if (!box) return;
+    var h = '<div class="rm-tb-hd"><b>🏆 지역·키워드별 1위 업체 통계</b><span>키워드별 네이버 1위 업체의 실제 방문자·블로그 리뷰 수 (공개 플레이스 페이지 조회값)</span></div>';
+    if (!RM.rows.length) { box.innerHTML = h + '<div class="rm-tb-sum">조회할 키워드가 없습니다.</div>'; return; }
+    var visArr = [], blogArr = [], totArr = [], seenId = {};
+    RM.rows.forEach(function(r){
+      var t = r.top1;
+      if (!t || !t.ok) return;
+      var tid = String(t.id || "");
+      if (tid) { if (seenId[tid]) return; seenId[tid] = 1; }   /* 같은 1위 업체가 여러 키워드에 겹치면 평균에 한 번만 센다 */
+      var hasV = (typeof t.visitor === "number" && isFinite(t.visitor) && t.visitor >= 0);
+      var hasB = (typeof t.blog === "number" && isFinite(t.blog) && t.blog >= 0);
+      if (hasV) visArr.push(t.visitor);
+      if (hasB) blogArr.push(t.blog);
+      if (hasV && hasB) totArr.push(t.visitor + t.blog);
+    });
+    function avg(a){ if (!a.length) return null; var s = 0; a.forEach(function(x){ s += x; }); return Math.round(s / a.length); }
+    var av = avg(visArr), ab = avg(blogArr), at = avg(totArr);
+    h += '<div class="rm-tb-sum"><span>전체 1위 업체 평균 리뷰 수</span> <b>' + (at == null ? "-" : (fmtN(at) + "건")) + '</b>'
+      + '<div>방문자 평균 ' + (av == null ? "-" : (fmtN(av) + "건")) + ' · 블로그 평균 ' + (ab == null ? "-" : (fmtN(ab) + "건"))
+      + (totArr.length ? (' · 확인 ' + totArr.length + '곳 기준') : '') + '</div></div>';
+    RM.rows.forEach(function(r){
+      var top = (r.items && r.items[0]) ? r.items[0] : null;
+      var name = top ? (top.name || "-") : "-";
+      var ok1 = !!(r.top1 && r.top1.ok);
+      h += '<div class="rm-tb-row"><div class="rm-tb-l"><b>' + esc(r.kw) + '</b><span>1위 ' + esc(name) + '</span></div>'
+        + '<div class="rm-tb-r"><span>방문자 <b>' + (ok1 ? cntText(r.top1.visitor) : "-") + '</b></span>'
+        + '<span>블로그 <b>' + (ok1 ? cntText(r.top1.blog) : "-") + '</b></span></div></div>';
+    });
+    box.innerHTML = h;
+  }
+  function refresh(){
+    renderList();
+    renderTopBox();
+    if (RM.map) paintMarkers(); else if (mapVisible()) ensureMap();
+  }
+  function setState(t){ var e = $("rmState"); if (e) e.textContent = t; }
+
+  /* ---------- 실제 조회: 순위(NVLocal) · 월 조회수(GAS mode=kw) · 1위 리뷰(__diaPlaceLoad) ---------- */
+  function geoKeyword(kw){
+    var toks = String(kw || "").split(/\s+/).filter(Boolean);
+    var name = toks.length ? toks[0] : "";
+    if (!name) return Promise.resolve(null);
+    var ck = "dia_rm_geo_v1__" + norm(name);
+    var cached = sget(ck);
+    if (cached) { try { return Promise.resolve(JSON.parse(cached)); } catch (e) {} }
+    return new Promise(function(resolve){
+      var wait = Math.max(0, 1150 - (Date.now() - RM.lastGeo));
+      setTimeout(function(){
+        RM.lastGeo = Date.now();
+        fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=" + encodeURIComponent(name + " 서울"))
+          .then(function(res){ return res.ok ? res.json() : []; })
+          .then(function(a){
+            var c = (a && a.length) ? [Number(a[0].lat), Number(a[0].lon)] : null;
+            if (c && isFinite(c[0]) && isFinite(c[1])) sset(ck, JSON.stringify(c));
+            resolve(c);
+          })
+          .catch(function(){ resolve(null); });
+      }, wait);
+    });
+  }
+  function getTop1(id){
+    var ck = "dia_rm_t1_v1__" + id;
+    var c = sget(ck);
+    if (c) { try { var o = JSON.parse(c); if (o && (Date.now() - o.ts) < 2 * 3600 * 1000) return Promise.resolve(o.v); } catch (e) {} }
+    if (typeof window.__diaPlaceLoad !== "function") return Promise.resolve({ ok: false, id: id });
+    return window.__diaPlaceLoad("https://m.place.naver.com/place/" + id + "/home").then(function(p){
+      var v;
+      if (p && p.shop) {
+        var vis = Number(p.visitor), bl = Number(p.blog);
+        v = { ok: true, id: id, shop: p.shop, visitor: isFinite(vis) ? vis : -1, blog: isFinite(bl) ? bl : -1 };
+      } else {
+        v = { ok: false, id: id };
+      }
+      if (v.ok) { try { sset(ck, JSON.stringify({ ts: Date.now(), v: v })); } catch (e) {} }   /* 실패는 캐시하지 않는다 — 잠시 뒤 다시 누르면 재시도 */
+      return v;
+    }).catch(function(){ return { ok: false, id: id }; });
+  }
+  function fetchVol(kw){
+    var key = norm(kw);
+    if (!key) return Promise.resolve({ ok: false });
+    var ck = "dia_rm_vol_v1__" + key;
+    var c = sget(ck);
+    if (c) { try { var o = JSON.parse(c); if (o && (Date.now() - o.ts) < 12 * 3600 * 1000) return Promise.resolve(o.v); } catch (e) {} }
+    return new Promise(function(resolve){
+      var done = false;
+      var t = setTimeout(function(){ if (!done) { done = true; resolve({ ok: false, state: "timeout" }); } }, 25000);
+      fetch(GAS + "?mode=kw&q=" + encodeURIComponent(key))
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(d){
+          clearTimeout(t);
+          if (done) return; done = true;
+          if (!d || !d.ok || !d.list || !d.list.length) { resolve({ ok: false, state: "empty" }); return; }
+          var hit = null;
+          for (var i = 0; i < d.list.length; i++) { if (norm(d.list[i].k) === key) { hit = d.list[i]; break; } }
+          if (!hit) { resolve({ ok: false, state: "missing" }); return; }
+          var v = { ok: true, pc: hit.pc, mo: hit.mo, comp: hit.comp || "" };
+          try { sset(ck, JSON.stringify({ ts: Date.now(), v: v })); } catch (e) {}
+          resolve(v);
+        })
+        .catch(function(){ clearTimeout(t); if (!done) { done = true; resolve({ ok: false, state: "error" }); } });
+    });
+  }
+  function searchOne(r, mine){
+    if (!window.NVLocal || typeof window.NVLocal.search !== "function") {
+      r.status = "error"; r.err = "nvlocal"; r.top1State = "fail";
+      return Promise.resolve();
+    }
+    return window.NVLocal.search(r.kw).then(function(res){
+      if (!res || !res.ok) {
+        r.status = (res && res.error === "blocked") ? "blocked" : "error";
+        r.err = (res && res.error) || "unknown";
+        r.top1State = "fail";
+        return null;
+      }
+      r.status = "ok";
+      r.items = res.items || [];
+      r.at = res.at || "";
+      var f = r.mineKnown ? window.NVLocal.matchMine(r.items, mine) : { rank: 0, item: null };
+      r.rank = f && f.rank ? f.rank : 0;
+      if (f && f.item) {
+        var it = f.item;
+        var la = Number(it.y), lo = Number(it.x);
+        if (isFinite(la) && isFinite(lo) && la > 30 && la < 45 && lo > 120 && lo < 135) {
+          RM.meCoord = [la, lo];
+          RM.meSrc = "네이버 플레이스 검색 결과의 내 매장 좌표";
+        }
+      }
+      var top = r.items[0];
+      if (top && top.id && typeof window.__diaPlaceLoad === "function") {
+        r.top1State = "loading";
+        return getTop1(top.id).then(function(t){ r.top1 = t; r.top1State = (t && t.ok) ? "ok" : "fail"; });
+      }
+      r.top1State = "fail";
+      return null;
+    }).catch(function(){ r.status = "error"; r.err = "network"; r.top1State = "fail"; });
+  }
+  function newRow(kw){
+    return { kw: kw, status: "idle", rank: 0, items: [], at: "", err: "", mineKnown: false,
+             vol: null, top1: null, top1State: "idle", coord: null };
+  }
+  function finishRun(){
+    RM.running = false;
+    var btn = $("btnRmRun"); if (btn) { btn.disabled = false; btn.textContent = "순위 지도 보기"; }
+    var ok = 0, inrank = 0, blk = 0, volOk = 0, t1ok = 0;
+    RM.rows.forEach(function(r){
+      if (r.status === "ok") { ok++; if (r.rank > 0) inrank++; }
+      if (r.status === "blocked") blk++;
+      if (r.vol && r.vol.ok) volOk++;
+      if (r.top1 && r.top1.ok) t1ok++;
+    });
+    setState("조회 완료 · 순위 확인 " + ok + "/" + RM.rows.length + "개(상위 5곳 안 " + inrank + "개) · 월 조회수 확인 " + volOk + "개 · 1위 업체 리뷰 확인 " + t1ok + "개"
+      + (blk ? " · 차단 " + blk + "개" : "") + " · " + nowKst() + " 조회 (네이버 플레이스 상위 5곳 · 검색광고 월간 조회수 기준)");
+    refresh();
+  }
+  function runMap(){
+    if (RM.running) return;
+    var input = $("rmKwInput");
+    if (!input) return;
+    var kws = parseKws(input.value);
+    if (!kws.length) { setState("키워드를 하나 이상 넣어 주세요. 예: 까치산 속눈썹펌, 화곡동 속눈썹펌"); return; }
+    input.value = kws.join(", ");
+    lset(KWKEY + actor(), input.value);
+    RM.running = true;
+    RM.rows = kws.map(newRow);
+    RM.meCoord = null; RM.fitCount = 0; RM.openIdx = -1;
+    var btn = $("btnRmRun"); if (btn) { btn.disabled = true; btn.textContent = "조회 중…"; }
+    var si = shopInfo();
+    var mine = { id: si.id || "", name: si.name || "" };
+    setState("키워드 " + RM.rows.length + "개 조회를 시작합니다…");
+    if (mapVisible()) ensureMap();
+    refresh();
+    var i = 0;
+    function step(){
+      if (i >= RM.rows.length) { finishRun(); return; }
+      var r = RM.rows[i];
+      r.status = "loading";
+      r.mineKnown = !!(mine.id || mine.name);
+      setState((i + 1) + " / " + RM.rows.length + " · ‘" + r.kw + "’ 실제 순위를 조회하는 중입니다…");
+      refresh();
+      var ar = kwArea(r.kw);
+      var coordP = ar ? Promise.resolve(ar.coord) : geoKeyword(r.kw);
+      coordP.then(function(c){ if (c) r.coord = c; });
+      var rankP = searchOne(r, mine);
+      var volP = fetchVol(r.kw).then(function(vol){ r.vol = vol; if (RM.map) paintMarkers(); });
+      Promise.all([rankP, volP, coordP]).then(function(){
+        i++;
+        refresh();
+        setTimeout(step, 260);
+      }, function(){
+        i++;
+        refresh();
+        setTimeout(step, 260);
+      });
+    }
+    step();
+  }
+
+  function openFromItem(i){
+    if (!RM.map) { ensureMap(); return; }
+    var m = RM.markers && RM.markers[i];
+    if (!m) return;
+    try {
+      RM.map.setView(m.getLatLng(), Math.max(RM.map.getZoom(), 13), { animate: true });
+      RM.openIdx = i;
+      m.openPopup();
+    } catch (e) {}
+  }
+
+  /* ---------- 입력·열기 연결 ---------- */
+  function prefill(force){
+    var input = $("rmKwInput");
+    if (!input) return;
+    var saved = lget(KWKEY + actor());
+    var cur = String(input.value || "").trim();
+    if (!cur || (force && input.__rmEdited !== "1")) {
+      input.value = saved || defaultKws().join(", ");
+    }
+  }
+  function boot(){
+    var input = $("rmKwInput");
+    if (!input || RM.booted) return;
+    RM.booted = true;
+    prefill(false);
+    input.addEventListener("input", function(){ input.__rmEdited = "1"; });
+    input.addEventListener("keydown", function(ev){ if (ev && ev.key === "Enter") { ev.preventDefault(); runMap(); } });
+    var btn = $("btnRmRun");
+    if (btn) btn.addEventListener("click", runMap);
+    var list = $("rmList");
+    if (list) list.addEventListener("click", function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-rm-i]") : null;
+      if (!t) return;
+      openFromItem(Number(t.getAttribute("data-rm-i")));
+    });
+    if (list) list.addEventListener("keydown", function(ev){
+      if (!ev || (ev.key !== "Enter" && ev.key !== " ")) return;
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-rm-i]") : null;
+      if (!t) return;
+      ev.preventDefault();
+      openFromItem(Number(t.getAttribute("data-rm-i")));
+    });
+    var mp = $(MAP_EL);
+    if (mp) mp.addEventListener("click", function(){ ensureMap(); });
+    RM.kws = parseKws(input.value);
+    RM.rows = RM.kws.map(newRow);
+    renderList(); renderTopBox();
+    ensureMap();
+    try { document.addEventListener("dia:channels", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") { prefill(true); if (!RM.rows.length) { RM.kws = parseKws($("rmKwInput").value); RM.rows = RM.kws.map(newRow); renderList(); } } }); } catch (e) {}
+    try { document.addEventListener("dia:shopinfo", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") prefill(true); }); } catch (e) {}
+  }
+  function onOpen(ev){
+    var d = ev && ev.detail || {};
+    if (d.view !== "v_place_all") return;
+    setTimeout(function(){
+      boot();
+      if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} }
+      else ensureMap();
+    }, 80);
+  }
+  function bootIfVisible(){
+    var v = $("view-v_place_all");
+    if (v && v.classList.contains("is-on")) {
+      boot();
+      setTimeout(function(){ if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} } else ensureMap(); }, 120);
+    }
+  }
+  try { document.addEventListener("dia:v2open", onOpen); } catch (e) {}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIfVisible);
+  else bootIfVisible();
+  window.addEventListener("resize", function(){
+    if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} }
+  });
+})();
 </script>
 </body>
 </html>
