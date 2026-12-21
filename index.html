@@ -2278,6 +2278,22 @@
       }
     }
 
+    /* content-visibility: auto (2026-12-22) — 첫 화면 아래 섹션은 화면에 들어오기 전까지 렌더링을 건너뛰어 첫 화면을 빠르게 표시 */
+    #reviews,
+    #evidence,
+    #authority,
+    #difference,
+    #courses,
+    #addon,
+    #diagnosis,
+    #portfolio,
+    #faq,
+    #inquire,
+    footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 600px;
+    }
+
   </style>
 
   <script>
@@ -4096,6 +4112,45 @@
     window.addEventListener('resize', onScroll, { passive: true });
     window.addEventListener('load', pass);
     window.addEventListener('hashchange', function () { setTimeout(pass, 30); setTimeout(pass, 400); });
+
+    /* content-visibility:auto 섹션은 화면에 들어오기 전까지 높이가 임시값(600px)이라
+       앵커(#id)로 이동했을 때 목표 섹션 위치가 어긋날 수 있어, 이동이 멈춘 뒤 목표 상단에 다시 맞춘다 (2026-12-22) */
+    var hashFixAt = 0, hashFixTries = 0, hashFixTimer = 0;
+    function fixHashTarget() {
+      if (!hashFixAt || Date.now() - hashFixAt > 8000 || hashFixTries >= 5) { return; }
+      var h = location.hash;
+      if (!h || h.length < 2) { return; }
+      var t = null;
+      try { t = document.querySelector(h); } catch (e) { return; }
+      if (!t) { return; }
+      var top = t.getBoundingClientRect().top;
+      if (Math.abs(top - 64) > 24) {
+        hashFixTries++;
+        var y = (window.pageYOffset || docEl.scrollTop || 0) + top - 64;
+        try { window.scrollTo({ top: y, behavior: 'auto' }); } catch (e) { window.scrollTo(0, y); }
+      }
+    }
+    function noteHashNav() { hashFixAt = Date.now(); hashFixTries = 0; }
+    function cancelHashFix() { hashFixAt = 0; if (hashFixTimer) { clearTimeout(hashFixTimer); hashFixTimer = 0; } }
+    window.addEventListener('hashchange', noteHashNav);
+    if (location.hash) { noteHashNav(); window.addEventListener('load', noteHashNav); }
+    window.addEventListener('scroll', function () {
+      if (!hashFixAt || Date.now() - hashFixAt > 8000) { return; }
+      if (hashFixTimer) { clearTimeout(hashFixTimer); }
+      hashFixTimer = setTimeout(function () { hashFixTimer = 0; fixHashTarget(); }, 300);
+    }, { passive: true });
+    window.addEventListener('scrollend', function () { if (hashFixAt) { fixHashTarget(); } });
+    window.addEventListener('wheel', cancelHashFix, { passive: true });
+    window.addEventListener('touchstart', cancelHashFix, { passive: true });
+    window.addEventListener('keydown', cancelHashFix);
+    document.addEventListener('pointerdown', function (ev) {
+      var t = ev.target;
+      while (t && t !== document) {
+        if (t.tagName === 'A' && (t.getAttribute('href') || '').charAt(0) === '#') { return; }
+        t = t.parentNode;
+      }
+      cancelHashFix();
+    }, true);
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       while (t && t !== document) {
