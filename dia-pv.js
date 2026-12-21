@@ -144,6 +144,26 @@
     }catch(ex){}
   }
   document.addEventListener('click', trackClick, true);
+
+  /* Microsoft Clarity (2026-12-22) — 프로젝트 zwoqofovmg
+     - 이 스크립트(dia-pv.js)를 넣은 페이지에서 세션·히트맵을 함께 수집합니다.
+     - index.html은 <head>에 공식 스니펫이 있어 window.clarity가 이미 정의되어 있으므로 중복으로 넣지 않습니다.
+     - 내부 관리·업무방 페이지(dia-info, dia-pro-ops, dia-academy-ops, dia-editor, dia-pages-admin, messenger, parking, cd-test)에서는 실행하지 않습니다.
+     - 로컬 테스트·notrack=1·자동화 브라우저·시험 계정은 위 skip() 규칙을 따라 수집하지 않습니다. */
+  function initClarity(){
+    try{
+      if(window.clarity) return;
+      var p = String(location.pathname || '').split('/').pop().toLowerCase() || 'index.html';
+      if(/^(dia-info|dia-pro-ops|dia-academy-ops|dia-editor|dia-pages-admin|messenger|parking|cd-test)\.html$/.test(p)) return;
+      if(skip()) return;
+      (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zwoqofovmg");
+    }catch(e){}
+  }
+  initClarity();
 })();
 
 /* Speculation Rules API (2026-12-22) — 내부 동일 도메인 .html 링크를 미리 불러와 페이지 이동을 빠르게 합니다.
