@@ -189,3 +189,22 @@
     (document.head || document.documentElement).appendChild(s);
   }catch(e){}
 })();
+
+/* Cross-Document View Transitions API (2026-12-22) — 같은 출처 페이지 이동 시 화면을 부드럽게 전환합니다.
+   - @view-transition { navigation: auto; } 규칙을 <style>로 주입합니다.
+   - 같은 스타일이 이미 있으면(중복 로드·기존 스타일 포함) 다시 넣지 않습니다. */
+(function(){
+  try{
+    if(document.getElementById('dia-view-transition')) return;
+    var head = document.head || document.documentElement;
+    if(!head) return;
+    var styles = document.querySelectorAll ? document.querySelectorAll('style') : [];
+    for(var i=0;i<styles.length;i++){
+      if(styles[i] && styles[i].textContent && styles[i].textContent.indexOf('@view-transition') !== -1) return;
+    }
+    var st = document.createElement('style');
+    st.id = 'dia-view-transition';
+    st.textContent = '@view-transition { navigation: auto; }';
+    head.appendChild(st);
+  }catch(e){}
+})();
