@@ -145,3 +145,47 @@
   }
   document.addEventListener('click', trackClick, true);
 })();
+
+/* Speculation Rules API (2026-12-22) — 내부 동일 도메인 .html 링크를 미리 불러와 페이지 이동을 빠르게 합니다.
+   - HTMLScriptElement.supports('speculationrules')를 지원하는 브라우저에서만 삽입합니다.
+   - 외부 링크(다른 도메인)·로그아웃 링크·관리자/비공개 페이지는 제외합니다.
+   - dia*.html(커뮤니티 앱 페이지)은 페이지 조회 기록·Firestore 요청이 미리 실행되지 않도록 prerender에서 빼고 prefetch만 적용합니다. */
+(function(){
+  try{
+    if(!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
+    if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) return;
+    var page = (String(location.pathname || '').split('/').pop() || 'index.html').toLowerCase();
+    /* 관리자·비공개 페이지에서는 규칙을 넣지 않습니다. */
+    if(/^(dia-info|dia-pro-ops|dia-academy-ops|dia-editor|dia-pages-admin|parking|messenger|cd-test)\.html$/.test(page)) return;
+    if(!document.head && !document.documentElement) return;
+    var skipSelector = 'a[href="#logout"], a[href*="logout"], a[href*="signout"], a[data-no-speculation], a.no-prerender';
+    var common = [
+      { href_matches: '/*.html' },
+      { not: { href_matches: '/dia-info.html*' } },
+      { not: { href_matches: '/dia-pro-ops.html*' } },
+      { not: { href_matches: '/dia-academy-ops.html*' } },
+      { not: { href_matches: '/dia-editor.html*' } },
+      { not: { href_matches: '/dia-pages-admin.html*' } },
+      { not: { href_matches: '/parking.html*' } },
+      { not: { href_matches: '/messenger.html*' } },
+      { not: { href_matches: '/cd-test.html*' } },
+      { not: { selector_matches: skipSelector } }
+    ];
+    var rules = {
+      prefetch: [{
+        source: 'document',
+        where: { and: common },
+        eagerness: 'moderate'
+      }],
+      prerender: [{
+        source: 'document',
+        where: { and: common.concat([{ not: { href_matches: '/dia*.html' } }]) },
+        eagerness: 'moderate'
+      }]
+    };
+    var s = document.createElement('script');
+    s.type = 'speculationrules';
+    s.textContent = JSON.stringify(rules);
+    (document.head || document.documentElement).appendChild(s);
+  }catch(e){}
+})();

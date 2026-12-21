@@ -296,6 +296,18 @@
       <image:title>수강 원장님 개인샵 고객 시술 후기</image:title>
       <image:caption>창업반을 들은 원장이 개인샵을 연 뒤 고객이 남긴 시술 후기로, 자극 없이 꼼꼼하게 맞춰 줬다는 내용입니다.</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/og-cover.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 대표 이미지</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/hero-real-banner.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 메인 배너</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/hero-real-banner-pc.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 메인 배너 (PC)</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/lash-reviews.html</loc>
@@ -484,24 +496,124 @@
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/og-cover.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 대표 이미지</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%B8%8C%EB%A1%9C%EC%9A%B0%ED%8E%8C-%ED%92%80%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85%ED%8E%8C-%EC%84%B8%EC%9D%B4%EB%A6%B0%EB%B7%B0%ED%8B%B0-01.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌·브로우펌·풀메이크업펌 시술</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%B8%8C%EB%A1%9C%EC%9A%B0%EB%A6%AC%ED%94%84%ED%8A%B8-%EC%A0%84%ED%9B%84-%EC%84%B8%EC%9D%B4%EB%A6%B0%EB%B7%B0%ED%8B%B0-02.jpg</image:loc>
+      <image:title>세이린뷰티 눈썹펌 브로우리프트 전후</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EA%B3%A0%EA%B0%9D-%EB%A6%AC%EB%B7%B0-%EC%84%B8%EC%9D%B4%EB%A6%B0%EB%B7%B0%ED%8B%B0-03.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 고객 후기</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8B%9C%EC%88%A0-%ED%9B%84-%EB%88%88%EB%A7%A4-%EC%84%B8%EC%9D%B4%EB%A6%B0%EB%B7%B0%ED%8B%B0-04.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 시술 후 눈매</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/%EB%AC%B4%EC%8C%8D-%EB%88%88%EB%A7%A4-%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%84%B8%EC%9D%B4%EB%A6%B0%EB%B7%B0%ED%8B%B0-05.jpg</image:loc>
+      <image:title>세이린뷰티 무쌍 눈매 속눈썹펌 시술</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/curriculum.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/class-1on1.jpg</image:loc>
+      <image:title>스타트업 클래스 1:1 실습 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/academy_launching.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 런칭 클래스 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8A%A4%ED%83%80%ED%8A%B8%EC%97%85%ED%81%B4%EB%9E%98%EC%8A%A4-%EC%8B%A4%EC%8A%B5-07.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장 모델 실습</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%8C%80%ED%91%9C%EC%9B%90%EC%9E%A5-1%EB%8C%801-%EC%88%98%EC%97%85-06.jpg</image:loc>
+      <image:title>세이린뷰티 대표 원장 1:1 속눈썹펌 수업 디테일 코칭</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%88%98%EA%B0%95%EC%83%9D-%EB%AA%A8%EB%8D%B8%EC%8B%A4%EC%8A%B5-01.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 아카데미 수강 원장님 모델 실습 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%B8%8C%EB%A1%9C%EC%9A%B0%EB%A6%AC%ED%94%84%ED%8A%B8-%EC%8B%A4%EC%8A%B5-09.jpg</image:loc>
+      <image:title>세이린뷰티 눈썹펌 브로우리프트 실습 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%88%98%EA%B0%95%EC%83%9D-%EB%AA%A8%EB%8D%B8%EC%8B%9C%EC%88%A0-10.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 수강생 모델 시술 실습</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%88%98%EA%B0%95%EC%83%9D-%EB%AA%A8%EB%8D%B8%EC%8B%9C%EC%88%A0-11.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 수강생 모델 시술 실습</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/lash-academy.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/mou-signing.jpg</image:loc>
+      <image:title>서울사이버대학교 공식 MOU 협약식 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/academy_launching.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 런칭 클래스 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/class-1on1.jpg</image:loc>
+      <image:title>스타트업 클래스 1:1 실습 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-K-eye-%ED%81%B4%EB%9E%98%EC%8A%A4-%EC%88%98%EC%97%85-08.jpg</image:loc>
+      <image:title>세이린뷰티 K-eye 속눈썹펌 클래스 해외 수강생 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-1%EB%8C%801-%EB%B0%80%EC%B0%A9%EC%88%98%EA%B0%95-05.jpg</image:loc>
+      <image:title>까치산역 속눈썹펌 학원 세이린뷰티 실전 중심 1:1 밀착 수강</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8B%A4%EC%8A%B5-%EC%88%98%EC%97%85-04.jpg</image:loc>
+      <image:title>까치산역 속눈썹펌 아카데미 세이린뷰티 수강생 1:1 밀착 실습</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/student-shop-open.jpg</image:loc>
+      <image:title>수강 원장님이 오픈한 서울 영등포동 샵</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/lash-oneday.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8B%9C%EC%88%A0-%EC%8B%A4%EC%8A%B5-%ED%98%84%EC%9E%A5-02.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 아카데미 모델 실습 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-1%EB%8C%801-%EB%B0%80%EC%B0%A9%EC%88%98%EA%B0%95-05.jpg</image:loc>
+      <image:title>까치산역 속눈썹펌 학원 세이린뷰티 실전 중심 1:1 밀착 수강</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8B%A4%EC%8A%B5-%EC%88%98%EC%97%85-04.jpg</image:loc>
+      <image:title>까치산역 속눈썹펌 아카데미 세이린뷰티 수강생 1:1 밀착 실습</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%B8%8C%EB%A1%9C%EC%9A%B0%EB%A6%AC%ED%94%84%ED%8A%B8-%EC%8B%A4%EC%8A%B5-09.jpg</image:loc>
+      <image:title>세이린뷰티 눈썹펌 브로우리프트 실습 수업 현장</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/seoul-gangseo-lash.html</loc>
@@ -538,18 +650,66 @@
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/reviews/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%9E%AC%EC%88%98%EA%B0%95-%ED%9B%84%EA%B8%B0-%ED%83%80%ED%95%99%EC%9B%90-%EC%88%98%EB%A3%8C-04.jpg</image:loc>
+      <image:title>다른 학원 수료 후 세이린뷰티 재수강 후기</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/reviews/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%9E%AC%EC%88%98%EA%B0%95-%ED%9B%84%EA%B8%B0-1%EB%8C%801-%ED%94%BC%EB%93%9C%EB%B0%B1-07.jpg</image:loc>
+      <image:title>속눈썹펌 재수강 1:1 피드백 후기</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/reviews/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%9E%AC%EC%88%98%EA%B0%95-%ED%9B%84%EA%B8%B0-%EB%A1%AF%EB%93%9C-%EC%9C%A0%EC%A7%80%EB%A0%A5-31.jpg</image:loc>
+      <image:title>재수강 후기 - 롯드 기준과 유지력</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EB%8C%80%ED%91%9C%EC%9B%90%EC%9E%A5-1%EB%8C%801-%EC%88%98%EC%97%85-06.jpg</image:loc>
+      <image:title>세이린뷰티 대표 원장 1:1 속눈썹펌 수업 디테일 코칭</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/lash-startup.html</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/student-shop-open.jpg</image:loc>
+      <image:title>수강 원장님이 오픈한 서울 영등포동 샵</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%83%B5-2%ED%98%B8%EC%A0%90-%EC%98%A4%ED%94%88-%ED%99%94%EA%B3%A1%EB%8F%99.jpg</image:loc>
+      <image:title>세이린뷰티 화곡동 속눈썹펌 아카데미 수강 원장님과 함께 오픈한 2호점 전경</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%88%98%EA%B0%95%EC%83%9D-%EC%83%B5%EC%98%A4%ED%94%88-%EB%A7%88%EA%B3%A1%EB%8F%99.jpg</image:loc>
+      <image:title>세이린뷰티 강서구 속눈썹펌 수강 원장님이 서울 마곡동에 오픈한 나나벨라 샵</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/portfolio/%EC%86%8D%EB%88%88%EC%8D%B9%ED%8E%8C-%EC%8A%A4%ED%83%80%ED%8A%B8%EC%97%85%ED%81%B4%EB%9E%98%EC%8A%A4-%EC%8B%A4%EC%8A%B5-07.jpg</image:loc>
+      <image:title>세이린뷰티 속눈썹펌 스타트업 클래스 수강 원장 모델 실습</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/class-1on1.jpg</image:loc>
+      <image:title>스타트업 클래스 1:1 실습 수업 현장</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/lash-certificate.html</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/mou-signing.jpg</image:loc>
+      <image:title>서울사이버대학교 공식 MOU 협약식 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/academy_launching.jpg</image:loc>
+      <image:title>세이린뷰티 아카데미 런칭 클래스 수업 현장</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://seilinbeauty.com/images/evidence/class-1on1.jpg</image:loc>
+      <image:title>스타트업 클래스 1:1 실습 수업 현장</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://seilinbeauty.com/noglue-lash.html</loc>
