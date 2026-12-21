@@ -553,6 +553,36 @@
     }
   });
 
+  // 빈 "게시물 주소 붙여 넣기" 입력칸을 클릭/터치하면 클립보드의 인스타그램 링크를 조용히 자동 입력 (2026-12-22)
+  var autoPasteAt = 0, autoPasteBusy = false;
+  function autoPasteClipboard(inp){
+    if(!inp || String(inp.value || '').trim()) return;
+    var now = Date.now();
+    if(autoPasteBusy || now - autoPasteAt < 1500) return;
+    autoPasteAt = now;
+    try{
+      if(!navigator.clipboard || !navigator.clipboard.readText) return;
+      autoPasteBusy = true;
+      var release = function(){ autoPasteBusy = false; };
+      setTimeout(release, 5000);
+      navigator.clipboard.readText().then(function(txt){
+        release();
+        var raw = String(txt || '').trim();
+        if(!/^https?:\/\/(www\.|m\.)?instagram\.com\//i.test(raw)) return;
+        if(!document.body.contains(inp) || String(inp.value || '').trim()) return;
+        inp.value = raw;
+        try{
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }catch(_e){}
+      }, function(){ release(); });
+    }catch(_e){ autoPasteBusy = false; }
+  }
+  box.addEventListener('click', function(e){
+    var inp = e.target && e.target.closest ? e.target.closest('#dlUrl') : null;
+    if(inp) autoPasteClipboard(inp);
+  });
+
   paint();
   // “내 품앗이” 로그인·로그아웃은 이 파일 밖에서 일어나므로 가볍게 확인한다
   var last = me();
