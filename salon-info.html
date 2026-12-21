@@ -563,6 +563,11 @@
       .sn-cta a { flex: 1 1 100%; }
       .sn-home-cta a { width: 100%; height: 46px; }
     }
+
+    /* 균형 줄바꿈 (2026-12-22) — 제목류 h1~h3은 balance, 설명 문단 p는 pretty.
+       white-space: nowrap 버튼·배지(.bn-mo-home·.sn-price 등)에는 적용하지 않음 */
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
   </style>
   <link rel="manifest" href="/manifest.json">
 </head>

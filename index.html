@@ -2320,6 +2320,15 @@
       to { transform: scaleX(1); }
     }
 
+    /* 균형 줄바꿈 (2026-12-22) — 제목류 h1~h3·카드 타이틀은 balance, 설명 문단 p는 pretty.
+       white-space: nowrap 버튼·배지와 .scroll-progress-bar에는 적용하지 않음 */
+    h1, h2, h3,
+    .hero .hero-title .hero-head-line,
+    .diff-h, .eeat-head, .ev-title, .diag-q {
+      text-wrap: balance;
+    }
+    p { text-wrap: pretty; }
+
   </style>
 
   <script>
