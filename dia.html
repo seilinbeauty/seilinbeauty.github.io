@@ -11559,6 +11559,71 @@ window.창고읽기 = function(url){
   if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
     setTimeout(function(){ recordFavUse('홈화면실행'); }, 1200);
   }
+  function detectDeviceLabel(){
+    try {
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var dev = /iPhone/i.test(ua) ? '아이폰' : (/iPad/i.test(ua) ? '아이패드' : (/Android/i.test(ua) ? '안드로이드' : 'PC'));
+      var br = '';
+      if (/KAKAOTALK/i.test(ua)) br = '카톡';
+      else if (/Instagram/i.test(ua)) br = '인스타';
+      else if (/NAVER/i.test(ua)) br = '네이버';
+      else if (/SamsungBrowser/i.test(ua)) br = '삼성';
+      else if (isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua)) br = '사파리';
+      else if (/Chrome|CriOS/i.test(ua)) br = '크롬';
+      else br = '웹';
+      var standalone = false;
+      try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || !!window.navigator.standalone; } catch(e){}
+      return dev + ' · ' + br + (standalone ? '(앱)' : '');
+    } catch(e){ return ''; }
+  }
+  function recordDeviceUse(){
+    try {
+      var rawMem = String(localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '').trim();
+      var nick = rawMem;
+      if (rawMem && rawMem.charAt(0) === '{') {
+        try { var pm = JSON.parse(rawMem); if (pm && pm.n) nick = String(pm.n).trim(); } catch(e){}
+      }
+      if (!nick) {
+        try {
+          var s = JSON.parse(localStorage.getItem('dia_sns_auth') || 'null');
+          if (s && s.name) nick = String(s.name).trim();
+        } catch(e){}
+      }
+      if (!nick || nick === 'STAFF' || nick === 'guest') return;
+      if (/세이린뷰티|seilin_beauty|test_join|layoutcheck|쀼쀼쀼/i.test(nick)) return;
+      var label = detectDeviceLabel();
+      if (!label) return;
+      var SK = 'dia_dev_last_v1';
+      var sig = nick + '|' + label;
+      var prevSig = null;
+      try { prevSig = sessionStorage.getItem(SK); } catch(e){}
+      if (prevSig === sig) return;
+      var uKey = '__dev__' + nick.replace(/[^0-9A-Za-z가-힣_]/g, '_');
+      var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+      var FDOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
+      var FKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+      var fieldPath = 'views.' + uKey;
+      var payload = { fields: { views: { mapValue: { fields: {} } } } };
+      payload.fields.views.mapValue.fields[uKey] = {
+        mapValue: { fields: {
+          nick: { stringValue: nick },
+          device: { stringValue: label },
+          at: { stringValue: now }
+        } }
+      };
+      try { sessionStorage.setItem(SK, sig); } catch(e){}
+      fetch(FDOC + '?updateMask.fieldPaths=' + encodeURIComponent(fieldPath) + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).then(function(r){
+        if (!r || !r.ok) { try { if (sessionStorage.getItem(SK) === sig) sessionStorage.removeItem(SK); } catch(e){} }
+      }).catch(function(){
+        try { if (sessionStorage.getItem(SK) === sig) sessionStorage.removeItem(SK); } catch(e){}
+      });
+    } catch(e){}
+  }
+  recordDeviceUse();
+  setTimeout(recordDeviceUse, 900);
   var hdrFav = document.getElementById('hdrFavBtn');
   if (hdrFav) hdrFav.addEventListener('click', window.openShortcutGuide);
   var moFav = document.getElementById('moFavBtn');
