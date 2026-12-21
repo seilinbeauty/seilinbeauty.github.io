@@ -10172,6 +10172,10 @@ window.창고읽기 = function(url){
     modal.hidden = false;
     modal.style.display = 'flex';
   }
+  window.openShortcutGuide = function(){
+    recordFavUse('버튼클릭');
+    return openShortcutGuide.apply(this, arguments);
+  };
 
   document.getElementById('diaShortcutClose').addEventListener('click', function(){
     var m = document.getElementById('diaShortcutModal');
@@ -10194,6 +10198,34 @@ window.창고읽기 = function(url){
       });
     }
   }
+  function recordFavUse(mode){
+    try {
+      var nick = String(localStorage.getItem('dia_login_member') || '').trim();
+      if (!nick) {
+        try {
+          var s = JSON.parse(localStorage.getItem('dia_sns_auth') || 'null');
+          if (s && s.name) nick = String(s.name).trim();
+        } catch(e){}
+      }
+      if (!nick || nick === 'STAFF' || nick === 'guest') return;
+      var uKey = '__fav__' + nick.replace(/[^0-9A-Za-z가-힣_]/g, '_');
+      var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+      var FDOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
+      var FKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+      var fieldPath = 'views.' + uKey;
+      var payload = { fields: { views: { mapValue: { fields: {} } } } };
+      payload.fields.views.mapValue.fields[uKey] = {
+        mapValue: { fields: {
+          nick: { stringValue: nick },
+          at: { stringValue: now },
+          mode: { stringValue: String(mode || '버튼클릭') }
+        } }
+      };
+      fetch(FDOC + '?updateMask.fieldPaths=' + encodeURIComponent(fieldPath) + '&key=' + FKEY, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e){}
+  }
   function mountBtns(){
     hideMoAsk();
     setTimeout(hideMoAsk, 500);
@@ -10206,7 +10238,7 @@ window.창고읽기 = function(url){
       b.title = '즐겨찾기 · 바로가기'; b.setAttribute('aria-label', '즐겨찾기');
       b.textContent = '⭐';
       b.style.cssText = 'position:absolute;right:20px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid #f0d7e0;background:#fff8fa;font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:5;box-shadow:0 2px 6px rgba(180,60,95,.08);';
-      b.addEventListener('click', openShortcutGuide);
+      b.addEventListener('click', function(e){ return window.openShortcutGuide(e); });
       if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
       hd.appendChild(b);
     }
@@ -10217,7 +10249,7 @@ window.창고읽기 = function(url){
       mb.type = 'button'; mb.id = 'moShortcutBtn';
       mb.innerHTML = '⭐ 즐겨찾기';
       mb.style.cssText = 'width:100%;margin-top:6px;padding:7px 10px;border-radius:999px;border:1px solid #f0d7e0;background:#fff9fb;color:#b35172;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;text-align:center;';
-      mb.addEventListener('click', openShortcutGuide);
+      mb.addEventListener('click', function(e){ return window.openShortcutGuide(e); });
       var ql = hero.querySelector('.quick-links');
       if (ql && ql.parentNode) ql.parentNode.insertBefore(mb, ql.nextSibling);
     }
