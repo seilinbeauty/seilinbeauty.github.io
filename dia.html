@@ -11364,13 +11364,42 @@ window.창고읽기 = function(url){
     </div>
   </div>
 </div>
+<div id="diaAutoInstallModal" hidden style="position:fixed;inset:0;z-index:9600;background:rgba(20,12,16,.45);display:none;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:16px;max-width:340px;width:100%;padding:22px 18px;box-shadow:0 16px 40px rgba(0,0,0,.2);text-align:center;font-family:inherit;">
+    <div style="font-size:16px;font-weight:800;color:#212529;">⭐ 다이아 앱 설치</div>
+    <div style="margin-top:10px;font-size:13px;line-height:1.65;color:#55484e;word-break:keep-all;">아래 버튼을 누르면 홈 화면에 다이아 앱이 바로 추가됩니다.</div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:center;">
+      <button type="button" id="diaAutoInstallBtn" style="width:100%;border:0;background:linear-gradient(90deg,#ef9ab4,#d55576);color:#fff;font-weight:800;font-size:15px;padding:14px 18px;border-radius:999px;cursor:pointer;font-family:inherit;">📲 다이아 앱 바로 설치하기</button>
+      <div style="font-size:12px;line-height:1.55;color:#7a6b72;word-break:keep-all;">북마크 저장은 브라우저 오른쪽 위 ⋮ → ☆(별표)를 누르세요.</div>
+      <button type="button" id="diaAutoInstallClose" style="border:1px solid #e4d6dc;background:#fff;color:#55484e;font-weight:800;font-size:12.5px;padding:9px 16px;border-radius:999px;cursor:pointer;font-family:inherit;">닫기</button>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
   var deferredPrompt = null;
+  var autoInstallParam = /[?&]autoinstall=1(?:&|$)/.test(location.search);
+  var autoInstallDone = false;
+  if (autoInstallParam) {
+    try {
+      var restQuery = location.search.replace(/^\?/, '').split('&').filter(function(p){ return p && p !== 'autoinstall=1'; }).join('&');
+      if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + (restQuery ? '?' + restQuery : '') + (location.hash || ''));
+    } catch(e){}
+  }
+  function showAutoInstallModal(){
+    autoInstallDone = true;
+    var guide = document.getElementById('diaShortcutModal');
+    if (guide) { guide.hidden = true; guide.style.display = 'none'; }
+    var am = document.getElementById('diaAutoInstallModal');
+    if (!am) return;
+    am.hidden = false;
+    am.style.display = 'flex';
+  }
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();
     deferredPrompt = e;
+    if (autoInstallParam && !autoInstallDone) showAutoInstallModal();
   });
 
   function openShortcutGuide(){
@@ -11385,6 +11414,29 @@ window.창고읽기 = function(url){
     var ua = navigator.userAgent || '';
     var isIOS = /iPhone|iPad|iPod/i.test(ua);
     var isMo = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth <= 880;
+    var isKakao = /KAKAOTALK/i.test(ua);
+    if (isKakao) {
+      if (!isIOS) {
+        var autoQ = (location.search && location.search !== '?') ? location.search + '&autoinstall=1' : '?autoinstall=1';
+        location.href = 'intent://' + location.host + location.pathname + autoQ + '#Intent;scheme=https;package=com.android.chrome;end';
+        var kakaoFallback = setTimeout(function(){
+          if (document.hidden) return;
+          body.innerHTML = '브라우저 오른쪽 위 <b>⋮ 메뉴</b>에서<br><b>"홈 화면에 추가"</b> 또는 <b>⭐ 북마크</b>를 누르세요.';
+          dl.style.display = 'none';
+          modal.hidden = false;
+          modal.style.display = 'flex';
+        }, 1500);
+        document.addEventListener('visibilitychange', function(){
+          if (document.hidden) clearTimeout(kakaoFallback);
+        });
+        return;
+      }
+      body.innerHTML = '카톡 창에서는 추가가 안 됩니다.<br>오른쪽 아래 <b>⋮ 메뉴 → Safari로 열기</b>를 누른 뒤<br>공유 버튼(<b>□↑</b>) → <b>"홈 화면에 추가"</b>를 누르세요.';
+      dl.style.display = 'none';
+      modal.hidden = false;
+      modal.style.display = 'flex';
+      return;
+    }
     if (isIOS) {
       body.innerHTML = '하단 공유 버튼(<b>□↑</b>)을 누른 뒤<br><b>"홈 화면에 추가"</b> 또는 <b>"책갈피 추가"</b>를 누르세요.';
       dl.style.display = 'none';
@@ -11402,6 +11454,30 @@ window.창고읽기 = function(url){
     recordFavUse('버튼클릭');
     return openShortcutGuide.apply(this, arguments);
   };
+
+  var autoInstallCloseBtn = document.getElementById('diaAutoInstallClose');
+  if (autoInstallCloseBtn) autoInstallCloseBtn.addEventListener('click', function(){
+    var am = document.getElementById('diaAutoInstallModal');
+    if (am) { am.hidden = true; am.style.display = 'none'; }
+  });
+  var autoInstallBtn = document.getElementById('diaAutoInstallBtn');
+  if (autoInstallBtn) autoInstallBtn.addEventListener('click', function(){
+    var am = document.getElementById('diaAutoInstallModal');
+    if (am) { am.hidden = true; am.style.display = 'none'; }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+    } else {
+      openShortcutGuide();
+    }
+  });
+  if (autoInstallParam) {
+    setTimeout(function(){
+      if (autoInstallDone) return;
+      if (deferredPrompt) { showAutoInstallModal(); return; }
+      openShortcutGuide();
+    }, 3000);
+  }
 
   document.getElementById('diaShortcutClose').addEventListener('click', function(){
     var m = document.getElementById('diaShortcutModal');
