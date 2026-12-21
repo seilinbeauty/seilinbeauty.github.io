@@ -2627,5 +2627,45 @@
       header.dia-header .nav-links a.nav-dia { display: none !important; }
     }
   </style>
+<script>
+/* Wake Lock API (2026-12-22) — 품앗이 링크 확인 중 화면 꺼짐 방지 (첫 터치/클릭 후 동작, 미지원 브라우저는 무시) */
+(function () {
+  try {
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    var sentinel = null;
+    var started = false;
+    function request() {
+      if (document.visibilityState !== 'visible') return;
+      if (sentinel && !sentinel.released) return;
+      try {
+        var p = navigator.wakeLock.request('screen');
+        if (p && typeof p.then === 'function') {
+          p.then(function (s) {
+            sentinel = s;
+            try {
+              s.addEventListener('release', function () { if (sentinel === s) sentinel = null; });
+            } catch (e2) {}
+          }).catch(function () {});
+        }
+      } catch (e1) {}
+    }
+    function onFirst() {
+      started = true;
+      request();
+      document.removeEventListener('pointerdown', onFirst, true);
+      document.removeEventListener('touchstart', onFirst, true);
+      document.removeEventListener('click', onFirst, true);
+      document.removeEventListener('keydown', onFirst, true);
+    }
+    document.addEventListener('pointerdown', onFirst, true);
+    document.addEventListener('touchstart', onFirst, true);
+    document.addEventListener('click', onFirst, true);
+    document.addEventListener('keydown', onFirst, true);
+    document.addEventListener('visibilitychange', function () {
+      if (started && document.visibilityState === 'visible') request();
+    });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
