@@ -228,3 +228,212 @@
     head.appendChild(st);
   }catch(e){}
 })();
+
+/* 다중 탭 실시간 동기화 (BroadcastChannel API, 2026-12-22)
+   - 다이아 페이지(dia*.html)에서 열린 탭끼리 로그인·계정 상태와 오늘 품앗이 참여/완료 상태를 맞춥니다.
+   - 채널: 'dia_tab_sync_v1' · 메시지: { type: 'sync', reason: 'login' | 'today' | ... }
+   - 한 탭에서 localStorage의 추적 키가 실제로 바뀌면(setItem/removeItem/clear 또는 storage 이벤트) 다른 탭으로 sync 메시지를 보냅니다.
+   - 받은 탭은 값 서명(로그인 JSON의 at 같은 시각 값 제외)이 실제로 달라졌을 때만 1.5초 쿨다운으로 화면을 최신 상태로 다시 엽니다(location.reload).
+     · input/textarea/select/contenteditable에 포커스가 있으면(작성 중) 포커스가 빠질 때까지 미룹니다.
+     · 페이지가 열릴 때는 방송하지 않고, 다시 열린 뒤에도 값 서명이 그대로면 아무것도 하지 않으므로 A→B→A 무한 새로고침이 생기지 않습니다.
+   - 관리자·미리보기 페이지(dia-info·dia-pro-ops·dia-academy-ops·dia-editor·dia-pages-admin·dia-preview*·dia-real-preview)는 제외합니다. */
+(function(){
+  try{
+    if(window.__diaTabSyncV1) return;
+    var page = String(location.pathname || '').split('/').pop().toLowerCase() || '';
+    if(!/^dia.*\.html$/.test(page)) return;
+    if(/^(dia-info|dia-pro-ops|dia-academy-ops|dia-editor|dia-pages-admin|dia-preview.*|dia-real-preview)\.html$/.test(page)) return;
+    window.__diaTabSyncV1 = true;
+
+    var CHANNEL_NAME = 'dia_tab_sync_v1';
+    var COOLDOWN = 1500;
+    var KEYS = ['dia_login_member', 'dia_login_member_bak', 'dia_sns_auth', 'dia_sns_linked_ig', 'dia_sns_need_ig', 'dia_sns_joined_ts', 'dia_sns_user', 'dia_link_done'];
+
+    function isTracked(k){ return typeof k === 'string' && KEYS.indexOf(k) >= 0; }
+    function reasonFor(k){
+      if(k === null || typeof k === 'undefined') return 'clear';
+      if(k === 'dia_link_done') return 'today';
+      return 'login';
+    }
+    /* 저장 값 비교용 서명 — 로그인 JSON의 at 같은 시각 값은 빼서, 새로고침할 때마다 값이 바뀐 것처럼 보이지 않게 한다 */
+    function sigOf(k, v){
+      if(v === null || typeof v === 'undefined') return '';
+      var s = String(v);
+      if(k === 'dia_login_member' || k === 'dia_login_member_bak'){
+        var t = s.trim();
+        if(t.charAt(0) === '{'){
+          try{
+            var o = JSON.parse(t);
+            if(o && typeof o === 'object') return 'j|' + String(o.n || o.nick || '') + '|' + String(o.i || o.insta || '');
+          }catch(e){}
+        }
+        return 's|' + t;
+      }
+      if(k === 'dia_sns_auth' || k === 'dia_sns_user'){
+        try{
+          var sn = JSON.parse(s);
+          if(sn && typeof sn === 'object'){
+            var ks = Object.keys(sn).sort(), out = [];
+            for(var i = 0; i < ks.length; i++){
+              var kk = ks[i];
+              if(/^(at|ts|time|updated|updatedat|exp|expires|expiresat)$/i.test(kk)) continue;
+              var vv = sn[kk];
+              if(vv === null || typeof vv === 'undefined') continue;
+              out.push(kk + '=' + (typeof vv === 'object' ? JSON.stringify(vv) : String(vv)));
+            }
+            return out.join('&');
+          }
+        }catch(e2){}
+        return s;
+      }
+      if(k === 'dia_link_done'){
+        try{ return JSON.stringify(JSON.parse(s)); }catch(e3){ return s; }
+      }
+      return s;
+    }
+    function snap(){
+      var out = [];
+      for(var i = 0; i < KEYS.length; i++){
+        var v = null;
+        try{ v = localStorage.getItem(KEYS[i]); }catch(e){}
+        out.push(KEYS[i] + '=' + sigOf(KEYS[i], v));
+      }
+      return out.join('\u0001');
+    }
+
+    var lastSnap = snap();
+    var lastRefreshAt = 0;
+    var pendingReason = null;
+    var retryTimer = null;
+
+    var bc = null;
+    try{ if('BroadcastChannel' in window) bc = new BroadcastChannel(CHANNEL_NAME); }catch(e){ bc = null; }
+
+    function sendSync(reason){
+      if(!bc) return;
+      try{ bc.postMessage({ type: 'sync', reason: reason || 'state', from: page, at: Date.now() }); }catch(e){}
+    }
+    function selfChanged(k){
+      try{ lastSnap = snap(); }catch(e){}
+      sendSync(reasonFor(k));
+    }
+    function isTyping(){
+      try{
+        var el = document.activeElement;
+        if(!el || el === document.body || el === document.documentElement) return false;
+        var tag = String(el.tagName || '').toUpperCase();
+        if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if(el.isContentEditable) return true;
+      }catch(e){}
+      return false;
+    }
+    function refreshPage(reason){
+      /* 페이지가 자체 갱신 함수를 제공하면 그것을 먼저 쓴다(없으면 새로고침) */
+      try{
+        if(typeof window.diaTabSyncRefresh === 'function'){ window.diaTabSyncRefresh(reason); return; }
+      }catch(e){}
+      try{ location.reload(); }catch(e2){}
+    }
+    function tryApply(reason){
+      try{
+        var cur = snap();
+        if(cur === lastSnap){ pendingReason = null; return; }   /* 실제 값이 그대로면 아무것도 하지 않는다 */
+        if(isTyping()){ pendingReason = reason || pendingReason || 'state'; return; } /* 입력 중이면 미룬다 */
+        var now = Date.now();
+        if(now - lastRefreshAt < COOLDOWN){                      /* 짧은 간격의 중복 메시지는 한 번만 처리 */
+          pendingReason = reason || pendingReason || 'state';
+          if(!retryTimer){
+            retryTimer = setTimeout(function(){ retryTimer = null; if(pendingReason) tryApply(pendingReason); }, COOLDOWN - (now - lastRefreshAt) + 50);
+          }
+          return;
+        }
+        lastRefreshAt = now;
+        pendingReason = null;
+        lastSnap = cur;
+        refreshPage(reason);
+      }catch(e){}
+    }
+
+    if(bc){
+      try{
+        bc.onmessage = function(ev){
+          try{
+            var d = ev && ev.data;
+            if(!d || d.type !== 'sync') return;
+            tryApply(d.reason || 'sync');
+          }catch(e){}
+        };
+      }catch(e){}
+    }
+
+    /* 같은 탭의 저장 변경 감지 — 브라우저 storage 이벤트는 다른 탭에서만 오므로, 쓰는 탭에서 직접 알린다 */
+    try{
+      var proto = window.Storage && window.Storage.prototype;
+      if(proto){
+        var origSet = proto.setItem, origRemove = proto.removeItem, origClear = proto.clear;
+        proto.setItem = function(key, val){
+          var changed = false;
+          try{
+            if(this === window.localStorage && isTracked(key)){
+              var oldV = this.getItem(key);
+              changed = (sigOf(key, oldV) !== sigOf(key, String(val)));
+            }
+          }catch(e){}
+          var r = origSet.apply(this, arguments);
+          if(changed) selfChanged(key);
+          return r;
+        };
+        proto.removeItem = function(key){
+          var had = false;
+          try{
+            if(this === window.localStorage && isTracked(key)) had = (this.getItem(key) !== null);
+          }catch(e){}
+          var r = origRemove.apply(this, arguments);
+          if(had) selfChanged(key);
+          return r;
+        };
+        proto.clear = function(){
+          var had = false;
+          try{
+            if(this === window.localStorage){
+              for(var i = 0; i < KEYS.length; i++){ if(this.getItem(KEYS[i]) !== null){ had = true; break; } }
+            }
+          }catch(e){}
+          var r = origClear.apply(this, arguments);
+          if(had) selfChanged(null);
+          return r;
+        };
+      }
+    }catch(e){}
+
+    /* 다른 탭이 바꾼 저장 변경(storage 이벤트) — 값이 실제로 달라졌을 때만 다른 탭에도 알리고 화면을 맞춘다 */
+    try{
+      window.addEventListener('storage', function(e){
+        try{
+          if(!e) return;
+          var k = e.key;
+          if(k !== null && !isTracked(k)) return;
+          if(snap() === lastSnap) return;   /* at 같은 시각 값만 바뀐 경우 등 — 실제 상태가 그대로면 무시 */
+          sendSync(reasonFor(k));
+          tryApply(reasonFor(k));
+        }catch(err){}
+      });
+    }catch(e){}
+
+    /* 입력 중이었다면 포커스가 빠질 때 미뤄 둔 동기화를 적용 */
+    try{
+      document.addEventListener('focusout', function(){
+        if(!pendingReason) return;
+        setTimeout(function(){ if(pendingReason && !isTyping()) tryApply(pendingReason); }, 80);
+      }, true);
+    }catch(e){}
+    try{
+      document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible' && pendingReason && !isTyping()) tryApply(pendingReason);
+      });
+    }catch(e){}
+    try{
+      window.addEventListener('pageshow', function(e){ if(e && e.persisted) tryApply('pageshow'); });
+    }catch(e){}
+  }catch(e){}
+})();
