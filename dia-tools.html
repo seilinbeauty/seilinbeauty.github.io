@@ -10589,7 +10589,7 @@
       var m = L.marker(c, { icon: kwIcon(L, r), title: r.kw + " · " + rankShort(r), zIndexOffset: 200 });
       var pop = popupHtml(r);
       m.__rmPop = pop;
-      m.bindPopup(pop, { maxWidth: 300, minWidth: 210 });
+      m.bindPopup(pop, { maxWidth: 300, minWidth: 210, maxHeight: 270 });   /* 지도 높이(320px)보다 길면 팝업 안에서 스크롤 */
       (function(idx){
         m.on("popupopen", function(){
           RM.openIdx = idx;
@@ -10610,7 +10610,7 @@
       var m = L.marker(rg.coord, { icon: regionIcon(L, rg), title: rg.kw + " · " + rankShort(rg), zIndexOffset: 120 });
       var pop = rgPopupHtml(rg);
       m.__rmPop = pop;
-      m.bindPopup(pop, { maxWidth: 300, minWidth: 220 });
+      m.bindPopup(pop, { maxWidth: 300, minWidth: 220, maxHeight: 270 });
       (function(kk){
         m.on("popupopen", function(){
           RM.openIdx = key;
