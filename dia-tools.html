@@ -11089,6 +11089,7 @@
         r.status = (res && res.error === "blocked") ? "blocked" : "error";
         r.err = (res && res.error) || "unknown";
         r.top1State = "fail";
+        if (r.status === "blocked") DTENV.coolUntil = Date.now() + 15000;   /* 차단 직후 다음 요청을 잠시 쉬게 */
         return null;
       }
       r.status = "ok";
@@ -11147,8 +11148,8 @@
       while (k < tasks.length && itemDetail(tasks[k].r, tasks[k].it)) k++;   /* 이미 불러온 곳은 건너뛴다 */
       if (k >= tasks.length) return;
       var t = tasks[k++];
-      /* 순차 백그라운드 · 간격을 두어 열람 프록시 429를 줄인다 */
-      ensureRowDetail(t.r, t.it).then(function(){ setTimeout(next, 1900); });
+      /* 순차 백그라운드 · 간격을 두어 열람 프록시 429를 줄인다 (약 4.2초에 1곳) */
+      ensureRowDetail(t.r, t.it).then(function(){ setTimeout(next, 4200); });
     }
     if (tasks.length) setTimeout(next, 600);
   }
@@ -11178,6 +11179,11 @@
     var i = 0;
     function step(){
       if (i >= RM.rows.length) { finishRun(); return; }
+      if (DTENV.coolUntil && Date.now() < DTENV.coolUntil) {   /* 429 백오프 중이면 다음 키워드는 잠시 뒤에 */
+        setState((i + 1) + " / " + RM.rows.length + " · 자동 조회 제한을 피하려고 잠시 쉬는 중…");
+        setTimeout(step, Math.max(500, DTENV.coolUntil - Date.now() + 300));
+        return;
+      }
       var r = RM.rows[i];
       r.status = "loading";
       r.mineKnown = !!(mine.id || mine.name);
