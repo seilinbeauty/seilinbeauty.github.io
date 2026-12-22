@@ -501,6 +501,55 @@
   .rm-pop ol{margin:0;padding-left:16px;font-size:12px;color:#374151;}
   .rm-pop li{margin:1px 0;word-break:break-word;}
   .rm-pop-note{font-size:11px;color:#6b7280;margin-top:6px;line-height:1.45;}
+  /* ── 순위 지도 v2 (2026-12-22): 지역·업종 비교 모드 · 1~5위 전체 · 공통 키워드 분석 · 지도 이동 자동 조회 ── */
+  .rm-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#f9fafb;}
+  .rm-md-l{font-size:11px;font-weight:800;color:#6b7280;white-space:nowrap;}
+  .rm-sel{flex:1 1 130px;min-width:0;max-width:100%;font-size:12px;font-weight:700;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#111827;}
+  .rm-auto-lbl{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#374151;white-space:nowrap;cursor:pointer;}
+  .rm-auto-lbl input{width:14px;height:14px;margin:0;}
+  .rm-lg-rg{background:#fff;border:2px solid #6366f1;}
+  .rm-pin-rg{display:block;text-align:center;padding:3px 7px;border-radius:9px;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.28);color:#fff;font-size:10.5px;font-weight:800;line-height:1.25;white-space:nowrap;font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;}
+  .rm-pin-rg .rm-pin-l1{display:block;}
+  .rm-pin-rg .rm-pin-l2{display:block;font-size:9px;font-weight:700;opacity:.95;margin-top:1px;}
+  .rm-tb-toggle{flex:0 0 auto;font-size:11px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:3px 9px;cursor:pointer;}
+  .rm-tb-toggle:hover{background:#dbeafe;}
+  .rm-tb-all{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;margin-top:2px;padding:7px 9px;border-radius:10px;background:#f9fafb;border:1px solid #e5e7eb;min-width:0;}
+  .rm-tb-shop{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:5px 0;border-bottom:1px dashed #e5e7eb;min-width:0;}
+  .rm-tb-shop:last-child{border-bottom:0;}
+  .rm-tb-shop-rk{flex:0 0 auto;display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:#6b7280;border-radius:999px;padding:1px 7px;}
+  .rm-tb-shop-nm{flex:1 1 100px;min-width:0;font-size:12px;font-weight:800;color:#111827;word-break:break-word;}
+  .rm-tb-shop-r{flex:0 0 auto;font-size:11px;color:#4b5563;white-space:nowrap;}
+  .rm-tb-shop-r b{color:#111827;}
+  .rm-tb-shop-w{font-size:10.5px;color:#9ca3af;}
+  .rm-analyze{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;}
+  .rm-an-hd{display:flex;align-items:baseline;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;}
+  .rm-an-hd b{font-size:13.5px;font-weight:800;color:#111827;}
+  .rm-an-hd span{font-size:11.5px;color:#6b7280;line-height:1.45;}
+  .rm-an-sum{margin-top:8px;padding:9px 11px;border-radius:11px;background:#f9fafb;border:1px solid var(--line);font-size:11.5px;color:#4b5563;line-height:1.55;word-break:break-word;}
+  .rm-an-sum b{color:#111827;}
+  .rm-an-sub{font-size:11.5px;font-weight:800;color:#374151;margin:10px 0 4px;}
+  .rm-an-bar{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11.5px;min-width:0;}
+  .rm-an-k{flex:0 1 44%;min-width:0;font-weight:700;color:#1d4ed8;word-break:break-word;font-size:11.5px;}
+  .rm-an-track{flex:1 1 30%;height:8px;background:#eef2f7;border-radius:999px;overflow:hidden;min-width:36px;}
+  .rm-an-track i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:999px;}
+  .rm-an-c{flex:0 0 auto;font-weight:800;color:#111827;white-space:nowrap;font-size:11px;}
+  .rm-an-recs{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+  .rm-an-rec{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0;}
+  .rm-an-tag{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;color:#fff;background:#2563eb;white-space:nowrap;}
+  .rm-an-tag.rm-an-tag-n{background:#0d9488;}
+  .rm-an-rec-k{font-size:12.5px;font-weight:800;color:#111827;word-break:break-word;min-width:0;}
+  .rm-an-rec-why{flex:1 1 100%;font-size:11px;color:#6b7280;line-height:1.45;word-break:break-word;}
+  .rm-an-rule{margin-top:7px;font-size:10.5px;color:#9ca3af;line-height:1.5;word-break:break-word;}
+  .rm-an-none{font-size:11.5px;color:#6b7280;line-height:1.55;}
+  .rm-pop ul.rm-pop-shops{list-style:none;margin:2px 0 0;padding:0;}
+  .rm-pop ul.rm-pop-shops li{display:block;margin:0;padding:5px 0;border-top:1px dashed #e5e7eb;}
+  .rm-pop ul.rm-pop-shops li:first-child{border-top:0;}
+  .rm-pop-sh-n{font-size:12px;font-weight:800;color:#111827;word-break:break-word;}
+  .rm-pop-sh-r{font-size:11px;color:#4b5563;}
+  .rm-pop-sh-k{font-size:10.5px;color:#1d4ed8;line-height:1.45;word-break:break-word;}
+  .rm-pop-sh-w{font-size:10.5px;color:#9ca3af;}
+  .rm-pop-rk{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#6b7280;border-radius:999px;padding:0 6px;margin-right:4px;}
+  @media(max-width:560px){.rm-sel{flex:1 1 100%;}.rm-an-k{flex:0 1 46%;}}
   .leaflet-container{font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;}
   .leaflet-popup-content{margin:11px 12px;}
 </style>
@@ -1077,13 +1126,26 @@
       <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
         <div class="bench" style="grid-template-columns:minmax(0,1fr);">
           <section class="card" id="rmCard">
-            <div class="card-hd"><div><h2 class="card-t">🗺️ 내 주변 키워드 5개 순위 지도</h2><p class="card-sub">키워드 5개마다 내 샵 실제 순위(네이버 상위 5곳 기준)·상위 1~3위 경쟁샵·월간 조회수를 지도 핀과 목록으로 보여줍니다. 조회 전이거나 결과가 없으면 숫자를 지어내지 않고 ‘조회 필요’·‘순위권 외’로 표시합니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">🗺️ 내 주변 키워드 5개 순위 지도</h2><p class="card-sub">키워드 5개마다 내 샵 실제 순위(네이버 상위 5곳 기준)·상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개)·월간 조회수를 지도 핀과 목록으로 보여주고, 공통 키워드에서 추천 키워드 5개를 뽑습니다. 조회 전이거나 결과가 없으면 숫자를 지어내지 않고 ‘조회 필요’·‘순위권 외’로 표시합니다.</p></div></div>
             <label class="lbl" for="rmKwInput">키워드 5개 (쉼표로 구분 · 지역+시술로 바꿔 다시 조회할 수 있습니다)</label>
             <div class="rm-row">
               <input id="rmKwInput" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌, 강서 속눈썹펌, 발산 속눈썹펌, 목동 속눈썹펌">
               <button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button>
             </div>
-            <div id="rmState" class="mini-note">버튼을 누르면 각 키워드의 네이버 플레이스 상위 5곳, 내 샵 순위, 월간 조회수(검색광고), 1위 업체 리뷰 수를 실제 조회값으로 표시합니다.</div>
+            <div class="rm-mode">
+              <label class="rm-md-l" for="rmRegionSel">지역 범위</label>
+              <select id="rmRegionSel" class="rm-sel">
+                <option value="near">내 주변 5곳(기본)</option>
+                <option value="seosouth">서울 서남권(강서·양천·영등포·구로·마포)</option>
+                <option value="seoul">서울 주요 구</option>
+                <option value="metro">경기·인천 주요</option>
+                <option value="nation">전국 주요</option>
+              </select>
+              <label class="rm-md-l" for="rmCatSel">업종</label>
+              <select id="rmCatSel" class="rm-sel"></select>
+              <label class="rm-auto-lbl"><input type="checkbox" id="rmAutoMove" checked> 지도 이동 시 자동 조회</label>
+            </div>
+            <div id="rmState" class="mini-note">버튼을 누르면 각 키워드의 네이버 플레이스 상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개), 내 샵 순위, 월간 조회수(검색광고)를 실제 조회값으로 표시하고 공통 키워드에서 추천 키워드 5개를 도출합니다.</div>
             <div id="rmMap" class="rm-map"></div>
             <div class="rm-legend">
               <span><i style="background:#16a34a"></i>1~5위</span>
@@ -1091,9 +1153,11 @@
               <span><i style="background:#dc2626"></i>11위 밖 · 순위권 외</span>
               <span><i style="background:#9ca3af"></i>미조회</span>
               <span><i class="rm-lg-shop"></i>내 샵</span>
+              <span><i class="rm-lg-rg"></i>지도 이동 자동 조회 지역</span>
             </div>
             <div id="rmList" class="rm-list"></div>
             <div id="rmTopBox" class="rm-topbox"></div>
+            <div id="rmAnalysis" class="rm-analyze"></div>
           </section>
         </div>
       </div>
@@ -10027,7 +10091,7 @@
     "광명":[37.47855,126.86439], "하남":[37.53925,127.21487], "남양주":[37.63594,127.21651],
     "용인":[37.32229,127.09721], "성남":[37.42016,127.12621], "의정부":[37.73807,127.03397],
     "대전":[36.3497,127.3849], "대구":[35.8713,128.6018], "부산":[35.17995,129.07524],
-    "서면":[35.15777,129.05926], "해운대":[35.1629,129.1638], "광주":[35.15581,126.83064],
+    "서면":[35.15777,129.05926], "해운대":[35.1629,129.1638], "서울":[37.5665,126.978], "광주":[35.15581,126.83064],
     "울산":[35.53917,129.31191], "제주":[33.48877,126.49871]
   };
 
@@ -10081,10 +10145,51 @@
     "성남":["성남","분당","수원","용인","잠실"], "의정부":["의정부","노원","상계","중계","길음"]
   };
 
+  /* ── 비교 모드(지역 범위·업종) — 모든 목록은 앞에서부터 최대 5곳을 키워드 5개로 조회한다 ── */
+  var CATS = ["속눈썹펌", "속눈썹연장", "네일", "반영구", "왁싱", "피부관리", "SMP"];
+  var MODE_RG = {
+    seosouth: ["강서구", "양천구", "영등포구", "구로구", "마포구"],
+    seoul: ["강남구", "서초구", "송파구", "마포구", "강서구"],
+    metro: ["분당", "일산", "수원", "부천", "인천"],
+    nation: ["서울", "부산", "대구", "대전", "광주"]
+  };
+  /* 지도 이동 자동 조회용 거점 좌표 — 서울 25개 구 + 경기·인천 + 전국 주요 (n: 검색어에 쓰는 이름, s: 핀 라벨용 짧은 이름) */
+  var REGION_COORD = [
+    { n: "종로구", s: "종로", la: 37.5729, lo: 126.9794 }, { n: "중구", s: "중구", la: 37.5641, lo: 126.9979 },
+    { n: "용산구", s: "용산", la: 37.5324, lo: 126.9906 }, { n: "성동구", s: "성동", la: 37.5634, lo: 127.0365 },
+    { n: "광진구", s: "광진", la: 37.5385, lo: 127.0823 }, { n: "동대문구", s: "동대문", la: 37.5744, lo: 127.0396 },
+    { n: "중랑구", s: "중랑", la: 37.6066, lo: 127.0925 }, { n: "성북구", s: "성북", la: 37.5894, lo: 127.0167 },
+    { n: "강북구", s: "강북", la: 37.6396, lo: 127.0257 }, { n: "도봉구", s: "도봉", la: 37.6688, lo: 127.0471 },
+    { n: "노원구", s: "노원", la: 37.6542, lo: 127.0568 }, { n: "은평구", s: "은평", la: 37.6027, lo: 126.9291 },
+    { n: "서대문구", s: "서대문", la: 37.5791, lo: 126.9368 }, { n: "마포구", s: "마포", la: 37.5663, lo: 126.9019 },
+    { n: "양천구", s: "양천", la: 37.5169, lo: 126.8664 }, { n: "강서구", s: "강서", la: 37.5509, lo: 126.8495 },
+    { n: "구로구", s: "구로", la: 37.4954, lo: 126.8874 }, { n: "금천구", s: "금천", la: 37.4569, lo: 126.8956 },
+    { n: "영등포구", s: "영등포", la: 37.5264, lo: 126.8962 }, { n: "동작구", s: "동작", la: 37.5124, lo: 126.9393 },
+    { n: "관악구", s: "관악", la: 37.4784, lo: 126.9516 }, { n: "서초구", s: "서초", la: 37.4837, lo: 127.0324 },
+    { n: "강남구", s: "강남", la: 37.5172, lo: 127.0473 }, { n: "송파구", s: "송파", la: 37.5145, lo: 127.1059 },
+    { n: "강동구", s: "강동", la: 37.5301, lo: 127.1238 },
+    { n: "수원", s: "수원", la: 37.2636, lo: 127.0286 }, { n: "성남", s: "성남", la: 37.42, lo: 127.1267 },
+    { n: "분당", s: "분당", la: 37.3826, lo: 127.1188 }, { n: "의정부", s: "의정부", la: 37.738, lo: 127.0339 },
+    { n: "안양", s: "안양", la: 37.3943, lo: 126.9568 }, { n: "부천", s: "부천", la: 37.5034, lo: 126.766 },
+    { n: "광명", s: "광명", la: 37.4786, lo: 126.8644 }, { n: "평택", s: "평택", la: 36.9921, lo: 127.1129 },
+    { n: "안산", s: "안산", la: 37.3219, lo: 126.8309 }, { n: "고양", s: "고양", la: 37.6584, lo: 126.832 },
+    { n: "용인", s: "용인", la: 37.2411, lo: 127.1776 }, { n: "김포", s: "김포", la: 37.6154, lo: 126.7157 },
+    { n: "하남", s: "하남", la: 37.5393, lo: 127.2148 }, { n: "남양주", s: "남양주", la: 37.636, lo: 127.2165 },
+    { n: "인천", s: "인천", la: 37.4563, lo: 126.7052 }, { n: "부평", s: "부평", la: 37.5071, lo: 126.7219 },
+    { n: "송도", s: "송도", la: 37.3825, lo: 126.6564 }, { n: "구월", s: "구월", la: 37.4487, lo: 126.7019 },
+    { n: "서울", s: "서울", la: 37.5665, lo: 126.978 }, { n: "부산", s: "부산", la: 35.1796, lo: 129.0756 },
+    { n: "대구", s: "대구", la: 35.8714, lo: 128.6014 }, { n: "대전", s: "대전", la: 36.3504, lo: 127.3845 },
+    { n: "광주", s: "광주", la: 35.1557, lo: 126.831 }, { n: "울산", s: "울산", la: 35.5384, lo: 129.3114 },
+    { n: "세종", s: "세종", la: 36.48, lo: 127.289 }, { n: "제주", s: "제주", la: 33.4996, lo: 126.5312 }
+  ];
+
   var KWKEY = "dia_rankmap_kw_v1__";
   var RM = { kws: [], rows: [], map: null, layer: null, markers: {}, meMarker: null, openIdx: -1,
              meCoord: null, meSrc: "", running: false, fitCount: 0, booted: false, lastGeo: 0, lfPromise: null,
-             everRan: false, entryAuto: false };
+             everRan: false, entryAuto: false,
+             /* v2 */ cat: "", catTouched: false, expanded: {}, anVol: {}, anVolReq: {},
+             regionRows: {}, regionKeys: [], regionQ: [], regionBusy: false, rgInflight: {},
+             autoMove: true, moveTimer: null, ignoreMoveUntil: 0, gen: 0, lastBase: "", pendingMode: false };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -10222,6 +10327,12 @@
       L.control.zoom({ position: "topright" }).addTo(RM.map);   /* 왼쪽 위 핀과 겹치지 않게 오른쪽 위에 둔다 */
       L.tileLayer(OSM_URL, { maxZoom: 19, attribution: OSM_ATTR }).addTo(RM.map);
       RM.layer = L.layerGroup().addTo(RM.map);
+      /* 지도 드래그·줌이 멈추면(650ms 디바운스) 화면 안의 아직 안 불러온 지역을 최대 2곳씩 자동 조회 */
+      RM.map.on("moveend", function(){
+        if (Date.now() < RM.ignoreMoveUntil) return;   /* fitBounds·setView 같은 프로그램 이동은 무시 */
+        if (RM.moveTimer) clearTimeout(RM.moveTimer);
+        RM.moveTimer = setTimeout(function(){ RM.moveTimer = null; boundsCheck(); }, 650);
+      });
       paintMarkers();
       return RM.map;
     }).catch(function(){
@@ -10268,6 +10379,35 @@
     if (r.status === "error") return "조회 실패";
     return "조회 필요";
   }
+  /* 핀 라벨: 짧은 지역명 + 핵심 상태 (예: 까치산 3위 · 강서 권외 · 양천 1위) */
+  function kwShort(r){
+    var a = kwArea(r.kw);
+    if (a && a.key) return a.key;
+    var t = String(r.kw || "").split(/\s+/)[0] || "";
+    return t.length > 6 ? t.slice(0, 6) : t;
+  }
+  function pinLabel(r){
+    var k = kwShort(r), s = pinText(r);
+    return k ? (k + " " + s) : s;
+  }
+  function txtW(s, pad, fs){
+    var w = 0; s = String(s || ""); fs = fs || 11;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); w += (c > 255 ? fs : fs * 0.62); }
+    return Math.ceil(w + (pad == null ? 18 : pad));
+  }
+  function volShort(vol){
+    if (!vol || !vol.ok) return "월 -";
+    var v = volInfo(vol);
+    return String(v.main || "").replace("월 조회수 ", "월 ") || "월 -";
+  }
+  function rgLabel(rg){
+    return (rg.short || kwShort(rg)) + " " + pinText(rg);
+  }
+  function rgSub(rg){
+    var ks = kwsOfDetail(rg && rg.top1 && rg.top1.ok ? rg.top1 : null);
+    var k1 = ks.length ? ("#" + ks[0]) : "키워드 미확인";
+    return k1 + " · " + volShort(rg.vol);
+  }
   function cnt(x){
     if (typeof x === "number" && isFinite(x)) return { n: x, exact: true };
     var s = String(x == null ? "" : x).trim();
@@ -10302,6 +10442,8 @@
     }
     return out;
   }
+  /* 1~5위 상세 조회 큐·재시도 가드 (DTENV: 동시 2개 제한·실패 후 자동 재시도 금지) */
+  var DTENV = { q: [], active: 0, max: 2, inflight: {}, fail: {} };
   function rowCoord(r){
     if (r.coord) return r.coord;
     var a = kwArea(r.kw);
@@ -10322,20 +10464,50 @@
     return null;
   }
 
+  function kwsOfDetail(d){
+    if (!d || !d.ok) return [];
+    return top1Kws({ top1: d });
+  }
+  function itemDetail(r, it){
+    if (!r || !it || !r.details) return null;
+    var d = r.details[String(it.id)];
+    return (d && d.ok) ? d : null;
+  }
+  function detailState(r, it){
+    if (!it) return "none";
+    var id = String(it.id);
+    if (r.details && r.details[id]) return r.details[id].ok ? "ok" : "fail";
+    if (r.pending && r.pending[id]) return "loading";
+    if (DTENV.fail[id]) return "fail";
+    return "idle";
+  }
+  function shopLiHtml(it, d, st){
+    var h = '<li><div class="rm-pop-sh-n"><span class="rm-pop-rk">' + esc((it.rank || 0) + "위") + '</span>' + esc(it.name || "-") + '</div>';
+    if (st === "ok" && d) {
+      h += '<div class="rm-pop-sh-r">방문자 ' + cntText(d.visitor) + ' · 블로그 ' + cntText(d.blog) + '</div>';
+      var ks = kwsOfDetail(d);
+      h += '<div class="rm-pop-sh-k">' + (ks.length ? ks.map(function(k){ return "#" + esc(k); }).join(" ") : '<span class="rm-pop-sh-w">대표 키워드 미확인</span>') + '</div>';
+    } else if (st === "loading") {
+      h += '<div class="rm-pop-sh-r">방문자 - · 블로그 -</div><div class="rm-pop-sh-w">상세 불러오는 중…</div>';
+    } else if (st === "fail") {
+      h += '<div class="rm-pop-sh-r">방문자 - · 블로그 -</div><div class="rm-pop-sh-w">상세 조회 실패 · 미확인</div>';
+    } else {
+      h += '<div class="rm-pop-sh-r">방문자 - · 블로그 -</div><div class="rm-pop-sh-w">대표 키워드 미확인</div>';
+    }
+    h += '</li>';
+    return h;
+  }
   function popupHtml(r){
     var v = volInfo(r.vol);
     var h = '<div class="rm-pop"><div class="rm-pop-k">' + esc(r.kw) + '</div>';
     h += '<div class="rm-pop-row"><span>내 샵 순위</span><b style="color:' + pinColor(r) + '">' + esc(rankText(r)) + '</b></div>';
     h += '<div class="rm-pop-vol"><b>' + esc(v.main) + '</b>' + (v.sub ? '<span>' + esc(v.sub) + '</span>' : '') + '</div>';
-    var pk = top1Kws(r);
-    h += '<div class="rm-pop-kws"><span>1위 대표 키워드:</span> ' + (pk.length ? pk.map(function(k){ return '<b>#' + esc(k) + '</b>'; }).join(' ') : '<b style="color:#9ca3af;font-weight:600;">대표 키워드 미확인</b>') + '</div>';
-    if (r.status === "ok") {
-      var top3 = (r.items || []).slice(0, 3);
-      if (top3.length) {
-        h += '<div class="rm-pop-sub">상위 1~3위 경쟁샵</div><ol>';
-        top3.forEach(function(it){ h += '<li>' + esc(it.name || "-") + '</li>'; });
-        h += '</ol>';
-      }
+    if (r.status === "ok" && r.items && r.items.length) {
+      h += '<div class="rm-pop-sub">상위 1~5위 업체 · 방문자/블로그 리뷰 · 대표 키워드</div><ul class="rm-pop-shops">';
+      r.items.slice(0, 5).forEach(function(it){
+        h += shopLiHtml(it, itemDetail(r, it), detailState(r, it));
+      });
+      h += '</ul>';
       if (!r.mineKnown) h += '<div class="rm-pop-note">내 매장(플레이스 주소·매장명)을 넣으면 내 순위가 표시됩니다.</div>';
       else if (!r.rank) h += '<div class="rm-pop-note">네이버 상위 5곳에 내 샵이 없습니다. (순위권 외)</div>';
       if (r.at) h += '<div class="rm-pop-note">' + esc(r.at) + ' 조회 기준</div>';
@@ -10351,6 +10523,36 @@
     h += '</div>';
     return h;
   }
+  /* 지도 이동 자동 조회 지역 핀의 팝업 — 지역명·1위 업체·대표 키워드·월 조회수 요약 */
+  function rgPopupHtml(rg){
+    var v = volInfo(rg.vol);
+    var h = '<div class="rm-pop"><div class="rm-pop-k">' + esc(rg.kw) + '</div>';
+    h += '<div class="rm-pop-row"><span>내 샵 순위</span><b style="color:' + pinColor(rg) + '">' + esc(rankText(rg)) + '</b></div>';
+    h += '<div class="rm-pop-vol"><b>' + esc(v.main) + '</b>' + (v.sub ? '<span>' + esc(v.sub) + '</span>' : '') + '</div>';
+    if (rg.status === "ok" && rg.items && rg.items.length) {
+      var top = rg.items[0];
+      var d = (rg.top1 && rg.top1.ok) ? rg.top1 : itemDetail(rg, top);
+      var ks = kwsOfDetail(d);
+      h += '<div class="rm-pop-sub">1위 업체 · 대표 키워드 · 리뷰</div>';
+      h += '<div class="rm-pop-sh-n"><span class="rm-pop-rk">1위</span>' + esc(top.name || "-") + '</div>';
+      h += '<div class="rm-pop-sh-r">방문자 ' + (d ? cntText(d.visitor) : "-") + ' · 블로그 ' + (d ? cntText(d.blog) : "-") + '</div>';
+      h += '<div class="rm-pop-sh-k">' + (ks.length ? ks.map(function(k){ return "#" + esc(k); }).join(" ") : '<span class="rm-pop-sh-w">대표 키워드 미확인</span>') + '</div>';
+      h += '<ul class="rm-pop-shops">';
+      rg.items.slice(0, 5).forEach(function(it){
+        h += '<li><div class="rm-pop-sh-n"><span class="rm-pop-rk">' + esc((it.rank || 0) + "위") + '</span>' + esc(it.name || "-") + '</div></li>';
+      });
+      h += '</ul>';
+      if (rg.at) h += '<div class="rm-pop-note">' + esc(rg.at) + ' 조회 기준 · 지도 이동 자동 조회</div>';
+    } else if (rg.status === "blocked") {
+      h += '<div class="rm-pop-note">네이버가 자동 조회를 잠시 막았습니다(차단됨). 잠시 뒤 다시 움직여 주세요. 숫자를 지어내지 않았습니다.</div>';
+    } else if (rg.status === "loading") {
+      h += '<div class="rm-pop-note">조회 중입니다…</div>';
+    } else {
+      h += '<div class="rm-pop-note">조회 결과를 확정하지 못했습니다. 잠시 뒤 다시 움직여 주세요.</div>';
+    }
+    h += '</div>';
+    return h;
+  }
   function mePopupHtml(){
     var si = shopInfo();
     return '<div class="rm-pop"><div class="rm-pop-k">★ 내 샵</div>'
@@ -10360,6 +10562,19 @@
   }
 
   /* ---------- 지도 핀 그리기 ---------- */
+  function kwIcon(L, r){
+    var label = pinLabel(r);
+    var w = txtW(label, 18, 11), hh = 22;
+    var html = '<div class="rm-pin" style="background:' + pinColor(r) + '">' + esc(label) + '</div>';
+    return L.divIcon({ className: "rm-pin-wrap", html: html, iconSize: [w, hh], iconAnchor: [w / 2, hh], popupAnchor: [0, -hh + 4] });
+  }
+  function regionIcon(L, rg){
+    var l1 = rgLabel(rg), l2 = rgSub(rg);
+    var w = Math.max(txtW(l1, 18, 10.5), txtW(l2, 16, 9)), hh = 36;
+    var html = '<div class="rm-pin-rg" style="background:' + pinColor(rg) + '"><span class="rm-pin-l1">' + esc(l1) + '</span><span class="rm-pin-l2">' + esc(l2) + '</span></div>';
+    /* 자동 조회 지역 핀은 구 중심 좌표 위쪽에 살짝 띄워 5개 키워드 핀과 겹침을 줄인다 */
+    return L.divIcon({ className: "rm-pin-wrap", html: html, iconSize: [w, hh], iconAnchor: [w / 2, hh + 14], popupAnchor: [0, -hh - 10] });
+  }
   function paintMarkers(){
     if (!RM.map || !window.L) return;
     var L = window.L;
@@ -10371,23 +10586,47 @@
     RM.rows.forEach(function(r, i){
       var c = rowCoord(r);
       if (!c) return;
-      var html = '<div class="rm-pin" style="background:' + pinColor(r) + '">' + esc(pinText(r)) + '</div>';
-      var ic = L.divIcon({ className: "rm-pin-wrap", html: html, iconSize: [40, 24], iconAnchor: [20, 12], popupAnchor: [0, -10] });
-      var m = L.marker(c, { icon: ic, title: r.kw + " · " + rankShort(r) });
-      m.bindPopup(popupHtml(r), { maxWidth: 270, minWidth: 190 });
+      var m = L.marker(c, { icon: kwIcon(L, r), title: r.kw + " · " + rankShort(r), zIndexOffset: 200 });
+      var pop = popupHtml(r);
+      m.__rmPop = pop;
+      m.bindPopup(pop, { maxWidth: 300, minWidth: 210 });
       (function(idx){
-        m.on("popupopen", function(){ RM.openIdx = idx; });
+        m.on("popupopen", function(){
+          RM.openIdx = idx;
+          var rr = RM.rows[idx];
+          if (rr && rr.items) rr.items.slice(1, 5).forEach(function(it){ ensureRowDetail(rr, it); });
+        });
         m.on("popupclose", function(){ if (RM.openIdx === idx) RM.openIdx = -1; });
       })(i);
       m.addTo(RM.layer);
       RM.markers[i] = m;
       pts.push(c);
     });
+    /* 지도 이동으로 자동 조회된 지역 핀 (지역명 + 순위 / 1위 대표 키워드 · 월 조회수) — fitBounds 에는 넣지 않는다(루프 방지) */
+    RM.regionKeys.forEach(function(k){
+      var rg = RM.regionRows[k];
+      if (!rg || !rg.coord) return;
+      var key = "rg:" + k;
+      var m = L.marker(rg.coord, { icon: regionIcon(L, rg), title: rg.kw + " · " + rankShort(rg), zIndexOffset: 120 });
+      var pop = rgPopupHtml(rg);
+      m.__rmPop = pop;
+      m.bindPopup(pop, { maxWidth: 300, minWidth: 220 });
+      (function(kk){
+        m.on("popupopen", function(){
+          RM.openIdx = key;
+          var rr = RM.regionRows[kk];
+          if (rr && rr.items && rr.items[0]) ensureRowDetail(rr, rr.items[0]);
+        });
+        m.on("popupclose", function(){ if (RM.openIdx === key) RM.openIdx = -1; });
+      })(k);
+      m.addTo(RM.layer);
+      RM.markers[key] = m;
+    });
     var sc = shopCoord();
     if (sc) {
       /* 내 샵 핀은 1~5위 핀과 겹치지 않게 조금 위로 띄워 표시한다 */
       var mic = L.divIcon({ className: "rm-pin-wrap", html: '<div class="rm-pin rm-pin-me">★ 내 샵</div>', iconSize: [60, 24], iconAnchor: [30, 26], popupAnchor: [0, -24] });
-      RM.meMarker = L.marker(sc, { icon: mic, title: "내 샵" });
+      RM.meMarker = L.marker(sc, { icon: mic, title: "내 샵", zIndexOffset: 400 });
       RM.meMarker.bindPopup(mePopupHtml(), { maxWidth: 270, minWidth: 190 });
       RM.meMarker.addTo(RM.layer);
       pts.push(sc);
@@ -10396,9 +10635,10 @@
       RM.fitCount = pts.length;
       var b = L.latLngBounds(pts.map(function(p){ return L.latLng(p[0], p[1]); }));
       /* 아래쪽은 출처 표시(attribution)가 가리지 않게 조금 더 띄운다 */
+      RM.ignoreMoveUntil = Date.now() + 1200;   /* 프로그램 fitBounds 로 생기는 moveend 는 자동 조회 대상에서 제외 */
       RM.map.fitBounds(b, { paddingTopLeft: [14, 14], paddingBottomRight: [14, 26], maxZoom: 14 });
     }
-    if (keep >= 0 && RM.markers[keep]) { RM.openIdx = keep; RM.markers[keep].openPopup(); }
+    if (keep !== -1 && RM.markers[keep]) { RM.openIdx = keep; RM.markers[keep].openPopup(); }
   }
 
   /* ---------- 목록·1위 통계 그리기 ---------- */
@@ -10425,40 +10665,227 @@
   function renderTopBox(){
     var box = $("rmTopBox");
     if (!box) return;
-    var h = '<div class="rm-tb-hd"><b>🏆 지역·키워드별 1위 업체 통계</b><span>키워드별 네이버 1위 업체의 실제 방문자·블로그 리뷰 수 (공개 플레이스 페이지 조회값)</span></div>';
+    var h = '<div class="rm-tb-hd"><b>🏆 지역·키워드별 상위 업체 통계 (1~5위)</b><span>키워드별 네이버 상위 1~5위 업체의 실제 방문자·블로그 리뷰 수와 등록 대표 키워드(keywordList) — 공개 플레이스 페이지 조회값</span></div>';
     if (!RM.rows.length) { box.innerHTML = h + '<div class="rm-tb-sum">조회할 키워드가 없습니다.</div>'; return; }
     var visArr = [], blogArr = [], totArr = [], seenId = {};
+    var visA = [], blogA = [], totA = [], seenAll = {};
     RM.rows.forEach(function(r){
       var t = r.top1;
-      if (!t || !t.ok) return;
-      var tid = String(t.id || "");
-      if (tid) { if (seenId[tid]) return; seenId[tid] = 1; }   /* 같은 1위 업체가 여러 키워드에 겹치면 평균에 한 번만 센다 */
-      var hasV = (typeof t.visitor === "number" && isFinite(t.visitor) && t.visitor >= 0);
-      var hasB = (typeof t.blog === "number" && isFinite(t.blog) && t.blog >= 0);
-      if (hasV) visArr.push(t.visitor);
-      if (hasB) blogArr.push(t.blog);
-      if (hasV && hasB) totArr.push(t.visitor + t.blog);
+      if (t && t.ok) {
+        var tid = String(t.id || "");
+        if (!tid || !seenId[tid]) {
+          if (tid) seenId[tid] = 1;   /* 같은 1위 업체가 여러 키워드에 겹치면 평균에 한 번만 센다 */
+          var hasV = (typeof t.visitor === "number" && isFinite(t.visitor) && t.visitor >= 0);
+          var hasB = (typeof t.blog === "number" && isFinite(t.blog) && t.blog >= 0);
+          if (hasV) visArr.push(t.visitor);
+          if (hasB) blogArr.push(t.blog);
+          if (hasV && hasB) totArr.push(t.visitor + t.blog);
+        }
+      }
+      (r.items || []).slice(0, 5).forEach(function(it){
+        var d = itemDetail(r, it);
+        if (!d) return;
+        var id = String(it.id || d.id || "");
+        if (id && seenAll[id]) return;
+        if (id) seenAll[id] = 1;
+        var hv = (typeof d.visitor === "number" && isFinite(d.visitor) && d.visitor >= 0);
+        var hb = (typeof d.blog === "number" && isFinite(d.blog) && d.blog >= 0);
+        if (hv) visA.push(d.visitor);
+        if (hb) blogA.push(d.blog);
+        if (hv && hb) totA.push(d.visitor + d.blog);
+      });
     });
     function avg(a){ if (!a.length) return null; var s = 0; a.forEach(function(x){ s += x; }); return Math.round(s / a.length); }
     var av = avg(visArr), ab = avg(blogArr), at = avg(totArr);
+    var avA = avg(visA), abA = avg(blogA), atA = avg(totA);
     h += '<div class="rm-tb-sum"><span>전체 1위 업체 평균 리뷰 수</span> <b>' + (at == null ? "-" : (fmtN(at) + "건")) + '</b>'
       + '<div>방문자 평균 ' + (av == null ? "-" : (fmtN(av) + "건")) + ' · 블로그 평균 ' + (ab == null ? "-" : (fmtN(ab) + "건"))
-      + (totArr.length ? (' · 확인 ' + totArr.length + '곳 기준') : '') + '</div></div>';
-    RM.rows.forEach(function(r){
-      var top = (r.items && r.items[0]) ? r.items[0] : null;
-      var name = top ? (top.name || "-") : "-";
-      var ok1 = !!(r.top1 && r.top1.ok);
-      var kws1 = top1Kws(r);
-      h += '<div class="rm-tb-row"><div class="rm-tb-l"><b>' + esc(r.kw) + '</b><span>1위 ' + esc(name) + '</span></div>'
-        + '<div class="rm-tb-r"><span>방문자 <b>' + (ok1 ? cntText(r.top1.visitor) : "-") + '</b></span>'
-        + '<span>블로그 <b>' + (ok1 ? cntText(r.top1.blog) : "-") + '</b></span></div>'
-        + '<div class="rm-tb-kws">' + (kws1.length ? kws1.map(function(k){ return '<span class="rm-tb-kw">#' + esc(k) + '</span>'; }).join('') : '<span class="rm-tb-kw-none">대표 키워드 미확인</span>') + '</div></div>';
+      + (totArr.length ? (' · 확인 ' + totArr.length + '곳 기준') : '') + '</div>'
+      + '<div style="margin-top:4px;">상위 1~5위 전체 평균 리뷰 수 <b>' + (atA == null ? "-" : (fmtN(atA) + "건")) + '</b></div>'
+      + '<div>방문자 평균 ' + (avA == null ? "-" : (fmtN(avA) + "건")) + ' · 블로그 평균 ' + (abA == null ? "-" : (fmtN(abA) + "건"))
+      + (totA.length ? (' · 확인 ' + totA.length + '곳 기준') : '') + '</div></div>';
+    RM.rows.forEach(function(r, i){
+      var items = (r.items || []).slice(0, 5);
+      var top = items[0] || null;
+      var d1 = top ? itemDetail(r, top) : null;
+      var kws1 = kwsOfDetail(d1);
+      var names = items.map(function(it){ return it.rank + "위 " + (it.name || "-"); }).join(" · ");
+      var open = !!RM.expanded[i];
+      h += '<div class="rm-tb-row" data-rm-tbi="' + i + '"><div class="rm-tb-l"><b>' + esc(r.kw) + '</b><span>' + (names ? esc(names) : "1위 -") + '</span></div>'
+        + '<div class="rm-tb-r"><span>방문자 <b>' + (d1 ? cntText(d1.visitor) : "-") + '</b></span>'
+        + '<span>블로그 <b>' + (d1 ? cntText(d1.blog) : "-") + '</b></span></div>'
+        + '<div class="rm-tb-kws">' + (kws1.length ? kws1.map(function(k){ return '<span class="rm-tb-kw">#' + esc(k) + '</span>'; }).join('') : '<span class="rm-tb-kw-none">대표 키워드 미확인</span>') + '</div>'
+        + (items.length ? ('<button type="button" class="rm-tb-toggle" data-rm-tgt="' + i + '" aria-expanded="' + (open ? "true" : "false") + '">' + (open ? "1~5위 접기 ▴" : "1~5위 전체 보기 ▾") + '</button>') : '');
+      if (open && items.length) {
+        h += '<div class="rm-tb-all">';
+        items.forEach(function(it){
+          var d = itemDetail(r, it), st = detailState(r, it);
+          var ks = kwsOfDetail(d);
+          h += '<div class="rm-tb-shop"><span class="rm-tb-shop-rk" style="background:' + (it.rank === 1 ? "#16a34a" : "#6b7280") + '">' + esc((it.rank || 0) + "위") + '</span>'
+            + '<span class="rm-tb-shop-nm">' + esc(it.name || "-") + '</span>'
+            + '<span class="rm-tb-shop-r">방문자 <b>' + (d ? cntText(d.visitor) : "-") + '</b> · 블로그 <b>' + (d ? cntText(d.blog) : "-") + '</b></span>'
+            + (st === "loading" ? '<span class="rm-tb-shop-w">상세 불러오는 중…</span>' : (st === "fail" ? '<span class="rm-tb-shop-w">상세 조회 실패 · 미확인</span>' : (st === "idle" ? '<span class="rm-tb-shop-w">상세 대기</span>' : '')))
+            + '<div class="rm-tb-kws">' + (ks.length ? ks.map(function(k){ return '<span class="rm-tb-kw">#' + esc(k) + '</span>'; }).join('') : '<span class="rm-tb-kw-none">대표 키워드 미확인</span>') + '</div>'
+            + '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
     });
+    box.innerHTML = h;
+  }
+
+  /* ---------- 📊 상위 업체 공통 키워드 분석 & 추천 5개 (실측 keywordList 빈도 + 검색광고 월 조회수) ---------- */
+  function analysisStat(){
+    var stats = {}, order = [];
+    var seenShop = {}, nShops = 0, nDet = 0;
+    var rank1 = {}, n1 = 0;
+    RM.rows.forEach(function(r){
+      if (r.status !== "ok" || !r.items || !r.items.length) return;
+      r.items.slice(0, 5).forEach(function(it){
+        var d = itemDetail(r, it);
+        if (!d) return;
+        var id = String(it.id || d.id || "");
+        if (!id) return;
+        nDet++;
+        var isNew = !seenShop[id];
+        if (isNew) seenShop[id] = 1;
+        if (it.rank === 1 && !rank1[id]) { rank1[id] = 1; n1++; }
+        if (!isNew) return;
+        nShops++;
+        var ks = kwsOfDetail(d), added = {};
+        ks.forEach(function(kw){
+          var kk = norm(kw);
+          if (!kk || added[kk]) return;
+          added[kk] = 1;
+          if (!stats[kk]) { stats[kk] = { key: kk, disp: String(kw).replace(/\s+/g, " ").trim(), cnt: 0, top1cnt: 0, subcnt: 0 }; order.push(kk); }
+          stats[kk].cnt++;
+          if (it.rank === 1) stats[kk].top1cnt++; else stats[kk].subcnt++;
+        });
+      });
+    });
+    var all = order.map(function(k){ return stats[k]; });
+    all.sort(function(a, b){ return (b.cnt - a.cnt) || (b.top1cnt - a.top1cnt); });
+    return { all: all, n1: n1, nShops: nShops, nDet: nDet };
+  }
+  function volTotal(v){
+    if (!v || !v.ok) return -1;
+    var a = cnt(v.pc), b = cnt(v.mo);
+    if (!a || !b) return -1;
+    return a.n + b.n;
+  }
+  function volCached(kw){
+    var ck = "dia_rm_vol_v1__" + norm(kw);
+    var c = sget(ck);
+    if (c) { try { var o = JSON.parse(c); if (o && (Date.now() - o.ts) < 12 * 3600 * 1000) return o.v; } catch (e) {} }
+    return null;
+  }
+  function candidateVol(c){
+    if (RM.anVol && RM.anVol[c.key]) return RM.anVol[c.key];
+    var v = volCached(c.disp);
+    if (v) { RM.anVol[c.key] = v; return v; }
+    return null;
+  }
+  var ANV = { q: [], busy: false };
+  function requestAnVols(all){
+    if (!all || !all.length) return;
+    var n = 0;
+    for (var i = 0; i < all.length && n < 8; i++) {
+      var c = all[i];
+      if (RM.anVolReq[c.key]) continue;
+      if (candidateVol(c)) continue;
+      RM.anVolReq[c.key] = RM.gen;
+      ANV.q.push({ key: c.key, disp: c.disp, gen: RM.gen });
+      n++;
+    }
+    pumpAnVol();
+  }
+  function pumpAnVol(){
+    if (ANV.busy || !ANV.q.length) return;
+    ANV.busy = true;
+    var c = ANV.q.shift();
+    fetchVol(c.disp).then(function(v){
+      if (c.gen === RM.gen) RM.anVol[c.key] = v || { ok: false };
+      ANV.busy = false;
+      if (c.gen === RM.gen) scheduleUi();
+      setTimeout(pumpAnVol, 480);
+    }, function(){
+      if (c.gen === RM.gen) RM.anVol[c.key] = { ok: false };
+      ANV.busy = false;
+      setTimeout(pumpAnVol, 480);
+    });
+  }
+  function recommend(st){
+    var cands = st.all.filter(function(c){ return c.cnt >= 1; });
+    cands.forEach(function(c){ c.vol = volTotal(candidateVol(c)); });
+    var pick = {}, out = [];
+    var mains = cands.slice().sort(function(a, b){
+      return (b.cnt - a.cnt) || (b.vol - a.vol) || (b.top1cnt - a.top1cnt) || (a.disp.length - b.disp.length);
+    }).slice(0, 2);
+    mains.forEach(function(c){ pick[c.key] = 1; out.push({ kind: "main", c: c, by: "top" }); });
+    var rest = cands.filter(function(c){ return !pick[c.key]; });
+    var a = rest.filter(function(c){ return c.subcnt >= 2 && c.top1cnt < st.n1; });
+    a.sort(function(x, y){
+      var sx = x.vol >= 0 ? x.vol / x.cnt : -1, sy = y.vol >= 0 ? y.vol / y.cnt : -1;
+      return (sy - sx) || (y.cnt - x.cnt) || (y.vol - x.vol);
+    });
+    a.slice(0, 3).forEach(function(c){ pick[c.key] = 1; out.push({ kind: "niche", c: c, by: "repeat" }); });
+    if (out.length < 5) {
+      var b = rest.filter(function(c){ return !pick[c.key]; });
+      b.sort(function(x, y){
+        var sx = x.vol >= 0 ? x.vol / x.cnt : -1, sy = y.vol >= 0 ? y.vol / y.cnt : -1;
+        return (sy - sx) || (x.cnt - y.cnt) || (y.vol - x.vol);
+      });
+      for (var i = 0; i < b.length && out.length < 5; i++) { pick[b[i].key] = 1; out.push({ kind: "niche", c: b[i], by: "lowcomp" }); }
+    }
+    return out;
+  }
+  function recWhy(x, st){
+    var c = x.c;
+    var vtxt = c.vol >= 0 ? ("월 조회수 " + fmtN(c.vol) + "회") : "월 조회수 미확인";
+    if (x.by === "top") return "메인 · 출현 " + c.cnt + "곳(1위 " + c.top1cnt + "곳) · " + vtxt;
+    if (x.by === "repeat") return "틈새 · 2~5위 업체 " + c.subcnt + "곳 사용(전체 출현 " + c.cnt + "곳) · 1위 사용 " + c.top1cnt + "/" + st.n1 + "곳 · " + vtxt;
+    return "틈새 · 출현 " + c.cnt + "곳(낮은 경쟁) · " + vtxt;
+  }
+  function renderAnalysis(){
+    var box = $("rmAnalysis");
+    if (!box) return;
+    var h = '<div class="rm-an-hd"><b>📊 상위 업체 공통 키워드 분석 & 추천 5개</b><span>조회된 지역·업종의 1~5위 업체가 플레이스에 등록한 대표 키워드(keywordList) 실조회값 집계</span></div>';
+    if (!RM.rows.length) { box.innerHTML = h + '<div class="rm-an-sum">조회할 키워드가 없습니다.</div>'; return; }
+    var st = analysisStat();
+    if (!st.nDet) {
+      box.innerHTML = h + '<div class="rm-an-sum">상위 1~5위 업체 상세(리뷰·대표 키워드)를 불러오면 공통 키워드 빈도와 최적 추천 키워드 5개를 여기에 표시합니다.</div>';
+      return;
+    }
+    requestAnVols(st.all);
+    h += '<div class="rm-an-sum">상세 확인 <b>' + fmtN(st.nDet) + '</b>곳 · 서로 다른 업체 ' + fmtN(st.nShops) + '곳 · 1위 업체 ' + fmtN(st.n1) + '곳의 등록 대표 키워드 기준</div>';
+    var maxCnt = st.all.length ? st.all[0].cnt : 1;
+    h += '<div class="rm-an-sub">공통 등록 키워드 빈도 (상위 ' + Math.min(12, st.all.length) + '개)</div>';
+    if (!st.all.length) h += '<div class="rm-an-none">등록된 대표 키워드가 확인되지 않았습니다.</div>';
+    st.all.slice(0, 12).forEach(function(c){
+      var w = Math.max(6, Math.round(c.cnt / maxCnt * 100));
+      h += '<div class="rm-an-bar"><span class="rm-an-k">#' + esc(c.disp) + '</span><span class="rm-an-track"><i style="width:' + w + '%"></i></span><span class="rm-an-c">' + c.cnt + '곳' + (c.top1cnt ? (' · 1위 ' + c.top1cnt) : '') + '</span></div>';
+    });
+    var rec = recommend(st);
+    h += '<div class="rm-an-sub">최적 추천 키워드 5개 (실측 규칙)</div>';
+    if (!rec.length) {
+      h += '<div class="rm-an-none">추천할 공통 키워드가 아직 없습니다. 상위 업체 상세가 더 불러와지면 다시 계산됩니다.</div>';
+    } else {
+      h += '<div class="rm-an-recs">';
+      rec.forEach(function(x){
+        h += '<div class="rm-an-rec"><span class="rm-an-tag' + (x.kind === "niche" ? " rm-an-tag-n" : "") + '">' + (x.kind === "niche" ? "틈새" : "메인") + '</span>'
+          + '<span class="rm-an-rec-k">#' + esc(x.c.disp) + '</span>'
+          + '<span class="rm-an-rec-why">' + esc(recWhy(x, st)) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="rm-an-rule">선정 규칙: 메인 1~2개 = 출현 업체 수 1~2순위(동률이면 월 조회수 순) · 틈새 2~3개 = 2~5위에서 2곳 이상 반복하면서 1위 업체 전부가 쓰진 않는 키워드 우선, 다음은 월 조회수÷출현 업체 수가 큰 순 · 월 조회수는 검색광고 실응답만 표시하고 미확인이면 ‘미확인’으로 둡니다.</div>';
     box.innerHTML = h;
   }
   function refresh(){
     renderList();
     renderTopBox();
+    renderAnalysis();
     if (RM.map) paintMarkers(); else if (mapVisible()) ensureMap();
   }
   function setState(t){ var e = $("rmState"); if (e) e.textContent = t; }
@@ -10486,29 +10913,139 @@
       }, wait);
     });
   }
-  function getTop1(id){
+  /* 1~5위 공통 상세 조회(방문자·블로그 리뷰·keywordList) — 세션 캐시(dia_rm_t1_v2__) 우선,
+     동시 요청 2개 이하 큐, 실패 후 자동 재시도 금지(재시도 가드)로 429 차단을 줄인다 */
+  function detailSlot(fn){
+    return new Promise(function(resolve){
+      DTENV.q.push({ fn: fn, resolve: resolve });
+      pumpDetail();
+    });
+  }
+  function pumpDetail(){
+    if (DTENV.active >= DTENV.max) return;
+    while (DTENV.active < DTENV.max && DTENV.q.length) {
+      (function(job){
+        DTENV.active++;
+        var p;
+        try { p = job.fn(); } catch (e) { p = Promise.resolve(null); }
+        Promise.resolve(p).then(function(v){ DTENV.active--; try { job.resolve(v); } catch (e) {} setTimeout(pumpDetail, 300); },
+          function(){ DTENV.active--; try { job.resolve(null); } catch (e) {} setTimeout(pumpDetail, 300); });
+      })(DTENV.q.shift());
+    }
+  }
+  function getTop1(id, opts){
+    opts = opts || {};
+    id = String(id || "");
+    if (!id) return Promise.resolve({ ok: false, id: "" });
     var ck = "dia_rm_t1_v2__" + id;
     var c = sget(ck);
     if (c) { try { var o = JSON.parse(c); if (o && (Date.now() - o.ts) < 2 * 3600 * 1000 && o.v && Object.prototype.toString.call(o.v.keywordList) === "[object Array]") return Promise.resolve(o.v); } catch (e) {} }
+    if (DTENV.fail[id] && (Date.now() - DTENV.fail[id]) < (opts.retry ? 20000 : 180000)) return Promise.resolve({ ok: false, id: id, held: true });
+    if (DTENV.inflight[id]) return DTENV.inflight[id];
     if (typeof window.__diaPlaceLoad !== "function") return Promise.resolve({ ok: false, id: id });
-    return window.__diaPlaceLoad("https://m.place.naver.com/place/" + id + "/home").then(function(p){
-      var v;
-      if (p && p.shop) {
-        var vis = Number(p.visitor), bl = Number(p.blog);
-        var kwl = [];
-        if (Object.prototype.toString.call(p.keywordList) === "[object Array]") {
-          p.keywordList.forEach(function(k){
-            var s = String(k == null ? "" : k).replace(/\s+/g, " ").trim();
-            if (s && kwl.indexOf(s) < 0) kwl.push(s);
-          });
+    var p = detailSlot(function(){
+      return window.__diaPlaceLoad("https://m.place.naver.com/place/" + id + "/home").then(function(p0){
+        if (p0 && p0.shop) {
+          var vis = Number(p0.visitor), bl = Number(p0.blog);
+          var kwl = [];
+          if (Object.prototype.toString.call(p0.keywordList) === "[object Array]") {
+            p0.keywordList.forEach(function(k){
+              var s = String(k == null ? "" : k).replace(/\s+/g, " ").trim();
+              if (s && kwl.indexOf(s) < 0) kwl.push(s);
+            });
+          }
+          return { ok: true, id: id, shop: p0.shop, visitor: isFinite(vis) ? vis : -1, blog: isFinite(bl) ? bl : -1, keywordList: kwl };
         }
-        v = { ok: true, id: id, shop: p.shop, visitor: isFinite(vis) ? vis : -1, blog: isFinite(bl) ? bl : -1, keywordList: kwl };
-      } else {
-        v = { ok: false, id: id };
-      }
-      if (v.ok) { try { sset(ck, JSON.stringify({ ts: Date.now(), v: v })); } catch (e) {} }   /* 실패는 캐시하지 않는다 — 잠시 뒤 다시 누르면 재시도 */
+        return { ok: false, id: id };
+      });
+    }).then(function(v){
+      v = v || { ok: false, id: id };
+      if (v.ok) { try { sset(ck, JSON.stringify({ ts: Date.now(), v: v })); } catch (e) {} DTENV.fail[id] = 0; }   /* 실패는 캐시하지 않는다 */
+      else { DTENV.fail[id] = Date.now(); }
       return v;
-    }).catch(function(){ return { ok: false, id: id }; });
+    }).catch(function(){ DTENV.fail[id] = Date.now(); return { ok: false, id: id }; });
+    DTENV.inflight[id] = p;
+    p.then(function(){ try { delete DTENV.inflight[id]; } catch (e) {} }, function(){ try { delete DTENV.inflight[id]; } catch (e) {} });
+    return p;
+  }
+  /* 한 키워드 행의 특정 순위 업체 상세를 한 번만 불러오고 r.details[id]에 채운다 */
+  function ensureRowDetail(r, it, opts){
+    opts = opts || {};
+    if (!r || !it || !it.id) return Promise.resolve(null);
+    var id = String(it.id);
+    if (!r.details) r.details = {};
+    if (r.details[id] && r.details[id].ok) return Promise.resolve(r.details[id]);
+    if (!r.pending) r.pending = {};
+    if (r.pending[id] && !opts.force) return r.pending[id];
+    var p = getTop1(id, opts).then(function(v){
+      if (r.pending) { try { delete r.pending[id]; } catch (e) {} }
+      if (!v) v = { ok: false, id: id };
+      r.details[id] = v;
+      if (r.items && r.items[0] && String(r.items[0].id) === id) { r.top1 = v; r.top1State = v.ok ? "ok" : "fail"; }
+      onRowDetailChanged(r);
+      return v;
+    });
+    r.pending[id] = p;
+    return p;
+  }
+  var UI_T = null;
+  function scheduleUi(){
+    if (UI_T) return;
+    UI_T = setTimeout(function(){
+      UI_T = null;
+      renderTopBox();
+      renderAnalysis();
+      updatePopups();
+      updateDetailProgress();
+    }, 220);
+  }
+  function onRowDetailChanged(r){
+    if (!r) return;
+    if (r.__rg) refreshRegionMarker(r);
+    scheduleUi();
+  }
+  function refreshRegionMarker(rg){
+    if (!RM.map || !window.L || !rg || !rg.key) return;
+    var m = RM.markers && RM.markers["rg:" + rg.key];
+    if (!m) return;
+    try { m.setIcon(regionIcon(window.L, rg)); } catch (e) {}
+    var html = rgPopupHtml(rg);
+    m.__rmPop = html;
+    try { m.setPopupContent(html); } catch (e) {}
+  }
+  function updatePopups(){
+    if (!RM.map || !window.L) return;
+    RM.rows.forEach(function(r, i){
+      var m = RM.markers && RM.markers[i];
+      if (!m) return;
+      var html = popupHtml(r);
+      if (m.__rmPop !== html) { m.__rmPop = html; try { m.setPopupContent(html); } catch (e) {} }
+    });
+    RM.regionKeys.forEach(function(k){
+      var rg = RM.regionRows[k];
+      var m = RM.markers && RM.markers["rg:" + k];
+      if (!rg || !m) return;
+      var html = rgPopupHtml(rg);
+      if (m.__rmPop !== html) { m.__rmPop = html; try { m.setPopupContent(html); } catch (e) {} }
+    });
+  }
+  function detailProgress(){
+    var need = 0, got = 0;
+    RM.rows.forEach(function(r){
+      (r.items || []).slice(0, 5).forEach(function(it){
+        need++;
+        var s = detailState(r, it);
+        if (s === "ok") got++;
+      });
+    });
+    return { need: need, got: got };
+  }
+  function updateDetailProgress(){
+    if (RM.running || !RM.lastBase) return;
+    var p = detailProgress();
+    if (!p.need) return;
+    var msg = RM.lastBase + " · 1~5위 상세 확인 " + p.got + "/" + p.need + "곳";
+    var e = $("rmState"); if (e && e.textContent !== msg) e.textContent = msg;
   }
   function fetchVol(kw){
     var key = norm(kw);
@@ -10563,7 +11100,7 @@
       var top = r.items[0];
       if (top && top.id && typeof window.__diaPlaceLoad === "function") {
         r.top1State = "loading";
-        return getTop1(top.id).then(function(t){ r.top1 = t; r.top1State = (t && t.ok) ? "ok" : "fail"; });
+        return ensureRowDetail(r, top).then(function(t){ r.top1 = t; r.top1State = (t && t.ok) ? "ok" : "fail"; });
       }
       r.top1State = "fail";
       return null;
@@ -10571,7 +11108,7 @@
   }
   function newRow(kw){
     return { kw: kw, status: "idle", rank: 0, items: [], at: "", err: "", mineKnown: false,
-             vol: null, top1: null, top1State: "idle", coord: null };
+             vol: null, top1: null, top1State: "idle", coord: null, details: {}, pending: {} };
   }
   function finishRun(){
     RM.running = false;
@@ -10583,9 +11120,27 @@
       if (r.vol && r.vol.ok) volOk++;
       if (r.top1 && r.top1.ok) t1ok++;
     });
-    setState("조회 완료 · 순위 확인 " + ok + "/" + RM.rows.length + "개(상위 5곳 안 " + inrank + "개) · 월 조회수 확인 " + volOk + "개 · 1위 업체 리뷰 확인 " + t1ok + "개"
-      + (blk ? " · 차단 " + blk + "개" : "") + " · " + nowKst() + " 조회 (네이버 플레이스 상위 5곳 · 검색광고 월간 조회수 기준)");
+    RM.lastBase = "조회 완료 · 순위 확인 " + ok + "/" + RM.rows.length + "개(상위 5곳 안 " + inrank + "개) · 월 조회수 확인 " + volOk + "개 · 1위 업체 리뷰 확인 " + t1ok + "개"
+      + (blk ? " · 차단 " + blk + "개" : "") + " · " + nowKst() + " 조회 (네이버 플레이스 상위 5곳 · 검색광고 월간 조회수 기준)";
+    setState(RM.lastBase);
     refresh();
+    if (RM.pendingMode) { RM.pendingMode = false; runMap(); return; }   /* 조회 중에 바뀐 지역·업종 선택을 이어서 바로 조회 */
+    /* 1위 상세가 끝난 뒤 2~5위 상세(리뷰·대표 키워드 5개)를 백그라운드에서 순차로 채운다 */
+    fillRemainingDetails();
+  }
+  function fillRemainingDetails(){
+    var tasks = [];
+    RM.rows.forEach(function(r){
+      if (r.status !== "ok") return;
+      (r.items || []).slice(1, 5).forEach(function(it){ tasks.push({ r: r, it: it }); });
+    });
+    var k = 0;
+    function next(){
+      if (RM.running || k >= tasks.length) return;
+      var t = tasks[k++];
+      ensureRowDetail(t.r, t.it).then(function(){ setTimeout(next, 240); });
+    }
+    if (tasks.length) setTimeout(next, 450);
   }
   function runMap(){
     if (RM.running) return;
@@ -10597,8 +11152,13 @@
     input.value = kws.join(", ");
     lset(KWKEY + actor(), input.value);
     RM.running = true;
+    RM.gen++;
+    RM.lastBase = "";
     RM.rows = kws.map(newRow);
     RM.meCoord = null; RM.fitCount = 0; RM.openIdx = -1;
+    RM.expanded = {}; RM.anVol = {}; RM.anVolReq = {}; ANV.q = [];
+    RM.regionRows = {}; RM.regionKeys = []; RM.regionQ = []; RM.rgInflight = {};
+    if (RM.map) { RM.layer.clearLayers(); RM.markers = {}; RM.meMarker = null; }
     var btn = $("btnRmRun"); if (btn) { btn.disabled = true; btn.textContent = "조회 중…"; }
     var si = shopInfo();
     var mine = { id: si.id || "", name: si.name || "" };
@@ -10631,11 +11191,187 @@
     step();
   }
 
+  /* ---------- 지도 이동 자동 조회 (moveend · 650ms 디바운스는 ensureMap에서 연결) ---------- */
+  var RGKEY = "dia_rm_rg_v1__";
+  var RG_TTL = 2 * 3600 * 1000;
+  function rgCacheKey(cat, name){ return RGKEY + norm(cat) + "|" + norm(name); }
+  function rgCacheGet(key){
+    var c = sget(key);
+    if (!c) return null;
+    try {
+      var o = JSON.parse(c);
+      if (o && o.r && (Date.now() - o.ts) < RG_TTL) {
+        var r = o.r;
+        r.details = r.details || {};
+        r.pending = {};
+        r.__rg = true;
+        return r;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function rgCachePut(key, r){
+    if (!r || r.status !== "ok") return;   /* 실패·차단은 캐시하지 않는다 */
+    var slim = { key: r.key, name: r.name, short: r.short, kw: r.kw, coord: r.coord, status: r.status, rank: r.rank,
+                 mineKnown: r.mineKnown, at: r.at, err: r.err || "", items: (r.items || []).slice(0, 5),
+                 vol: r.vol, top1: r.top1, top1State: r.top1State, details: r.details || {}, __rg: true };
+    try { sset(key, JSON.stringify({ ts: Date.now(), r: slim })); } catch (e) {}
+  }
+  function addRegionRow(rg){
+    if (!rg || !rg.key) return;
+    rg.__rg = true;
+    if (!RM.regionRows[rg.key]) RM.regionKeys.push(rg.key);
+    RM.regionRows[rg.key] = rg;
+  }
+  function boundsCheck(){
+    if (!RM.autoMove || !RM.map || !window.L) return;
+    if (RM.running) return;                       /* 메인 5개 키워드 조회 중에는 지도 자동 조회를 미룬다 */
+    if (Date.now() < RM.ignoreMoveUntil) return;  /* 프로그램 이동(fitBounds·setView)은 무시 */
+    if (!RM.cat) syncCat();
+    var b = RM.map.getBounds();
+    var c = RM.map.getCenter();
+    var rowSet = {}, rowArea = {};
+    RM.rows.forEach(function(r){
+      rowSet[norm(r.kw)] = 1;
+      var a = kwArea(r.kw);
+      if (a && a.key) rowArea[a.key] = 1;
+    });
+    var inb = [];
+    REGION_COORD.forEach(function(rc){ if (b.contains([rc.la, rc.lo])) inb.push(rc); });
+    var cachedShown = 0, want = [];
+    inb.forEach(function(rc){
+      var k = rgCacheKey(RM.cat, rc.n);
+      if (RM.regionRows[k]) return;              /* 이미 표시 중 */
+      var kw = (rc.n + " " + RM.cat).trim();
+      if (rowSet[norm(kw)]) return;             /* 위 5개 키워드에 이미 들어 있는 지역 */
+      var ak = areaKey(rc.n);
+      if (ak && rowArea[ak]) return;
+      var cached = rgCacheGet(k);
+      if (cached) { addRegionRow(cached); cachedShown++; return; }   /* 캐시는 즉시 표시, 네트워크 호출 없음 */
+      if (RM.rgInflight[rc.n]) return;
+      var qd = false;
+      for (var j = 0; j < RM.regionQ.length; j++) { if (RM.regionQ[j].n === rc.n) { qd = true; break; } }
+      if (qd) return;
+      want.push(rc);
+    });
+    if (cachedShown && RM.map) paintMarkers();
+    /* 아직 안 불러온 지역은 화면 중심에 가까운 순으로 최대 2곳만 순차 조회 (무한 증식 방지) */
+    if (!RM.regionQ.length && !RM.regionBusy && want.length) {
+      var ctr = [c.lat, c.lng];
+      want.sort(function(a, c2){ return km(ctr, [a.la, a.lo]) - km(ctr, [c2.la, c2.lo]); });
+      want.slice(0, 2).forEach(function(rc){ RM.regionQ.push(rc); });
+      pumpRegion();
+    }
+  }
+  function pumpRegion(){
+    if (RM.regionBusy || !RM.regionQ.length) return;
+    if (!RM.autoMove) { RM.regionQ = []; return; }
+    var rc = RM.regionQ.shift();
+    if (!rc) return;
+    if (RM.rgInflight[rc.n]) { pumpRegion(); return; }
+    if (!RM.cat) syncCat();
+    var g = RM.gen;
+    var kw = (rc.n + " " + RM.cat).trim();
+    var key = rgCacheKey(RM.cat, rc.n);
+    if (RM.regionRows[key]) { pumpRegion(); return; }
+    var rg = { key: key, name: rc.n, short: rc.s || rc.n.replace(/(구|시)$/, ""), kw: kw,
+               coord: [rc.la, rc.lo], status: "loading", rank: 0, items: [], at: "", err: "", mineKnown: false,
+               vol: null, top1: null, top1State: "idle", details: {}, pending: {}, __rg: true };
+    var si = shopInfo();
+    var mine = { id: si.id || "", name: si.name || "" };
+    rg.mineKnown = !!(mine.id || mine.name);
+    RM.rgInflight[rc.n] = true;
+    RM.regionBusy = true;
+    addRegionRow(rg);
+    if (RM.map) paintMarkers();
+    searchRegion(rg, mine).then(function(){
+      RM.regionBusy = false;
+      try { delete RM.rgInflight[rc.n]; } catch (e) {}
+      if (g !== RM.gen) { pumpRegion(); return; }   /* 그 사이 새 조회가 시작됐으면 옛 결과는 버린다 */
+      rgCachePut(key, rg);
+      if (RM.map) paintMarkers();
+      scheduleUi();
+      setTimeout(pumpRegion, 450);
+    });
+  }
+  function searchRegion(rg, mine){
+    if (!window.NVLocal || typeof window.NVLocal.search !== "function") {
+      rg.status = "error"; rg.err = "nvlocal"; rg.top1State = "fail";
+      return Promise.resolve();
+    }
+    var p1 = window.NVLocal.search(rg.kw).then(function(res){
+      if (!res || !res.ok) {
+        rg.status = (res && res.error === "blocked") ? "blocked" : "error";
+        rg.err = (res && res.error) || "unknown"; rg.top1State = "fail";
+        return null;
+      }
+      rg.status = "ok";
+      rg.items = res.items || [];
+      rg.at = res.at || "";
+      var f = rg.mineKnown ? window.NVLocal.matchMine(rg.items, mine) : { rank: 0, item: null };
+      rg.rank = f && f.rank ? f.rank : 0;
+      var top = rg.items[0];
+      if (top && top.id && typeof window.__diaPlaceLoad === "function") {
+        rg.top1State = "loading";
+        return ensureRowDetail(rg, top).then(function(t){ rg.top1 = t; rg.top1State = (t && t.ok) ? "ok" : "fail"; });
+      }
+      rg.top1State = "fail";
+      return null;
+    }).catch(function(){ rg.status = "error"; rg.err = "network"; rg.top1State = "fail"; });
+    var p2 = fetchVol(rg.kw).then(function(v){ rg.vol = v || { ok: false }; });
+    return Promise.all([p1, p2]);
+  }
+
+  /* ---------- 비교 모드 (지역 범위 · 업종) ---------- */
+  function regionKws(mode, cat){
+    cat = String(cat || RM.cat || "속눈썹펌").trim() || "속눈썹펌";
+    if (mode === "near" || !MODE_RG[mode]) {
+      var si = shopInfo();
+      var key = areaKey(si.loc) || "까치산";
+      return nearOf(key).map(function(r){ return (r + " " + cat).trim(); });
+    }
+    return MODE_RG[mode].map(function(r){ return (r + " " + cat).trim(); });
+  }
+  function initCats(){
+    var sel = $("rmCatSel");
+    if (!sel) return;
+    var si = shopInfo();
+    var cur = String(RM.cat || si.svc || "속눈썹펌").replace(/\s+/g, " ").trim() || "속눈썹펌";
+    var list = CATS.slice();
+    if (list.indexOf(cur) < 0) list.unshift(cur);
+    sel.innerHTML = list.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
+    sel.value = cur;
+    RM.cat = cur;
+  }
+  function syncCat(){
+    if (RM.catTouched) return;
+    var cs = $("rmCatSel");
+    if (!cs) return;
+    var svc = String(shopInfo().svc || "").replace(/\s+/g, " ").trim() || "속눈썹펌";
+    var has = false;
+    for (var i = 0; i < cs.options.length; i++) { if (cs.options[i].value === svc) { has = true; break; } }
+    if (!has) { var o = document.createElement("option"); o.value = svc; o.textContent = svc; cs.insertBefore(o, cs.firstChild); }
+    cs.value = svc;
+    RM.cat = svc;
+  }
+  function applyMode(){
+    var ms = $("rmRegionSel"), cs = $("rmCatSel");
+    if (!RM.cat) initCats();
+    if (cs && cs.value && cs.value !== RM.cat) RM.cat = cs.value;
+    var mode = ms ? ms.value : "near";
+    var kws = regionKws(mode, RM.cat);
+    var inp = $("rmKwInput");
+    if (inp) { inp.value = kws.join(", "); inp.__rmEdited = "1"; }
+    if (RM.running) { RM.pendingMode = true; return; }
+    runMap();
+  }
+
   function openFromItem(i){
     if (!RM.map) { ensureMap(); return; }
     var m = RM.markers && RM.markers[i];
     if (!m) return;
     try {
+      RM.ignoreMoveUntil = Date.now() + 900;
       RM.map.setView(m.getLatLng(), Math.max(RM.map.getZoom(), 13), { animate: true });
       RM.openIdx = i;
       m.openPopup();
@@ -10656,11 +11392,22 @@
     var input = $("rmKwInput");
     if (!input || RM.booted) return;
     RM.booted = true;
+    initCats();
     prefill(false);
     input.addEventListener("input", function(){ input.__rmEdited = "1"; });
     input.addEventListener("keydown", function(ev){ if (ev && ev.key === "Enter") { ev.preventDefault(); runMap(); } });
     var btn = $("btnRmRun");
     if (btn) btn.addEventListener("click", runMap);
+    var ms = $("rmRegionSel");
+    if (ms) ms.addEventListener("change", applyMode);
+    var cs = $("rmCatSel");
+    if (cs) cs.addEventListener("change", function(){ RM.catTouched = true; RM.cat = cs.value; applyMode(); });
+    var am = $("rmAutoMove");
+    if (am) am.addEventListener("change", function(){
+      RM.autoMove = !!am.checked;
+      if (!RM.autoMove) RM.regionQ = [];
+      else boundsCheck();
+    });
     var list = $("rmList");
     if (list) list.addEventListener("click", function(ev){
       var t = ev.target && ev.target.closest ? ev.target.closest("[data-rm-i]") : null;
@@ -10674,14 +11421,27 @@
       ev.preventDefault();
       openFromItem(Number(t.getAttribute("data-rm-i")));
     });
+    /* 1~5위 전체 아코디언 펼침 — 펼칠 때 그 키워드의 2~5위 상세를 바로 불러온다 */
+    var tb = $("rmTopBox");
+    if (tb) tb.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-rm-tgt]") : null;
+      if (!b) return;
+      var i = Number(b.getAttribute("data-rm-tgt"));
+      RM.expanded[i] = !RM.expanded[i];
+      renderTopBox();
+      if (RM.expanded[i]) {
+        var r = RM.rows[i];
+        if (r) (r.items || []).slice(1, 5).forEach(function(it){ ensureRowDetail(r, it, { retry: true }); });
+      }
+    });
     var mp = $(MAP_EL);
     if (mp) mp.addEventListener("click", function(){ ensureMap(); });
     RM.kws = parseKws(input.value);
     RM.rows = RM.kws.map(newRow);
-    renderList(); renderTopBox();
+    renderList(); renderTopBox(); renderAnalysis();
     ensureMap();
-    try { document.addEventListener("dia:channels", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") { prefill(true); if (!RM.rows.length) { RM.kws = parseKws($("rmKwInput").value); RM.rows = RM.kws.map(newRow); renderList(); } } maybeAutoRun(); }); } catch (e) {}
-    try { document.addEventListener("dia:shopinfo", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") prefill(true); maybeAutoRun(); }); } catch (e) {}
+    try { document.addEventListener("dia:channels", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") { prefill(true); if (!RM.rows.length) { RM.kws = parseKws($("rmKwInput").value); RM.rows = RM.kws.map(newRow); renderList(); renderAnalysis(); } } syncCat(); maybeAutoRun(); }); } catch (e) {}
+    try { document.addEventListener("dia:shopinfo", function(){ if (!RM.running && $("rmKwInput") && $("rmKwInput").__rmEdited !== "1") prefill(true); syncCat(); maybeAutoRun(); }); } catch (e) {}
   }
   /* ---------- 상단 메인 버튼 1회 클릭으로 연쇄 실행 (2026-12-22) ----------
      플레이스 올인원의 메인 진단/생성 버튼(btnPoDiag·btnPoGen)을 한 번 누르면
