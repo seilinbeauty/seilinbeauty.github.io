@@ -582,6 +582,24 @@
     #poLinkedBar .po-lb-btns { width: 100%; justify-content: space-between; }
     #poLinkedBar .po-lb-rediag { flex: 1 1 auto; }
   }
+
+  /* 나머지 탭 — 연동 회원 요약 바 · 중복 입력폼 접힘 (2026-12-22) */
+  .ao-bar { display: none; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; background: #fff; border: 1px solid #f0d7e0; border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; box-shadow: var(--shadow); }
+  .v2-view.ao-linked > .ao-bar { display: flex; }
+  .ao-bar .ao-lb-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; }
+  .ao-bar .ao-badge { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: #047857; background: #ecfdf5; border-radius: 999px; padding: 3px 8px; }
+  .ao-bar .ao-text { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ao-bar .ao-btns { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .ao-bar .ao-rerun { flex: 0 0 auto; min-width: 0; padding: 8px 12px; font-size: 12.5px; border-radius: 9px; }
+  .ao-bar .ao-edit { border: 0; background: transparent; color: #9aa1ab; font-size: 11px; font-weight: 700; padding: 6px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-family: inherit; white-space: nowrap; }
+  .ao-bar .ao-edit:hover { color: #6b7280; }
+  .ao-bar .ao-edit[aria-expanded="true"] { color: #be123c; }
+  .v2-view.ao-linked:not(.ao-edit-open) .ao-dup { display: none !important; }
+  @media (max-width: 560px) {
+    .ao-bar .ao-lb-main { flex: 1 1 100%; }
+    .ao-bar .ao-btns { width: 100%; justify-content: space-between; }
+    .ao-bar .ao-rerun { flex: 1 1 auto; }
+  }
 </style>
 </head>
 <body>
@@ -8891,12 +8909,12 @@
     ],
     v_insta: [
       { t: "오늘 품앗이 댓글", b: "btnSaLoadLinks", d: 1600 },
-      { t: "릴스 카피", b: "btnGenCopy", d: 2400 },
+      { t: "주변 경쟁 인스타 분석", b: "btnLocIgRun", d: 2400 },
       { t: "해시태그 20선", b: "btnIgTag", d: 800 }
     ],
     v_crm: [
       { t: "재방문 문자", b: "btnGenCrm", d: 2000 },
-      { t: "리터치 D-Day 목록", b: "btnRetAdd", d: 900 },
+      { t: "리터치 D-Day 목록", b: "btnRetAdd", d: 900, req: ["retName"] },
       { t: "예약 QR", b: "btnQrGen", d: 1200 },
       { t: "시술 처방 리포트", b: "btnFacRun", d: 2000 }
     ]
@@ -9379,6 +9397,7 @@
     }
     step();
   }
+  window.__diaRunFlow = runFlow;   /* 인스타 탭처럼 화면 안 원클릭 버튼이 없는 뷰의 진입 자동 실행용 (2026-12-22) */
 
   /* ───────── ② 채널 현황 보드 ───────── */
   function shortUrl(u){
@@ -9746,7 +9765,7 @@
     var igUrl = ch.instaUrl || (ch.ig ? "https://www.instagram.com/" + String(ch.ig).replace(/^@/, "") + "/" : "");
     if (igUrl && $("v2IgUser") && !String($("v2IgUser").value || "").trim()) $("v2IgUser").value = igUrl;
     updateBoard();
-    if (!c && igGuess()) autoLoadIg(false);
+    if (!c && igGuess()) autoIg();   /* autoLoadIg 미정의 참조 수정 (2026-12-22) */
   }
   function igToCopy(){
     var ig = window.__diaIG;
@@ -9920,7 +9939,7 @@
   bind("v2IgUser", "keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); igLoad(true); } });
   document.addEventListener("dia:v2open", function(ev){
     if (ev && ev.detail && ev.detail.view === "v_insta") {
-      if (!window.__diaIG && igGuess()) autoLoadIg(false);
+      if (!window.__diaIG && igGuess()) autoIg();   /* autoLoadIg 미정의 참조 수정 (2026-12-22) */
     }
   });
   bind("v2IgToDiag", "click", function(){
@@ -11717,6 +11736,284 @@
   else apply();
   setTimeout(apply, 1200);
   setTimeout(apply, 2800);
+})();
+</script>
+
+<script>
+/* 나머지 탭 — 연동 회원 진입 1회 자동 실행 · 연동 요약 바 · 중복 입력폼 접힘 (2026-12-22)
+   대상: v_diag · v_place_ads · v_blog · v_insta · v_crm · v_margin
+   - 연동 회원: 비어 있는 입력칸을 연동 채널·매장 정보로 채우고, 탭을 열면 기존 원클릭 통합 분석을 1회 자동 실행
+   - 연동 회원: 채널 주소·계정 직접 입력칸(.ao-dup)은 접고 한 줄 요약 바(#aoBar-*) + ‘정보 직접 수정’ 토글로 정리
+   - 미연동 회원: 기존 차단 게이트(diaChGate) 그대로, 자동 실행 없음
+   - v_place_all(d8abfc7)은 이 스크립트가 건드리지 않는다 */
+(function(){
+  "use strict";
+  var BAR_VIEWS = { v_place_ads: 1, v_blog: 1, v_insta: 1, v_crm: 1 };
+  var VIEWS = ["v_diag", "v_place_ads", "v_blog", "v_insta", "v_crm", "v_margin"];
+  var DONE = {};
+  var inited = false;
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function viewEl(vid){ return $("view-" + vid); }
+  function isOn(vid){ var v = viewEl(vid); return !!(v && v.classList.contains("is-on")); }
+  function loginName(){ try { return String(localStorage.getItem("dia_login_member") || "").trim(); } catch (e) { return ""; } }
+  function who(){ return loginName().replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32); }
+  function isStaff(){ return loginName() === "STAFF"; }
+  function firstSvc(s){ var a = String(s || "").split(/[,\/·、]/).map(function(x){ return x.trim(); }).filter(Boolean); return a[0] || ""; }
+  function shortUrl(u){ var s = String(u || "").replace(/^https?:\/\//i, "").replace(/\/$/, ""); return s.length > 38 ? s.slice(0, 38) + "…" : s; }
+
+  function setIfEmpty(id, v){
+    var e = $(id); if (!e || !v) return false;
+    if (String(e.value || "").trim()) return false;   /* 손으로 넣은 값은 그대로 둔다 */
+    e.value = v;
+    try { e.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
+    return true;
+  }
+
+  /* 연동 채널 — 다른 스크립트가 넣은 window.__diaChannels 우선, 없으면 이 기기 저장값 */
+  function ch(){
+    var o = {}, a = window.__diaChannels || {}, k;
+    for (k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) o[k] = a[k]; }
+    var w = who();
+    if (w && (!o.placeUrl || !o.blogUrl || !o.ig)) {
+      try {
+        var lv = JSON.parse(localStorage.getItem("dia_channels_v1__" + w) || "null") || {};
+        if (!o.placeUrl && lv.placeUrl) o.placeUrl = lv.placeUrl;
+        if (!o.blogUrl && lv.blogUrl) o.blogUrl = lv.blogUrl;
+        if (!o.ig && lv.ig) o.ig = lv.ig;
+        if (!o.instaUrl && lv.instaUrl) o.instaUrl = lv.instaUrl;
+      } catch (e) {}
+    }
+    if (o.ig) o.ig = String(o.ig).replace(/^@+/, "");
+    return o;
+  }
+
+  /* 매장 정보 — 다른 자동 채움 스크립트가 모아 둔 값과 화면에 이미 채워진 값에서만 읽는다 (지어내지 않음) */
+  function shop(){
+    var sp = window.__diaShopProfile || {};
+    var last = window.__diaPlaceLast || {};
+    var name = val("poShop") || last.shop || sp.shop || val("plcMyName") || val("geoShop") || val("crmShop") || val("pkgShop") || "";
+    var loc = val("poLoc") || last.loc || sp.loc || val("areaLoc") || val("kwLoc") || "";
+    var svc = firstSvc(val("poSvc") || last.svc || sp.svc || val("kwBiz") || val("mgName") || val("igTagBiz") || "");
+    return { name: name, loc: loc, svc: svc };
+  }
+
+  function linkedFor(vid){
+    if (isStaff()) return false;   /* 운영 계정은 기존 화면 그대로 */
+    var c = ch();
+    if (vid === "v_diag") return !!(c.placeUrl || c.blogUrl || c.ig);
+    if (vid === "v_place_ads") return !!c.placeUrl;
+    if (vid === "v_blog") return !!c.blogUrl;
+    if (vid === "v_insta") return !!c.ig;
+    if (vid === "v_crm") return !!(c.placeUrl || c.ig);
+    if (vid === "v_margin") return !!(c.placeUrl || c.blogUrl || c.ig);
+    return false;
+  }
+
+  /* 자동 실행 전 준비 조건 — 빈 입력으로 버튼이 눌려 오류 안내만 뜨는 일을 막는다 */
+  function readyFor(vid){
+    var s = shop();
+    if (vid === "v_diag") return !!(val("areaLoc") || s.loc);
+    if (vid === "v_place_ads") return !!(val("kwLiveQuery") || val("adBlueSeed") || val("trdLoc") || val("pwKw"));
+    if (vid === "v_blog") return !!(val("kwLoc") && val("kwBiz"));
+    if (vid === "v_insta") return !!(val("igTagLoc") && val("igTagBiz"));
+    if (vid === "v_crm") return true;
+    if (vid === "v_margin") return !!(val("mgName") || s.svc);
+    return false;
+  }
+
+  /* 연동 채널·매장 정보로 채울 수 있는 빈 칸만 채운다 */
+  function prefill(){
+    var s = shop(), c = ch();
+    var topic = [s.loc, s.svc].filter(Boolean).join(" ");
+    if (s.svc) { setIfEmpty("kwLiveQuery", s.svc); setIfEmpty("mgName", s.svc); }
+    if (s.loc) { setIfEmpty("kwLoc", s.loc); setIfEmpty("trdLoc", s.loc); setIfEmpty("areaLoc", s.loc); setIfEmpty("igTagLoc", s.loc); setIfEmpty("pkgLoc", s.loc); setIfEmpty("locIgArea", s.loc); setIfEmpty("nvListLoc", s.loc); }
+    if (s.svc) { setIfEmpty("kwBiz", s.svc); setIfEmpty("trdSvc", s.svc); setIfEmpty("igTagBiz", s.svc); setIfEmpty("pkgSvc", s.svc); setIfEmpty("locIgBiz", s.svc); setIfEmpty("retSvc", s.svc); }
+    if (topic) { setIfEmpty("pwKw", topic); setIfEmpty("adBlueSeed", topic); setIfEmpty("plcKw", topic); setIfEmpty("nvRankKw", topic); setIfEmpty("seoKw", topic); setIfEmpty("anaKw", topic); setIfEmpty("blsKw", topic); }
+    if (s.name) { setIfEmpty("pkgShop", s.name); setIfEmpty("memCardShop", s.name); setIfEmpty("crmShop", s.name); setIfEmpty("plcMyName", s.name); setIfEmpty("geoShop", s.name); }
+    if (c.placeUrl) setIfEmpty("qrUrl", c.placeUrl);
+    else if (c.ig) setIfEmpty("qrUrl", "https://www.instagram.com/" + c.ig + "/");
+    if (c.ig) setIfEmpty("v2IgUser", "@" + c.ig);
+  }
+
+  /* ── 중복 입력칸 접힘 표시 (.ao-dup) ── */
+  function markEl(e){ if (e && e.classList) e.classList.add("ao-dup"); }
+  function markUrlRow(id){
+    var el = $(id); if (!el) return;
+    var p = el.parentElement;
+    /* 입력칸 + 불러오기 버튼이 한 줄(플렉스)이면 그 줄과 앞 라벨을 접는다 */
+    if (p && p.children.length <= 3 && /flex/.test(String(p.getAttribute("style") || ""))) {
+      markEl(p);
+      var pv = p.previousElementSibling;
+      if (pv && pv.classList && pv.classList.contains("lbl")) markEl(pv);
+      return;
+    }
+    /* 라벨 + 입력칸만 담은 칸이면 그 칸을 접는다 */
+    if (p && p.children.length === 2 && p.children[0] && p.children[0].tagName === "LABEL") { markEl(p); return; }
+    var pv2 = el.previousElementSibling;
+    if (pv2 && pv2.classList && pv2.classList.contains("lbl")) markEl(pv2);
+    markEl(el);
+  }
+  function markPlaceAdsDup(){
+    /* 02 실시간 검색량 — 조회 키워드 줄 */
+    var kw = $("kwLiveQuery");
+    if (kw) {
+      if (kw.previousElementSibling && kw.previousElementSibling.classList.contains("lbl")) markEl(kw.previousElementSibling);
+      markEl(kw);
+      if (kw.nextElementSibling && kw.nextElementSibling.classList.contains("btn-row")) markEl(kw.nextElementSibling);
+    }
+    /* 03 급상승 키워드 — 지역·시술·기준 월 */
+    var tl = $("trdLoc");
+    if (tl && tl.closest && tl.closest(".g2")) markEl(tl.closest(".g2"));
+    var tm = $("trdMonth");
+    if (tm) {
+      if (tm.previousElementSibling && tm.previousElementSibling.classList.contains("lbl")) markEl(tm.previousElementSibling);
+      markEl(tm);
+      if (tm.nextElementSibling && tm.nextElementSibling.classList.contains("btn-row")) markEl(tm.nextElementSibling);
+    }
+    /* 05 파워링크 문구 — 입찰·예산 조건 카드 (결과 카드는 그대로 둔다) */
+    var pw = $("pwKw");
+    if (pw && pw.closest) { var card = pw.closest("section.card"); if (card) markEl(card); }
+    /* 07 황금 키워드 — 씨앗 키워드와 발굴 버튼 (광고그룹 추가 버튼은 그대로 둔다) */
+    var bs = $("adBlueSeed");
+    if (bs) {
+      if (bs.previousElementSibling && bs.previousElementSibling.classList.contains("lbl")) markEl(bs.previousElementSibling);
+      markEl(bs);
+    }
+    if ($("adBtnBlue")) markEl($("adBtnBlue"));
+  }
+
+  /* ── 한 줄 요약 바 ── */
+  function barText(vid){
+    var c = ch(), s = shop();
+    if (vid === "v_blog") return "네이버 블로그 · " + shortUrl(c.blogUrl);
+    if (vid === "v_insta") {
+      var ig = window.__diaIG || null;
+      var t = "인스타그램 · @" + (c.ig || "");
+      if (ig && ig.user && ig.followers && (!c.ig || String(ig.user).toLowerCase() === String(c.ig).toLowerCase())) {
+        t += " · 팔로워 " + Number(ig.followers).toLocaleString("ko-KR");
+      }
+      return t;
+    }
+    if (vid === "v_place_ads") {
+      var parts = []; if (s.name) parts.push(s.name); if (s.loc) parts.push(s.loc); if (s.svc) parts.push(s.svc);
+      return "플레이스 · " + (parts.length ? parts.join(" · ") : "내 네이버 플레이스");
+    }
+    if (vid === "v_crm") {
+      var u = val("qrUrl");
+      return "예약 QR 주소 · " + (u ? shortUrl(u) : ((s.name || "내 매장") + " 대표 주소"));
+    }
+    return "";
+  }
+
+  function apply(only){
+    prefill();
+    var list = only ? [only] : Object.keys(BAR_VIEWS);
+    for (var i = 0; i < list.length; i++) {
+      var vid = list[i];
+      if (!BAR_VIEWS[vid]) continue;
+      var view = viewEl(vid); if (!view) continue;
+      var linked = linkedFor(vid);
+      view.classList.toggle("ao-linked", linked);
+      if (!linked) {
+        view.classList.remove("ao-edit-open");
+        var eb = view.querySelector(".ao-bar .ao-edit");
+        if (eb) eb.setAttribute("aria-expanded", "false");
+        continue;
+      }
+      var t = $("aoText-" + vid);
+      if (t) { var s = barText(vid); if (t.textContent !== s) t.textContent = s; }
+    }
+  }
+
+  function makeBar(vid){
+    var view = viewEl(vid); if (!view) return;
+    if ($("aoBar-" + vid)) return;
+    var bar = document.createElement("div");
+    bar.className = "ao-bar";
+    bar.id = "aoBar-" + vid;
+    bar.innerHTML = '<div class="ao-lb-main"><span class="ao-badge">연동됨</span><b class="ao-text" id="aoText-' + vid + '"></b></div>'
+      + '<div class="ao-btns"><button type="button" class="btn-primary ao-rerun" data-ao-rerun="' + vid + '">다시 분석</button>'
+      + '<button type="button" class="ao-edit" aria-expanded="false">정보 직접 수정</button></div>';
+    var hero = view.querySelector(".v2-hero");
+    var note = view.querySelector(".v2-flow-note");
+    if (vid === "v_blog" || vid === "v_crm") {
+      if (hero) hero.insertAdjacentElement("afterend", bar);
+      else view.insertBefore(bar, view.firstChild);
+    } else {
+      if (note) note.parentNode.insertBefore(bar, note);
+      else if (hero) hero.insertAdjacentElement("afterend", bar);
+      else view.insertBefore(bar, view.firstChild);
+    }
+    var edit = bar.querySelector(".ao-edit");
+    if (edit) edit.addEventListener("click", function(){
+      var open = view.classList.toggle("ao-edit-open");
+      edit.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    var rr = bar.querySelector(".ao-rerun");
+    if (rr) rr.addEventListener("click", function(){
+      DONE[vid] = 1;
+      runView(vid);
+    });
+  }
+
+  /* 화면의 기존 원클릭 통합 분석 버튼(없으면 러너 직접 호출)로 1회 실행 */
+  function runView(vid){
+    var btn = document.querySelector('[data-v2run="' + vid + '"]');
+    if (btn) { try { btn.click(); return true; } catch (e) {} }
+    if (typeof window.__diaRunFlow === "function") { try { window.__diaRunFlow(vid); return true; } catch (e) {} }
+    return false;
+  }
+  function tryAll(){
+    for (var i = 0; i < VIEWS.length; i++) {
+      var vid = VIEWS[i];
+      if (DONE[vid]) continue;              /* 화면에 다시 들어와도 1회만 */
+      if (!isOn(vid)) continue;
+      if (!linkedFor(vid)) continue;
+      if (!readyFor(vid)) continue;
+      DONE[vid] = 1;
+      runView(vid);
+    }
+  }
+
+  function init(){
+    if (inited) return;
+    inited = true;
+    Object.keys(BAR_VIEWS).forEach(makeBar);
+    /* 채널 주소·계정 직접 입력칸 — 연동 회원은 ‘정보 직접 수정’을 눌러야 보인다 */
+    markUrlRow("anaUrl"); markUrlRow("qlUrl"); markUrlRow("blsUrl");   /* 블로그 글 링크 3곳 */
+    markUrlRow("qrUrl");                                              /* CRM 예약 QR 주소 */
+    var igRow = $("v2IgUser") && $("v2IgUser").closest ? $("v2IgUser").closest(".v2-ig-row") : null;
+    if (igRow) markEl(igRow);                                         /* 인스타 계정 입력칸 */
+    markPlaceAdsDup();
+    apply();
+    tryAll();
+  }
+
+  document.addEventListener("dia:v2open", function(ev){
+    var vid = ev && ev.detail && ev.detail.view;
+    if (!vid || VIEWS.indexOf(vid) < 0) return;
+    [0, 150, 700, 1800, 3600, 6000].forEach(function(t){
+      setTimeout(function(){ apply(vid); tryAll(); }, t);
+    });
+  });
+  document.addEventListener("dia:channels", function(){
+    [0, 400, 1500].forEach(function(t){ setTimeout(function(){ apply(); tryAll(); }, t); });
+  });
+  document.addEventListener("dia:shopinfo", function(){
+    [0, 400, 1500].forEach(function(t){ setTimeout(function(){ apply(); tryAll(); }, t); });
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  [150, 900, 2000, 4500, 8000].forEach(function(t){
+    setTimeout(function(){ init(); apply(); tryAll(); }, t);
+  });
+  window.__diaAoState = function(){
+    var out = { done: Object.keys(DONE), linked: {} };
+    VIEWS.forEach(function(v){ out.linked[v] = linkedFor(v); });
+    return out;
+  };
 })();
 </script>
 </body>
