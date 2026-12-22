@@ -95,7 +95,8 @@
 
   /* 유입 환경(카톡 인앱·인스타 인앱·홈화면 실행·일반 브라우저) 기록 (2026-12-23)
      - 다이아 페이지(dia*.html) 진입 시 세션당 1회만 셉니다(sessionStorage).
-     - course_views/dia_channels_v1 의 views.__src_YYYYMMDD__.<종류> 를 increment 트랜스폼으로 1 올립니다(동시 접속에도 덮어쓰기 없음).
+     - course_views/dia_channels_v1 의 views.__src__YYYYMMDD.<종류> 를 increment 트랜스폼으로 1 올립니다(동시 접속에도 덮어쓰기 없음).
+     - 필드 이름은 Firestore 예약어 규칙(앞뒤를 __ 로 감싼 이름 금지) 때문에 __src__YYYYMMDD 형태를 씁니다(2026-12-23).
      - 로컬 테스트·자동화 브라우저·notrack 기기(skip)와 관리자·미리보기 페이지는 세지 않습니다. */
   function entryEnvOf(){
     try{
@@ -117,7 +118,7 @@
       try{ if(sessionStorage.getItem('dia_entry_env_v1')) return; }catch(e){}
       var env = entryEnvOf();
       try{ sessionStorage.setItem('dia_entry_env_v1', env); }catch(e){}
-      var dkey = '__src_' + kstDay().replace(/-/g, '') + '__';
+      var dkey = '__src__' + kstDay().replace(/-/g, '');
       var body = { writes: [{
         update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/dia_channels_v1', fields: {} },
         updateMask: { fieldPaths: [] },

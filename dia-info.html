@@ -6593,7 +6593,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var srcStat = { kakao: 0, browser: 0, standalone: 0, insta: 0 };
     Object.keys(chViews).forEach(function(k){
       if (k.indexOf('__src_') === 0) {
-        // 유입 환경 집계(카톡 인앱·일반 브라우저·홈화면 실행·인스타) — views.__src_YYYYMMDD__.{종류}
+        // 유입 환경 집계(카톡 인앱·일반 브라우저·홈화면 실행·인스타) — views.__src__YYYYMMDD.{종류}
         var sf = (chViews[k] && chViews[k].mapValue && chViews[k].mapValue.fields) || {};
         ['kakao', 'browser', 'standalone', 'insta'].forEach(function(en){
           if (sf[en] && sf[en].integerValue) srcStat[en] += (parseInt(sf[en].integerValue, 10) || 0);
