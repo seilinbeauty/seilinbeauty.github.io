@@ -6215,6 +6215,7 @@
           .catch(function(){ cb(null); });
       }
       function fbWrite(r){
+        if (window.__diaAoAuto) return;   /* 탭 진입 자동 실행 중에는 서버 저장(DB 쓰기)을 하지 않는다 (2026-12-22) */
         var w = who(); if (!w) { return; }
         var body = { fields: { views: { mapValue: { fields: {} } } } };
         body.fields.views.mapValue.fields[w] = { mapValue: { fields: {
@@ -11958,6 +11959,24 @@
     });
   }
 
+  /* 자동 실행 중에는 화면 안 저장 버튼이 서버 DB에 쓰지 않게 표시한다 (읽기·진단·계산만 자동 실행) */
+  var autoHold = 0;
+  function holdOn(){ autoHold++; window.__diaAoAuto = autoHold; }
+  function holdOff(){ autoHold = Math.max(0, autoHold - 1); window.__diaAoAuto = autoHold || 0; }
+  function holdWhileRunning(vid){
+    holdOn();
+    var t0 = Date.now(), seenDash = 0;
+    var iv = setInterval(function(){
+      var box = $("v2prog-" + vid);
+      var dash = !!(box && box.querySelector(".v2-dash"));
+      if (dash && !seenDash) seenDash = Date.now();
+      if ((seenDash && Date.now() - seenDash > 12000) || Date.now() - t0 > 90000) {
+        clearInterval(iv);
+        holdOff();
+      }
+    }, 1000);
+  }
+
   /* 화면의 기존 원클릭 통합 분석 버튼(없으면 러너 직접 호출)로 1회 실행 */
   function runView(vid){
     var btn = document.querySelector('[data-v2run="' + vid + '"]');
@@ -11973,6 +11992,7 @@
       if (!linkedFor(vid)) continue;
       if (!readyFor(vid)) continue;
       DONE[vid] = 1;
+      holdWhileRunning(vid);
       runView(vid);
     }
   }
