@@ -2726,12 +2726,15 @@ window.창고읽기 = function(url){
                 .dia-hero .mc-hero-clock{position:static;margin:0;align-self:center;}
                 .dia-hero-in:has(#mcHeroClock:not([hidden])) .pr-card{padding-right:0 !important;}
               }
+              /* 미니게임 숨김 (2026-12-23): 게임 버튼 6개·화이팅 토글만 숨기고 NOTICE(#mcNoticePanel)는 그대로 보이게 유지 */
+              #mcGameToggle[hidden], .mc-fortune-btns[hidden]{display:none !important;}
+              @media (min-width:881px){.mc-pc-row.mc-games-off{grid-template-columns:1fr;}}
             </style>
             <div class="mc-fortune-wrap" style="margin-top:0;padding-top:0;border-top:0;">
-              <button type="button" class="mc-game-toggle" id="mcGameToggle">😘 원장님들 화이팅! <span id="mcGameArrow">▴</span></button>
+              <button type="button" class="mc-game-toggle" id="mcGameToggle" hidden>😘 원장님들 화이팅! <span id="mcGameArrow">▴</span></button>
               <div class="mc-game-body" id="mcGameBody">
-              <div class="mc-pc-row">
-              <div class="mc-fortune-btns">
+              <div class="mc-pc-row mc-games-off">
+              <div class="mc-fortune-btns" hidden>
                 <button type="button" class="mc-fortune-btn" id="mcFortuneBtn">🍀 오늘의 운세</button>
                 <button type="button" class="mc-fortune-btn" id="mcSajuBtn">🔮 사주 보기</button>
                 <button type="button" class="mc-fortune-btn" id="mcTarotBtn"><svg class="mc-tarot-ico" viewBox="0 0 18 24"><rect x="1" y="1" width="16" height="22" rx="3" fill="#8f2f51" stroke="#e4b6c6" stroke-width="1.2"/><polygon points="9,7 13,12 9,17 5,12" fill="#fce9ef"/></svg>오늘의 타로</button>
@@ -10206,21 +10209,42 @@ window.창고읽기 = function(url){
           var s = JSON.parse(localStorage.getItem('dia_sns_auth') || 'null');
           if (s && s.name) nick = String(s.name).trim();
         } catch(e){}
+      } else if (nick.charAt(0) === '{') {
+        // 로그인 저장값이 JSON({n, i, at})인 경우 닉네임만 꺼낸다 (다른 코드의 회원()과 같은 규칙)
+        try { var lo = JSON.parse(nick); if (lo && lo.n) nick = String(lo.n).trim(); } catch(e){}
       }
-      if (!nick || nick === 'STAFF' || nick === 'guest') return;
-      var uKey = '__fav__' + nick.replace(/[^0-9A-Za-z가-힣_]/g, '_');
+      if (nick === 'STAFF') return;
+      var uKey, fields;
       var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+      if (nick && nick !== 'guest') {
+        // 로그인 회원: 기존과 동일하게 views.__fav__<정규화 닉네임>
+        uKey = '__fav__' + nick.replace(/[^0-9A-Za-z가-힣_]/g, '_');
+        fields = {
+          nick: { stringValue: nick },
+          at: { stringValue: now },
+          mode: { stringValue: String(mode || '버튼클릭') }
+        };
+      } else {
+        // 비로그인: 기기(브라우저)별 익명 ID로 views.__fav_anon__<id> 에 기록 (기기당 한 키, 다시 누르면 덮어쓰기)
+        var anonId = '';
+        try { anonId = String(localStorage.getItem('dia_anon_fav_id') || '').trim(); } catch(e){}
+        if (!anonId) {
+          anonId = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          try { localStorage.setItem('dia_anon_fav_id', anonId); } catch(e){}
+        }
+        uKey = '__fav_anon__' + anonId.replace(/[^0-9A-Za-z_]/g, '');
+        fields = {
+          nick: { stringValue: '비로그인' },
+          at: { stringValue: now },
+          mode: { stringValue: String(mode || '버튼클릭') },
+          ua: { stringValue: String(navigator.userAgent || '').slice(0, 200) }
+        };
+      }
       var FDOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1';
       var FKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
       var fieldPath = 'views.' + uKey;
       var payload = { fields: { views: { mapValue: { fields: {} } } } };
-      payload.fields.views.mapValue.fields[uKey] = {
-        mapValue: { fields: {
-          nick: { stringValue: nick },
-          at: { stringValue: now },
-          mode: { stringValue: String(mode || '버튼클릭') }
-        } }
-      };
+      payload.fields.views.mapValue.fields[uKey] = { mapValue: { fields: fields } };
       fetch(FDOC + '?updateMask.fieldPaths=' + encodeURIComponent(fieldPath) + '&key=' + FKEY, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       }).catch(function(){});

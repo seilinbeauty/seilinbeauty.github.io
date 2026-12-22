@@ -93,6 +93,49 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hit);
   else hit();
 
+  /* 유입 환경(카톡 인앱·인스타 인앱·홈화면 실행·일반 브라우저) 기록 (2026-12-23)
+     - 다이아 페이지(dia*.html) 진입 시 세션당 1회만 셉니다(sessionStorage).
+     - course_views/dia_channels_v1 의 views.__src_YYYYMMDD__.<종류> 를 increment 트랜스폼으로 1 올립니다(동시 접속에도 덮어쓰기 없음).
+     - 로컬 테스트·자동화 브라우저·notrack 기기(skip)와 관리자·미리보기 페이지는 세지 않습니다. */
+  function entryEnvOf(){
+    try{
+      var standalone = false;
+      try{ standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }catch(e){}
+      if(standalone) return 'standalone';
+      var ua = navigator.userAgent || '';
+      if(/KAKAOTALK/i.test(ua)) return 'kakao';
+      if(/Instagram/i.test(ua)) return 'insta';
+      return 'browser';
+    }catch(e){ return 'browser'; }
+  }
+  function recordEntryEnv(){
+    try{
+      if(skip() || !window.fetch) return;
+      var page = String(location.pathname || '').split('/').pop().toLowerCase() || 'index.html';
+      if(page.indexOf('dia') !== 0 || !/\.html$/.test(page)) return;
+      if(/^(dia-info|dia-pro-ops|dia-academy-ops|dia-editor|dia-pages-admin|dia-preview.*|dia-real-preview)\.html$/.test(page)) return;
+      try{ if(sessionStorage.getItem('dia_entry_env_v1')) return; }catch(e){}
+      var env = entryEnvOf();
+      try{ sessionStorage.setItem('dia_entry_env_v1', env); }catch(e){}
+      var dkey = '__src_' + kstDay().replace(/-/g, '') + '__';
+      var body = { writes: [{
+        update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/dia_channels_v1', fields: {} },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: [
+          { fieldPath: 'views.`' + dkey + '`.' + env, increment: { integerValue: '1' } },
+          { fieldPath: 'views.`' + dkey + '`.at', setToServerValue: 'REQUEST_TIME' }
+        ]
+      }] };
+      fetch(BASE + 'documents:commit?key=' + KEY, {
+        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).catch(function(){});
+      try{ if(typeof window.gtag === 'function'){ window.gtag('event', 'dia_entry_env', { entry_env: env }); } }catch(e){}
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recordEntryEnv);
+  else recordEntryEnv();
+
   /* 전역 클릭 트래커 (2026-12-11) — 로그인 회원이 어떤 페이지에서 무엇을 눌렀는지 기록 */
   var _ckQueue = Promise.resolve();
   var _ckLast = '';
