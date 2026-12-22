@@ -552,6 +552,36 @@
   @media(max-width:560px){.rm-sel{flex:1 1 100%;}.rm-an-k{flex:0 1 46%;}}
   .leaflet-container{font-family:'Cabin',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif;}
   .leaflet-popup-content{margin:11px 12px;}
+
+  /* 플레이스 올인원 — 연동 회원 요약 바 · 미연동 차단 카드 · 입력 폼 접힘 (2026-12-22) */
+  #view-v_place_all #poLinkedBar { display: none; }
+  #view-v_place_all #poLinkGate { display: none; }
+  #poLinkedBar { align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; background: #fff; border: 1px solid #f0d7e0; border-radius: 14px; padding: 10px 14px; margin: 0 0 16px; box-shadow: var(--shadow); }
+  #view-v_place_all.po-linked #poLinkedBar { display: flex; }
+  #poLinkedBar .po-lb-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; }
+  #poLinkedBar .po-lb-badge { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: #047857; background: #ecfdf5; border-radius: 999px; padding: 3px 8px; }
+  #poLinkedBar .po-lb-text { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #poLinkedBar .po-lb-btns { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  #poLinkedBar .po-lb-rediag { flex: 0 0 auto; min-width: 0; padding: 8px 12px; font-size: 12.5px; border-radius: 9px; }
+  #poLinkedBar .po-lb-edit { border: 0; background: transparent; color: #9aa1ab; font-size: 11px; font-weight: 700; padding: 6px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-family: inherit; white-space: nowrap; }
+  #poLinkedBar .po-lb-edit:hover { color: #6b7280; }
+  #poLinkedBar .po-lb-edit[aria-expanded="true"] { color: #be123c; }
+  #poLinkGate { background: #fff; border: 1px solid #f0d7e0; border-radius: 16px; padding: 26px 20px; text-align: center; box-shadow: var(--shadow); margin-bottom: 16px; }
+  #view-v_place_all.po-unlinked #poLinkGate { display: block; }
+  #poLinkGate .po-gate-t { font-size: 16px; font-weight: 900; color: #2b2326; line-height: 1.4; }
+  #poLinkGate .po-gate-s { font-size: 12.5px; color: #6e5b62; line-height: 1.65; margin: 8px auto 14px; max-width: 520px; }
+  #poLinkGate .po-gate-btn { display: inline-block; text-decoration: none; background: #111827; color: #fff; font-size: 13px; font-weight: 800; padding: 11px 18px; border-radius: 10px; }
+  #poLinkGate .po-gate-btn:hover { background: #1f2937; }
+  #view-v_place_all.po-linked #poFormCard { display: none; }
+  #view-v_place_all.po-linked.po-edit-open #poFormCard { display: block; }
+  #view-v_place_all.po-linked:not(.po-edit-open) .po-set-bench { grid-template-columns: minmax(0, 1fr); }
+  #view-v_place_all.po-unlinked > .v2-block { display: none !important; }
+  #view-v_place_all.po-unlinked .v2-hero-r { display: none; }
+  @media (max-width: 560px) {
+    #poLinkedBar .po-lb-main { flex: 1 1 100%; }
+    #poLinkedBar .po-lb-btns { width: 100%; justify-content: space-between; }
+    #poLinkedBar .po-lb-rediag { flex: 1 1 auto; }
+  }
 </style>
 </head>
 <body>
@@ -1026,6 +1056,57 @@
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_place_all" hidden></div>
+      <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
+        <div class="bench" style="grid-template-columns:minmax(0,1fr);">
+          <section class="card" id="rmCard">
+            <div class="card-hd"><div><h2 class="card-t">🗺️ 내 주변 키워드 5개 순위 지도</h2><p class="card-sub">키워드 5개마다 내 샵 실제 순위(네이버 상위 5곳 기준)·상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개)·월간 조회수를 지도 핀과 목록으로 보여주고, 공통 키워드에서 추천 키워드 5개를 뽑습니다. 조회 전이거나 결과가 없으면 숫자를 지어내지 않고 ‘조회 필요’·‘순위권 외’로 표시합니다.</p></div></div>
+            <label class="lbl" for="rmKwInput">키워드 5개 (쉼표로 구분 · 지역+시술로 바꿔 다시 조회할 수 있습니다)</label>
+            <div class="rm-row">
+              <input id="rmKwInput" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌, 강서 속눈썹펌, 발산 속눈썹펌, 목동 속눈썹펌">
+              <button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button>
+            </div>
+            <div class="rm-mode">
+              <label class="rm-md-l" for="rmRegionSel">지역 범위</label>
+              <select id="rmRegionSel" class="rm-sel">
+                <option value="near">내 주변 5곳(기본)</option>
+                <option value="seosouth">서울 서남권(강서·양천·영등포·구로·마포)</option>
+                <option value="seoul">서울 주요 구</option>
+                <option value="metro">경기·인천 주요</option>
+                <option value="nation">전국 주요</option>
+              </select>
+              <label class="rm-md-l" for="rmCatSel">업종</label>
+              <select id="rmCatSel" class="rm-sel"></select>
+              <label class="rm-auto-lbl"><input type="checkbox" id="rmAutoMove" checked> 지도 이동 시 자동 조회</label>
+            </div>
+            <div id="rmState" class="mini-note">버튼을 누르면 각 키워드의 네이버 플레이스 상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개), 내 샵 순위, 월간 조회수(검색광고)를 실제 조회값으로 표시하고 공통 키워드에서 추천 키워드 5개를 도출합니다.</div>
+            <div id="rmMap" class="rm-map"></div>
+            <div class="rm-legend">
+              <span><i style="background:#16a34a"></i>1~5위</span>
+              <span><i style="background:#d97706"></i>6~10위</span>
+              <span><i style="background:#dc2626"></i>11위 밖 · 순위권 외</span>
+              <span><i style="background:#9ca3af"></i>미조회</span>
+              <span><i class="rm-lg-shop"></i>내 샵</span>
+              <span><i class="rm-lg-rg"></i>지도 이동 자동 조회 지역</span>
+            </div>
+            <div id="rmList" class="rm-list"></div>
+            <div id="rmTopBox" class="rm-topbox"></div>
+            <div id="rmAnalysis" class="rm-analyze"></div>
+          </section>
+        </div>
+      </div>
+      <!-- 플레이스 올인원 — 연동 회원 요약 바 · 미연동 차단 카드 (2026-12-22) -->
+      <div id="poLinkedBar">
+        <div class="po-lb-main"><span class="po-lb-badge">연동됨</span><b class="po-lb-text" id="poLinkedText">내 네이버 플레이스</b></div>
+        <div class="po-lb-btns">
+          <button type="button" class="btn-primary po-lb-rediag" id="btnPoRediag">플레이스 다시 진단</button>
+          <button type="button" class="po-lb-edit" id="btnPoEditToggle" aria-expanded="false">정보 직접 수정</button>
+        </div>
+      </div>
+      <div id="poLinkGate">
+        <div class="po-gate-t">📍 네이버 플레이스 연동이 필요합니다</div>
+        <p class="po-gate-s">플레이스 올인원은 내 매장 네이버 플레이스 주소를 연동해야 이용할 수 있습니다. 마이페이지의 ‘내 채널 연동’에서 플레이스 주소를 저장해 주세요.</p>
+        <a class="po-gate-btn" href="dia-mypage.html#mpChannelCard">마이페이지 · 내 채널 연동으로 이동</a>
+      </div>
       <div class="v2-block" id="tab-place_opt" data-k="place_opt-set">
         <div class="v2-step-hd"><span class="v2-step-n">01</span><div class="v2-step-tt"><h2 class="v2-step-t">플레이스 세팅 · 진단</h2><p class="v2-step-s">플레이스 지수·상세소개·대표 키워드·찾아오는 길을 한 번에 진단합니다.</p></div><span class="v2-step-chip">분석</span></div>
       <div class="kpi-row">
@@ -1034,8 +1115,8 @@
         <div class="kpi"><div class="kpi-l">보완 · 누락</div><div class="kpi-v" id="kPoFix">-</div><div class="kpi-d">처방전 확인</div></div>
         <div class="kpi"><div class="kpi-l">광고법 주의 표현</div><div class="kpi-v" id="kPoWarn" style="color:#059669;">0건</div><div class="kpi-d" id="kPoWarnSub">안전</div></div>
       </div>
-      <div class="bench">
-        <section class="card">
+      <div class="bench po-set-bench">
+        <section class="card" id="poFormCard">
           <div class="card-hd"><div><h2 class="card-t">내 플레이스 · 세팅 입력</h2><p class="card-sub">주소(URL)나 매장명을 넣고 진단하면 대표키워드·소개글·찾아오는 길을 한 번에 세팅합니다.</p></div></div>
           <label class="lbl">내 네이버 플레이스 주소(URL) 또는 매장명</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1122,44 +1203,6 @@
         </section>
       </div>
       
-      </div>
-      <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
-        <div class="bench" style="grid-template-columns:minmax(0,1fr);">
-          <section class="card" id="rmCard">
-            <div class="card-hd"><div><h2 class="card-t">🗺️ 내 주변 키워드 5개 순위 지도</h2><p class="card-sub">키워드 5개마다 내 샵 실제 순위(네이버 상위 5곳 기준)·상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개)·월간 조회수를 지도 핀과 목록으로 보여주고, 공통 키워드에서 추천 키워드 5개를 뽑습니다. 조회 전이거나 결과가 없으면 숫자를 지어내지 않고 ‘조회 필요’·‘순위권 외’로 표시합니다.</p></div></div>
-            <label class="lbl" for="rmKwInput">키워드 5개 (쉼표로 구분 · 지역+시술로 바꿔 다시 조회할 수 있습니다)</label>
-            <div class="rm-row">
-              <input id="rmKwInput" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌, 강서 속눈썹펌, 발산 속눈썹펌, 목동 속눈썹펌">
-              <button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button>
-            </div>
-            <div class="rm-mode">
-              <label class="rm-md-l" for="rmRegionSel">지역 범위</label>
-              <select id="rmRegionSel" class="rm-sel">
-                <option value="near">내 주변 5곳(기본)</option>
-                <option value="seosouth">서울 서남권(강서·양천·영등포·구로·마포)</option>
-                <option value="seoul">서울 주요 구</option>
-                <option value="metro">경기·인천 주요</option>
-                <option value="nation">전국 주요</option>
-              </select>
-              <label class="rm-md-l" for="rmCatSel">업종</label>
-              <select id="rmCatSel" class="rm-sel"></select>
-              <label class="rm-auto-lbl"><input type="checkbox" id="rmAutoMove" checked> 지도 이동 시 자동 조회</label>
-            </div>
-            <div id="rmState" class="mini-note">버튼을 누르면 각 키워드의 네이버 플레이스 상위 1~5위 업체(방문자·블로그 리뷰·대표 키워드 5개), 내 샵 순위, 월간 조회수(검색광고)를 실제 조회값으로 표시하고 공통 키워드에서 추천 키워드 5개를 도출합니다.</div>
-            <div id="rmMap" class="rm-map"></div>
-            <div class="rm-legend">
-              <span><i style="background:#16a34a"></i>1~5위</span>
-              <span><i style="background:#d97706"></i>6~10위</span>
-              <span><i style="background:#dc2626"></i>11위 밖 · 순위권 외</span>
-              <span><i style="background:#9ca3af"></i>미조회</span>
-              <span><i class="rm-lg-shop"></i>내 샵</span>
-              <span><i class="rm-lg-rg"></i>지도 이동 자동 조회 지역</span>
-            </div>
-            <div id="rmList" class="rm-list"></div>
-            <div id="rmTopBox" class="rm-topbox"></div>
-            <div id="rmAnalysis" class="rm-analyze"></div>
-          </section>
-        </div>
       </div>
       <div class="v2-block" id="blk-place_opt-geo" data-k="place_opt-geo">
         <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">AI 검색(SEO) 세팅</h2><p class="v2-step-s">AI 검색이 읽기 좋은 플레이스 소개와 추천 세팅을 만듭니다.</p></div><span class="v2-step-chip">분석</span></div>
@@ -2409,7 +2452,7 @@
   var V2_VIEWS = {
     v_diag:        { group: "f_diag",  locked: false, stat: "diag", blocks: ["x-board", "diag-area", "comp_rank-radar", "diag-funnel"] },
     v_margin:      { group: "f_diag",  locked: false, stat: "margin", blocks: ["margin-margin", "margin-membership", "x-promo"] },
-    v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-set", "place_opt-rankmap", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
+    v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-rankmap", "place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
     v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-time", "place_ads-ab"] },
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-weekly"] },
     v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
@@ -8248,6 +8291,8 @@
     var req = REQ_BY_VIEW[vid];
     if (!req) { hideGate(); return; }
     if (curCh && curCh[req.key]) { hideGate(); return; }
+    /* 플레이스 올인원은 화면 안 연동 차단 카드·요약 바로 안내한다 (2026-12-22) */
+    if (vid === "v_place_all") { hideGate(); return; }
     var targetEl = document.getElementById("view-" + vid) || document.getElementById(vid);
     if (targetEl) {
       targetEl.style.filter = "blur(6px)";
@@ -11526,6 +11571,26 @@
     boot();
     runMap();
   }
+  /* 연동 회원이 플레이스 올인원에 들어오면 손으로 버튼을 누르지 않아도
+     진단 → 대표키워드·소개글·길안내 생성 → 순위 지도 조회를 1회 자동으로 이어서 실행한다 (2026-12-22).
+     RM.entryAuto 로 재진입·이벤트 중복 호출을 막는다. */
+  function autoChainOnEnter(){
+    if (CHAIN.busy || RM.running || RM.entryAuto || RM.everRan) return false;
+    var vv = $("view-v_place_all");
+    if (!vv || !vv.classList.contains("is-on")) return false;
+    if (vv.classList.contains("po-unlinked")) return false;   /* 미연동은 차단 카드만 */
+    if (typeof window.__diaPoLinkedNow === "function" && !window.__diaPoLinkedNow()) return false;
+    if (!shopInfoReady() && !baseFieldsReady()) return false;
+    RM.entryAuto = true;    /* maybeAutoRun() 과 겹쳐 두 번 조회하지 않는다 */
+    boot();
+    chainMain("auto");
+    return true;
+  }
+  window.__diaPoTryAuto = function(){
+    try { if (autoChainOnEnter()) return true; } catch (e) {}
+    try { maybeAutoRun(); } catch (e) {}
+    return false;
+  };
   function onOpen(ev){
     var d = ev && ev.detail || {};
     if (d.view !== "v_place_all") return;
@@ -11533,7 +11598,7 @@
       boot();
       if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} }
       else ensureMap();
-      maybeAutoRun();
+      window.__diaPoTryAuto();
     }, 80);
   }
   function bootIfVisible(){
@@ -11541,7 +11606,7 @@
     if (v && v.classList.contains("is-on")) {
       boot();
       setTimeout(function(){ if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} } else ensureMap(); }, 120);
-      setTimeout(maybeAutoRun, 200);
+      setTimeout(function(){ window.__diaPoTryAuto(); }, 200);
     }
   }
   wireMainChain();
@@ -11551,6 +11616,107 @@
   window.addEventListener("resize", function(){
     if (RM.map) { try { RM.map.invalidateSize(); } catch (e) {} }
   });
+})();
+</script>
+
+<script>
+/* 플레이스 올인원 — 연동 회원 요약 바 · 미연동 차단 카드 · 입력 폼 접힘 (2026-12-22) */
+(function(){
+  var VIEW = document.getElementById("view-v_place_all");
+  if (!VIEW) return;
+  var elText = document.getElementById("poLinkedText");
+  var editBtn = document.getElementById("btnPoEditToggle");
+  var reBtn = document.getElementById("btnPoRediag");
+  var form = document.getElementById("poFormCard");
+  function $(id){ return document.getElementById(id); }
+  function v(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function loginName(){
+    try { return String(localStorage.getItem("dia_login_member") || "").trim(); } catch (e) { return ""; }
+  }
+  function who(){
+    return loginName().replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
+  }
+  function validPlace(u){
+    u = String(u || "").trim();
+    if (!u) return false;
+    return /(place\.naver\.com|map\.naver\.com|naver\.me)/i.test(u) || /^\d{5,}$/.test(u);
+  }
+  function linkedUrl(){
+    var ch = window.__diaChannels || null;
+    if (ch && validPlace(ch.placeUrl)) return ch.placeUrl;
+    var w = who();
+    if (w) {
+      try {
+        var lv = JSON.parse(localStorage.getItem("dia_channels_v1__" + w) || "null");
+        if (lv && validPlace(lv.placeUrl)) return lv.placeUrl;
+      } catch (e) {}
+    }
+    if (validPlace(v("poUrl"))) return v("poUrl");
+    var last = window.__diaPlaceLast || null;
+    if (last && (last.id || validPlace(last.url))) return last.url || ("place:" + last.id);
+    return "";
+  }
+  function summary(){
+    var last = window.__diaPlaceLast || {};
+    var shop = v("poShop") || last.shop || "";
+    var loc = v("poLoc") || last.loc || "";
+    var svc = v("poSvc") || last.svc || "";
+    var parts = [];
+    if (shop) parts.push(shop);
+    if (loc) parts.push(loc);
+    if (svc) parts.push(svc);
+    return parts.join(" · ") || "내 네이버 플레이스";
+  }
+  function apply(){
+    if (loginName() === "STAFF") {   /* 운영 계정은 기존 화면 그대로 */
+      VIEW.classList.remove("po-linked", "po-unlinked", "po-edit-open");
+      return;
+    }
+    var linked = !!linkedUrl();
+    VIEW.classList.toggle("po-linked", linked);
+    VIEW.classList.toggle("po-unlinked", !linked);
+    if (!linked) {
+      VIEW.classList.remove("po-edit-open");
+      if (editBtn) editBtn.setAttribute("aria-expanded", "false");
+    }
+    if (elText) elText.textContent = linked ? summary() : "내 네이버 플레이스";
+    if (linked && VIEW.classList.contains("is-on") && typeof window.__diaPoTryAuto === "function") {
+      setTimeout(function(){ try { window.__diaPoTryAuto(); } catch (e) {} }, 0);
+    }
+  }
+  window.__diaPoLinkState = apply;
+  window.__diaPoLinkedNow = function(){ return VIEW.classList.contains("po-linked"); };
+  if (editBtn) editBtn.addEventListener("click", function(){
+    var open = VIEW.classList.toggle("po-edit-open");
+    editBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && form) {
+      setTimeout(function(){
+        try { form.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { form.scrollIntoView(); }
+      }, 30);
+    }
+  });
+  if (reBtn) reBtn.addEventListener("click", function(){
+    var b = $("btnPoDiag");
+    if (b) { try { b.click(); } catch (e) {} }
+    setTimeout(apply, 1200);
+    setTimeout(apply, 3000);
+  });
+  ["poShop","poLoc","poSvc"].forEach(function(id){
+    var e = $(id);
+    if (e) e.addEventListener("input", function(){
+      if (VIEW.classList.contains("po-linked") && elText) elText.textContent = summary();
+    });
+  });
+  document.addEventListener("dia:channels", function(){ setTimeout(apply, 0); });
+  document.addEventListener("dia:shopinfo", function(){ setTimeout(apply, 0); });
+  document.addEventListener("dia:v2open", function(ev){
+    var d = ev && ev.detail || {};
+    if (d.view === "v_place_all") setTimeout(apply, 0);
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  setTimeout(apply, 1200);
+  setTimeout(apply, 2800);
 })();
 </script>
 </body>
