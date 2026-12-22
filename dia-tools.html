@@ -11137,6 +11137,7 @@
     fillRemainingDetails();
   }
   function fillRemainingDetails(){
+    var g = RM.gen;
     var tasks = [];
     RM.rows.forEach(function(r){
       if (r.status !== "ok") return;
@@ -11144,12 +11145,12 @@
     });
     var k = 0;
     function next(){
-      if (RM.running) return;
+      if (RM.running || g !== RM.gen) return;   /* 새 조회가 시작되면 옛 백그라운드 채움은 멈춘다 */
       while (k < tasks.length && itemDetail(tasks[k].r, tasks[k].it)) k++;   /* 이미 불러온 곳은 건너뛴다 */
       if (k >= tasks.length) return;
       var t = tasks[k++];
-      /* 순차 백그라운드 · 간격을 두어 열람 프록시 429를 줄인다 (약 4.2초에 1곳) */
-      ensureRowDetail(t.r, t.it).then(function(){ setTimeout(next, 4200); });
+      /* 순차 백그라운드 · 간격을 두어 열람 프록시 429(분당 20회)를 줄인다 (약 6.5초에 1곳) */
+      ensureRowDetail(t.r, t.it).then(function(){ if (g === RM.gen) setTimeout(next, 6500); });
     }
     if (tasks.length) setTimeout(next, 600);
   }
