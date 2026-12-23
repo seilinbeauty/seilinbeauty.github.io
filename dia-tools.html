@@ -7052,7 +7052,7 @@
     if (!bhj) {
       var q1 = h.indexOf('"PlaceDetailBase:' + id + '"');
       var q2 = h.indexOf('"PlaceDetailBase:' + id + '"', q1 + 1);
-      bhj = jsonAt(h.substr(q2 >= 0 ? q2 : q1, 30000), '"newBusinessHours":');
+      bhj = jsonAt(h.substr(q2 >= 0 ? q2 : q1, 60000), '"newBusinessHours":');
     }
     out.hours = hoursText(bhj);
     if (out.hours) out.missingHours = false;
@@ -7298,7 +7298,7 @@
     if (!i || !i.shop) return null;
     var p1 = h.indexOf('"PlaceDetailBase:' + id + '"');
     var p2 = h.indexOf('"PlaceDetailBase:' + id + '"', p1 + 1);
-    var seg2 = h.substr(p2 >= 0 ? p2 : p1, 30000);
+    var seg2 = h.substr(p2 >= 0 ? p2 : p1, 60000);
     var reD = /"description":"((?:[^"\\]|\\.)*)"/g, dm = null, rawD = "";
     while ((dm = reD.exec(seg2))) { if (dm[1].length > rawD.length) rawD = dm[1]; }
     var desc = rawD ? ent(unesc(rawD)).replace(/\\n/g, "\n").replace(/\\t/g, " ").trim() : "";
@@ -7589,7 +7589,7 @@
         /* 대표 키워드 5개(keywordList) — placeFillInfo와 같은 위치(PlaceDetailBase 두 번째 블록)에서 실제 값만 꺼낸다 */
         var kp1 = h.indexOf('"PlaceDetailBase:' + id + '"');
         var kp2 = h.indexOf('"PlaceDetailBase:' + id + '"', kp1 + 1);
-        var kseg = h.substr(kp2 >= 0 ? kp2 : kp1, 30000);
+        var kseg = h.substr(kp2 >= 0 ? kp2 : kp1, 60000);
         var kwRaw = jsonAt(kseg, '"keywordList":');
         var kwList = [];
         if (Object.prototype.toString.call(kwRaw) === "[object Array]") {
