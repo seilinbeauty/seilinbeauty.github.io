@@ -184,6 +184,29 @@
   .hrow.done .hbody b{color:var(--s2);}
   .hmore{font-size:12px;color:var(--s2);font-weight:400;padding:8px 2px 0;text-align:center;}
 
+  /* 홈·일지 — 오늘 지시 체크리스트 (내려준 지시를 1탭으로 체크) */
+  .tprog{font-size:12px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tlist{display:flex;flex-direction:column;gap:6px;}
+  .trow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:4px;min-height:56px;cursor:pointer;min-width:0;}
+  .trow:hover{background:#fafbfc;}
+  .trow:active{background:var(--bg);}
+  .tck{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;color:#fff;font-size:19px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;}
+  .trow.done .tck{background:var(--brand);border-color:var(--brand);}
+  .tbody{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;}
+  .tbody b{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;}
+  .tbody .tsub{display:flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--s2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .tbody .tsub i{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:inline-block;}
+  .tcm{font-style:normal;font-size:9.5px;font-weight:800;line-height:1.5;border-radius:999px;padding:1px 5px;margin-left:5px;vertical-align:1px;white-space:nowrap;display:inline-block;}
+  .tcm-daily{color:#2563eb;background:#eaf2fd;}
+  .tcm-every3{color:#a2620a;background:#fff3da;}
+  .tcm-weekly{color:#7c3aed;background:#f1ecfe;}
+  .trow.done .tbody b{color:var(--s2);text-decoration:line-through;}
+  .tnote{flex:0 0 32px;width:32px;height:44px;border:0;background:none;color:var(--dim);font-size:14px;cursor:pointer;padding:0;border-radius:10px;}
+  .tnote:hover{color:var(--brand);background:var(--bg);}
+  .cats.lock{opacity:.5;pointer-events:none;}
+  .inp:disabled,.md-2 select:disabled{background:var(--bg);color:var(--s2);-webkit-text-fill-color:var(--s2);opacity:1;}
+  .fab{width:48px;height:48px;font-size:24px;box-shadow:0 2px 8px rgba(25,31,40,.14);background:rgba(184,50,96,.92);}
+
   /* 일지 */
   .logbar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .dn{display:flex;align-items:center;gap:4px;min-width:0;}
@@ -381,12 +404,15 @@
     .dc-att,.dc-meta{font-size:13px;}
     .mrow{min-height:60px;font-size:15px;padding:0 20px;}
 
-    /* 홈: 상단 히어로 + 핵심지표 좌우 균형 / 하단 2단 카드 */
+    /* 홈: 상단 히어로 + 핵심지표 좌우 균형 / 하단 체크리스트 · 오늘 일정 */
     #tabHome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;}
     #heroCard{grid-column:1;grid-row:1;}
     #homeKpis{grid-column:2;grid-row:1;grid-template-rows:1fr 1fr;}
-    #tabHome .qcard{grid-column:1;grid-row:2;align-self:start;}
-    #tabHome .lcard{grid-column:2;grid-row:2;align-self:start;}
+    #tabHome .tcard{grid-column:1 / -1;grid-row:2;align-self:start;}
+    #tabHome .lcard{grid-column:1 / -1;grid-row:3;align-self:start;}
+    .trow{min-height:60px;}
+    .tck{flex-basis:48px;width:48px;height:48px;font-size:21px;}
+    .tbody b{font-size:14.5px;}
 
     /* 통계: 2단 카드 */
     #tabStats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
@@ -424,12 +450,12 @@
     .tb:hover{background:var(--bg);}
     .tb.on:hover{background:var(--brand-soft);}
 
-    /* 홈: 좌측 출퇴근 히어로 / 우측 오늘 요약 2×2 · 오늘 일정 · 빠른 업무 */
+    /* 홈: 좌측 출퇴근 히어로 / 우측 오늘 요약 2×2 · 오늘 지시 체크리스트 · 오늘 일정 */
     #tabHome{grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:16px 24px;align-items:start;}
     #heroCard{grid-column:1;grid-row:1 / span 3;align-self:start;padding:24px 24px 16px;}
     #homeKpis{grid-column:2;grid-row:1;grid-template-rows:auto auto;}
-    #tabHome .lcard{grid-column:2;grid-row:2;}
-    #tabHome .qcard{grid-column:2;grid-row:3;}
+    #tabHome .tcard{grid-column:2;grid-row:2;}
+    #tabHome .lcard{grid-column:2;grid-row:3;}
     .hclock b{font-size:56px;}
     .hclock span{font-size:14px;}
     .attbtns{margin-top:24px;gap:12px;}
@@ -443,7 +469,7 @@
     .kpi .kl{font-size:13px;}
     .kpi .kv{font-size:26px;}
     .kpi .ks{font-size:12px;}
-    #tabHome .lcard, #tabHome .qcard{padding:16px;}
+    #tabHome .lcard, #tabHome .tcard{padding:16px;}
     #tabHome .lcard .hrow{min-height:52px;padding:12px 16px;}
     #tabHome .qchip{min-height:44px;}
     #tabHome .qchips{flex-wrap:nowrap;overflow-x:auto;}
@@ -550,9 +576,9 @@
 
       <div class="kpis" id="homeKpis"></div>
 
-      <div class="card qcard">
-        <div class="cardhd"><h3>빠른 업무 추가</h3></div>
-        <div class="qchips" id="quickChips"></div>
+      <div class="card tcard" id="taskCard">
+        <div class="cardhd"><h3 id="taskTitle">오늘 지시 체크리스트</h3><span class="tprog" id="taskProg"></span></div>
+        <div id="taskList"></div>
       </div>
 
       <div class="card lcard">
@@ -575,13 +601,16 @@
         </div>
       </div>
       <div id="calPop" class="calpop" hidden></div>
-      <div class="logctl">
+      <div class="card tcard" id="logTaskCard" hidden>
+        <div class="cardhd"><h3 id="logTaskTitle">지시 체크리스트</h3><span class="tprog" id="logTaskProg"></span></div>
+        <div id="logTaskList"></div>
+      </div>
+      <div class="logctl" id="logCtl">
         <div class="seg" id="unitSeg">
           <button type="button" data-u="15">15분</button><button type="button" data-u="30">30분</button><button type="button" data-u="60">1시간</button>
         </div>
         <button type="button" class="dbtn" id="rangeBtn">확장</button>
       </div>
-      <div class="tplwrap"><div class="tpls" id="tpls"></div></div>
       <div class="tlhost" id="tlHost"></div>
       <button type="button" class="fab" id="fabAdd" aria-label="새 일정 추가">＋</button>
     </section>
@@ -687,7 +716,7 @@
 
 <script src="dia-members.js?v=9"></script>
 <script src="dia-pin.js?v=4"></script>
-<script src="sb-core.js?v=3"></script>
+<script src="sb-core.js?v=4"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -700,9 +729,10 @@
   var TAB = 'home', STAT_R = 'today';
   var LAST_TODAY = C.todayKST();
   var ATT_ROWS = [];
+  var RULES = null;
+  var REP_LABEL = { daily: '매일', every3: '3일마다', weekly: '주 1회' };
   var PANES = { home: 'tabHome', log: 'tabLog', stats: 'tabStats', more: 'tabMore' };
   var TABN = { home: '홈', log: '일지', stats: '통계', more: '더보기' };
-  var QLABEL = ['블로그 작성·발행', 'SNS·콘텐츠 업로드', '지시 업무', '상담·응대', '업무 보고', '마감 정리'];
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return C.esc(s); }
@@ -903,6 +933,7 @@
       var r = C.decodeDiary(doc);
       if(r.at > DATA.at){
         DATA.days = r.days; DATA.certs = r.certs; DATA.at = r.at;
+        if(RULES) syncCommonForDate(DATE);
         saveLocal(); renderAll();
       } else if(DATA.at > r.at && DATA.at > 0){
         if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
@@ -925,7 +956,7 @@
   }
   function goTab(t, noScroll){
     if(!PANES[t]) t = 'home';
-    if(t === 'home'){ var td = C.todayKST(); if(DATE !== td) DATE = td; }
+    if(t === 'home'){ var td = C.todayKST(); if(DATE !== td){ DATE = td; if(RULES) syncCommonForDate(DATE); } }
     TAB = t;
     $('calPop').hidden = true;
     applyTab();
@@ -944,9 +975,11 @@
     LAST_TODAY = DATE;
     calY = Number(DATE.slice(0, 4)); calM = Number(DATE.slice(5, 7)) - 1;
     TAB = 'home'; STAT_R = 'today';
+    RULES = null;
     $('calPop').hidden = true;
     applyTab();
     renderAll();
+    loadRulesThenSync();
     pull();
   }
   function ensureDay(date){
@@ -957,10 +990,101 @@
     return d;
   }
 
+  /* ── 공통 지시(운영진이 내려준 일일·주기 업무) ── */
+  function syncCommonForDate(dateStr){
+    if(!RULES || !dateStr) return 0;
+    if(String(dateStr) < C.todayKST()) return 0;   /* 과거 날짜는 건드리지 않는다 */
+    var cands = C.commonRulesForDate(RULES, dateStr);
+    if(!cands.length) return 0;
+    var d = DATA.days[dateStr];
+    if(!d){
+      var tmp = { b: [], att: C.attFromSegs([]) };
+      var added0 = C.syncCommonBlocks(tmp, dateStr, RULES);
+      if(added0){ DATA.days[dateStr] = tmp; saveLocal(); }
+      return added0;
+    }
+    var added = C.syncCommonBlocks(d, dateStr, RULES);
+    if(added) saveLocal();
+    return added;
+  }
+  function loadRulesThenSync(){
+    return C.loadCommonRules().then(function(rules){
+      RULES = rules;
+      var added = syncCommonForDate(DATE);
+      renderAll();
+      return added;
+    });
+  }
+  function setDate(d){
+    DATE = d;
+    if(RULES) syncCommonForDate(DATE);
+    renderAll();
+  }
+  function toggleCommonDone(id){
+    var day = ensureDay(DATE);
+    var hit = null;
+    for(var i = 0; i < day.b.length; i++){
+      if(day.b[i] && day.b[i].id === id && day.b[i].common){ hit = day.b[i]; break; }
+    }
+    if(!hit) return;
+    hit.dn = hit.dn ? 0 : 1;
+    touch();
+    renderAll();
+    toast(hit.dn ? '완료 체크했어요.' : '완료를 해제했어요.');
+  }
+  function cmSort(a, b){
+    var at = C.hasTime(a), bt = C.hasTime(b);
+    if(at && bt) return (a.s - b.s) || (a.e - b.e);
+    if(at !== bt) return at ? 1 : -1;
+    return 0;
+  }
+  function ruleOfCid(cid){
+    if(!RULES || !cid) return null;
+    for(var i = 0; i < RULES.length; i++){ if(RULES[i].id === cid) return RULES[i]; }
+    return null;
+  }
+  function taskRowsHTML(list){
+    var h = '<div class="tlist">';
+    list.forEach(function(x){
+      var cat = C.catOf(x.c);
+      var r = x.cid ? ruleOfCid(x.cid) : null;
+      var rep = r ? (r.repeat || 'daily') : (x.repeat || '');
+      var badge = rep ? '<em class="tcm tcm-' + esc(rep) + '">' + esc(REP_LABEL[rep] || '') + '</em>' : '';
+      h += '<div class="trow' + (x.dn ? ' done' : '') + '" data-tg="' + esc(x.id) + '" role="button" tabindex="0" aria-pressed="' + (x.dn ? 'true' : 'false') + '">'
+        + '<button type="button" class="tck" data-tg="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' ' + (x.dn ? '완료 해제' : '완료') + '">' + (x.dn ? '✓' : '') + '</button>'
+        + '<span class="tbody"><b>' + esc(x.t) + badge + '</b>'
+        + '<em class="tsub"><i style="background:' + cat.c + '"></i>' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</em></span>'
+        + '<button type="button" class="tnote" data-note="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 메모">✎</button>'
+        + '</div>';
+    });
+    return h + '</div>';
+  }
+  function renderTaskList(){
+    var day = C.getDay(DATA.days, DATE);
+    var cm = day.b.filter(function(x){ return x && x.common; }).sort(cmSort);
+    var done = 0;
+    cm.forEach(function(x){ if(x.dn) done++; });
+    $('taskProg').textContent = '완료 ' + done + ' / ' + cm.length + '건';
+    if(!cm.length){ $('taskList').innerHTML = '<div class="empty">오늘 내려온 지시가 없어요.</div>'; return; }
+    $('taskList').innerHTML = taskRowsHTML(cm);
+  }
+  function renderLogTaskList(){
+    var day = C.getDay(DATA.days, DATE);
+    var cm = day.b.filter(function(x){ return x && x.common; }).sort(cmSort);
+    var card = $('logTaskCard');
+    if(!cm.length){ card.hidden = true; $('logTaskList').innerHTML = ''; $('logTaskProg').textContent = ''; return; }
+    var done = 0;
+    cm.forEach(function(x){ if(x.dn) done++; });
+    card.hidden = false;
+    $('logTaskTitle').textContent = (DATE === C.todayKST()) ? '오늘 지시 체크리스트' : '지시 체크리스트';
+    $('logTaskProg').textContent = '완료 ' + done + ' / ' + cm.length + '건';
+    $('logTaskList').innerHTML = taskRowsHTML(cm);
+  }
+
   /* ── 화면 그리기 ── */
   function renderAll(){
-    renderClock(); renderHero(); renderHomeKpis(); renderQuick(); renderHomeList();
-    renderDate(); renderTpls(); renderTimeline();
+    renderClock(); renderHero(); renderHomeKpis(); renderHomeList(); renderTaskList();
+    renderDate(); renderTimeline(); renderLogTaskList();
     renderStats(); renderCert(); renderMore(); renderCal();
   }
   function renderClock(){
@@ -1039,17 +1163,9 @@
       + kpiCard('미기록(빈) 시간', blankV, blankS, (c.blank > 0 ? 'warn' : ''))
       + kpiCard('완료율', c.rate + '<small>%</small>', '완료 ' + c.done + ' / 계획 ' + c.plan, '');
   }
-  function renderQuick(){
-    var h = '';
-    C.TPLS.forEach(function(t, i){
-      var cat = C.catOf(t.c);
-      h += '<button type="button" class="qchip" data-tpl="' + i + '"><i style="background:' + cat.c + '"></i><span>' + esc(QLABEL[i] || t.t) + '</span></button>';
-    });
-    $('quickChips').innerHTML = h;
-  }
   function renderHomeList(){
     var day = C.getDay(DATA.days, DATE);
-    var list = day.b.slice().sort(function(a, b){ return (a.s - b.s) || (a.e - b.e); });
+    var list = day.b.filter(function(x){ return x && !x.common; }).sort(function(a, b){ return (a.s - b.s) || (a.e - b.e); });
     $('homeListTitle').textContent = '오늘 일정';
     if(!list.length){ $('homeList').innerHTML = '<div class="empty">오늘 기록한 업무가 없어요.</div>'; return; }
     var h = '<div class="hlist">';
@@ -1096,14 +1212,12 @@
     el.hidden = !el.hidden;
     if(!el.hidden){ calY = Number(DATE.slice(0, 4)); calM = Number(DATE.slice(5, 7)) - 1; renderCal(); }
   }
-  function renderTpls(){
-    var h = '';
-    C.TPLS.forEach(function(t, i){ h += '<button type="button" class="tpl" data-tpl="' + i + '">＋ ' + esc(t.t) + '</button>'; });
-    h += '<button type="button" class="tpl ghost" id="copyPrev">↺ 어제 일정</button>';
-    $('tpls').innerHTML = h;
-  }
   function renderTimeline(){
-    var r = C.timelineHTML(DATA.days, DATE, UNIT, RANGE);
+    var timed = C.getDay(DATA.days, DATE).b.filter(function(x){ return C.hasTime(x); });
+    var show = timed.length > 0;   /* 시간 있는 기록이 있을 때만 타임라인을 보여 준다 */
+    $('logCtl').hidden = !show;
+    $('tlHost').hidden = !show;
+    var r = C.timelineHTML(DATA.days, DATE, UNIT, RANGE, { check: true });
     $('tlHost').innerHTML = scaleTl(r.html, 1.2);
   }
   /* sb-core 타임라인은 30분 칸 40px 고정 → 터치하기 편하도록 행·블록 높이를 같은 비율로 키운다 (기본 30분 보기에서 최소 블록 45.6px) */
@@ -1144,7 +1258,7 @@
     var is7 = (STAT_R === '7d');
     var st = dayState(td);
     var h = '<div class="card stathero"><div class="ringrow">'
-      + ring(is7 ? w.rate : c.rate, '#b83260', '완료율', (is7 ? '최근 7일' : '오늘') + ' 계획 ' + (is7 ? w.plan : c.plan) + ' · 완료 ' + (is7 ? w.done : c.done))
+      + ring(is7 ? w.rate : c.rate, '#b83260', '완료율', '완료 ' + (is7 ? w.done : c.done) + ' / ' + (is7 ? w.plan : c.plan) + '건 (' + (is7 ? w.rate : c.rate) + '%)')
       + ring(is7 ? w.focusPct : c.focusPct, '#191f28', '핵심 업무 비중', '지시 업무·마케팅·상담·응대 <span style="white-space:nowrap">' + C.fmtDur(is7 ? w.focus : c.focus) + '</span>')
       + '</div><div class="vrows">';
     var workTxt, blankTxt, blankCls = '';
@@ -1230,28 +1344,46 @@
     var day = C.getDay(DATA.days, DATE);
     var b = null;
     if(id){ for(var i = 0; i < day.b.length; i++){ if(day.b[i].id === id){ b = day.b[i]; break; } } }
-    EDIT = { id: b ? b.id : null };
-    $('blkMdTitle').textContent = b ? '업무 수정' : '새 업무';
+    var isCm = !!(b && b.common);
+    EDIT = { id: b ? b.id : null, common: isCm };
+    $('blkMdTitle').textContent = b ? (isCm ? '공통 지시 메모' : '업무 수정') : '새 업무';
     $('bT').value = b ? (b.t || '') : '';
+    $('bT').disabled = isCm;
+    $('bS').disabled = isCm;
+    $('bE').disabled = isCm;
     var ck = b ? C.catOf(b.c).k : 'dr';
     var h = '';
     C.CATS.forEach(function(c){ h += '<button type="button" data-k="' + c.k + '"' + (c.k === ck ? ' class="on" style="background:' + c.c + '"' : '') + '>' + c.n + '</button>'; });
     $('bCats').innerHTML = h;
+    $('bCats').className = 'cats' + (isCm ? ' lock' : '');
     var s = b ? b.s : slotStart;
     var e = b ? b.e : Math.min(1440, slotStart + UNIT);
-    $('bS').value = hm(s);
-    $('bE').value = hm(e);
+    $('bS').value = (s === null || s === undefined) ? '' : hm(s);
+    $('bE').value = (e === null || e === undefined) ? '' : hm(e);
     $('bM').value = b ? (b.m || '') : '';
     $('bD').checked = !!(b && b.dn);
     $('bErr').textContent = '';
-    $('bDel').hidden = !b;
-    $('bDup').hidden = !b;
+    $('bDel').hidden = !b || isCm;
+    $('bDup').hidden = !b || isCm;
     $('blkMd').hidden = false;
     try{ if(!b) setTimeout(function(){ $('bT').focus(); }, 60); }catch(e2){}
   }
   function closeMd(id){ $(id).hidden = true; }
   function saveBlk(){
     var t = String($('bT').value || '').trim();
+    var memo = String($('bM').value || '').trim();
+    var dn = $('bD').checked ? 1 : 0;
+    /* 공통 지시는 회원이 제목·시간·카테고리를 바꿀 수 없다 — 완료 체크와 메모만 저장 */
+    if(EDIT && EDIT.common){
+      var dayC = ensureDay(DATE);
+      for(var k = 0; k < dayC.b.length; k++){
+        if(dayC.b[k].id === EDIT.id){ dayC.b[k].m = memo; dayC.b[k].dn = dn; break; }
+      }
+      touch(); closeMd('blkMd');
+      renderAll();
+      toast('메모를 저장했어요.');
+      return;
+    }
     if(!t){ $('bErr').textContent = '업무명을 넣어 주세요.'; $('bT').focus(); return; }
     var cs = $('bCats').querySelector('button.on');
     var cat = cs ? cs.getAttribute('data-k') : 'op';
@@ -1259,7 +1391,7 @@
     if(s === null || e === null){ $('bErr').textContent = '시간을 골라 주세요.'; return; }
     if(e <= s){ $('bErr').textContent = '종료 시간이 시작 시간보다 늦어야 해요.'; return; }
     var day = ensureDay(DATE);
-    var rec = { t: t, c: cat, s: s, e: e, m: String($('bM').value || '').trim(), dn: $('bD').checked ? 1 : 0 };
+    var rec = { t: t, c: cat, s: s, e: e, m: memo, dn: dn };
     if(EDIT && EDIT.id){
       for(var i = 0; i < day.b.length; i++){
         if(day.b[i].id === EDIT.id){
@@ -1278,6 +1410,8 @@
   }
   function delBlk(){
     if(!EDIT || !EDIT.id) return;
+    var day0 = ensureDay(DATE);
+    for(var q = 0; q < day0.b.length; q++){ if(day0.b[q].id === EDIT.id && day0.b[q].common) return; }   /* 공통 지시는 회원이 지울 수 없다 */
     if(!window.confirm('이 업무를 지울까요?')) return;
     var day = ensureDay(DATE);
     day.b = day.b.filter(function(x){ return x.id !== EDIT.id; });
@@ -1300,7 +1434,7 @@
     toast('“' + src.t + '” ' + hm(st) + '에 복제했어요.');
   }
   function freeSlot(blks, dur, unit, fromMin){
-    function fits(s){ return !blks.some(function(x){ return x.s < s + dur && x.e > s; }); }
+    function fits(s){ return !blks.some(function(x){ return x && C.hasTime(x) && x.s < s + dur && x.e > s; }); }
     var s0 = fromMin;
     if(s0 === undefined){
       s0 = RANGE[0];
@@ -1312,31 +1446,6 @@
     for(var s = s0; s + dur <= 1440; s += unit){ if(fits(s)) return s; }
     for(var s2 = RANGE[0]; s2 + dur <= 1440; s2 += unit){ if(s2 < s0 && fits(s2)) return s2; }
     return null;
-  }
-  function addTemplate(i){
-    var t = C.TPLS[i]; if(!t) return;
-    var day = ensureDay(DATE);
-    var s = freeSlot(day.b, t.d, UNIT);
-    if(s === null){ toast('빈 시간대가 없어요.'); return; }
-    day.b.push({ id: newId(), t: t.t, c: t.c, s: s, e: s + t.d, m: '', dn: 0 });
-    touch(); renderAll();
-    toast('“' + t.t + '” ' + hm(s) + '–' + hm(s + t.d) + ' 추가했어요.');
-  }
-  function copyPrevDay(){
-    var prev = C.shiftDate(DATE, -1);
-    var pb = C.getDay(DATA.days, prev).b;
-    if(!pb.length){ toast('어제 기록이 없어요.'); return; }
-    var day = ensureDay(DATE);
-    var added = 0;
-    pb.slice().sort(function(a, b){ return a.s - b.s; }).forEach(function(x){
-      var dup = day.b.some(function(y){ return y.s < x.e && y.e > x.s; });
-      if(dup) return;
-      day.b.push({ id: newId(), t: x.t, c: x.c, s: x.s, e: x.e, m: x.m || '', dn: 0 });
-      added++;
-    });
-    if(!added){ toast('어제 일정과 겹치는 시간대예요.'); return; }
-    touch(); renderAll();
-    toast('어제 일정 ' + added + '건을 불러왔어요.');
   }
   function openFab(){
     var day = C.getDay(DATA.days, DATE);
@@ -1506,11 +1615,6 @@
       else if(act === 'out') attOut();
       else if(act === 'edit') openAtt();
     });
-    // 홈 — 빠른 업무 추가
-    $('quickChips').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('button[data-tpl]') : null; if(!b) return;
-      addTemplate(Number(b.getAttribute('data-tpl')));
-    });
     // 홈 — 오늘 일정 미리보기 → 블록 수정
     $('homeList').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button[data-id]') : null; if(!b) return;
@@ -1518,10 +1622,34 @@
     });
     $('goLog').addEventListener('click', function(){ goTab('log'); });
 
-    // 일지
-    $('dPrev').addEventListener('click', function(){ DATE = C.shiftDate(DATE, -1); renderAll(); });
-    $('dNext').addEventListener('click', function(){ DATE = C.shiftDate(DATE, 1); renderAll(); });
-    $('dToday').addEventListener('click', function(){ DATE = C.todayKST(); renderAll(); });
+    // 홈 — 오늘 지시 체크리스트(1탭 체크) · 메모
+    $('taskList').addEventListener('click', function(e){
+      var nt = e.target.closest ? e.target.closest('[data-note]') : null;
+      if(nt){ openBlk(nt.getAttribute('data-note')); return; }
+      var tg = e.target.closest ? e.target.closest('[data-tg]') : null;
+      if(tg) toggleCommonDone(tg.getAttribute('data-tg'));
+    });
+    $('taskList').addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      var row = e.target.closest ? e.target.closest('.trow[data-tg]') : null;
+      if(row){ e.preventDefault(); toggleCommonDone(row.getAttribute('data-tg')); }
+    });
+    // 일지 — 지시 체크리스트(1탭 체크) · 메모
+    $('logTaskList').addEventListener('click', function(e){
+      var nt = e.target.closest ? e.target.closest('[data-note]') : null;
+      if(nt){ openBlk(nt.getAttribute('data-note')); return; }
+      var tg = e.target.closest ? e.target.closest('[data-tg]') : null;
+      if(tg) toggleCommonDone(tg.getAttribute('data-tg'));
+    });
+    $('logTaskList').addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      var row = e.target.closest ? e.target.closest('.trow[data-tg]') : null;
+      if(row){ e.preventDefault(); toggleCommonDone(row.getAttribute('data-tg')); }
+    });
+    // 일지 — 날짜 이동
+    $('dPrev').addEventListener('click', function(){ setDate(C.shiftDate(DATE, -1)); });
+    $('dNext').addEventListener('click', function(){ setDate(C.shiftDate(DATE, 1)); });
+    $('dToday').addEventListener('click', function(){ setDate(C.todayKST()); });
     $('dCalBtn').addEventListener('click', toggleCal);
     $('dLabel').addEventListener('click', toggleCal);
     $('calPop').addEventListener('click', function(e){
@@ -1531,7 +1659,7 @@
         if(calM < 0){ calM = 11; calY--; } else if(calM > 11){ calM = 0; calY++; }
         renderCal(); return;
       }
-      var d = b.getAttribute('data-d'); if(d){ DATE = d; $('calPop').hidden = true; renderAll(); }
+      var d = b.getAttribute('data-d'); if(d){ $('calPop').hidden = true; setDate(d); }
     });
     $('unitSeg').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
@@ -1542,15 +1670,17 @@
       EXT = !EXT; RANGE = EXT ? [360, 1440] : [480, 1380];
       renderDate(); renderTimeline();
     });
-    $('tpls').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
-      if(b.id === 'copyPrev'){ copyPrevDay(); return; }
-      var i = b.getAttribute('data-tpl');
-      if(i !== null) addTemplate(Number(i));
-    });
     $('tlHost').addEventListener('click', function(e){
+      var memo = e.target.closest ? e.target.closest('.blk-memo') : null;
+      if(memo){ var mb = memo.closest('.blk'); if(mb) openBlk(mb.getAttribute('data-id')); return; }
+      var ckbtn = e.target.closest ? e.target.closest('.blk-ck') : null;
+      if(ckbtn){ toggleCommonDone(ckbtn.getAttribute('data-tg')); return; }
       var blk = e.target.closest ? e.target.closest('.blk') : null;
-      if(blk){ openBlk(blk.getAttribute('data-id')); return; }
+      if(blk){
+        if(blk.classList.contains('cm')) toggleCommonDone(blk.getAttribute('data-id'));
+        else openBlk(blk.getAttribute('data-id'));
+        return;
+      }
       var row = e.target.closest ? e.target.closest('.tl-row') : null;
       if(row){ openBlk(null, Number(row.getAttribute('data-s'))); }
     });
@@ -1571,6 +1701,7 @@
       if(rel){ openBlk(null, Number(rel.getAttribute('data-rel'))); }
     });
     $('bCats').addEventListener('click', function(e){
+      if(EDIT && EDIT.common) return;
       var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
       var k = b.getAttribute('data-k');
       var bs = this.querySelectorAll('button');
@@ -1641,6 +1772,7 @@
     calY = Number(td.slice(0, 4)); calM = Number(td.slice(5, 7)) - 1;
     $('calPop').hidden = true;
     renderAll();
+    loadRulesThenSync();   /* 새 날짜에 공통 지시를 다시 적용 */
     return true;
   }
 

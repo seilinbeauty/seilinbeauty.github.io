@@ -80,6 +80,41 @@
   .tabs button{flex:0 0 auto;border:1px solid #e6d4db;background:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap;}
   .tabs button.on{background:var(--pink-deep);border-color:var(--pink-deep);color:#fff;}
 
+  /* 상단 전환 탭 — 회원 명단 | 공통 지시 */
+  .maintabs{display:flex;gap:5px;margin-bottom:10px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:4px;}
+  .maintabs button{flex:1;border:0;background:none;border-radius:9px;padding:9px 8px;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .maintabs button.on{background:var(--pink-deep);color:#fff;}
+
+  /* 공통 지시 탭 */
+  .cthead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .cthead .cttitle{display:flex;align-items:baseline;gap:6px;min-width:0;}
+  .cthead b{font-size:14px;font-weight:800;color:var(--ink);}
+  .cthead span{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .rrow{background:#fff;border:1px solid var(--border);border-radius:13px;padding:10px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 6px rgba(180,112,132,.04);min-width:0;}
+  .rrow.off{opacity:.62;}
+  .rrow-main{min-width:0;flex:1 1 auto;}
+  .rrow-t{display:flex;align-items:baseline;gap:6px;min-width:0;}
+  .rrow-t .rrt{font-size:11.5px;font-weight:800;color:var(--pink-deep);font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto;}
+  .rrow-t .rrtx{font-size:13px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .rrow-m{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;margin-top:5px;}
+  .cchip{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:2px 6px;white-space:nowrap;}
+  .badge.b-dy{background:#eaf2fd;color:#2563eb;border:1px solid #cfe0fa;}
+  .badge.b-e3{background:#fff3da;color:#a2620a;border:1px solid #f0dcb2;}
+  .badge.b-wk{background:#f1ecfe;color:#7c3aed;border:1px solid #ddd0fb;}
+  .rrs{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .rrow-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto;}
+  .rrow-act .obtn{padding:6px 8px;min-height:32px;font-size:11px;}
+  .obtn.on2{background:#e9f8ee;border-color:#bfe0c8;color:#1d7a42;}
+  .panel h3 span.cd{font-weight:700;color:var(--muted);font-size:11.5px;margin-left:4px;}
+  .srow{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid #f6edf1;background:none;padding:9px 0;cursor:pointer;text-align:left;}
+  .srow:first-child{border-top:0;}
+  .srow-n{flex:0 0 auto;max-width:46%;font-size:12.5px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sbar{flex:1 1 auto;height:6px;border-radius:999px;background:#f6eef1;overflow:hidden;min-width:24px;}
+  .sbar i{display:block;height:100%;border-radius:999px;background:var(--pink-deep);}
+  .srow-v{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--s2);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .srow-v.full{color:#218748;}
+  #rRep button.on{background:var(--pink-deep);}
+
   .mlist{margin-top:9px;display:flex;flex-direction:column;gap:7px;}
   .mrow{background:#fff;border:1px solid var(--border);border-radius:13px;padding:10px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 6px rgba(180,112,132,.04);}
   .mrow-main{min-width:0;flex:1 1 auto;cursor:pointer;}
@@ -206,6 +241,10 @@
     #backBtn{order:1;}
     #dToggle{order:2; margin-left:auto;}
   }
+  @media (max-width:420px){
+    .rrow{flex-direction:column;align-items:stretch;}
+    .rrow-act{justify-content:flex-start;}
+  }
   @media (max-width:400px){
     .wrap{padding:10px 8px 40px;}
     .sumrow{gap:5px;}
@@ -239,25 +278,44 @@
   </div>
 </section>
 
-<!-- ① 명단 -->
+<!-- ① 명단 / 공통 지시 -->
 <main id="listView" class="wrap" hidden>
-  <div class="sumrow">
-    <button type="button" class="scard" id="scReq"><span>승인 대기</span><b id="cntReq">-</b><em>명</em></button>
-    <button type="button" class="scard" id="scOk"><span>승인됨</span><b id="cntOk">-</b><em>명</em></button>
-    <button type="button" class="scard" id="scCert"><span>진단서 미확인</span><b id="cntCert">-</b><em>건</em></button>
+  <div class="maintabs" id="mainTabs">
+    <button type="button" data-mt="members" class="on">회원 명단</button>
+    <button type="button" data-mt="common">공통 지시</button>
   </div>
-  <div class="toolrow">
-    <input id="q" class="inp" type="search" placeholder="회원 이름 · 인스타 아이디 검색" autocomplete="off">
-    <button type="button" class="dbtn" id="reloadBtn">↻ 새로고침</button>
+  <div id="mtMembers">
+    <div class="sumrow">
+      <button type="button" class="scard" id="scReq"><span>승인 대기</span><b id="cntReq">-</b><em>명</em></button>
+      <button type="button" class="scard" id="scOk"><span>승인됨</span><b id="cntOk">-</b><em>명</em></button>
+      <button type="button" class="scard" id="scCert"><span>진단서 미확인</span><b id="cntCert">-</b><em>건</em></button>
+    </div>
+    <div class="toolrow">
+      <input id="q" class="inp" type="search" placeholder="회원 이름 · 인스타 아이디 검색" autocomplete="off">
+      <button type="button" class="dbtn" id="reloadBtn">↻ 새로고침</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button type="button" data-tab="req">승인 요청</button>
+      <button type="button" data-tab="ok">승인됨</button>
+      <button type="button" data-tab="cert">진단서 대기</button>
+      <button type="button" data-tab="all">전체 회원</button>
+    </div>
+    <div id="list" class="mlist"></div>
+    <div class="syncrow"><span id="syncTag" class="sync sync">불러오는 중…</span></div>
   </div>
-  <div class="tabs" id="tabs">
-    <button type="button" data-tab="req">승인 요청</button>
-    <button type="button" data-tab="ok">승인됨</button>
-    <button type="button" data-tab="cert">진단서 대기</button>
-    <button type="button" data-tab="all">전체 회원</button>
+
+  <div id="mtCommon" hidden>
+    <div class="cthead">
+      <div class="cttitle"><b>공통 지시</b><span id="ctCount"></span></div>
+      <button type="button" class="btn pri sm" id="ctAdd">+ 공통 지시 추가</button>
+    </div>
+    <div id="ctList" class="mlist"></div>
+    <div class="panel" id="ctTodayPanel" style="margin-top:12px;">
+      <h3>오늘 공통 지시 현황 <span class="cd" id="ctTodayDate"></span></h3>
+      <div id="ctToday"></div>
+    </div>
+    <div class="syncrow"><span id="ctSync" class="sync sync">불러오는 중…</span></div>
   </div>
-  <div id="list" class="mlist"></div>
-  <div class="syncrow"><span id="syncTag" class="sync sync">불러오는 중…</span></div>
 </main>
 
 <!-- ② 회원 상세 -->
@@ -343,8 +401,41 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- 공통 지시 추가·수정 모달 -->
+<div class="md" id="rMd" hidden>
+  <div class="md-bg" data-close="rMd"></div>
+  <div class="md-card">
+    <div class="md-hd"><b id="rMdTitle">공통 지시 추가</b><button type="button" class="x" data-close="rMd">✕</button></div>
+    <label class="fld">업무명<input id="rT" class="inp" type="text" maxlength="40" placeholder="예: 블로그 1번 작성·발행"></label>
+    <div class="md-2">
+      <label>시작 (선택)<select id="rS"></select></label>
+      <label>종료 (선택)<select id="rE"></select></label>
+    </div>
+    <div class="fld"><span class="fl">카테고리</span><div class="cats" id="rCats"></div></div>
+    <div class="fld"><span class="fl">주기</span><div class="cats" id="rRep">
+      <button type="button" data-rep="daily">매일</button><button type="button" data-rep="every3">3일마다</button><button type="button" data-rep="weekly">주 1회</button>
+    </div></div>
+    <div class="md-2">
+      <label id="rStartWrap">기준일 (3일마다)<input id="rStart" class="inp" type="date"></label>
+      <label id="rDowWrap">요일 (주 1회)<select id="rDow">
+        <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option><option value="4">목요일</option>
+        <option value="5">금요일</option><option value="6">토요일</option><option value="0">일요일</option>
+      </select></label>
+    </div>
+    <label class="fld">메모 (선택)<textarea id="rNote" class="inp" rows="2" maxlength="200"></textarea></label>
+    <label class="chk"><input type="checkbox" id="rOn" checked> <span>사용 (ON)</span></label>
+    <div class="md-err" id="rErr"></div>
+    <div class="md-act">
+      <button type="button" class="btn danger sm" id="rDel">삭제</button>
+      <span class="sp"></span>
+      <button type="button" class="btn sm" data-close="rMd">취소</button>
+      <button type="button" class="btn pri sm" id="rOk">저장</button>
+    </div>
+  </div>
+</div>
+
 <script src="dia-members.js?v=9"></script>
-<script src="sb-core.js?v=3"></script>
+<script src="sb-core.js?v=4"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -359,6 +450,7 @@
   var DDATE = C.todayKST(), DUNIT = 30, DEXT = false, DRANGE = [480, 1380];
   var EDIT = null, DRAWN = false;
   var TIME_OPTS = '', ATT_ROWS = [];
+  var RULES = [], MAIN = 'members', REDIT = null, RCAT = 'mk', RREP = 'daily';
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return C.esc(s); }
@@ -376,6 +468,11 @@
   }
   function setSync(s, msg){
     var el = $('syncTag');
+    el.className = 'sync' + (s === 'sync' ? ' sync' : (s === 'err' ? ' err' : ''));
+    el.textContent = msg || (s === 'ok' ? '최신 상태' : (s === 'sync' ? '불러오는 중…' : '연결 오류 — 새로고침해 주세요'));
+  }
+  function setCtSync(s, msg){
+    var el = $('ctSync'); if(!el) return;
     el.className = 'sync' + (s === 'sync' ? ' sync' : (s === 'err' ? ' err' : ''));
     el.textContent = msg || (s === 'ok' ? '최신 상태' : (s === 'sync' ? '불러오는 중…' : '연결 오류 — 새로고침해 주세요'));
   }
@@ -418,13 +515,16 @@
   }
   function loadAll(){
     setSync('sync');
+    setCtSync('sync');
     return Promise.all([
       C.getAccess().catch(function(){ return null; }),
-      C.queryAllMembers().catch(function(){ return null; })
+      C.queryAllMembers().catch(function(){ return null; }),
+      C.loadCommonRules().catch(function(){ return null; })
     ]).then(function(arr){
-      var am = arr[0], docs = arr[1];
+      var am = arr[0], docs = arr[1], rl = arr[2];
       if(am === null || docs === null){ setSync('err'); return; }
       ACCESS = am;
+      if(rl){ RULES = rl; setCtSync('ok'); } else { setCtSync('err'); }
       MEMBERS = {};
       (docs || []).forEach(function(it){
         var d = C.decodeDiary(it.doc);
@@ -432,8 +532,9 @@
       });
       buildRows();
       renderList();
+      renderCommon();
       setSync('ok');
-    }).catch(function(){ setSync('err'); });
+    }).catch(function(){ setSync('err'); setCtSync('err'); });
   }
   function buildRows(){
     var seen = {}, list = [];
@@ -547,6 +648,189 @@
     $('gate').hidden = true; $('detailView').hidden = true; $('listView').hidden = false;
     setSync('sync');
     loadAll();
+  }
+
+  /* ── 공통 지시 탭 ── */
+  function setMain(t){
+    MAIN = (t === 'common') ? 'common' : 'members';
+    $('mtMembers').hidden = MAIN !== 'members';
+    $('mtCommon').hidden = MAIN !== 'common';
+    var bs = $('mainTabs').querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-mt') === MAIN) ? 'on' : '';
+    if(MAIN === 'common') renderCommon();
+  }
+  function catChip(k){
+    var c = C.catOf(k);
+    return '<span class="cchip" style="color:' + c.c + ';background:' + c.bg + '">' + c.n + '</span>';
+  }
+  function repLabelOf(r){
+    if(r.repeat === 'every3') return '3일마다';
+    if(r.repeat === 'weekly') return '매주 ' + C.DOW_KO[Number(r.dow) || 0] + '요일';
+    return '매일';
+  }
+  function findRule(id){
+    for(var i = 0; i < RULES.length; i++){ if(RULES[i].id === id) return RULES[i]; }
+    return null;
+  }
+  function renderCommon(){
+    if(!$('mtCommon')) return;
+    var list = RULES.slice();
+    list.forEach(function(r, i){ r._i = i; });
+    list.sort(function(a, b){
+      var as = (a.s && C.toMin(a.s) !== null) ? C.toMin(a.s) : null;
+      var bs = (b.s && C.toMin(b.s) !== null) ? C.toMin(b.s) : null;
+      if(as === null && bs === null) return a._i - b._i;
+      if(as === null) return 1;
+      if(bs === null) return -1;
+      return (as - bs) || (a._i - b._i);
+    });
+    $('ctCount').textContent = list.length ? ('총 ' + list.length + '건') : '';
+    if(!list.length){
+      $('ctList').innerHTML = '<div class="empty">등록된 공통 지시가 없습니다.</div>';
+    } else {
+      var h = '';
+      list.forEach(function(r){
+        var off = (r.on === false);
+        var rp = repLabelOf(r);
+        var rpCls = r.repeat === 'every3' ? ' b-e3' : (r.repeat === 'weekly' ? ' b-wk' : ' b-dy');
+        var hasT = !!(r.s && r.e);
+        h += '<div class="rrow' + (off ? ' off' : '') + '" data-rid="' + esc(r.id) + '">'
+          + '<div class="rrow-main">'
+          + '<div class="rrow-t">' + (hasT ? '<b class="rrt">' + esc(r.s) + '–' + esc(r.e) + '</b>' : '') + '<span class="rrtx">' + esc(r.title) + '</span></div>'
+          + '<div class="rrow-m">' + catChip(r.cat) + '<span class="badge' + rpCls + '">' + rp + '</span>'
+          + (r.repeat === 'every3' && r.startDate ? '<span class="rrs">기준 ' + esc(String(r.startDate).slice(5).replace('-', '.')) + '</span>' : '')
+          + (r.note ? '<span class="rrs">' + esc(r.note) + '</span>' : '')
+          + '</div></div>'
+          + '<div class="rrow-act">'
+          + '<button type="button" class="obtn' + (off ? '' : ' on') + '" data-act="toggle" data-rid="' + esc(r.id) + '" aria-pressed="' + (off ? 'false' : 'true') + '">' + (off ? 'OFF' : 'ON') + '</button>'
+          + '<button type="button" class="obtn" data-act="edit" data-rid="' + esc(r.id) + '">수정</button>'
+          + '<button type="button" class="obtn danger" data-act="del" data-rid="' + esc(r.id) + '">삭제</button>'
+          + '</div></div>';
+      });
+      $('ctList').innerHTML = h;
+    }
+    renderCommonToday();
+  }
+  function renderCommonToday(){
+    var td = C.todayKST();
+    var cands = C.commonRulesForDate(RULES, td);
+    $('ctTodayDate').textContent = td.slice(5).replace('-', '.') + ' (' + C.dow(td) + ') · ' + cands.length + '건';
+    if(!cands.length){ $('ctToday').innerHTML = '<div class="empty">오늘 내려온 공통 지시가 없습니다.</div>'; return; }
+    var ids = {}; cands.forEach(function(r){ ids[r.id] = 1; });
+    var rows = [];
+    ROWS.forEach(function(r){
+      if(r.admin || r.a !== 1) return;   /* 승인된 회원만 */
+      var m = MEMBERS[r.key];
+      var seen = {}, done = 0;
+      var day = m && m.days ? m.days[td] : null;
+      if(day && Array.isArray(day.b)){
+        day.b.forEach(function(x){
+          if(x && x.common && x.cid && ids[x.cid] && !seen[x.cid]){ seen[x.cid] = 1; if(x.dn) done++; }
+        });
+      }
+      rows.push({ key: r.key, nick: r.nick, done: done, total: cands.length });
+    });
+    if(!rows.length){ $('ctToday').innerHTML = '<div class="empty">승인된 회원이 없습니다.</div>'; return; }
+    rows.sort(function(a, b){ return (b.done - a.done) || String(a.nick).localeCompare(String(b.nick), 'ko'); });
+    var h = '';
+    rows.forEach(function(x){
+      var pct = x.total ? Math.round(x.done * 100 / x.total) : 0;
+      h += '<button type="button" class="srow" data-act="detail" data-key="' + esc(x.key) + '">'
+        + '<span class="srow-n">' + esc(x.nick) + '</span>'
+        + '<span class="sbar"><i style="width:' + pct + '%;"></i></span>'
+        + '<b class="srow-v' + (x.done === x.total ? ' full' : '') + '">완료 ' + x.done + ' / ' + x.total + '건</b>'
+        + '</button>';
+    });
+    $('ctToday').innerHTML = h;
+  }
+  function renderRuleCats(){
+    var h = '';
+    C.CATS.forEach(function(c){ h += '<button type="button" data-k="' + c.k + '"' + (c.k === RCAT ? ' class="on" style="background:' + c.c + '"' : '') + '>' + c.n + '</button>'; });
+    $('rCats').innerHTML = h;
+  }
+  function renderRuleRep(){
+    var bs = $('rRep').querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-rep') === RREP) ? 'on' : '';
+    $('rStartWrap').hidden = RREP !== 'every3';
+    $('rDowWrap').hidden = RREP !== 'weekly';
+  }
+  function openRule(id){
+    var r = id ? findRule(id) : null;
+    REDIT = r ? r.id : null;
+    $('rMdTitle').textContent = r ? '공통 지시 수정' : '공통 지시 추가';
+    $('rT').value = r ? (r.title || '') : '';
+    $('rS').value = r ? (r.s || '') : '';
+    $('rE').value = r ? (r.e || '') : '';
+    RCAT = r ? C.catOf(r.cat).k : 'mk';
+    RREP = r ? (r.repeat || 'daily') : 'daily';
+    $('rStart').value = r ? (r.startDate || C.todayKST()) : C.todayKST();
+    $('rDow').value = String(r && r.dow !== undefined ? Number(r.dow) || 0 : 3);
+    $('rNote').value = r ? (r.note || '') : '';
+    $('rOn').checked = r ? (r.on !== false) : true;
+    $('rDel').hidden = !r;
+    $('rErr').textContent = '';
+    renderRuleCats(); renderRuleRep();
+    $('rMd').hidden = false;
+    try{ if(!r) setTimeout(function(){ $('rT').focus(); }, 60); }catch(e){}
+  }
+  function persistRules(okMsg){
+    setCtSync('sync', '저장 중…');
+    return C.saveCommonRules(RULES).then(function(arr){
+      if(arr) RULES = arr;
+      setCtSync('ok');
+      renderCommon();
+      toast(okMsg || '저장했어요.');
+      return true;
+    }).catch(function(){
+      setCtSync('err');
+      renderCommon();
+      toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    });
+  }
+  function saveRule(){
+    var t = String($('rT').value || '').trim();
+    if(!t){ $('rErr').textContent = '업무명을 넣어 주세요.'; $('rT').focus(); return; }
+    var sv = String($('rS').value || ''), ev = String($('rE').value || '');
+    var hasS = sv !== '', hasE = ev !== '';
+    var s = hasS ? C.toMin(sv) : null, e = hasE ? C.toMin(ev) : null;
+    if(hasS !== hasE){ $('rErr').textContent = '시작·종료 시간을 둘 다 넣거나 둘 다 비워 주세요.'; return; }
+    if(hasS && hasE){
+      if(s === null || e === null){ $('rErr').textContent = '시간을 골라 주세요.'; return; }
+      if(e <= s){ $('rErr').textContent = '종료 시간이 시작 시간보다 늦어야 해요.'; return; }
+    }
+    var startDate = String($('rStart').value || '');
+    if(RREP === 'every3' && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)){ $('rErr').textContent = '기준일을 골라 주세요.'; return; }
+    var rec = {
+      title: t, s: hasS ? sv : '', e: hasE ? ev : '', cat: RCAT, repeat: RREP,
+      startDate: /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? startDate : C.todayKST(),
+      dow: RREP === 'weekly' ? (Number($('rDow').value) || 0) : (REDIT && findRule(REDIT) ? (Number(findRule(REDIT).dow) || 0) : 0),
+      on: $('rOn').checked, note: String($('rNote').value || '').trim()
+    };
+    if(REDIT){
+      var cur = findRule(REDIT);
+      rec.id = REDIT;
+      if(cur){ RULES[RULES.indexOf(cur)] = rec; }
+      else { RULES.push(rec); }
+    } else {
+      rec.id = 'cr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      RULES.push(rec);
+    }
+    $('rMd').hidden = true;
+    persistRules('공통 지시를 저장했어요.');
+  }
+  function toggleRule(id){
+    var r = findRule(id); if(!r) return;
+    r.on = !(r.on !== false);
+    renderCommon();
+    persistRules(r.on ? '공통 지시를 켰어요.' : '공통 지시를 껐어요.');
+  }
+  function delRule(id){
+    var r = findRule(id); if(!r) return;
+    if(!window.confirm('"' + r.title + '" 공통 지시를 삭제할까요?')) return;
+    RULES = RULES.filter(function(x){ return x.id !== id; });
+    renderCommon();
+    persistRules('공통 지시를 삭제했어요.');
   }
   function openDetail(key){
     DK = key; DDT = 'log'; DDATE = C.todayKST(); DUNIT = 30; DEXT = false; DRANGE = [480, 1380];
@@ -679,10 +963,17 @@
     if(!EDIT || !EDIT.id) return;
     if(!window.confirm('이 업무를 지울까요?')) return;
     var day = ensureDay(DK, DDATE);
+    var target = null;
+    for(var i = 0; i < day.b.length; i++){ if(day.b[i].id === EDIT.id){ target = day.b[i]; break; } }
     day.b = day.b.filter(function(x){ return x.id !== EDIT.id; });
+    /* 공통 지시 블록을 지우면 같은 날 자동 재생성되지 않도록 cid 를 day.rc 에 남긴다 */
+    if(target && target.common && target.cid){
+      if(!Array.isArray(day.rc)) day.rc = [];
+      if(day.rc.indexOf(target.cid) < 0) day.rc.push(target.cid);
+    }
     $('blkMd').hidden = true;
     renderLog();
-    pushMember().then(function(){ toast('삭제했어요.'); buildRows(); }).catch(function(){ toast('삭제하지 못했어요.'); });
+    pushMember().then(function(){ toast('삭제했어요.'); buildRows(); renderCommonToday(); }).catch(function(){ toast('삭제하지 못했어요.'); });
   }
 
   /* ── 상세: 출퇴근 ── */
@@ -878,6 +1169,35 @@
       var b = e.target.closest ? e.target.closest('button[data-tab]') : null; if(!b) return;
       TAB = b.getAttribute('data-tab'); renderList();
     });
+    $('mainTabs').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-mt]') : null; if(!b) return;
+      setMain(b.getAttribute('data-mt'));
+    });
+    $('ctAdd').addEventListener('click', function(){ openRule(null); });
+    $('ctList').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-act]') : null; if(!b) return;
+      var act = b.getAttribute('data-act'), id = b.getAttribute('data-rid');
+      if(act === 'toggle') toggleRule(id);
+      else if(act === 'edit') openRule(id);
+      else if(act === 'del') delRule(id);
+    });
+    $('ctToday').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-act="detail"]') : null; if(!b) return;
+      openDetail(b.getAttribute('data-key'));
+    });
+    $('rCats').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
+      RCAT = b.getAttribute('data-k'); renderRuleCats();
+    });
+    $('rRep').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
+      RREP = b.getAttribute('data-rep'); renderRuleRep();
+    });
+    $('rOk').addEventListener('click', saveRule);
+    $('rDel').addEventListener('click', function(){
+      if(!REDIT) return;
+      var id = REDIT; $('rMd').hidden = true; delRule(id);
+    });
     function tabJump(t){ TAB = t; renderList(); try{ $('list').scrollIntoView({ block: 'nearest' }); }catch(e){} }
     $('scReq').addEventListener('click', function(){ tabJump('req'); });
     $('scOk').addEventListener('click', function(){ tabJump('ok'); });
@@ -889,7 +1209,7 @@
       if(act === 'revoke'){ setApproval(key, false); return; }
       if(act === 'detail'){ openDetail(key); }
     });
-    $('backBtn').addEventListener('click', openList);
+    $('backBtn').addEventListener('click', function(){ openList(); });
     $('dToggle').addEventListener('click', function(){
       var act = this.getAttribute('data-act'), key = this.getAttribute('data-key');
       if(act === 'approve') setApproval(key, true); else if(act === 'revoke') setApproval(key, false);
@@ -974,6 +1294,8 @@
     TIME_OPTS = h;
     $('bS').innerHTML = h;
     $('bE').innerHTML = h + '<option value="24:00">24:00</option>';
+    $('rS').innerHTML = '<option value="">—</option>' + h;
+    $('rE').innerHTML = '<option value="">—</option>' + h + '<option value="24:00">24:00</option>';
     bind();
     var ss = '';
     try{ ss = sessionStorage.getItem(SS) || ''; }catch(e){}

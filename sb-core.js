@@ -3,6 +3,7 @@
    - 저장소: Firestore course_views (익명 읽기·views 맵 쓰기만 허용된 기존 규칙 그대로 사용)
        · 승인 목록 : course_views/sb_mgr_access_v1  → views.a_<safeKey>=1/0, views.r_<safeKey>=1/0
        · 회원 기록 : course_views/sbmgr_<safeKey>   → views.d(업무일지·출퇴근 JSON) · views.c(진단서 신청 JSON) · views.at
+       · 공통 지시 : course_views/sb_mgr_common_v1   → views.rules(규칙 JSON 배열 문자열) · views.at
    - safeKey 규칙은 sb-manager.html 과 sb-manager-ops.html 이 이 파일 하나를 같이 쓰므로 항상 같습니다. */
 (function(){
   var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
@@ -37,6 +38,36 @@
 
   /* 진단서 제출 사유 */
   var REASONS = ['병가', '결근', '지각·조퇴', '기타'];
+
+  /* ── 공통 지시(운영진이 내려주는 일일·주기 업무) ──
+     저장소: course_views/sb_mgr_common_v1 → views.rules(JSON 배열 문자열) · views.at
+     규칙: { id, title, s, e, cat, repeat:'daily'|'every3'|'weekly', startDate:'YYYY-MM-DD', dow:0..6, on:true, note:'' }
+     s·e 는 'HH:MM' 또는 빈 문자열(시간 없이 '하루 안에 하면 되는 일'). dow 0=일 .. 6=토 */
+  var COMMON_DOC = 'sb_mgr_common_v1';
+  var COMMON_LS = 'sb_common_rules_v1';
+  var DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var DEFAULT_COMMON_TASKS = [
+    { id: 'cd01', title: '블로그 1번 작성·발행', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd02', title: '블로그 2번 작성·발행', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd03', title: '블로그 3번 작성·발행', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd04', title: '인스타 피드 1번 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd05', title: '인스타 피드 2번 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd06', title: '네이버 클립 1개 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd07', title: '인스타 스토리 2장 업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cd08', title: '다이아 품앗이 진행·완료 인증', s: '', e: '', cat: 'dr', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'ce01', title: '네이버 플레이스 소식 1개 발행', s: '', e: '', cat: 'mk', repeat: 'every3', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'ce02', title: '당근 소식 1개 발행', s: '', e: '', cat: 'mk', repeat: 'every3', startDate: '2026-12-24', dow: 0, on: true, note: '' },
+    { id: 'cw_mon',  title: '매장 대청소 · 위생·소독 점검', s: '', e: '', cat: 'cl', repeat: 'weekly', startDate: '2026-12-24', dow: 1, on: true, note: '' },
+    { id: 'cw_tue',  title: '장기 미방문 고객 재방문 안내', s: '', e: '', cat: 'cs', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
+    { id: 'cw_ad_tue', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
+    { id: 'cw_wed1', title: '재료 확인·주문 및 재고 정리', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
+    { id: 'cw_wed2', title: '릴스 1개 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
+    { id: 'cw_thu',  title: '네이버 플레이스 점검 · 리뷰 답글', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
+    { id: 'cw_ad_thu', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
+    { id: 'cw_fri',  title: '주말 예약 점검', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 5, on: true, note: '' },
+    { id: 'cw_sat',  title: '주간 매출·정산 마감', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 6, on: true, note: '' },
+    { id: 'cw_ad_sun', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 0, on: true, note: '' }
+  ];
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function kstDate(){ return new Date(Date.now() + 9 * 3600 * 1000); }
@@ -184,6 +215,117 @@
       });
   }
 
+  /* ── 공통 지시 규칙 · 날짜별 적용 ── */
+  function normalizeCommonRules(arr){
+    if(!Array.isArray(arr)) return null;
+    var out = [];
+    arr.forEach(function(r, i){
+      if(!r || typeof r !== 'object') return;
+      var id = String(r.id || ('cr' + (i + 1)));
+      var rep = (r.repeat === 'every3' || r.repeat === 'weekly') ? r.repeat : 'daily';
+      var dw = parseInt(r.dow, 10);
+      out.push({
+        id: id,
+        title: String(r.title === undefined || r.title === null ? '' : r.title),
+        s: String(r.s === undefined || r.s === null ? '' : r.s).trim(),
+        e: String(r.e === undefined || r.e === null ? '' : r.e).trim(),
+        cat: String(r.cat || 'mk'), repeat: rep,
+        startDate: String(r.startDate || '2026-12-24'),
+        dow: (isNaN(dw) || dw < 0 || dw > 6) ? 0 : dw,
+        on: r.on !== false,
+        note: String(r.note === undefined || r.note === null ? '' : r.note)
+      });
+    });
+    return out;
+  }
+  function defaultCommonRules(){
+    return normalizeCommonRules(JSON.parse(JSON.stringify(DEFAULT_COMMON_TASKS)));
+  }
+  function loadCommonRules(){
+    return fsGet(COMMON_DOC).then(function(doc){
+      var v = viewsOf(doc), parsed = null;
+      try{ parsed = JSON.parse(strOf(v.rules) || 'null'); }catch(e){}
+      var out = normalizeCommonRules(parsed);
+      if(!out) out = defaultCommonRules();
+      try{ localStorage.setItem(COMMON_LS, JSON.stringify(out)); }catch(e){}
+      return out;
+    }).catch(function(){
+      try{
+        var c = normalizeCommonRules(JSON.parse(localStorage.getItem(COMMON_LS) || 'null'));
+        if(c) return c;
+      }catch(e){}
+      return defaultCommonRules();
+    });
+  }
+  function saveCommonRules(rules){
+    var arr = normalizeCommonRules(rules);
+    if(!arr) arr = defaultCommonRules();
+    var json = JSON.stringify(arr);
+    try{ localStorage.setItem(COMMON_LS, json); }catch(e){}
+    return fsPatchViews(COMMON_DOC, {
+      rules: { stringValue: json },
+      at: { stringValue: String(Date.now()) }
+    }, ['rules', 'at']).then(function(){ return arr; });
+  }
+  function daysBetween(fromDate, toDate){
+    var a = Date.parse(String(fromDate) + 'T00:00:00Z'), b = Date.parse(String(toDate) + 'T00:00:00Z');
+    if(isNaN(a) || isNaN(b)) return null;
+    return Math.round((b - a) / 86400000);
+  }
+  /* 그 날짜에 적용되는 공통 지시 규칙 (on 이 꺼진 규칙은 뺀다) */
+  function commonRulesForDate(rules, dateStr){
+    var list = Array.isArray(rules) ? rules : [];
+    var t = Date.parse(String(dateStr) + 'T00:00:00Z');
+    if(isNaN(t)) return [];
+    var wd = new Date(t).getUTCDay();
+    var out = list.filter(function(r){
+      if(!r || r.on === false) return false;
+      var rep = r.repeat || 'daily';
+      if(rep === 'daily') return true;
+      if(rep === 'every3'){
+        var d = daysBetween(r.startDate || '2026-12-24', dateStr);
+        return d !== null && d >= 0 && (d % 3) === 0;
+      }
+      if(rep === 'weekly') return (Number(r.dow) || 0) === wd;
+      return false;
+    });
+    return out.sort(function(a, b){
+      var as = a.s ? toMin(a.s) : null, bs = b.s ? toMin(b.s) : null;
+      if(as === null && bs === null) return 0;
+      if(as === null) return 1;
+      if(bs === null) return -1;
+      return as - bs;
+    });
+  }
+  function hasTime(x){ return !!(x && typeof x.s === 'number' && typeof x.e === 'number' && x.e > x.s); }
+  /* 그 날짜에 적용되는 규칙 중 아직 day.b 에 없는 것(같은 cid 없음 · 지운 기록 day.rc 에 없음)만 자동 추가.
+     이미 완료 체크·메모·수정된 블록은 그대로 둔다. 추가한 건수를 돌려준다. */
+  function syncCommonBlocks(dayObj, dateStr, rules){
+    if(!dayObj) return 0;
+    if(!Array.isArray(dayObj.b)) dayObj.b = [];
+    var cands = commonRulesForDate(rules, dateStr);
+    if(!cands.length) return 0;
+    var has = {}, gone = {};
+    dayObj.b.forEach(function(x){ if(x && x.cid) has[x.cid] = 1; });
+    (Array.isArray(dayObj.rc) ? dayObj.rc : []).forEach(function(c){ gone[c] = 1; });
+    var added = 0;
+    cands.forEach(function(r){
+      if(!r || !r.id || has[r.id] || gone[r.id]) return;
+      var s = r.s ? toMin(r.s) : null, e = r.e ? toMin(r.e) : null;
+      if(s !== null || e !== null){
+        if(s === null || e === null || e <= s) return;   /* 시간이 반쪽만 있거나 뒤집힌 규칙은 건너뛴다 */
+      }
+      var id = 'c_' + r.id, n = 1;
+      while(dayObj.b.some(function(x){ return x && x.id === id; })){ n++; id = 'c_' + r.id + '_' + n; }
+      dayObj.b.push({
+        id: id, cid: r.id, t: String(r.title || ''), s: s, e: e,
+        c: catOf(r.cat).k, m: String(r.note || ''), dn: 0, common: true
+      });
+      has[r.id] = 1; added++;
+    });
+    return added;
+  }
+
   /* ── 하루 데이터·효율 계산 ── */
   function emptyDay(){ return { b: [], att: { i: '', o: '' } }; }
   /* 출퇴근 기록 정규화 — 기존 1회 { i, o } 도 배열 [{ i, o }] 로 읽는다.
@@ -301,9 +443,11 @@
   }
 
   /* ── 타임라인 그리기 ── */
-  function timelineHTML(days, date, unit, range){
+  function timelineHTML(days, date, unit, range, opts){
     unit = (unit === 15 || unit === 30 || unit === 60) ? unit : 30;
-    var day = getDay(days, date), blks = day.b.slice();
+    var day = getDay(days, date);
+    var blks = day.b.filter(function(x){ return hasTime(x); });   /* 시간 없는 공통 지시는 타임라인에 그리지 않는다 */
+    var checkMode = !!(opts && opts.check);
     var R0 = (range && range[0]) || 480, R1 = (range && range[1]) || 1380;
     var minS = R0, maxE = R1;
     blks.forEach(function(x){
@@ -337,12 +481,28 @@
       var top = (x.s - minS) / unit * slotH;
       var h = Math.max(20, (x.e - x.s) / unit * slotH);
       var n = lanesOf(x), w = 100 / n;
-      bhtml += '<div class="blk' + (x.dn ? ' done' : '') + '" data-id="' + esc(x.id) + '" role="button" tabindex="0"'
-        + ' style="top:' + (top + 1) + 'px;height:' + (h - 2) + 'px;left:calc(' + (x._ln * w) + '% + 2px);width:calc(' + w + '% - 4px);background:' + cat.bg + ';border-left:3px solid ' + cat.c + ';color:' + cat.c + ';">'
-        + '<div class="blk-t">' + (x.dn ? '✓ ' : '') + esc(x.t) + '</div>'
-        + '<div class="blk-s">' + pad(Math.floor(x.s / 60)) + ':' + pad(x.s % 60) + '–' + pad(Math.floor(x.e / 60)) + ':' + pad(x.e % 60) + ' · ' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</div>'
-        + (x.ad ? '<div class="blk-ad">운영 코멘트 · ' + esc(x.ad) + '</div>' : '')
-        + '</div>';
+      var pos = 'top:' + (top + 1) + 'px;height:' + (h - 2) + 'px;left:calc(' + (x._ln * w) + '% + 2px);width:calc(' + w + '% - 4px);background:' + cat.bg + ';border-left:3px solid ' + cat.c + ';color:' + cat.c + ';';
+      var tm = pad(Math.floor(x.s / 60)) + ':' + pad(x.s % 60) + '–' + pad(Math.floor(x.e / 60)) + ':' + pad(x.e % 60);
+      var cmBadge = x.common ? '<span class="blk-cm">공통</span>' : '';
+      if(x.common && checkMode){
+        /* 회원 일지: 공통 지시는 블록(또는 체크 버튼)을 한 번 누르면 바로 완료 토글, ✎ 는 메모 */
+        bhtml += '<div class="blk cm' + (x.dn ? ' done' : '') + '" data-id="' + esc(x.id) + '" data-cid="' + esc(x.cid || '') + '" role="button" tabindex="0" style="' + pos + '">'
+          + '<button type="button" class="blk-ck" data-tg="' + esc(x.id) + '" aria-pressed="' + (x.dn ? 'true' : 'false') + '" aria-label="' + esc(x.t) + ' 완료">' + (x.dn ? '✓' : '') + '</button>'
+          + '<div class="blk-bd">'
+          + '<div class="blk-t">' + esc(x.t) + cmBadge + '</div>'
+          + '<div class="blk-s">' + tm + ' · ' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</div>'
+          + (x.ad ? '<div class="blk-ad">운영 코멘트 · ' + esc(x.ad) + '</div>' : '')
+          + '</div>'
+          + '<button type="button" class="blk-memo" data-memo="' + esc(x.id) + '" aria-label="메모">✎</button>'
+          + '</div>';
+      } else {
+        bhtml += '<div class="blk' + (x.dn ? ' done' : '') + '" data-id="' + esc(x.id) + '" role="button" tabindex="0"'
+          + ' style="' + pos + '">'
+          + '<div class="blk-t">' + (x.dn ? '✓ ' : '') + esc(x.t) + cmBadge + '</div>'
+          + '<div class="blk-s">' + tm + ' · ' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</div>'
+          + (x.ad ? '<div class="blk-ad">운영 코멘트 · ' + esc(x.ad) + '</div>' : '')
+          + '</div>';
+      }
     });
     return {
       minS: minS, maxE: maxE, slotH: slotH,
@@ -368,6 +528,12 @@
       '.blk-s{font-size:10.5px;font-weight:600;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}' +
       '.blk-ad{font-size:10px;font-weight:700;color:#8a5a2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.blk.done{opacity:.72}' +
+      '.blk.cm{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 3px}' +
+      '.blk.cm .blk-bd{flex:1 1 auto;min-width:0}' +
+      '.blk-ck{flex:0 0 24px;width:24px;height:24px;border-radius:8px;border:1.5px solid currentColor;background:#fff;color:inherit;font-size:13px;font-weight:800;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
+      '.blk.cm.done .blk-ck{background:#b83260;border-color:#b83260;color:#fff}' +
+      '.blk-memo{flex:0 0 22px;width:22px;height:22px;border:0;background:none;color:inherit;opacity:.65;font-size:11px;padding:0;cursor:pointer;border-radius:6px}' +
+      '.blk-cm{display:inline-block;font-size:9px;font-weight:800;line-height:1.5;padding:0 4px;border-radius:999px;background:#b83260;color:#fff;margin-left:4px;vertical-align:1px;letter-spacing:0}' +
       '@media (min-width:768px){.tl-t{width:56px;flex-basis:56px;font-size:11px}.tl-blocks{left:56px}}';
     document.head.appendChild(st);
   }
@@ -379,6 +545,9 @@
     toMin: toMin, fmtDur: fmtDur, sbKey: sbKey, isAdmin: isAdmin,
     fsGet: fsGet, fsPatchField: fsPatchField, fsPatchViews: fsPatchViews, viewsOf: viewsOf, strOf: strOf, intOf: intOf,
     getAccess: getAccess, setAccess: setAccess, decodeDiary: decodeDiary, encodeDays: encodeDays, encodeCerts: encodeCerts, queryAllMembers: queryAllMembers,
+    COMMON_DOC: COMMON_DOC, COMMON_LS: COMMON_LS, DOW_KO: DOW_KO, DEFAULT_COMMON_TASKS: DEFAULT_COMMON_TASKS,
+    normalizeCommonRules: normalizeCommonRules, defaultCommonRules: defaultCommonRules, loadCommonRules: loadCommonRules, saveCommonRules: saveCommonRules,
+    commonRulesForDate: commonRulesForDate, syncCommonBlocks: syncCommonBlocks, hasTime: hasTime,
     emptyDay: emptyDay, getDay: getDay, workMinOf: workMinOf, calcDay: calcDay, calcRange: calcRange,
     attFromSegs: attFromSegs, normAtt: normAtt, segMin: segMin, attState: attState, liveWorkMinOf: liveWorkMinOf, attRangesText: attRangesText, attCount: attCount,
     timelineHTML: timelineHTML, injectCSS: injectCSS
