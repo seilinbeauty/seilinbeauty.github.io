@@ -186,16 +186,80 @@
 
   /* ── 하루 데이터·효율 계산 ── */
   function emptyDay(){ return { b: [], att: { i: '', o: '' } }; }
+  /* 출퇴근 기록 정규화 — 기존 1회 { i, o } 도 배열 [{ i, o }] 로 읽는다.
+     저장 모양: { i: 첫 출근, o: 마지막 구간의 퇴근(열려 있으면 ''), s: [{ i, o }, ...] } */
+  function attFromSegs(segs){
+    var out = [];
+    (Array.isArray(segs) ? segs : []).forEach(function(x){
+      if(!x || typeof x !== 'object') return;
+      var i = String(x.i === undefined || x.i === null ? '' : x.i).trim();
+      var o = String(x.o === undefined || x.o === null ? '' : x.o).trim();
+      if(toMin(i) === null && toMin(o) === null) return;
+      out.push({ i: i, o: o });
+    });
+    var firstIn = '';
+    for(var k = 0; k < out.length; k++){ if(toMin(out[k].i) !== null){ firstIn = out[k].i; break; } }
+    var last = out.length ? out[out.length - 1] : null;
+    var lastOut = (last && toMin(last.o) !== null) ? last.o : '';
+    return { i: firstIn, o: lastOut, s: out };
+  }
+  function normAtt(att){
+    var a = (att && typeof att === 'object') ? att : {};
+    if(Array.isArray(a.s)) return attFromSegs(a.s);
+    if(toMin(a.i) !== null || toMin(a.o) !== null) return attFromSegs([{ i: a.i || '', o: a.o || '' }]);
+    return { i: '', o: '', s: [] };
+  }
+  function segMin(x){
+    var i = toMin(x && x.i), o = toMin(x && x.o);
+    if(i === null || o === null) return null;
+    if(o >= i) return o - i;
+    return o + 1440 - i;   /* 자정을 넘긴 기존 1회 기록 호환 */
+  }
+  /* before: 기록 없음 / working: 마지막 구간에 퇴근 시각 없음 / done: 모든 구간 닫힘 */
+  function attState(att){
+    var a = normAtt(att), s = a.s;
+    if(!s.length) return { k: 'before', att: a, segs: [] };
+    var last = s[s.length - 1];
+    if(toMin(last.i) === null) return { k: 'before', att: a, segs: [] };
+    if(toMin(last.o) === null) return { k: 'working', att: a, segs: s, openFrom: toMin(last.i) };
+    return { k: 'done', att: a, segs: s };
+  }
   function getDay(days, date){
     var d = (days && days[date]) || null;
     if(!d) return emptyDay();
-    return { b: Array.isArray(d.b) ? d.b : [], att: (d.att && typeof d.att === 'object') ? { i: d.att.i || '', o: d.att.o || '' } : { i: '', o: '' } };
+    return { b: Array.isArray(d.b) ? d.b : [], att: normAtt(d.att) };
   }
+  /* 완료된 구간(퇴근 시각까지 있는 구간)의 합산 분. 기록이 없으면 null */
   function workMinOf(att){
-    var i = toMin((att || {}).i), o = toMin((att || {}).o);
-    if(i === null || o === null) return null;
-    return o >= i ? (o - i) : (o + 1440 - i);
+    var a = normAtt(att);
+    if(!a.s.length) return null;
+    var total = 0, any = false;
+    a.s.forEach(function(x){
+      if(toMin(x.i) !== null && toMin(x.o) !== null){ total += segMin(x); any = true; }
+    });
+    return any ? total : null;
   }
+  /* 근무 중인 열린 구간은 지금 시각까지 합산 */
+  function liveWorkMinOf(att, now){
+    now = (now === undefined || now === null) ? nowMin() : Number(now);
+    var a = normAtt(att), total = 0;
+    a.s.forEach(function(x){
+      var i = toMin(x.i), o = toMin(x.o);
+      if(i === null) return;
+      if(o !== null){ total += segMin(x); return; }
+      var el = now - i; if(el < 0) el += 1440;
+      total += el;
+    });
+    return total;
+  }
+  function attRangesText(att){
+    var a = normAtt(att);
+    return a.s.map(function(x){
+      if(toMin(x.i) === null) return '';
+      return x.i + '–' + (toMin(x.o) !== null ? x.o : '진행 중');
+    }).filter(function(t){ return t; }).join(', ');
+  }
+  function attCount(att){ return normAtt(att).s.length; }
   function calcDay(days, date){
     var day = getDay(days, date), blks = day.b;
     var plan = blks.length, done = 0, mins = 0, focus = 0, byCat = {};
@@ -209,13 +273,15 @@
     });
     var cats = CATS.map(function(c){ return { k: c.k, n: c.n, c: c.c, bg: c.bg, mins: byCat[c.k] || 0, pct: mins ? Math.round((byCat[c.k] || 0) * 100 / mins) : 0 }; })
       .sort(function(a, b){ return b.mins - a.mins; });
-    var work = workMinOf(day.att);
+    var st = attState(day.att);
+    var work = (st.k === 'done') ? workMinOf(day.att) : null; /* 근무 중이면 퇴근 후 확정 */
+    var live = (st.k === 'working') ? liveWorkMinOf(day.att, nowMin()) : work;
     return {
       date: date, plan: plan, done: done,
       rate: plan ? Math.round(done * 100 / plan) : 0,
       mins: mins, focus: focus,
       focusPct: mins ? Math.round(focus * 100 / mins) : 0,
-      cats: cats, att: day.att, work: work,
+      cats: cats, att: day.att, work: work, live: live, k: st.k, segs: st.segs,
       blank: (work !== null) ? Math.max(0, work - mins) : null
     };
   }
@@ -314,6 +380,7 @@
     fsGet: fsGet, fsPatchField: fsPatchField, fsPatchViews: fsPatchViews, viewsOf: viewsOf, strOf: strOf, intOf: intOf,
     getAccess: getAccess, setAccess: setAccess, decodeDiary: decodeDiary, encodeDays: encodeDays, encodeCerts: encodeCerts, queryAllMembers: queryAllMembers,
     emptyDay: emptyDay, getDay: getDay, workMinOf: workMinOf, calcDay: calcDay, calcRange: calcRange,
+    attFromSegs: attFromSegs, normAtt: normAtt, segMin: segMin, attState: attState, liveWorkMinOf: liveWorkMinOf, attRangesText: attRangesText, attCount: attCount,
     timelineHTML: timelineHTML, injectCSS: injectCSS
   };
 })();

@@ -173,6 +173,13 @@
   .md-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;}
   .md-2 label{display:block;font-size:11.5px;font-weight:800;color:var(--s2);}
   .md-2 select{width:100%;margin-top:4px;border:1px solid #e6d4db;border-radius:10px;padding:10px 8px;font-size:13.5px;font-weight:700;color:var(--ink);background:#fff;outline:none;}
+  .attrows{display:flex;flex-direction:column;gap:7px;margin-bottom:9px;}
+  .arow{display:flex;align-items:center;gap:5px;min-width:0;}
+  .arow-n{flex:0 0 28px;font-size:11.5px;font-weight:800;color:var(--s2);}
+  .arow select{flex:1 1 0;min-width:0;border:1px solid #e6d4db;border-radius:10px;padding:9px 5px;font-size:13.5px;font-weight:700;color:var(--ink);background:#fff;outline:none;}
+  .arow-dash{flex:0 0 auto;color:var(--muted);font-weight:700;}
+  .arow-x{flex:0 0 36px;width:36px;height:36px;border:1px solid #e6d4db;border-radius:9px;background:#fff;color:var(--s2);font-size:12px;font-weight:800;cursor:pointer;padding:0;}
+  #attAdd{width:100%;margin-bottom:6px;}
   .cats{display:flex;flex-wrap:wrap;gap:5px;}
   .cats button{border:1px solid #e6d4db;background:#fff;border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:800;color:var(--s2);cursor:pointer;}
   .cats button.on{color:#fff;border-color:transparent;}
@@ -322,13 +329,11 @@
   <div class="md-card">
     <div class="md-hd"><b>출퇴근 시각 수정</b><button type="button" class="x" data-close="attMd">✕</button></div>
     <div class="md-date" id="attMdDate"></div>
-    <div class="md-2">
-      <label>출근<select id="attInSel"></select></label>
-      <label>퇴근<select id="attOutSel"></select></label>
-    </div>
+    <div class="attrows" id="attRows"></div>
+    <button type="button" class="btn sm" id="attAdd">+ 구간 추가</button>
     <div class="md-err" id="attErr"></div>
     <div class="md-act">
-      <button type="button" class="btn danger sm" id="attClear">기록 지우기</button>
+      <button type="button" class="btn danger sm" id="attClear">전체 초기화</button>
       <span class="sp"></span>
       <button type="button" class="btn sm" data-close="attMd">취소</button>
       <button type="button" class="btn pri sm" id="attSave">저장</button>
@@ -339,7 +344,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="dia-members.js?v=9"></script>
-<script src="sb-core.js?v=2"></script>
+<script src="sb-core.js?v=3"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -353,7 +358,7 @@
   var DDT = 'log';                       // 상세 탭
   var DDATE = C.todayKST(), DUNIT = 30, DEXT = false, DRANGE = [480, 1380];
   var EDIT = null, DRAWN = false;
-  var TIME_OPTS = '';
+  var TIME_OPTS = '', ATT_ROWS = [];
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return C.esc(s); }
@@ -398,16 +403,18 @@
     if(!m || !m.days) return '';
     var ds = Object.keys(m.days).filter(function(d){
       var x = m.days[d];
-      return x && (((x.b || []).length) || (x.att && (x.att.i || x.att.o)));
+      return x && (((x.b || []).length) || (x.att && (x.att.i || x.att.o || (x.att.s && x.att.s.length))));
     }).sort();
     return ds.length ? ds[ds.length - 1] : '';
   }
   function todayAttTxt(m){
     if(!m) return '';
     var a = C.getDay(m.days, C.todayKST()).att;
-    if(!a.i) return '';
-    if(!a.o) return '오늘 출근 ' + a.i;
-    return '오늘 ' + a.i + '–' + a.o;
+    var st = C.attState(a);
+    if(st.k === 'before') return '';
+    var rng = C.attRangesText(a);
+    if(st.k === 'working') return '오늘 출근 ' + rng + (st.segs.length > 1 ? ' (' + st.segs.length + '회째 근무 중)' : '');
+    return '오늘 ' + rng + (st.segs.length > 1 ? ' · 총 ' + C.fmtDur(C.workMinOf(a)) : '');
   }
   function loadAll(){
     setSync('sync');
@@ -577,10 +584,10 @@
   }
   function ensureDay(key, date){
     var m = memberData();
-    if(!m.days[date]) m.days[date] = { b: [], att: { i: '', o: '' } };
+    if(!m.days[date]) m.days[date] = { b: [], att: C.attFromSegs([]) };
     var d = m.days[date];
     if(!Array.isArray(d.b)) d.b = [];
-    if(!d.att || typeof d.att !== 'object') d.att = { i: '', o: '' };
+    d.att = C.normAtt(d.att);
     return d;
   }
   function pushMember(){
@@ -685,17 +692,22 @@
     var c7 = C.calcRange(m.days, today, 7);
     var h = '<h3>최근 7일 출퇴근 · 빈 시간</h3><div class="vrows">';
     var todayC = C.calcDay(m.days, today);
-    h += '<div class="vrow"><span>오늘 상태</span><b>' + (todayC.att.i ? ('출근 ' + esc(todayC.att.i) + (todayC.att.o ? ' · 퇴근 ' + esc(todayC.att.o) + ' · 총 근무 ' + C.fmtDur(todayC.work) : ' · 근무 중')) : '출근 기록 없음') + '</b></div>';
+    var tst = C.attState(todayC.att);
+    var tTxt = '출근 기록 없음';
+    if(tst.k === 'working') tTxt = '출근 ' + esc(C.attRangesText(todayC.att)) + ' · 근무 중(총 ' + C.fmtDur(C.liveWorkMinOf(todayC.att, C.nowMin())) + ')';
+    else if(tst.k === 'done') tTxt = esc(C.attRangesText(todayC.att)) + ' · 총 ' + C.fmtDur(todayC.work);
+    h += '<div class="vrow"><span>오늘 상태</span><b style="white-space:normal;">' + tTxt + '</b></div>';
     h += '<div class="vrow"><span>7일 총 근무시간</span><b>' + C.fmtDur(c7.work) + '</b></div>';
     h += '<div class="vrow"><span>7일 타임블록 기록</span><b>' + C.fmtDur(c7.mins) + '</b></div>';
     h += '<div class="vrow"><span>7일 미기록(빈) 시간</span><b class="' + (c7.blank > 0 ? 'warn' : '') + '">' + C.fmtDur(c7.blank) + '</b></div>';
     h += '</div><div style="margin-top:10px;">';
     c7.days.slice().reverse().forEach(function(d){
       var att = d.att || {};
+      var st = C.attState(att);
       h += '<div class="drow' + (d.date === DDATE ? ' sel-day' : '') + '">'
         + '<span class="dd">' + d.date.slice(5).replace('-', '.') + ' (' + d.dow + ')' + (d.date === today ? ' 오늘' : '') + '</span>'
-        + '<span class="dt">' + (att.i ? (esc(att.i) + ' – ' + esc(att.o || '—')) : '미기록') + '</span>'
-        + '<span class="dm">' + (d.work !== null ? C.fmtDur(d.work) : (att.i ? '근무 중' : '—')) + '</span>'
+        + '<span class="dt">' + (st.k === 'before' ? '미기록' : esc(C.attRangesText(att))) + '</span>'
+        + '<span class="dm">' + (d.work !== null ? C.fmtDur(d.work) : (st.k === 'working' ? '근무 중' : '—')) + '</span>'
         + '<span class="db">기록 ' + C.fmtDur(d.mins) + ' · 빈 ' + (d.blank !== null ? C.fmtDur(d.blank) : '—') + '</span>'
         + '<button type="button" class="obtn" data-attedit="' + d.date + '">수정</button></div>';
     });
@@ -707,30 +719,75 @@
     $('dtAtt').innerHTML = h;
     var inp = $('attPick'); if(inp) inp.value = DDATE;
   }
+  function attTimeOpts(cur){
+    var h = '<option value="">—</option>' + TIME_OPTS;
+    if(cur && C.toMin(cur) !== null && (C.toMin(cur) % 15) !== 0) h = '<option value="' + esc(cur) + '">' + esc(cur) + '</option>' + h;
+    return h;
+  }
+  function renderAttRows(){
+    var h = '';
+    ATT_ROWS.forEach(function(r, idx){
+      h += '<div class="arow" data-ri="' + idx + '">'
+        + '<span class="arow-n">' + (idx + 1) + '회</span>'
+        + '<select data-ri="' + idx + '" data-k="i" aria-label="' + (idx + 1) + '회 출근 시각">' + attTimeOpts(r.i) + '</select>'
+        + '<span class="arow-dash">–</span>'
+        + '<select data-ri="' + idx + '" data-k="o" aria-label="' + (idx + 1) + '회 퇴근 시각">' + attTimeOpts(r.o) + '</select>'
+        + '<button type="button" class="arow-x" data-rdel="' + idx + '" aria-label="' + (idx + 1) + '회 구간 삭제">✕</button>'
+        + '</div>';
+    });
+    $('attRows').innerHTML = h;
+    ATT_ROWS.forEach(function(r, idx){
+      var si = $('attRows').querySelector('select[data-ri="' + idx + '"][data-k="i"]');
+      var so = $('attRows').querySelector('select[data-ri="' + idx + '"][data-k="o"]');
+      if(si) si.value = r.i || '';
+      if(so) so.value = r.o || '';
+    });
+  }
+  function attRowsFromDom(){
+    var out = [];
+    for(var k = 0; k < ATT_ROWS.length; k++){
+      var si = $('attRows').querySelector('select[data-ri="' + k + '"][data-k="i"]');
+      var so = $('attRows').querySelector('select[data-ri="' + k + '"][data-k="o"]');
+      out.push({ i: si ? si.value : '', o: so ? so.value : '' });
+    }
+    ATT_ROWS = out;
+    return out;
+  }
   function openAtt(dateStr){
     var m = memberData();
     var day = C.getDay(m.days, dateStr);
+    var st = C.attState(day.att);
+    ATT_ROWS = st.segs.map(function(x){ return { i: x.i || '', o: x.o || '' }; });
+    if(!ATT_ROWS.length) ATT_ROWS = [{ i: '', o: '' }];
     $('attMdDate').textContent = ((ROWS.filter(function(r){ return r.key === DK; })[0] || {}).nick || '') + ' · ' + C.labelDate(dateStr);
-    $('attInSel').value = day.att.i || '';
-    $('attOutSel').value = day.att.o || '';
     $('attErr').textContent = '';
+    renderAttRows();
     $('attMd').setAttribute('data-date', dateStr);
     $('attMd').hidden = false;
   }
   function saveAtt(){
     var dateStr = $('attMd').getAttribute('data-date') || DDATE;
-    var i = $('attInSel').value, o = $('attOutSel').value;
-    if(!i && o){ $('attErr').textContent = '출근 시각을 함께 넣어 주세요.'; return; }
+    var rows = attRowsFromDom(), kept = [];
+    for(var k = 0; k < rows.length; k++){
+      var i = rows[k].i, o = rows[k].o;
+      if(!i && !o) continue;
+      if(!i && o){ $('attErr').textContent = (k + 1) + '회 출근 시각을 넣어 주세요.'; return; }
+      if(i && o && C.toMin(o) <= C.toMin(i) && (C.toMin(o) + 1440 - C.toMin(i)) > 720){ $('attErr').textContent = (k + 1) + '회 퇴근 시각이 출근보다 빨라요.'; return; }
+      kept.push({ i: i, o: o });
+    }
+    for(var x = 0; x < kept.length - 1; x++){
+      if(!kept[x].o){ $('attErr').textContent = (x + 1) + '회 퇴근 시각을 넣어 주세요.'; return; }
+    }
     var day = ensureDay(DK, dateStr);
-    day.att.i = i; day.att.o = o;
+    day.att = C.attFromSegs(kept);
     $('attMd').hidden = true;
     renderDetail();
-    pushMember().then(function(){ toast('출퇴근 시각을 저장했어요.'); buildRows(); }).catch(function(){ toast('저장하지 못했어요.'); });
+    pushMember().then(function(){ toast(kept.length ? '출퇴근 시각을 저장했어요.' : '출퇴근 기록을 지웠어요.'); buildRows(); }).catch(function(){ toast('저장하지 못했어요.'); });
   }
   function clearAtt(){
     var dateStr = $('attMd').getAttribute('data-date') || DDATE;
     var day = ensureDay(DK, dateStr);
-    day.att.i = ''; day.att.o = '';
+    day.att = C.attFromSegs([]);
     $('attMd').hidden = true;
     renderDetail();
     pushMember().then(function(){ toast('출퇴근 기록을 지웠어요.'); buildRows(); }).catch(function(){ toast('저장하지 못했어요.'); });
@@ -750,7 +807,7 @@
       + '<div class="kpi"><div class="kl">총 기록</div><div class="kv sm">' + (c.mins ? C.fmtDur(c.mins) : '0분') + '</div></div></div>';
     h += '<div class="vrows">'
       + '<div class="vrow"><span>핵심 업무 비중</span><b>' + c.focusPct + '% (' + C.fmtDur(c.focus) + ')</b></div>'
-      + '<div class="vrow"><span>총 근무시간</span><b>' + (c.work !== null ? C.fmtDur(c.work) : (c.att.i ? '출근 중' : '미기록')) + '</b></div>'
+      + '<div class="vrow"><span>총 근무시간</span><b>' + (c.work !== null ? C.fmtDur(c.work) : (C.attState(c.att).k === 'working' ? '근무 중' : '미기록')) + '</b></div>'
       + '<div class="vrow"><span>타임블록 기록시간</span><b>' + C.fmtDur(c.mins) + '</b></div>'
       + '<div class="vrow"><span>미기록(빈) 시간</span><b class="' + (c.blank > 0 ? 'warn' : '') + '">' + (c.blank !== null ? C.fmtDur(c.blank) : '—') + '</b></div>'
       + '</div>';
@@ -880,6 +937,26 @@
     $('bDel').addEventListener('click', delBlk);
     $('attSave').addEventListener('click', saveAtt);
     $('attClear').addEventListener('click', clearAtt);
+    $('attAdd').addEventListener('click', function(){
+      attRowsFromDom();
+      ATT_ROWS.push({ i: '', o: '' });
+      $('attErr').textContent = '';
+      renderAttRows();
+    });
+    $('attRows').addEventListener('change', function(e){
+      var s = e.target.closest ? e.target.closest('select[data-ri]') : null; if(!s) return; attRowsFromDom();
+    });
+    $('attRows').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-rdel]') : null;
+      if(b){ attRowsFromDom();
+        ATT_ROWS.splice(Number(b.getAttribute('data-rdel')), 1);
+        if(!ATT_ROWS.length) ATT_ROWS = [{ i: '', o: '' }];
+        $('attErr').textContent = '';
+        renderAttRows();
+        return;
+      }
+      var s = e.target.closest ? e.target.closest('select[data-ri]') : null; if(!s) return; attRowsFromDom();
+    });
     $('bS').addEventListener('change', function(){
       var s = C.toMin(this.value), e = C.toMin($('bE').value);
       if(e === null || e <= s) $('bE').value = hm(Math.min(1425, s + DUNIT));
@@ -894,10 +971,9 @@
     C.injectCSS();
     var h = '';
     for(var m = 0; m < 1440; m += 15) h += '<option value="' + hm(m) + '">' + hm(m) + '</option>';
+    TIME_OPTS = h;
     $('bS').innerHTML = h;
     $('bE').innerHTML = h + '<option value="24:00">24:00</option>';
-    $('attInSel').innerHTML = '<option value="">—</option>' + h;
-    $('attOutSel').innerHTML = '<option value="">—</option>' + h;
     bind();
     var ss = '';
     try{ ss = sessionStorage.getItem(SS) || ''; }catch(e){}
