@@ -4,9 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SB 매니저 — 세이린뷰티 업무일지</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f6f7f9">
-<link rel="icon" href="favicon-16x16.png">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="theme-color" content="#b83260">
+<link rel="icon" type="image/png" sizes="16x16" href="sb-favicon-16x16.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="sb-favicon-32x32.png?v=1">
+<link rel="icon" href="sb-favicon.ico?v=1" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="sb-apple-touch-icon.png?v=1">
+<link rel="manifest" href="sb-manifest.json?v=1">
+<script>
+/* 보안: 개발자도구·소스보기·우클릭 차단 (일반 텍스트 입력은 방해하지 않음) */
+(function(){
+  document.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if(e.key === 'F12' || e.keyCode === 123){ e.preventDefault(); return; }
+    if((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (k === 'i' || k === 'j' || k === 'c')){ e.preventDefault(); return; }
+    if(e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c')){ e.preventDefault(); return; }
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (k === 'u' || k === 's')){ e.preventDefault(); return; }
+  }, true);
+})();
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -592,7 +614,7 @@
   <div class="md-bg" data-close="blkMd"></div>
   <div class="md-card">
     <div class="md-hd"><b id="blkMdTitle">새 업무</b><button type="button" class="x" data-close="blkMd">✕</button></div>
-    <label class="fld">업무명<input id="bT" class="inp" type="text" maxlength="40" placeholder="예: 속눈썹펌 시술"></label>
+    <label class="fld">업무명<input id="bT" class="inp" type="text" maxlength="40" placeholder="예: 블로그 3개 올리기, 지시 사항 정리"></label>
     <div class="fld"><span class="fl">카테고리</span><div class="cats" id="bCats"></div></div>
     <div class="md-2">
       <label>시작<select id="bS"></select></label>
@@ -652,7 +674,7 @@
 
 <script src="dia-members.js?v=9"></script>
 <script src="dia-pin.js?v=4"></script>
-<script src="sb-core.js?v=1"></script>
+<script src="sb-core.js?v=2"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -665,7 +687,7 @@
   var TAB = 'home', STAT_R = 'today';
   var PANES = { home: 'tabHome', log: 'tabLog', stats: 'tabStats', more: 'tabMore' };
   var TABN = { home: '홈', log: '일지', stats: '통계', more: '더보기' };
-  var QLABEL = ['오픈·청소 점검', '예약·고객 확인', '시술', 'SNS·리뷰', '상담·응대', '마감 정산'];
+  var QLABEL = ['블로그 작성·발행', 'SNS·콘텐츠 업로드', '지시 업무', '상담·응대', '업무 보고', '마감 정리'];
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return C.esc(s); }
@@ -1087,7 +1109,7 @@
     var st = dayState(td);
     var h = '<div class="card stathero"><div class="ringrow">'
       + ring(is7 ? w.rate : c.rate, '#b83260', '완료율', (is7 ? '최근 7일' : '오늘') + ' 계획 ' + (is7 ? w.plan : c.plan) + ' · 완료 ' + (is7 ? w.done : c.done))
-      + ring(is7 ? w.focusPct : c.focusPct, '#191f28', '집중·수익 비중', '시술·상담·마케팅 ' + C.fmtDur(is7 ? w.focus : c.focus))
+      + ring(is7 ? w.focusPct : c.focusPct, '#191f28', '핵심 업무 비중', '지시 업무·마케팅·상담·응대 <span style="white-space:nowrap">' + C.fmtDur(is7 ? w.focus : c.focus) + '</span>')
       + '</div><div class="vrows">';
     var workTxt, blankTxt, blankCls = '';
     if(is7){
@@ -1101,7 +1123,7 @@
     h += vrow('총 근무시간', workTxt)
       + vrow('업무 기록시간', C.fmtDur(is7 ? w.mins : c.mins))
       + vrow('미기록(빈) 시간', blankTxt, blankCls)
-      + vrow('집중·수익 업무 시간', C.fmtDur(is7 ? w.focus : c.focus));
+      + vrow('핵심 업무 시간', C.fmtDur(is7 ? w.focus : c.focus));
     h += '</div></div>';
     $('statMain').innerHTML = h;
 
@@ -1173,7 +1195,7 @@
     EDIT = { id: b ? b.id : null };
     $('blkMdTitle').textContent = b ? '업무 수정' : '새 업무';
     $('bT').value = b ? (b.t || '') : '';
-    var ck = b ? b.c : 'tx';
+    var ck = b ? C.catOf(b.c).k : 'dr';
     var h = '';
     C.CATS.forEach(function(c){ h += '<button type="button" data-k="' + c.k + '"' + (c.k === ck ? ' class="on" style="background:' + c.c + '"' : '') + '>' + c.n + '</button>'; });
     $('bCats').innerHTML = h;

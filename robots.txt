@@ -4,18 +4,38 @@ Disallow: /parking.html
 Disallow: /dia-info.html
 Disallow: /messenger.html
 Disallow: /cd-test.html
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: GPTBot
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Claude-Web
 Allow: /
@@ -23,15 +43,31 @@ Disallow: /parking.html
 Disallow: /dia-info.html
 Disallow: /messenger.html
 Disallow: /cd-test.html
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Yeti
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Daumoa
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Googlebot
 Allow: /
@@ -39,6 +75,10 @@ Disallow: /parking.html
 Disallow: /dia-info.html
 Disallow: /messenger.html
 Disallow: /cd-test.html
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Applebot
 Allow: /
@@ -46,17 +86,37 @@ Disallow: /parking.html
 Disallow: /dia-info.html
 Disallow: /messenger.html
 Disallow: /cd-test.html
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: CCBot
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 User-agent: meta-externalagent
 Allow: /
+Disallow: /sb-manager.html
+Disallow: /sb-manager-ops.html
+Disallow: /sb-core.js
+Disallow: /sb-manifest.json
 
 Sitemap: https://seilinbeauty.com/sitemap.xml

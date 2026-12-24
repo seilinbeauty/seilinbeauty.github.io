@@ -12,26 +12,27 @@
 
   /* 업무 카테고리 (색상 칩) */
   var CATS = [
-    { k: 'tx', n: '시술',       c: '#c2456a', bg: '#fdeef3', focus: 1 },
-    { k: 'cs', n: '상담',       c: '#9a4a9a', bg: '#f8edf8', focus: 1 },
-    { k: 'mk', n: '마케팅',     c: '#3466c4', bg: '#eaf2fd', focus: 1 },
-    { k: 'op', n: '운영·행정',  c: '#4e6182', bg: '#eef1f6', focus: 0 },
-    { k: 'ed', n: '교육·공부',  c: '#1f8a68', bg: '#e7f6ef', focus: 0 },
-    { k: 'pr', n: '정리·준비',  c: '#a8741f', bg: '#fbf3e1', focus: 0 },
-    { k: 'rs', n: '휴식',       c: '#6f7d89', bg: '#eff2f4', focus: 0 }
+    { k: 'dr', n: '지시 업무',  c: '#b83260', bg: '#fdeef3', focus: 1 },
+    { k: 'mk', n: '마케팅',     c: '#2563eb', bg: '#eaf2fd', focus: 1 },
+    { k: 'cs', n: '상담·응대',  c: '#7c3aed', bg: '#f1ecfe', focus: 1 },
+    { k: 'op', n: '운영·행정',  c: '#334155', bg: '#eef1f6', focus: 0 },
+    { k: 'ed', n: '교육·학습',  c: '#059669', bg: '#e7f6ef', focus: 0 },
+    { k: 'cl', n: '정리·휴식',  c: '#6b7280', bg: '#f1f3f5', focus: 0 }
   ];
   var CATMAP = {};
   CATS.forEach(function(x){ CATMAP[x.k] = x; });
-  function catOf(k){ return CATMAP[k] || CATMAP.op; }
+  /* 예전 분류(정리·준비·휴식 등)로 저장된 기록은 새 분류로 이어 표시 (신규 선택은 위 6종만) */
+  var LEGACY = { tx: 'op', pr: 'cl', rs: 'cl', '상담': 'cs', '교육·공부': 'ed', '정리·준비': 'cl', '휴식': 'cl' };
+  function catOf(k){ return CATMAP[k] || CATMAP[LEGACY[k]] || CATMAP.op; }
 
-  /* 빠른 템플릿 (뷰티 원장님 실전 기본 루틴) */
+  /* 빠른 템플릿 (개인 업무일지 기본 루틴) */
   var TPLS = [
-    { t: '오픈·청소 점검',   c: 'pr', d: 60 },
-    { t: '예약·고객 확인',   c: 'op', d: 30 },
-    { t: '시술',             c: 'tx', d: 60 },
-    { t: 'SNS·리뷰 업로드',  c: 'mk', d: 30 },
-    { t: '상담·응대',        c: 'cs', d: 30 },
-    { t: '마감 정산',        c: 'op', d: 30 }
+    { t: '블로그 작성·발행',    c: 'mk', d: 60 },
+    { t: 'SNS·콘텐츠 업로드',  c: 'mk', d: 30 },
+    { t: '지시 업무',          c: 'dr', d: 60 },
+    { t: '상담·응대',          c: 'cs', d: 30 },
+    { t: '업무 보고',          c: 'op', d: 30 },
+    { t: '마감 정리',          c: 'cl', d: 30 }
   ];
 
   /* 진단서 제출 사유 */
