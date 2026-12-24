@@ -52,7 +52,6 @@
     { id: 'cd03', title: '블로그 3번 작성·발행', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'cd04', title: '인스타 피드 1번 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'cd05', title: '인스타 피드 2번 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
-    { id: 'cd06', title: '네이버 클립 1개 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'cd07', title: '인스타 스토리 2장 업로드', s: '', e: '', cat: 'mk', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'cd08', title: '다이아 품앗이 진행·완료 인증', s: '', e: '', cat: 'dr', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'ce01', title: '네이버 플레이스 소식 1개 발행', s: '', e: '', cat: 'mk', repeat: 'every3', startDate: '2026-12-24', dow: 0, on: true, note: '' },
@@ -61,10 +60,9 @@
     { id: 'cw_tue',  title: '장기 미방문 고객 재방문 안내', s: '', e: '', cat: 'cs', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
     { id: 'cw_ad_tue', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
     { id: 'cw_wed1', title: '재료 확인·주문 및 재고 정리', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
-    { id: 'cw_wed2', title: '릴스 1개 제작·업로드', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
+    { id: 'cw_wed2', title: '릴스·네이버 클립 1개 동시 업로드', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
     { id: 'cw_thu',  title: '네이버 플레이스 점검 · 리뷰 답글', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
     { id: 'cw_ad_thu', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
-    { id: 'cw_fri',  title: '주말 예약 점검', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 5, on: true, note: '' },
     { id: 'cw_sat',  title: '주간 매출·정산 마감', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 6, on: true, note: '' },
     { id: 'cw_ad_sun', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 0, on: true, note: '' }
   ];

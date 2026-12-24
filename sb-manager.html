@@ -716,7 +716,7 @@
 
 <script src="dia-members.js?v=10"></script>
 <script src="dia-pin.js?v=4"></script>
-<script src="sb-core.js?v=4"></script>
+<script src="sb-core.js?v=6"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -730,7 +730,7 @@
   var LAST_TODAY = C.todayKST();
   var ATT_ROWS = [];
   var RULES = null;
-  var REP_LABEL = { daily: '매일', every3: '3일마다', weekly: '주 1회' };
+  var REP_LABEL = { every3: '3일마다', weekly: '주 1회' };
   var PANES = { home: 'tabHome', log: 'tabLog', stats: 'tabStats', more: 'tabMore' };
   var TABN = { home: '홈', log: '일지', stats: '통계', more: '더보기' };
 
@@ -1049,12 +1049,11 @@
       var cat = C.catOf(x.c);
       var r = x.cid ? ruleOfCid(x.cid) : null;
       var rep = r ? (r.repeat || 'daily') : (x.repeat || '');
-      var badge = rep ? '<em class="tcm tcm-' + esc(rep) + '">' + esc(REP_LABEL[rep] || '') + '</em>' : '';
+      var badge = (rep && rep !== 'daily') ? '<em class="tcm tcm-' + esc(rep) + '">' + esc(REP_LABEL[rep] || '') + '</em>' : '';
       h += '<div class="trow' + (x.dn ? ' done' : '') + '" data-tg="' + esc(x.id) + '" role="button" tabindex="0" aria-pressed="' + (x.dn ? 'true' : 'false') + '">'
         + '<button type="button" class="tck" data-tg="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' ' + (x.dn ? '완료 해제' : '완료') + '">' + (x.dn ? '✓' : '') + '</button>'
         + '<span class="tbody"><b>' + esc(x.t) + badge + '</b>'
         + '<em class="tsub"><i style="background:' + cat.c + '"></i>' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</em></span>'
-        + '<button type="button" class="tnote" data-note="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' 메모">✎</button>'
         + '</div>';
     });
     return h + '</div>';
