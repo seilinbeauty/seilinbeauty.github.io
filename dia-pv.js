@@ -137,6 +137,67 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recordEntryEnv);
   else recordEntryEnv();
 
+  /* 아카데미 하위 페이지(지역·수강 안내 등) 수강 문의 클릭 집계 (2026-12-24)
+     - 다이아 페이지(dia*.html)와 아카데미 홈(index.html — 자체 정밀 스크립트가 따로 있음)은 제외합니다.
+     - 그 외 아카데미 페이지에서 카톡 문의 링크(pf.kakao.com)를 누르면 course_views/aca_ev_v1 의
+       views.dYYYYMMDD.inq / inq_etc / inq_mo(pc) / inq_<유입> 을 1 올립니다(위치 분류는 index.html 스크립트 담당). */
+  (function(){
+    try{
+      var page = String(location.pathname || '').split('/').pop().toLowerCase();
+      if(!page || page === 'index.html' || !/\.html$/.test(page)) return;
+      if(page.indexOf('dia') === 0) return;
+      if(typeof window.fetch !== 'function') return;
+      function acaChannel(){
+        try{
+          var q = String(location.search || '');
+          var m = /[?&](?:utm_source|src|ref)=([^&#]*)/i.exec(q);
+          var src = m ? decodeURIComponent(m[1]).toLowerCase() : '';
+          var ref = String(document.referrer || '').toLowerCase();
+          var host = ref.replace(/^https?:\/\//, '').split('/')[0];
+          var own = String(location.hostname || '').toLowerCase();
+          var ua = String(navigator.userAgent || '');
+          if(/kakaotalk/i.test(ua)) return 'kakao';
+          if(/instagram/i.test(ua)) return 'insta';
+          if(/kakao|kakaotalk/.test(src) || /(^|\.)kakao\.com$/.test(host)) return 'kakao';
+          if(/insta|ig\.me/.test(src) || /instagram\.com$/.test(host) || host === 'ig.me') return 'insta';
+          if(/naver/.test(src) || /naver\.com$/.test(host)) return 'naver';
+          if(/google/.test(src) || /google\./.test(host) || host === 'g.co') return 'google';
+          if(src) return 'other';
+          if(!host || host === own) return 'direct';
+          return 'other';
+        }catch(e){ return 'direct'; }
+      }
+      document.addEventListener('click', function(e){
+        try{
+          if(skip() || !window.fetch) return;
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if(!a) return;
+          var href = a.getAttribute('href') || '';
+          if(href.indexOf('pf.kakao.com') === -1) return;
+          var dk = 'd' + kstDay().replace(/-/g, '');
+          var ua = String(navigator.userAgent || '');
+          var dv = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(ua) ? 'mo' : 'pc';
+          var ch = acaChannel();
+          var p = 'views.' + dk + '.';
+          var body = { writes: [{
+            update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/aca_ev_v1', fields: {} },
+            updateMask: { fieldPaths: [] },
+            updateTransforms: [
+              { fieldPath: p + 'inq', increment: { integerValue: '1' } },
+              { fieldPath: p + 'inq_etc', increment: { integerValue: '1' } },
+              { fieldPath: p + 'inq_' + dv, increment: { integerValue: '1' } },
+              { fieldPath: p + 'inq_' + ch, increment: { integerValue: '1' } }
+            ]
+          }] };
+          fetch(BASE + 'documents:commit?key=' + KEY, {
+            method: 'POST', cache: 'no-store', keepalive: true,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+          }).catch(function(){});
+        }catch(ex){}
+      }, true);
+    }catch(e){}
+  })();
+
   /* 전역 클릭 트래커 (2026-12-11) — 로그인 회원이 어떤 페이지에서 무엇을 눌렀는지 기록 */
   var _ckQueue = Promise.resolve();
   var _ckLast = '';

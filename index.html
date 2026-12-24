@@ -4484,6 +4484,124 @@
     })();
   </script>
 
+  <!-- 아카데미 실시간 세분화 이벤트 집계 (2026-12-24)
+       course_views/aca_ev_v1 의 views.dYYYYMMDD.<칸> 을 1씩 올린다(increment 트랜스폼).
+       칸: pv·uv(유입·기기별), inq(수강 문의 클릭: 위치·기기·유입별), cur(커리큘럼), dgs·dgd(자가진단 시작·완료), sc50·sc90(스크롤 50%·90%)
+       기존 analytics/{날짜}.aca 조회수와 GA4 이벤트 전송은 그대로 둔다. -->
+  <script>
+    (function () {
+      try {
+        if (!window.fetch) return;
+        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) return;
+        if (navigator.webdriver === true) return;
+        if (/[?&]notrack=1(?:&|$)/.test(location.search || '')) return;
+        try { if (localStorage.getItem('dia_no_track') === '1') return; } catch (e0) {}
+        var FB_BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
+        var FB_KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+        var EV_DOC = 'projects/seilindia/databases/(default)/documents/course_views/aca_ev_v1';
+        function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+        function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function sget(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+        function sset(k) { try { sessionStorage.setItem(k, '1'); } catch (e) {} }
+        var DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+        var DKEY = 'd' + DAY.replace(/-/g, '');
+        var UA = String(navigator.userAgent || '');
+        var DEV = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(UA) ? 'mo' : 'pc';
+        function channel() {
+          try {
+            var q = String(location.search || '');
+            var m = /[?&](?:utm_source|src|ref)=([^&#]*)/i.exec(q);
+            var src = m ? decodeURIComponent(m[1]).toLowerCase() : '';
+            var ref = String(document.referrer || '').toLowerCase();
+            var host = ref.replace(/^https?:\/\//, '').split('/')[0];
+            var own = String(location.hostname || '').toLowerCase();
+            if (/kakaotalk/i.test(UA)) return 'kakao';
+            if (/instagram/i.test(UA)) return 'insta';
+            if (/kakao|kakaotalk/.test(src) || /(^|\.)kakao\.com$/.test(host)) return 'kakao';
+            if (/insta|ig\.me/.test(src) || /instagram\.com$/.test(host) || host === 'ig.me') return 'insta';
+            if (/naver/.test(src) || /naver\.com$/.test(host)) return 'naver';
+            if (/google/.test(src) || /google\./.test(host) || host === 'g.co') return 'google';
+            if (src) return 'other';
+            if (!host || host === own) return 'direct';
+            return 'other';
+          } catch (e) { return 'direct'; }
+        }
+        var CH = channel();
+        function inc(keys) {
+          try {
+            var ts = [];
+            for (var i = 0; i < keys.length; i++) {
+              ts.push({ fieldPath: 'views.' + DKEY + '.' + keys[i], increment: { integerValue: '1' } });
+            }
+            var body = { writes: [{ update: { name: EV_DOC, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: ts }] };
+            fetch(FB_BASE + 'documents:commit?key=' + FB_KEY, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body), cache: 'no-store', keepalive: true
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        /* ① 페이지뷰 · 방문자(같은 기기 30분에 1회) — 유입 채널·기기별 */
+        inc(['pv', 'pv_' + DEV, 'pv_' + CH]);
+        var vts = Number(get('dia_aca_uv_ts')) || 0;
+        if (!(get('dia_aca_uv_day') === DAY && vts && (Date.now() - vts) < 1800000)) {
+          set('dia_aca_uv_day', DAY); set('dia_aca_uv_ts', String(Date.now()));
+          inc(['uv', 'uv_' + DEV, 'uv_' + CH]);
+        }
+        /* ② 수강 문의 클릭 — 위치·기기·유입 채널 / 커리큘럼 이동 클릭 */
+        function locOf(el) {
+          var cl = (el && typeof el.className === 'string') ? el.className : '';
+          if (cl.indexOf('float-kakao-btn') !== -1) return 'float';
+          if (cl.indexOf('nav-btn') !== -1) return 'nav';
+          if (cl.indexOf('diag-kakao') !== -1) return 'diag';
+          if (cl.indexOf('course-btn') !== -1) return 'course';
+          if (el && (el.id === 'inquireKakao' || (el.closest && el.closest('#inquire')))) return 'inquire';
+          if (cl.indexOf('btn-hero-primary') !== -1) return 'hero';
+          return 'etc';
+        }
+        document.addEventListener('click', function (e) {
+          try {
+            var t = e.target && e.target.closest ? e.target.closest('a, button') : null;
+            if (!t) return;
+            var href = t.getAttribute ? (t.getAttribute('href') || '') : '';
+            if (href && href.indexOf('pf.kakao.com') !== -1) {
+              inc(['inq', 'inq_' + locOf(t), 'inq_' + DEV, 'inq_' + CH]);
+            } else if (href && href.indexOf('curriculum.html') !== -1) {
+              inc(['cur', 'cur_' + DEV]);
+            }
+          } catch (ex) {}
+        }, true);
+        /* ③ 30초 자가진단 — 첫 선택 = 시작, 결과창이 열리면 = 완료 */
+        document.addEventListener('click', function (e) {
+          try {
+            var o = e.target && e.target.closest ? e.target.closest('.diag-opt') : null;
+            if (!o) return;
+            if (!sget('aca_ev_dgs')) { sset('aca_ev_dgs'); inc(['dgs']); }
+            setTimeout(function () {
+              try {
+                var r = document.getElementById('diagResult');
+                if (r && !r.hidden && !sget('aca_ev_dgd')) { sset('aca_ev_dgd'); inc(['dgd']); }
+              } catch (x) {}
+            }, 200);
+          } catch (ex) {}
+        }, true);
+        /* ④ 스크롤 50%·90% — 세션당 1회 */
+        function onScroll() {
+          try {
+            var de = document.documentElement;
+            var h = Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0) - window.innerHeight;
+            if (h <= 0) return;
+            var ratio = (window.pageYOffset || de.scrollTop || 0) / h;
+            if (ratio >= 0.5 && !sget('aca_ev_s50')) { sset('aca_ev_s50'); inc(['sc50']); }
+            if (ratio >= 0.9 && !sget('aca_ev_s90')) { sset('aca_ev_s90'); inc(['sc90']); }
+            if (sget('aca_ev_s50') && sget('aca_ev_s90')) window.removeEventListener('scroll', onScroll);
+          } catch (ex) {}
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      } catch (e) {}
+    })();
+  </script>
+
   <script>
     (function () {
       /* GA4 전환 클릭 이벤트 추적 (카톡 문의 · 커리큘럼 · 셀프 진단 · 시술 예약) */

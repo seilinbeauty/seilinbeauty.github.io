@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="다이아 커뮤니티">
   <meta name="application-name" content="다이아 커뮤니티">
   <meta name="theme-color" content="#d55576">
-  <meta name="description" content="세이린 아카데미 방문·유입·검색 노출·네이버 파워링크 상세 통계.">
+  <meta name="description" content="세이린 아카데미 방문·수강 문의 클릭·전환 흐름 실시간 상세 통계.">
   <link rel="icon" type="image/png" sizes="192x192" href="/dia-icon-192.png?v=1">
   <link rel="icon" type="image/png" sizes="32x32" href="/dia-favicon-32x32.png?v=1">
   <link rel="icon" type="image/png" sizes="16x16" href="/dia-favicon-16x16.png?v=1">
@@ -25,15 +25,11 @@
       --pink-main: #e88295;
       --pink-deep: #be465e;
       --pink-light: #fff0f3;
-      --pink-border: rgba(232, 130, 149, 0.22);
       --bg-page: #fbf8f9;
       --text-main: #242229;
       --text-muted: #6a6674;
-      --border-color: rgba(232, 130, 149, 0.18);
       --shadow-card: 0 6px 24px rgba(210, 140, 155, 0.08);
-      --font-serif: 'Cormorant Garamond', serif;
       --font-sans: 'Cabin', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Malgun Gothic', sans-serif;
-      --font-en: 'Montserrat', sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
     html, body { max-width: 100%; overflow-x: hidden; }
@@ -83,10 +79,26 @@
     }
 
     /* 제목 */
-    .ac-head { margin: 0 0 16px; }
+    .ac-head { margin: 0 0 12px; }
     .ac-tag { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; color: #c97089; display: block; margin-bottom: 3px; }
     .ac-title { font-size: 22px; font-weight: 800; letter-spacing: -.4px; color: #2b2226; margin: 0 0 4px; line-height: 1.35; }
     .ac-sub { font-size: 12.5px; color: #a0969b; margin: 0; line-height: 1.65; }
+
+    /* 집계 시작 안내 */
+    .ac-start {
+      margin: 0 0 14px; padding: 10px 13px; border-radius: 12px; border: 1px solid #f3d9c8; background: #fff7f1;
+      font-size: 12px; font-weight: 700; color: #9a5a37; line-height: 1.55;
+    }
+
+    /* 기간 선택 탭 */
+    .ac-pcard { padding: 12px 12px 11px; }
+    .ac-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .ac-tab {
+      padding: 9px 4px; border-radius: 10px; border: 1px solid #f0dbe3; background: #fffafb; color: #8a6a76;
+      font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer; line-height: 1.3; white-space: nowrap;
+    }
+    .ac-tab.on { background: linear-gradient(90deg,#ef9ab4,#d55576); border-color: #d55576; color: #fff; }
+    .ac-sync { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; font-size: 11px; color: #9a8b91; }
 
     /* 카드 */
     .ac-card {
@@ -96,13 +108,15 @@
     .ac-card-hd { display: flex; flex-direction: column; gap: 3px; margin: 0 0 13px; padding: 0 0 10px; border-bottom: 1px solid #f7eaef; }
     .ac-card-hd b { font-size: 15px; font-weight: 800; color: #4a353c; letter-spacing: -.2px; line-height: 1.4; }
     .ac-card-hd span { font-size: 11px; color: #b39aa4; line-height: 1.55; }
+    .ac-card-hd .ac-cap-s { display: inline; font-size: 11px; font-weight: 600; color: #c08fa2; margin-left: 4px; }
 
-    /* 숫자 4칸·3칸 */
-    .ac-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 0 0 12px; }
+    /* 숫자 카드 */
+    .ac-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 0 0 4px; }
     .ac-kpi.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ac-kpi.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     @media (max-width: 560px) {
-      .ac-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ac-kpi.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ac-kpi.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ac-kpi.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .ac-k { background: #fdf4f7; border: 1px solid #f4dee6; border-radius: 12px; padding: 10px 10px 9px; min-width: 0; }
     .ac-k > span { display: block; font-size: 10.5px; color: #9a8b91; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -112,7 +126,7 @@
     @media (max-width: 380px) { .ac-k > b { font-size: 19px; } }
 
     /* 소제목 */
-    .ac-cap { font-size: 12.5px; font-weight: 800; color: #8a7b81; margin: 16px 0 6px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; }
+    .ac-cap { font-size: 12.5px; font-weight: 800; color: #8a7b81; margin: 14px 0 6px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; }
     .ac-cap:first-child { margin-top: 0; }
     .ac-cap-s { font-size: 10.5px; font-weight: 600; color: #c3adb6; }
 
@@ -122,73 +136,44 @@
     .ac-row:last-child { border-bottom: 0; }
     .ac-row .ac-name { min-width: 0; color: #4a353c; font-weight: 700; line-height: 1.45; }
     .ac-row .ac-name small { display: block; font-weight: 500; color: #b39aa4; font-size: 10.5px; line-height: 1.45; }
-    .ac-row.sub { padding-left: 11px; }
-    .ac-row.sub .ac-name { font-weight: 600; color: #6e5a62; font-size: 12px; }
-    .ac-row.sub .ac-name::before { content: "└ "; color: #d8bfc8; }
-    .ac-row .ac-val { flex: 0 0 auto; text-align: right; color: #5b4b51; font-variant-numeric: tabular-nums; font-size: 12px; line-height: 1.45; }
+    .ac-row .ac-val { flex: 0 1 auto; min-width: 0; text-align: right; color: #5b4b51; font-variant-numeric: tabular-nums; font-size: 11.5px; line-height: 1.45; }
     .ac-row .ac-val b { color: #c2456a; font-weight: 800; }
-    @media (max-width: 380px) {
-      .ac-row { font-size: 12px; gap: 6px; }
-      .ac-row .ac-val { font-size: 11.5px; }
-    }
+    @media (max-width: 380px) { .ac-row { font-size: 12px; gap: 6px; } .ac-row .ac-val { font-size: 11px; } }
 
-    /* 페이지별 3칸 숫자 */
-    .ac-pg { border: 1px solid #f4dee6; border-radius: 12px; padding: 10px 11px 9px; margin-top: 7px; background: #fffbfc; }
-    .ac-pg:first-child { margin-top: 0; }
-    .ac-pg-hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 6px; margin-bottom: 7px; }
-    .ac-pg-hd b { font-size: 12.5px; font-weight: 800; color: #4a353c; }
-    .ac-pg-hd span { font-size: 10.5px; color: #b39aa4; }
-    .ac-pg-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .ac-pg-nums > div { background: #fdf4f7; border-radius: 9px; padding: 7px 7px 6px; min-width: 0; }
-    .ac-pg-nums span { display: block; font-size: 10px; color: #9a8b91; margin-bottom: 1px; white-space: nowrap; }
-    .ac-pg-nums b { display: block; font-size: 15px; font-weight: 800; color: #332b2f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* 막대 */
+    .ac-bar { height: 6px; border-radius: 999px; background: #f7e8ee; overflow: hidden; margin-top: 6px; }
+    .ac-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#f2a3ba,#d55576); }
+
+    /* 위치별 순위 · 전환 퍼널 */
+    .ac-rank, .ac-fun { border: 1px solid #f1dde5; border-radius: 12px; padding: 10px 11px 9px; margin-top: 7px; background: #fffbfc; }
+    .ac-rank:first-child, .ac-fun:first-child { margin-top: 0; }
+    .ac-rank-hd, .ac-fun-hd { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .ac-rank-hd b, .ac-fun-hd b { font-size: 12.5px; font-weight: 800; color: #4a353c; }
+    .ac-rank-no { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: #fde6ee; color: #b83961; font-size: 10px; font-weight: 800; }
+    .ac-rank-v, .ac-fun-v { margin-left: auto; flex: 0 0 auto; font-size: 11.5px; color: #6e5a62; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ac-rank-v b, .ac-fun-v b { color: #c2456a; font-weight: 800; }
+    .ac-rank-sub { font-size: 10.5px; color: #a3959b; line-height: 1.5; margin-top: 2px; padding-left: 24px; }
+
+    /* 최근 14일 날짜별 */
+    .ac-day { border: 1px solid #f1dde5; border-radius: 12px; padding: 9px 11px 9px; margin-top: 7px; background: #fffbfc; }
+    .ac-day:first-child { margin-top: 0; }
+    .ac-day-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .ac-day-hd b { font-size: 12.5px; font-weight: 800; color: #4a353c; }
+    .ac-day-hd span { font-size: 11px; color: #9a8b91; font-variant-numeric: tabular-nums; }
+    .ac-day-hd span b { color: #6e5a62; }
+    .ac-day-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .ac-day-nums > div { background: #fdf4f7; border-radius: 9px; padding: 6px 7px 5px; min-width: 0; }
+    .ac-day-nums span { display: block; font-size: 10px; color: #9a8b91; margin-bottom: 1px; white-space: nowrap; }
+    .ac-day-nums b { display: block; font-size: 14px; font-weight: 800; color: #332b2f; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .ac-load { padding: 12px 2px; font-size: 12px; color: #bfa7b1; }
     .ac-note { font-size: 10.5px; color: #b39aa4; margin-top: 10px; line-height: 1.65; word-break: keep-all; }
 
     /* 상태 뱃지 */
     .ac-chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.6; white-space: nowrap; }
-    .ac-chip.ok { background: #eaf7ee; color: #2f7d4b; border: 1px solid #cfe9d8; }
     .ac-chip.live { background: #eef4ff; color: #3b5b9a; border: 1px solid #d3e0f5; }
+    .ac-chip.ok { background: #eaf7ee; color: #2f7d4b; border: 1px solid #cfe9d8; }
     .ac-chip.warn { background: #fff4e5; color: #a85a0a; border: 1px solid #f3ddb9; }
-    .ac-chip.done { background: #f4f1fa; color: #5f4b8b; border: 1px solid #e0d8f2; }
-    .ac-chip.off { background: #f1f1f3; color: #6b6b76; border: 1px solid #e2e2e8; }
-
-    /* 전환 이벤트 카드 */
-    .ac-ev { border: 1px solid #f1dde5; border-radius: 12px; padding: 10px 11px 9px; margin-top: 7px; background: #fffbfc; }
-    .ac-ev:first-child { margin-top: 0; }
-    .ac-ev-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .ac-ev-hd b { font-size: 12.5px; font-weight: 800; color: #4a353c; }
-    .ac-ev-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; color: #b26079; margin-top: 3px; word-break: break-all; }
-    .ac-ev-loc { font-size: 10.5px; color: #9a8b91; margin-top: 3px; line-height: 1.55; }
-
-    /* 네이버 광고 */
-    .ac-biz { border: 1px solid #f2d3da; border-radius: 12px; padding: 11px 12px 10px; background: linear-gradient(180deg,#fff8f9,#fdf0f3); margin: 0 0 4px; }
-    .ac-biz-t { font-size: 12.5px; font-weight: 800; color: #8a3d52; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .ac-biz-t b { font-size: 16px; color: #c0273f; font-variant-numeric: tabular-nums; }
-    .ac-biz-s { font-size: 11px; color: #9a6a78; margin-top: 3px; line-height: 1.55; }
-
-    .ac-grp { border: 1px solid #f1dde5; border-radius: 12px; padding: 11px 11px 10px; margin-top: 8px; background: #fff; }
-    .ac-grp-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .ac-grp-hd b { font-size: 13px; font-weight: 800; color: #4a353c; }
-    .ac-grp-sub { font-size: 10.5px; color: #b39aa4; margin-top: 2px; line-height: 1.55; }
-    .ac-kw { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
-    .ac-kw span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; background: #fdf4f7; border: 1px solid #f2dbe4; font-size: 10.5px; color: #5a464d; line-height: 1.5; white-space: nowrap; }
-    .ac-kw span b { color: #b04366; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .ac-ad { border: 1px dashed #eed6e0; border-radius: 10px; padding: 8px 10px 7px; margin-top: 5px; background: #fffbfc; }
-    .ac-ad-h { font-size: 12px; font-weight: 800; color: #3f3338; line-height: 1.45; }
-    .ac-ad-d { font-size: 11px; color: #7a6a70; line-height: 1.55; margin-top: 2px; }
-
-    .ac-cmp-card { border: 1px solid #f1dde5; border-radius: 12px; padding: 11px 11px 10px; margin-top: 8px; background: #fff; }
-    .ac-cmp-card:first-child { margin-top: 0; }
-    .ac-cmp-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .ac-cmp-hd b { font-size: 13px; font-weight: 800; color: #4a353c; }
-    .ac-cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-    .ac-cmp-grid > div { background: #fdf4f7; border: 1px solid #f4dee6; border-radius: 10px; padding: 7px 8px 6px; min-width: 0; }
-    .ac-cmp-grid span { display: block; font-size: 10px; color: #9a8b91; margin-bottom: 1px; white-space: nowrap; }
-    .ac-cmp-grid b { display: block; font-size: 13px; font-weight: 800; color: #332b2f; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .ac-cmp-grid em { display: block; font-style: normal; font-size: 9.5px; color: #b39aa4; margin-top: 1px; white-space: nowrap; }
-    @media (max-width: 380px) { .ac-cmp-grid b { font-size: 12px; } .ac-cmp-grid > div { padding: 6px 6px 5px; } }
 
     @media (min-width: 720px) {
       .ac-wrap { padding: 22px 20px 44px; }
@@ -234,260 +219,99 @@
       <div class="ac-head">
         <span class="ac-tag">세이린 아카데미 운영</span>
         <h2 class="ac-title">아카데미 상세 통계</h2>
-        <p class="ac-sub">세이린 아카데미의 방문 현황, 유입 경로, 검색 노출, 네이버 파워링크 상태를 한 페이지에서 확인합니다.</p>
+        <p class="ac-sub">세이린 아카데미 홈의 방문, 수강 문의 버튼 클릭, 유입 경로, 전환 흐름을 실시간으로 확인합니다.</p>
       </div>
 
-      <!-- ① 실시간 아카데미 방문 통계 -->
-      <div class="ac-card" id="acad-visit">
-        <div class="ac-card-hd">
-          <b>① 실시간 아카데미 방문 통계</b>
-          <span>자체 방문 집계 · 아카데미 홈(index.html) 기준 · 관리자·자동화 접속 제외 · 같은 기기 30분에 1회</span>
+      <div class="ac-start" id="ac-start">수강 문의 클릭·전환 집계 시작 시각: 2026-12-24 (배포 이후 실시간)</div>
+
+      <!-- 기간 선택 -->
+      <div class="ac-card ac-pcard">
+        <div class="ac-tabs" role="tablist" aria-label="집계 기간">
+          <button type="button" class="ac-tab on" data-p="today" role="tab" aria-selected="true">오늘</button>
+          <button type="button" class="ac-tab" data-p="7" role="tab" aria-selected="false">7일</button>
+          <button type="button" class="ac-tab" data-p="30" role="tab" aria-selected="false">30일</button>
+          <button type="button" class="ac-tab" data-p="all" role="tab" aria-selected="false">전체 누적</button>
         </div>
-        <div class="ac-kpi">
-          <div class="ac-k"><span>오늘 조회</span><b id="acv-today">-</b><em id="acu-today">방문자 -</em></div>
-          <div class="ac-k"><span>어제 조회</span><b id="acv-yday">-</b><em id="acu-yday">방문자 -</em></div>
-          <div class="ac-k"><span>최근 7일 조회</span><b id="acv-7">-</b><em id="acu-7">방문자 -</em></div>
-          <div class="ac-k"><span>누적 조회</span><b id="acv-all">-</b><em id="acu-all">방문자 -</em></div>
-        </div>
-        <div class="ac-cap">최근 7일 날짜별</div>
-        <div class="ac-list" id="acad-days"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-cap">주요 아카데미 페이지별 조회수</div>
-        <div id="acad-pages"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-note" id="acad-upd"></div>
-        <div class="ac-note">자체 집계는 아카데미 홈과 그 외 아카데미 페이지(지역·수강 안내 등 자체 집계 스크립트가 붙은 페이지) 두 갈래로 기록됩니다. 누적은 2026-11-30부터 셉니다. 방문자 수는 날짜별 합계라서 같은 사람이 여러 날 들어오면 날마다 셉니다.</div>
+        <div class="ac-sync"><span class="ac-chip live">실시간 동기화</span><span id="ac-sync-time">불러오는 중…</span></div>
       </div>
 
-      <!-- ② GA4 유입 경로 · 전환 추적 현황 -->
-      <div class="ac-card" id="acad-ga4">
+      <!-- ① 핵심 KPI -->
+      <div class="ac-card" id="ac-kpi-card">
         <div class="ac-card-hd">
-          <b>② 구글 애널리틱스 유입 경로 · 전환 추적 현황</b>
-          <span>2026-12-04 ~ 12-17 (14일) 실측 · 아카데미 페이지만 집계 · 봇·자동화 제외</span>
+          <b>① 핵심 KPI<span class="ac-cap-s" id="ac-period-label"></span></b>
+          <span>아카데미 홈(index.html) 실시간 집계 · 관리자·자동화 접속 제외 · 방문자는 같은 기기 30분에 1회</span>
         </div>
-        <div class="ac-kpi k3">
-          <div class="ac-k"><span>방문자</span><b>106<small>명</small></b></div>
-          <div class="ac-k"><span>세션</span><b>116<small>회</small></b></div>
-          <div class="ac-k"><span>조회수</span><b>174<small>회</small></b></div>
+        <div class="ac-kpi k3" id="kpi-grid">
+          <div class="ac-k"><span>방문자</span><b id="k-uv">-</b><em>같은 기기 30분에 1회</em></div>
+          <div class="ac-k"><span>페이지뷰</span><b id="k-pv">-</b><em>index.html 열람 수</em></div>
+          <div class="ac-k"><span>수강 문의 클릭</span><b id="k-inq">-</b><em>카카오톡 문의 버튼</em></div>
+          <div class="ac-k"><span>문의 클릭 전환율</span><b id="k-cvr">-</b><em>수강 문의 클릭 ÷ 방문자</em></div>
+          <div class="ac-k"><span>커리큘럼 클릭</span><b id="k-cur">-</b><em>curriculum.html 이동</em></div>
+          <div class="ac-k"><span>자가진단 완료</span><b id="k-dgd">-</b><em>30초 진단 결과 열림</em></div>
         </div>
-        <div class="ac-cap">유입 채널별</div>
-        <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">직접 접속</div><div class="ac-val"><b>73</b>명 · 100회</div></div>
-          <div class="ac-row"><div class="ac-name">네이버 계열<small>검색·블로그·플레이스·광고 합계</small></div><div class="ac-val"><b>15</b>명 · 45회</div></div>
-          <div class="ac-row sub"><div class="ac-name">네이버 검색</div><div class="ac-val">8명 · 15회</div></div>
-          <div class="ac-row sub"><div class="ac-name">네이버 블로그</div><div class="ac-val">4명 · 5회</div></div>
-          <div class="ac-row sub"><div class="ac-name">네이버 플레이스</div><div class="ac-val">2명 · 21회</div></div>
-          <div class="ac-row sub"><div class="ac-name">네이버 광고</div><div class="ac-val">2명 · 4회</div></div>
-          <div class="ac-row"><div class="ac-name">구글 자연검색</div><div class="ac-val"><b>6</b>명 · 20회</div></div>
-          <div class="ac-row"><div class="ac-name">다음 검색</div><div class="ac-val"><b>3</b>명 · 4회</div></div>
-          <div class="ac-row"><div class="ac-name">티맵 · 카카오 · 검수 · 옛 주소</div><div class="ac-val"><b>5</b>명 · 6회</div></div>
-        </div>
-        <div class="ac-cap">페이지별 조회</div>
-        <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">아카데미 홈<small>/ · /index.html</small></div><div class="ac-val"><b>93</b>명 · 140회</div></div>
-          <div class="ac-row"><div class="ac-name">수강 커리큘럼<small>평균 체류 3분 6초</small></div><div class="ac-val"><b>7</b>명 · 12회</div></div>
-          <div class="ac-row"><div class="ac-name">지역·수강 안내 페이지<small>영등포 · 강서뉴스 · 목동 · 인천 등</small></div><div class="ac-val"><b>10</b>명 · 20회</div></div>
-        </div>
-        <div class="ac-note">아카데미 홈을 본 93명 중 수강 커리큘럼으로 이동한 사람은 7명(7.5%)입니다.</div>
-
-        <div class="ac-cap">전환 추적 현황 <span class="ac-cap-s">2026-12-17 설치 · 구글 애널리틱스 이벤트</span></div>
-        <div class="ac-evs">
-          <div class="ac-ev">
-            <div class="ac-ev-hd"><b>카카오 문의 버튼 클릭</b><span class="ac-chip live">설치 완료 · 집계 중</span></div>
-            <div class="ac-ev-code">kakao_inquiry_click</div>
-            <div class="ac-ev-loc">index.html · 카카오톡 상담 링크(pf.kakao.com)를 누를 때 기록</div>
-          </div>
-          <div class="ac-ev">
-            <div class="ac-ev-hd"><b>커리큘럼 보기 클릭</b><span class="ac-chip live">설치 완료 · 집계 중</span></div>
-            <div class="ac-ev-code">curriculum_click</div>
-            <div class="ac-ev-loc">index.html · 정규 과정과 30초 자가 진단 결과창에서 수강 커리큘럼 링크를 누를 때 기록</div>
-          </div>
-          <div class="ac-ev">
-            <div class="ac-ev-hd"><b>30초 자가 진단 완료</b><span class="ac-chip live">설치 완료 · 집계 중</span></div>
-            <div class="ac-ev-code">self_diagnosis_complete</div>
-            <div class="ac-ev-loc">index.html · 30초 자가 진단 버튼을 누르고 결과창이 열렸을 때 기록</div>
-          </div>
-          <div class="ac-ev">
-            <div class="ac-ev-hd"><b>예약 버튼 클릭</b><span class="ac-chip live">설치 완료 · 집계 중</span></div>
-            <div class="ac-ev-code">reservation_click</div>
-            <div class="ac-ev-loc">index.html · 네이버 예약·네이버 지도 링크를 누를 때 기록</div>
-          </div>
-        </div>
-        <div class="ac-note">네이버 검색광고 전환 스크립트는 아직 설치 전이라, 지금은 구글 애널리틱스 이벤트로만 집계됩니다.</div>
       </div>
 
-      <!-- ③ 아카데미 SEO · 검색 노출 실측 -->
-      <div class="ac-card" id="acad-seo">
+      <!-- ② 수강 문의 버튼 위치별 클릭 순위 -->
+      <div class="ac-card" id="ac-pos-card">
         <div class="ac-card-hd">
-          <b>③ 아카데미 검색 노출 실측</b>
-          <span>구글 서치콘솔 2026-12-13 실측 · 사이트맵 2026-12-19 기준</span>
+          <b>② 수강 문의 버튼 위치별 클릭 순위</b>
+          <span>카카오톡 수강 문의 버튼을 누른 위치 · 건수와 비중</span>
         </div>
-        <div class="ac-kpi">
-          <div class="ac-k"><span>사이트맵 주소</span><b>139<small>개</small></b><em>아카데미·시술 60개</em></div>
-          <div class="ac-k"><span>색인 생성</span><b>58<small>건</small></b><em>구글 서치콘솔</em></div>
-          <div class="ac-k"><span>검색 노출</span><b>268<small>회</small></b><em>전체 기간</em></div>
-          <div class="ac-k"><span>클릭</span><b>8<small>건</small></b><em>클릭률 3.0%</em></div>
-        </div>
-        <div class="ac-note" style="margin-top:0;">사이트맵 139개 구성 — 아카데미·시술 60개 · 뉴스 69개 · 다이아 커뮤니티 8개 · 자료실·뷰티정보 2개 (중복 0건)</div>
-        <div class="ac-cap">검색어 노출 (상위 8건 중)</div>
-        <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">강서구 속눈썹펌 학원</div><div class="ac-val"><b>5</b>건 노출</div></div>
-          <div class="ac-row"><div class="ac-name">속눈썹펌 수강</div><div class="ac-val"><b>2</b>건 노출</div></div>
-        </div>
-
-        <div class="ac-cap">주요 롱테일 페이지 <span class="ac-cap-s">최근 추가 12개</span></div>
-        <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">사당 속눈썹펌 학원<small>sadang-lash.html · 12-19</small></div><div class="ac-val"><span class="ac-chip warn">고아</span></div></div>
-          <div class="ac-row"><div class="ac-name">속눈썹펌 재료·롯드·펌제 세팅 수강<small>lash-supplies.html · 12-19</small></div><div class="ac-val"><span class="ac-chip warn">고아</span></div></div>
-          <div class="ac-row"><div class="ac-name">용산 속눈썹펌 학원<small>yongsan-lash.html · 12-18</small></div><div class="ac-val"><span class="ac-chip warn">고아</span></div></div>
-          <div class="ac-row"><div class="ac-name">우장산 속눈썹펌 학원<small>ujangsan-lash.html · 12-18</small></div><div class="ac-val"><span class="ac-chip warn">고아</span></div></div>
-          <div class="ac-row"><div class="ac-name">남자 속눈썹펌 수강<small>lash-men.html · 12-18</small></div><div class="ac-val"><span class="ac-chip warn">고아</span></div></div>
-          <div class="ac-row"><div class="ac-name">공덕 속눈썹펌 학원<small>gongdeok-lash.html · 12-18</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">속눈썹펌 연화·와인딩·텐션 수강<small>lash-softening.html · 12-18</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">강동 속눈썹펌 학원<small>gangdong-lash.html · 12-17</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">고객 상담·차트·컴플레인 대응 수강<small>lash-consult.html · 12-17</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">노원 속눈썹펌 학원<small>nowon-lash.html · 12-16</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">판교 속눈썹펌 학원<small>pangyo-lash.html · 12-16</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-          <div class="ac-row"><div class="ac-name">시술 사진 촬영·보정 수강<small>lash-photo.html · 12-16</small></div><div class="ac-val"><span class="ac-chip ok">추가됨</span></div></div>
-        </div>
-
-        <div class="ac-cap">고아 페이지 7건 <span class="ac-cap-s">내부 링크 0개</span></div>
-        <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">sadang-lash.html<small>사당 속눈썹펌 학원</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">lash-supplies.html<small>속눈썹펌 재료·롯드·펌제 세팅 수강</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">yongsan-lash.html<small>용산 속눈썹펌 학원</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">ujangsan-lash.html<small>우장산 속눈썹펌 학원</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">lash-men.html<small>남자 속눈썹펌 수강</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">news/20261205-lash-course.html<small>속눈썹펌 수강 전 확인할 커리큘럼</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-          <div class="ac-row"><div class="ac-name">news/20261205-lash-startup.html<small>속눈썹펌 창업 준비 체크리스트</small></div><div class="ac-val"><span class="ac-chip warn">내부 링크 0개</span></div></div>
-        </div>
-        <div class="ac-note">고아 페이지는 다른 페이지에서 링크를 받지 못해 검색엔진이 찾기 어려운 상태입니다. 허브 페이지(lash-academy.html · curriculum.html)에 링크를 걸면 해소됩니다.</div>
+        <div class="ac-ranks" id="pos-rank"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">히어로 = 첫 화면 큰 버튼 · 과정카드 = 정규·추가 클래스 카드 버튼 · 상단바 = 헤더 오른쪽 버튼 · 자가진단 = 진단 결과창 버튼 · 하단양식 = 문의 양식 아래 버튼 · 플로팅 = 모바일 하단 고정 버튼 · 기타 = 지역·안내 등 하위 페이지의 문의 버튼</div>
       </div>
 
-      <!-- ④ 아카데미 네이버 파워링크 현황 -->
-      <div class="ac-card" id="acad-ad">
+      <!-- ③ 전환 퍼널 -->
+      <div class="ac-card" id="ac-funnel-card">
         <div class="ac-card-hd">
-          <b>④ 아카데미 네이버 파워링크 현황</b>
-          <span>네이버 검색광고 실측 · 2026-12-19 03:37 기준</span>
+          <b>③ 전환 퍼널</b>
+          <span>홈 진입 → 스크롤 → 자가진단 · 커리큘럼 → 수강 문의 클릭</span>
         </div>
+        <div class="ac-funs" id="funnel"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">막대 길이는 홈 진입(페이지뷰)을 100%로 본 비율입니다. 스크롤·자가진단은 한 세션에 1번, 페이지뷰는 열 때마다 셉니다.</div>
+      </div>
 
-        <div class="ac-biz">
-          <div class="ac-biz-t">비즈머니 <b>-131원</b> <span class="ac-chip warn">예산 잠금</span></div>
-          <div class="ac-biz-s">잔액이 부족해 지금은 광고가 노출되지 않는 상태입니다. 충전하면 바로 다시 노출됩니다.</div>
+      <!-- ④ 유입 경로별 · 기기별 -->
+      <div class="ac-card" id="ac-ch-card">
+        <div class="ac-card-hd">
+          <b>④ 유입 경로별 · 기기별 분석</b>
+          <span>방문자 · 페이지뷰 · 수강 문의 클릭을 유입 경로와 기기로 나눠 봅니다</span>
         </div>
+        <div class="ac-cap">유입 경로별</div>
+        <div class="ac-list" id="ch-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-cap">기기별</div>
+        <div class="ac-list" id="dev-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">유입 경로·기기 세분화는 2026-12-24 집계 시작 이후 값입니다. 카카오톡·인스타그램 앱 안에서 열린 경우와 주소를 직접 열거나 북마크·같은 사이트 안 이동으로 들어온 경우(직접)를 구분합니다.</div>
+      </div>
 
-        <div class="ac-cap">새 캠페인 — 세이린 아카데미 집중</div>
-        <div class="ac-kpi k3">
-          <div class="ac-k"><span>광고그룹</span><b>3<small>개</small></b></div>
-          <div class="ac-k"><span>키워드</span><b>27<small>개</small></b></div>
-          <div class="ac-k"><span>소재</span><b>6<small>개</small></b></div>
+      <!-- ⑤ 최근 14일 날짜별 추이 -->
+      <div class="ac-card" id="ac-trend-card">
+        <div class="ac-card-hd">
+          <b>⑤ 최근 14일 날짜별 추이</b>
+          <span>방문자 · 조회수 · 수강 문의 클릭 · 막대는 그날 조회수를 14일 최대값에 견준 길이</span>
         </div>
-        <div class="ac-note" style="margin-top:0;">하루 예산 5,000원 · 캠페인·그룹·키워드·소재 모두 노출가능·승인 상태 · 12-19 생성 직후라 아직 실적은 없습니다.</div>
+        <div class="ac-days" id="trend"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">조회수·방문자는 2026-11-25부터 기록되어 있고, 수강 문의 클릭 등 세분화 이벤트는 2026-12-24부터 기록됩니다. 방문자는 날짜별 합계라 같은 사람이 여러 날 들어오면 날마다 셉니다.</div>
+      </div>
 
-        <div class="ac-grp">
-          <div class="ac-grp-hd"><b>광고그룹 1 · 아카데미_지역거점</b><span class="ac-chip ok">노출가능</span></div>
-          <div class="ac-grp-sub">연결 페이지 seoul-gangseo-lash.html · 키워드 12개 · 그룹 입찰 150원</div>
-          <div class="ac-kw">
-            <span>강서구속눈썹펌수강 <b>150원</b></span>
-            <span>강서구속눈썹펌학원 <b>150원</b></span>
-            <span>까치산속눈썹펌수강 <b>150원</b></span>
-            <span>화곡동속눈썹펌수강 <b>150원</b></span>
-            <span>목동속눈썹펌수강 <b>150원</b></span>
-            <span>마곡속눈썹펌수강 <b>290원</b></span>
-            <span>영등포속눈썹펌수강 <b>150원</b></span>
-            <span>신도림속눈썹펌수강 <b>150원</b></span>
-            <span>부천속눈썹펌수강 <b>300원</b></span>
-            <span>김포속눈썹펌수강 <b>150원</b></span>
-            <span>서울속눈썹펌수강 <b>500원</b></span>
-            <span>서울속눈썹펌학원 <b>150원</b></span>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">까치산역 1:1 속눈썹펌학원 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">도보 5분 1층 본점 무료 주차, 대표 원장 1:1 직강과 실습 모델 지원</div>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">강서구 속눈썹펌 수강 본점 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">단체 수업 없이 1:1 단독 진행, 모델 실습부터 오픈 피드백까지 함께합니다</div>
-          </div>
+      <!-- ⑥ SEO · 서치콘솔 · 광고 최신 기준선 -->
+      <div class="ac-card" id="ac-seo-card">
+        <div class="ac-card-hd">
+          <b>⑥ SEO · 서치콘솔 · 광고 최신 기준선</b>
+          <span>실시간 아님 · 구글 서치콘솔 2026-12-24 실측 · 네이버 검색광고 2026-12-19 03:37 실측</span>
         </div>
-
-        <div class="ac-grp">
-          <div class="ac-grp-hd"><b>광고그룹 2 · 아카데미_창업입문</b><span class="ac-chip ok">노출가능</span></div>
-          <div class="ac-grp-sub">연결 페이지 lash-startup.html · 키워드 9개 · 그룹 입찰 150원</div>
-          <div class="ac-kw">
-            <span>속눈썹펌창업 <b>500원</b></span>
-            <span>1인뷰티샵창업 <b>990원</b></span>
-            <span>속눈썹펌수강 <b>500원</b></span>
-            <span>속눈썹펌학원 <b>500원</b></span>
-            <span>속눈썹펌배우기 <b>500원</b></span>
-            <span>속눈썹펌교육 <b>500원</b></span>
-            <span>속눈썹펌자격증 <b>500원</b></span>
-            <span>속눈썹펌아카데미 <b>720원</b></span>
-            <span>노글루속눈썹펌수강 <b>150원</b></span>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">대표원장 1:1 속눈썹펌창업 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">실습 모델 샵 전원 지원, 기초 연화부터 상담 차트 오픈 코칭까지 직강</div>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">속눈썹펌 1인샵 창업 과정 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">정규 4클래스 맞춤 선택, 수료 후에도 기술이 잡힐 때까지 1:1 피드백</div>
-          </div>
+        <div class="ac-kpi k4">
+          <div class="ac-k"><span>검색 클릭</span><b>18<small>건</small></b><em>서치콘솔 12-24</em></div>
+          <div class="ac-k"><span>검색 노출</span><b>432<small>회</small></b><em>서치콘솔 12-24</em></div>
+          <div class="ac-k"><span>CTR</span><b>4.2<small>%</small></b><em>서치콘솔 12-24</em></div>
+          <div class="ac-k"><span>평균순위</span><b>13.4<small>위</small></b><em>서치콘솔 12-24</em></div>
         </div>
-
-        <div class="ac-grp">
-          <div class="ac-grp-hd"><b>광고그룹 3 · 아카데미_원데이재수강</b><span class="ac-chip ok">노출가능</span></div>
-          <div class="ac-grp-sub">연결 페이지 lash-oneday.html · 키워드 6개 · 그룹 입찰 150원</div>
-          <div class="ac-kw">
-            <span>속눈썹펌원데이 <b>960원</b></span>
-            <span>속눈썹펌원데이클래스 <b>860원</b></span>
-            <span>속눈썹펌재수강 <b>150원</b></span>
-            <span>속눈썹펌스킬업 <b>150원</b></span>
-            <span>브로우리프트수강 <b>150원</b></span>
-            <span>브로우펌수강 <b>150원</b></span>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">속눈썹펌원데이 1:1 재수강 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">롯드 밀착 연화 타이밍 브로우리프트 하루 집중 교정, 대표 원장 직강</div>
-          </div>
-          <div class="ac-ad">
-            <div class="ac-ad-h">막히는 손기술 1:1 원데이 <span class="ac-chip ok">승인</span></div>
-            <div class="ac-ad-d">컬 꺾임 유지력 고민 해결, 까치산역 본점에서 대표 원장이 직접 잡아드립니다</div>
-          </div>
-        </div>
-
-        <div class="ac-cap">기존 캠페인 최근 7일 실측 <span class="ac-cap-s">2026-12-12 ~ 12-18</span></div>
-        <div class="ac-cmp">
-          <div class="ac-cmp-card">
-            <div class="ac-cmp-hd"><b>세이린 아카데미 (com)</b><span class="ac-chip ok">노출중</span></div>
-            <div class="ac-cmp-grid">
-              <div><span>노출</span><b>3,001회</b></div>
-              <div><span>클릭</span><b>9건</b></div>
-              <div><span>클릭률</span><b>0.30%</b></div>
-              <div><span>클릭당 비용</span><b>399원</b></div>
-              <div><span>평균 순위</span><b>3.0위</b></div>
-              <div><span>사용 금액</span><b>3,587원</b></div>
-            </div>
-            <div class="ac-note">12-17 입찰가 조정 다음 날(12-18) 실측 — 노출 1,024회 · 클릭 2건 · 클릭률 0.20% · 평균 2.5위 · 1,012원</div>
-          </div>
-          <div class="ac-cmp-card">
-            <div class="ac-cmp-hd"><b>1세대_후킹대결 (com)</b><span class="ac-chip ok">노출중</span></div>
-            <div class="ac-cmp-grid">
-              <div><span>노출</span><b>3,447회</b></div>
-              <div><span>클릭</span><b>1건</b></div>
-              <div><span>클릭률</span><b>0.03%</b></div>
-              <div><span>클릭당 비용</span><b>132원</b></div>
-              <div><span>평균 순위</span><b>3.9위</b></div>
-              <div><span>사용 금액</span><b>132원</b></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ac-cap">옛 주소(github.io) 광고그룹 정리 <span class="ac-cap-s">3개 삭제 완료</span></div>
         <div class="ac-list">
-          <div class="ac-row"><div class="ac-name">세이린 아카데미<small>세이린 파워링크 · 소재 5개 · seilinbeauty.github.io</small></div><div class="ac-val"><span class="ac-chip done">삭제 완료</span></div></div>
-          <div class="ac-row"><div class="ac-name">1세대_후킹대결<small>[AB진화] 세이린 아카데미 · 소재 3개 · github.io/curriculum.html</small></div><div class="ac-val"><span class="ac-chip done">삭제 완료</span></div></div>
-          <div class="ac-row"><div class="ac-name">1세대_시술후킹<small>[AB진화] 세이린뷰티 본점 · 소재 3개 · github.io/salon-info.html</small></div><div class="ac-val"><span class="ac-chip done">삭제 완료</span></div></div>
+          <div class="ac-row"><div class="ac-name">사이트맵 주소<small>sitemap.xml · 2026-12-24 기준</small></div><div class="ac-val"><b>157</b>개</div></div>
+          <div class="ac-row"><div class="ac-name">네이버 검색광고 비즈머니<small>2026-12-19 03:37 실측</small></div><div class="ac-val"><b>-131원</b> · 예산 잠금</div></div>
+          <div class="ac-row"><div class="ac-name">새 캠페인 세이린 아카데미 집중<small>3개 그룹 · 키워드 27개 · 소재 6개 · 하루 예산 5,000원</small></div><div class="ac-val">노출가능 · 승인</div></div>
         </div>
-        <div class="ac-note">남아 있는 광고그룹 중 옛 github.io 주소를 쓰는 그룹은 0개입니다. 본점 플레이스 광고와 기존 .com 그룹은 그대로 유지됩니다.</div>
+        <div class="ac-note">이 카드는 실시간 집계가 아니라 가장 최근 실측값 기준선입니다.</div>
       </div>
     </div>
   </section>
@@ -495,89 +319,278 @@
   <script src="dia-search.js?v=3"></script>
 
   <script>
-  /* ① 실시간 아카데미 방문 통계 — course_views/pv_날짜 문서의 views.academy · uv.academy 를 읽는다. */
+  /* 아카데미 상세 통계 — 실시간 Firestore 집계 (2026-12-24)
+     읽는 곳 1: analytics 컬렉션 — analytics/{날짜}.aca = 아카데미 홈 조회수, analytics/{날짜}_v.aca = 방문자(같은 기기 30분 1회)
+     읽는 곳 2: course_views/aca_ev_v1 — views.dYYYYMMDD.<칸> (index.html·하위 페이지가 1씩 올린 세분화 이벤트) */
   (function(){
-    var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/';
     var KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
-    var START = '2026-11-30';
+    var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
+    var EV_URL = BASE + 'documents/course_views/aca_ev_v1?key=' + KEY;
+    var CHS = [
+      ['kakao', '카카오 인앱', '카카오톡 앱 안 · 카카오 도메인'],
+      ['naver', '네이버', '네이버 검색 · 블로그 · 플레이스'],
+      ['google', '구글', '구글 검색'],
+      ['insta', '인스타그램 인앱', '인스타그램 앱 안'],
+      ['direct', '직접', '주소 직접 · 북마크 · 앱 · 같은 사이트 안 이동'],
+      ['other', '기타', '그 밖의 경로']
+    ];
+    var DEVS = [['mo', '모바일'], ['pc', 'PC']];
+    var POS = [
+      ['hero', '히어로', '첫 화면 큰 버튼'],
+      ['course', '과정카드', '정규·추가 클래스 카드 버튼'],
+      ['nav', '상단바', '헤더 오른쪽 버튼'],
+      ['diag', '자가진단', '30초 진단 결과창 버튼'],
+      ['inquire', '하단양식', '문의 양식 아래 버튼'],
+      ['float', '플로팅', '모바일 하단 고정 버튼'],
+      ['etc', '기타', '지역·안내 등 하위 페이지 버튼']
+    ];
+    var S = { pv: {}, ev: {}, period: 'today', ready: false };
+    function $(id){ return document.getElementById(id); }
     function n(x){ return Number(x || 0).toLocaleString('ko-KR'); }
-    function kstDay(offset){
-      return new Date(Date.now() + 9 * 3600 * 1000 - (offset || 0) * 86400000).toISOString().slice(0, 10);
-    }
-    function getPv(d){
-      return fetch(BASE + 'pv_' + d + '?key=' + KEY, {cache: 'no-store'})
-        .then(function(r){ return r.ok ? r.json() : null; }, function(){ return null; })
-        .then(function(doc){
-          var f = (doc && doc.fields) || {};
-          var v = (f.views && f.views.mapValue && f.views.mapValue.fields) || {};
-          var u = (f.uv && f.uv.mapValue && f.uv.mapValue.fields) || {};
-          function cnt(k){ var x = v[k]; return x ? (parseInt(x.integerValue || '0', 10) || 0) : 0; }
-          function uv(k){ var x = u[k]; var m = x && x.mapValue && x.mapValue.fields; return m ? Object.keys(m).length : 0; }
-          return { date: d, acad: cnt('academy'), acadUv: uv('academy'), etc: cnt('etc'), etcUv: uv('etc') };
-        });
-    }
-    function putV(id, val){ var el = document.getElementById(id); if(el){ el.innerHTML = n(val) + '<small>회</small>'; } }
-    function putU(id, val){ var el = document.getElementById(id); if(el){ el.textContent = '방문자 ' + n(val) + '명'; } }
-    function pgHtml(name, sub, a, b, c){
-      return '<div class="ac-pg">'
-        + '<div class="ac-pg-hd"><b>' + name + '</b><span>' + sub + '</span></div>'
-        + '<div class="ac-pg-nums">'
-        + '<div><span>오늘</span><b>' + n(a) + '회</b></div>'
-        + '<div><span>최근 7일</span><b>' + n(b) + '회</b></div>'
-        + '<div><span>누적</span><b>' + n(c) + '회</b></div>'
-        + '</div></div>';
-    }
-    function draw(rows){
-      var today = rows[0] || {}, yday = rows[1] || {};
-      var w = 0, wu = 0, all = 0, allU = 0, etcW = 0, etcAll = 0;
-      for(var i = 0; i < rows.length; i++){
-        var r = rows[i] || {};
-        var a = r.acad || 0, au = r.acadUv || 0, e = r.etc || 0;
-        if(i < 7){ w += a; wu += au; etcW += e; }
-        all += a; allU += au; etcAll += e;
-      }
-      putV('acv-today', today.acad || 0); putU('acu-today', today.acadUv || 0);
-      putV('acv-yday', yday.acad || 0); putU('acu-yday', yday.acadUv || 0);
-      putV('acv-7', w); putU('acu-7', wu);
-      putV('acv-all', all); putU('acu-all', allU);
+    function ratio(a, b){ if(!b) return 0; var r = a / b * 100; return r > 100 ? 100 : r; }
+    function kstToday(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+    function shiftDay(d, off){ return new Date(new Date(d + 'T00:00:00Z').getTime() + off * 86400000).toISOString().slice(0, 10); }
+    function md(d){ return d.slice(5); }
 
-      var daysBox = document.getElementById('acad-days');
-      if(daysBox){
-        var h = '';
-        for(var j = 0; j < 7 && j < rows.length; j++){
-          var d = rows[j] || {};
-          var ds = d.date || kstDay(j);
-          var label = ds.slice(5) + (j === 0 ? ' (오늘)' : (j === 1 ? ' (어제)' : ''));
-          h += '<div class="ac-row"><div class="ac-name">' + label + '</div><div class="ac-val">조회 <b>' + n(d.acad) + '</b>회 · 방문 <b>' + n(d.acadUv) + '</b>명</div></div>';
-        }
-        daysBox.innerHTML = h || '<div class="ac-load">아직 쌓인 기록이 없습니다.</div>';
-      }
-
-      var pgBox = document.getElementById('acad-pages');
-      if(pgBox){
-        pgBox.innerHTML =
-          pgHtml('아카데미 홈', 'index.html', today.acad || 0, w, all) +
-          pgHtml('아카데미 하위 페이지', '지역·수강 안내 등 자체 집계 페이지', today.etc || 0, etcW, etcAll);
-      }
-
-      var upd = document.getElementById('acad-upd');
-      if(upd){
-        var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString();
-        upd.textContent = '불러온 시각 ' + now.slice(5, 10) + ' ' + now.slice(11, 16) + ' (한국 시간) · 최근 7일은 오늘을 포함한 7일입니다.';
-      }
+    function fetchAnalytics(token, acc){
+      var u = BASE + 'documents/analytics?pageSize=300&key=' + KEY + (token ? '&pageToken=' + encodeURIComponent(token) : '');
+      return fetch(u, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+        if(j && j.documents && j.documents.length) acc = acc.concat(j.documents);
+        if(j && j.nextPageToken && acc.length < 3000) return fetchAnalytics(j.nextPageToken, acc);
+        return acc;
+      }, function(){ return acc; });
     }
-    window.acadLoadStats = function(){
-      var t0 = new Date(kstDay(0) + 'T00:00:00Z').getTime();
-      var s0 = new Date(START + 'T00:00:00Z').getTime();
-      var count = Math.floor((t0 - s0) / 86400000) + 1;
-      if(!(count > 0)) count = 1;
-      if(count > 180) count = 180;
-      var days = [];
-      for(var i = 0; i < count; i++) days.push(kstDay(i));
-      Promise.all(days.map(getPv)).then(draw, function(){
-        var box = document.getElementById('acad-days');
-        if(box) box.innerHTML = '<div class="ac-load">방문 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>';
+    function parseAnalytics(docs){
+      var out = {};
+      (docs || []).forEach(function(d){
+        var id = String((d && d.name) || '').split('/').pop();
+        var m = /^(\d{4}-\d{2}-\d{2})(_v)?$/.exec(id);
+        if(!m) return;
+        var f = d.fields || {};
+        if(!f.aca || f.aca.integerValue === undefined) return;
+        var v = parseInt(f.aca.integerValue, 10) || 0;
+        var o = out[m[1]] || (out[m[1]] = { pv: 0, uv: 0 });
+        if(m[2]) o.uv = v; else o.pv = v;
       });
+      return out;
+    }
+    function parseEvents(doc){
+      var out = {};
+      var views = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
+      if(!views) return out;
+      for(var k in views){
+        if(!Object.prototype.hasOwnProperty.call(views, k)) continue;
+        var m = /^d(\d{4})(\d{2})(\d{2})$/.exec(k);
+        if(!m) continue;
+        var day = m[1] + '-' + m[2] + '-' + m[3];
+        var f = (views[k] && views[k].mapValue && views[k].mapValue.fields) || {};
+        var o = {};
+        for(var kk in f){
+          if(!Object.prototype.hasOwnProperty.call(f, kk)) continue;
+          if(f[kk] && f[kk].integerValue !== undefined) o[kk] = parseInt(f[kk].integerValue, 10) || 0;
+        }
+        out[day] = o;
+      }
+      return out;
+    }
+    function allDates(){
+      var set = {}, k;
+      for(k in S.pv){ if(Object.prototype.hasOwnProperty.call(S.pv, k)) set[k] = 1; }
+      for(k in S.ev){ if(Object.prototype.hasOwnProperty.call(S.ev, k)) set[k] = 1; }
+      return Object.keys(set).sort();
+    }
+    function rangeDays(a, b){
+      var out = [], d = a, guard = 0;
+      while(d <= b && guard < 420){ out.push(d); d = shiftDay(d, 1); guard++; }
+      return out;
+    }
+    function periodDays(p){
+      var today = kstToday();
+      if(p === 'today') return [today];
+      if(p === '7') return rangeDays(shiftDay(today, -6), today);
+      if(p === '30') return rangeDays(shiftDay(today, -29), today);
+      var all = allDates().filter(function(d){ return d <= today; });
+      return all.length ? rangeDays(all[0], today) : [today];
+    }
+    function periodTitle(p, days){
+      var t = kstToday();
+      if(p === 'today') return '오늘 (' + md(t) + ')';
+      if(p === '7') return '최근 7일 (' + md(days[0]) + ' ~ ' + md(days[days.length - 1]) + ')';
+      if(p === '30') return '최근 30일 (' + md(days[0]) + ' ~ ' + md(days[days.length - 1]) + ')';
+      return '전체 누적 (' + md(days[0]) + ' ~ ' + md(days[days.length - 1]) + ' · ' + days.length + '일)';
+    }
+    function agg(days){
+      var o = { pv: 0, uv: 0, inq: 0, cur: 0, dgs: 0, dgd: 0, sc50: 0, sc90: 0, pos: {}, ch: {}, dev: {} };
+      var i, k;
+      for(i = 0; i < POS.length; i++) o.pos[POS[i][0]] = 0;
+      for(i = 0; i < CHS.length; i++) o.ch[CHS[i][0]] = { uv: 0, pv: 0, inq: 0 };
+      for(i = 0; i < DEVS.length; i++) o.dev[DEVS[i][0]] = { uv: 0, pv: 0, inq: 0 };
+      for(i = 0; i < days.length; i++){
+        var d = days[i];
+        var P = S.pv[d] || {};
+        var E = S.ev[d] || {};
+        o.pv += P.pv || 0; o.uv += P.uv || 0;
+        o.inq += E.inq || 0; o.cur += E.cur || 0; o.dgs += E.dgs || 0; o.dgd += E.dgd || 0;
+        o.sc50 += E.sc50 || 0; o.sc90 += E.sc90 || 0;
+        for(k = 0; k < POS.length; k++){ o.pos[POS[k][0]] += E['inq_' + POS[k][0]] || 0; }
+        for(k = 0; k < CHS.length; k++){
+          var c = CHS[k][0];
+          o.ch[c].uv += E['uv_' + c] || 0; o.ch[c].pv += E['pv_' + c] || 0; o.ch[c].inq += E['inq_' + c] || 0;
+        }
+        for(k = 0; k < DEVS.length; k++){
+          var dv = DEVS[k][0];
+          o.dev[dv].uv += E['uv_' + dv] || 0; o.dev[dv].pv += E['pv_' + dv] || 0; o.dev[dv].inq += E['inq_' + dv] || 0;
+        }
+      }
+      return o;
+    }
+    function setVal(id, val, unit){ var el = $(id); if(el) el.innerHTML = val + '<small>' + unit + '</small>'; }
+    function barHtml(rv){ return '<div class="ac-bar"><i style="width:' + (Math.round(rv * 10) / 10) + '%;"></i></div>'; }
+
+    function draw(){
+      var p = S.period;
+      var days = periodDays(p);
+      var o = agg(days);
+      var i;
+      var lbl = $('ac-period-label'); if(lbl) lbl.textContent = periodTitle(p, days);
+
+      /* ① 핵심 KPI */
+      setVal('k-uv', n(o.uv), '명');
+      setVal('k-pv', n(o.pv), '회');
+      setVal('k-inq', n(o.inq), '건');
+      setVal('k-cvr', o.uv ? (o.inq / o.uv * 100).toFixed(1) : '0.0', '%');
+      setVal('k-cur', n(o.cur), '건');
+      setVal('k-dgd', n(o.dgd), '건');
+
+      /* ② 수강 문의 버튼 위치별 클릭 순위 */
+      var list = POS.map(function(x, ix){ return { k: x[0], name: x[1], sub: x[2], v: o.pos[x[0]] || 0, idx: ix }; });
+      list.sort(function(a, b){ return (b.v - a.v) || (a.idx - b.idx); });
+      var maxP = 0;
+      for(i = 0; i < list.length; i++){ if(list[i].v > maxP) maxP = list[i].v; }
+      var h = '';
+      for(i = 0; i < list.length; i++){
+        var it = list[i];
+        var share = o.inq ? (it.v / o.inq * 100).toFixed(1) : '0.0';
+        h += '<div class="ac-rank">'
+          + '<div class="ac-rank-hd">'
+          + '<span class="ac-rank-no">' + (i + 1) + '</span>'
+          + '<b>' + it.name + '</b>'
+          + '<span class="ac-rank-v"><b>' + n(it.v) + '</b>건 · ' + share + '%</span>'
+          + '</div>'
+          + '<div class="ac-rank-sub">' + it.sub + '</div>'
+          + barHtml(maxP ? (it.v / maxP * 100) : 0)
+          + '</div>';
+      }
+      var pb = $('pos-rank'); if(pb) pb.innerHTML = h;
+
+      /* ③ 전환 퍼널 */
+      var steps = [
+        ['1', '홈 진입', '페이지뷰(열람 수)', o.pv, 0],
+        ['2', '스크롤 50%', '첫 화면을 넘겨 절반 이상 본 세션', o.sc50, 0],
+        ['3', '스크롤 90%', '페이지 끝까지 가까이 본 세션', o.sc90, 0],
+        ['4', '자가진단 시작', '30초 자가진단 첫 선택', o.dgs, 0],
+        ['5', '자가진단 완료', '진단 결과창 열림', o.dgd, 0],
+        ['6', '커리큘럼 이동', 'curriculum.html 클릭', o.cur, 0],
+        ['7', '수강 문의 클릭', '카카오톡 수강 문의 버튼 클릭', o.inq, 0]
+      ];
+      var fh = '';
+      for(i = 0; i < steps.length; i++){
+        var st = steps[i];
+        var r = i === 0 ? (st[3] ? 100 : 0) : ratio(st[3], o.pv);
+        fh += '<div class="ac-fun">'
+          + '<div class="ac-fun-hd">'
+          + '<span class="ac-rank-no">' + st[0] + '</span>'
+          + '<b>' + st[1] + '</b>'
+          + '<span class="ac-fun-v"><b>' + n(st[3]) + '</b>' + (i === 0 ? '회' : '건') + ' · ' + r.toFixed(1) + '%</span>'
+          + '</div>'
+          + '<div class="ac-rank-sub">' + st[2] + '</div>'
+          + barHtml(r)
+          + '</div>';
+      }
+      var fb = $('funnel'); if(fb) fb.innerHTML = fh;
+
+      /* ④ 유입 경로별 · 기기별 */
+      var chh = '';
+      for(i = 0; i < CHS.length; i++){
+        var c = o.ch[CHS[i][0]];
+        chh += '<div class="ac-row"><div class="ac-name">' + CHS[i][1] + '<small>' + CHS[i][2] + '</small></div>'
+          + '<div class="ac-val">방문 <b>' + n(c.uv) + '</b> · 조회 <b>' + n(c.pv) + '</b> · 클릭 <b>' + n(c.inq) + '</b></div></div>';
+      }
+      var cb = $('ch-list'); if(cb) cb.innerHTML = chh;
+      var dhh = '';
+      for(i = 0; i < DEVS.length; i++){
+        var dv = o.dev[DEVS[i][0]];
+        dhh += '<div class="ac-row"><div class="ac-name">' + DEVS[i][1] + '</div>'
+          + '<div class="ac-val">방문 <b>' + n(dv.uv) + '</b> · 조회 <b>' + n(dv.pv) + '</b> · 클릭 <b>' + n(dv.inq) + '</b></div></div>';
+      }
+      var db = $('dev-list'); if(db) db.innerHTML = dhh;
+
+      /* ⑤ 최근 14일 날짜별 추이 */
+      var today = kstToday();
+      var tdays = rangeDays(shiftDay(today, -13), today);
+      var maxT = 0;
+      for(i = 0; i < tdays.length; i++){ var pp = (S.pv[tdays[i]] || {}).pv || 0; if(pp > maxT) maxT = pp; }
+      var th = '';
+      for(i = tdays.length - 1; i >= 0; i--){
+        var dd = tdays[i];
+        var P2 = S.pv[dd] || {};
+        var E2 = S.ev[dd] || {};
+        var pvV = P2.pv || 0, uvV = P2.uv || 0, iqV = E2.inq || 0;
+        var tag = dd === today ? ' (오늘)' : (dd === shiftDay(today, -1) ? ' (어제)' : '');
+        th += '<div class="ac-day">'
+          + '<div class="ac-day-hd"><b>' + md(dd) + tag + '</b><span>문의 클릭 <b>' + n(iqV) + '</b>건</span></div>'
+          + '<div class="ac-day-nums">'
+          + '<div><span>방문자</span><b>' + n(uvV) + '명</b></div>'
+          + '<div><span>페이지뷰</span><b>' + n(pvV) + '회</b></div>'
+          + '<div><span>문의 클릭</span><b>' + n(iqV) + '건</b></div>'
+          + '</div>'
+          + barHtml(maxT ? (pvV / maxT * 100) : 0)
+          + '</div>';
+      }
+      var tb = $('trend'); if(tb) tb.innerHTML = th;
+
+      /* 동기화 시각 */
+      var syncEl = $('ac-sync-time');
+      if(syncEl){
+        var now = new Date(Date.now() + 9 * 3600 * 1000).toISOString();
+        syncEl.textContent = '불러온 시각 ' + md(now.slice(0, 10)) + ' ' + now.slice(11, 16) + ' (한국 시간)';
+      }
+    }
+
+    function load(){
+      return Promise.all([
+        fetchAnalytics(null, []),
+        fetch(EV_URL, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      ]).then(function(res){
+        S.pv = parseAnalytics(res[0]);
+        S.ev = parseEvents(res[1]);
+        S.ready = true;
+        draw();
+      }, function(){
+        var t = $('trend');
+        if(t) t.innerHTML = '<div class="ac-load">통계를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>';
+      });
+    }
+    window.acadLoadStats = load;
+
+    var tabs = document.querySelectorAll('.ac-tab');
+    Array.prototype.forEach.call(tabs, function(btn){
+      btn.addEventListener('click', function(){
+        Array.prototype.forEach.call(tabs, function(b){ b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); });
+        btn.classList.add('on');
+        btn.setAttribute('aria-selected', 'true');
+        S.period = btn.getAttribute('data-p') || 'today';
+        if(S.ready) draw();
+      });
+    });
+
+    /* 열려 있는 동안 1분마다 다시 불러온다 */
+    var _timer = null;
+    window.acadStartAuto = function(){
+      if(_timer) return;
+      _timer = setInterval(function(){
+        try{ if(document.body.classList.contains('ops-unlocked')) load(); }catch(e){}
+      }, 60000);
     };
   })();
   </script>
@@ -604,6 +617,7 @@
       if (pw) pw.value = '';
       try { window.scrollTo({ top: 0 }); } catch(e){ window.scrollTo(0, 0); }
       if (!started && typeof window.acadLoadStats === 'function') { started = true; window.acadLoadStats(); }
+      if (typeof window.acadStartAuto === 'function') window.acadStartAuto();
     }
     function 잠그기(){
       document.body.classList.remove('ops-unlocked');
