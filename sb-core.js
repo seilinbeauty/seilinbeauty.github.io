@@ -56,15 +56,13 @@
     { id: 'cd08', title: '다이아 품앗이 진행·완료 인증', s: '', e: '', cat: 'dr', repeat: 'daily', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'ce01', title: '네이버 플레이스 소식 1개 발행', s: '', e: '', cat: 'mk', repeat: 'every3', startDate: '2026-12-24', dow: 0, on: true, note: '' },
     { id: 'ce02', title: '당근 소식 1개 발행', s: '', e: '', cat: 'mk', repeat: 'every3', startDate: '2026-12-24', dow: 0, on: true, note: '' },
-    { id: 'cw_mon',  title: '매장 대청소 · 위생·소독 점검', s: '', e: '', cat: 'cl', repeat: 'weekly', startDate: '2026-12-24', dow: 1, on: true, note: '' },
-    { id: 'cw_tue',  title: '장기 미방문 고객 재방문 안내', s: '', e: '', cat: 'cs', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
-    { id: 'cw_ad_tue', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
+    { id: 'cw_ad_tue', title: '광고 성과 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 2, on: true, note: '' },
     { id: 'cw_wed1', title: '재료 확인·주문 및 재고 정리', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
     { id: 'cw_wed2', title: '릴스·네이버 클립 1개 동시 업로드', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 3, on: true, note: '' },
     { id: 'cw_thu',  title: '네이버 플레이스 점검 · 리뷰 답글', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
-    { id: 'cw_ad_thu', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
+    { id: 'cw_ad_thu', title: '광고 성과 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 4, on: true, note: '' },
     { id: 'cw_sat',  title: '주간 매출·정산 마감', s: '', e: '', cat: 'op', repeat: 'weekly', startDate: '2026-12-24', dow: 6, on: true, note: '' },
-    { id: 'cw_ad_sun', title: '광고 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 0, on: true, note: '' }
+    { id: 'cw_ad_sun', title: '광고 성과 점검', s: '', e: '', cat: 'mk', repeat: 'weekly', startDate: '2026-12-24', dow: 0, on: true, note: '' }
   ];
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -297,11 +295,23 @@
   }
   function hasTime(x){ return !!(x && typeof x.s === 'number' && typeof x.e === 'number' && x.e > x.s); }
   /* 그 날짜에 적용되는 규칙 중 아직 day.b 에 없는 것(같은 cid 없음 · 지운 기록 day.rc 에 없음)만 자동 추가.
+     반대로, 이미 들어 있는 공통 지시(cid 있음) 중 그 날짜의 활성 규칙(적용 목록)에 없는 cid 는
+     미완료(!dn)일 때만 자동 제거한다 — 완료 체크한 기록은 이력으로 남긴다.
      이미 완료 체크·메모·수정된 블록은 그대로 둔다. 추가한 건수를 돌려준다. */
   function syncCommonBlocks(dayObj, dateStr, rules){
     if(!dayObj) return 0;
     if(!Array.isArray(dayObj.b)) dayObj.b = [];
+    if(!Array.isArray(rules)) return 0;
     var cands = commonRulesForDate(rules, dateStr);
+    var active = {};
+    cands.forEach(function(r){ if(r && r.id) active[r.id] = 1; });
+    /* 규칙에서 삭제·중지(또는 그 날짜에 해당 안 함)된 공통 지시는 미완료분만 정리 */
+    var kept = [];
+    dayObj.b.forEach(function(x){
+      if(x && x.cid && !x.dn && !active[x.cid]) return;
+      kept.push(x);
+    });
+    if(kept.length !== dayObj.b.length) dayObj.b = kept;
     if(!cands.length) return 0;
     var has = {}, gone = {};
     dayObj.b.forEach(function(x){ if(x && x.cid) has[x.cid] = 1; });

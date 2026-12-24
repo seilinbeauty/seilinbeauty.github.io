@@ -194,31 +194,17 @@
   .trow.done .tck{background:var(--brand);border-color:var(--brand);}
   .tbody{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;}
   .tbody b{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;}
-  .tbody .tsub{display:flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--s2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  .tbody .tsub i{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:inline-block;}
-  .tcm{font-style:normal;font-size:9.5px;font-weight:800;line-height:1.5;border-radius:999px;padding:1px 5px;margin-left:5px;vertical-align:1px;white-space:nowrap;display:inline-block;}
-  .tcm-daily{color:#2563eb;background:#eaf2fd;}
-  .tcm-every3{color:#a2620a;background:#fff3da;}
-  .tcm-weekly{color:#7c3aed;background:#f1ecfe;}
   .trow.done .tbody b{color:var(--s2);text-decoration:line-through;}
-  .tnote{flex:0 0 32px;width:32px;height:44px;border:0;background:none;color:var(--dim);font-size:14px;cursor:pointer;padding:0;border-radius:10px;}
-  .tnote:hover{color:var(--brand);background:var(--bg);}
   .cats.lock{opacity:.5;pointer-events:none;}
   .inp:disabled,.md-2 select:disabled{background:var(--bg);color:var(--s2);-webkit-text-fill-color:var(--s2);opacity:1;}
   .fab{width:48px;height:48px;font-size:24px;box-shadow:0 2px 8px rgba(25,31,40,.14);background:rgba(184,50,96,.92);}
 
   /* 일지 */
-  .logbar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .dn{display:flex;align-items:center;gap:4px;min-width:0;}
   .navb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:20px;font-weight:600;cursor:pointer;line-height:1;flex:0 0 auto;padding:0;}
   .navb:hover{background:#fafbfc;}
-  .dlabel{border:0;background:none;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.02em;cursor:pointer;padding:4px 3px;white-space:nowrap;min-height:44px;}
-  .dlabel .ttag{display:inline;margin-left:5px;font-size:12px;font-weight:700;color:var(--brand);vertical-align:baseline;letter-spacing:0;}
-  .logacts{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
   .dbtn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:0 12px;min-height:44px;min-width:44px;font-size:12.5px;font-weight:600;color:var(--s2);cursor:pointer;white-space:nowrap;}
   .dbtn:hover{background:#fafbfc;}
   .dbtn.on{background:var(--ink);border-color:var(--ink);color:#fff;}
-  #dCalBtn{padding:0;font-size:16px;}
   .logctl{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .seg{display:inline-flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#fff;padding:0;gap:0;}
   .seg button{border:0;background:none;padding:0 14px;min-height:44px;min-width:44px;font-size:12.5px;font-weight:600;color:var(--s2);cursor:pointer;white-space:nowrap;border-radius:0;}
@@ -226,18 +212,23 @@
   .seg button.on{background:var(--brand);color:#fff;font-weight:700;}
   .seg.segfull{display:flex;width:100%;}
   .seg.segfull button{flex:1;padding:10px 8px;font-size:13px;}
-  .calpop{margin-top:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 8px 12px;}
-  .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-  .cal-h b{font-size:14px;font-weight:700;color:var(--ink);}
-  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:0;text-align:center;}
-  .cal-g .cw{font-size:11px;font-weight:500;color:var(--s2);padding:4px 0;}
+  .logcal{padding:12px 10px 10px;}
+  .logcal .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .logcal .cal-h b{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em;}
+  .logcal .navb{width:40px;height:40px;font-size:18px;}
+  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;text-align:center;}
+  .cal-g .cw{font-size:11px;font-weight:600;color:var(--s2);padding:2px 0 4px;}
   .cal-g .cw.sun{color:var(--brand);}
-  .cal-g .cd{position:relative;height:44px;border:0;border-radius:10px;background:none;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;}
+  .cal-g .cd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px;border:0;border-radius:10px;background:none;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;padding:0;line-height:1.1;min-width:0;}
   .cal-g .cd:hover{background:var(--bg);}
-  .cal-g .cd.has::after{content:'';position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand);}
-  .cal-g .cd.today{box-shadow:inset 0 0 0 1px var(--brand);}
-  .cal-g .cd.sel{background:var(--brand);color:#fff;font-weight:700;}
-  .cal-g .cd.sel.has::after{background:#fff;}
+  .cal-g .cd .cdn{font-variant-numeric:tabular-nums;}
+  .cal-g .cd .cds{font-size:9.5px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;}
+  .cal-g .cd .cds.full{color:#0b8a5f;}
+  .cal-g .cd .cddot{width:5px;height:5px;border-radius:50%;background:var(--brand);display:block;}
+  .cal-g .cd.today{box-shadow:inset 0 0 0 1.5px var(--brand);}
+  .cal-g .cd.sel{background:var(--brand);color:#fff;font-weight:800;}
+  .cal-g .cd.sel .cds{color:#fff;}
+  .cal-g .cd.sel .cddot{background:#fff;}
   .tplwrap{min-width:0;}
   .tpls{display:flex;gap:8px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none;}
   .tpls::-webkit-scrollbar{display:none;}
@@ -589,19 +580,15 @@
 
     <!-- 일지 -->
     <section class="pane" id="tabLog" hidden>
-      <div class="logbar">
-        <div class="dn">
-          <button type="button" class="navb" id="dPrev" aria-label="이전 날">‹</button>
-          <button type="button" class="dlabel" id="dLabel"></button>
-          <button type="button" class="navb" id="dNext" aria-label="다음 날">›</button>
+      <div class="card logcal" id="logCalCard">
+        <div class="cal-h">
+          <button type="button" class="navb" id="calPrev" aria-label="이전 달">‹</button>
+          <b id="calTitle">2026년 12월</b>
+          <button type="button" class="navb" id="calNext" aria-label="다음 달">›</button>
         </div>
-        <div class="logacts">
-          <button type="button" class="dbtn" id="dToday">오늘</button>
-          <button type="button" class="dbtn" id="dCalBtn" aria-label="달력" title="달력">📅</button>
-        </div>
+        <div class="cal-g" id="logCal"></div>
       </div>
-      <div id="calPop" class="calpop" hidden></div>
-      <div class="card tcard" id="logTaskCard" hidden>
+      <div class="card tcard" id="logTaskCard">
         <div class="cardhd"><h3 id="logTaskTitle">지시 체크리스트</h3><span class="tprog" id="logTaskProg"></span></div>
         <div id="logTaskList"></div>
       </div>
@@ -716,7 +703,7 @@
 
 <script src="dia-members.js?v=10"></script>
 <script src="dia-pin.js?v=4"></script>
-<script src="sb-core.js?v=6"></script>
+<script src="sb-core.js?v=7"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -730,7 +717,7 @@
   var LAST_TODAY = C.todayKST();
   var ATT_ROWS = [];
   var RULES = null;
-  var REP_LABEL = { every3: '3일마다', weekly: '주 1회' };
+  var PULLED = false, SYNC_DIRTY = false;
   var PANES = { home: 'tabHome', log: 'tabLog', stats: 'tabStats', more: 'tabMore' };
   var TABN = { home: '홈', log: '일지', stats: '통계', more: '더보기' };
 
@@ -929,18 +916,23 @@
   }
   function pull(){
     setSync('sync');
-    C.fsGet(C.PREFIX + KEY0).then(function(doc){
+    return C.fsGet(C.PREFIX + KEY0).then(function(doc){
       var r = C.decodeDiary(doc);
       if(r.at > DATA.at){
         DATA.days = r.days; DATA.certs = r.certs; DATA.at = r.at;
-        if(RULES) syncCommonForDate(DATE);
-        saveLocal(); renderAll();
+        SYNC_DIRTY = false;
+        saveLocal();
       } else if(DATA.at > r.at && DATA.at > 0){
         if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
         pushRemote().then(function(){ if(DATA.certs.length) pushCerts(DATA.at); });
       }
+      PULLED = true;
+      /* 서버·기기 중 최신 기록을 고른 뒤에 공통 지시를 맞추고, 바뀐 게 있으면 서버에도 저장 */
+      if(SYNC_DIRTY && RULES){ SYNC_DIRTY = false; touch(); }
+      else if(RULES) syncCommonForDate(DATE, true);
+      renderAll();
       setSync('ok');
-    }).catch(function(){ setSync('err'); });
+    }).catch(function(){ PULLED = true; setSync('err'); });
   }
 
   /* ── 앱 열기·탭 ── */
@@ -956,9 +948,9 @@
   }
   function goTab(t, noScroll){
     if(!PANES[t]) t = 'home';
-    if(t === 'home'){ var td = C.todayKST(); if(DATE !== td){ DATE = td; if(RULES) syncCommonForDate(DATE); } }
+    if(t === 'home'){ var td = C.todayKST(); if(DATE !== td){ DATE = td; if(RULES) syncCommonForDate(DATE, PULLED); } }
+    if(t === 'log'){ calY = Number(DATE.slice(0, 4)); calM = Number(DATE.slice(5, 7)) - 1; }
     TAB = t;
-    $('calPop').hidden = true;
     applyTab();
     renderAll();
     if(!noScroll){ try{ window.scrollTo(0, 0); }catch(e){} }
@@ -975,8 +967,7 @@
     LAST_TODAY = DATE;
     calY = Number(DATE.slice(0, 4)); calM = Number(DATE.slice(5, 7)) - 1;
     TAB = 'home'; STAT_R = 'today';
-    RULES = null;
-    $('calPop').hidden = true;
+    RULES = null; PULLED = false; SYNC_DIRTY = false;
     applyTab();
     renderAll();
     loadRulesThenSync();
@@ -990,34 +981,40 @@
     return d;
   }
 
-  /* ── 공통 지시(운영진이 내려준 일일·주기 업무) ── */
-  function syncCommonForDate(dateStr){
+  /* ── 공통 지시(운영진이 내려준 일일·주기 업무) ──
+     syncCommonBlocks 가 그 날짜 활성 규칙에 없는 미완료 cid 블록을 정리한다.
+     바뀐 게 있으면 기기 저장 + (서버 기록 비교가 끝난 뒤에는) 서버 저장까지 한다. */
+  function markSyncChanged(persist){
+    if(persist){ SYNC_DIRTY = false; touch(); }
+    else { saveLocal(); SYNC_DIRTY = true; }
+  }
+  function syncCommonForDate(dateStr, persist){
     if(!RULES || !dateStr) return 0;
     if(String(dateStr) < C.todayKST()) return 0;   /* 과거 날짜는 건드리지 않는다 */
-    var cands = C.commonRulesForDate(RULES, dateStr);
-    if(!cands.length) return 0;
     var d = DATA.days[dateStr];
     if(!d){
       var tmp = { b: [], att: C.attFromSegs([]) };
       var added0 = C.syncCommonBlocks(tmp, dateStr, RULES);
-      if(added0){ DATA.days[dateStr] = tmp; saveLocal(); }
+      if(added0){ DATA.days[dateStr] = tmp; markSyncChanged(persist); }
       return added0;
     }
+    var before = d.b.length;
     var added = C.syncCommonBlocks(d, dateStr, RULES);
-    if(added) saveLocal();
+    if(added || d.b.length !== before + added) markSyncChanged(persist);
     return added;
   }
   function loadRulesThenSync(){
     return C.loadCommonRules().then(function(rules){
       RULES = rules;
-      var added = syncCommonForDate(DATE);
+      var added = syncCommonForDate(DATE, PULLED);
+      if(PULLED && SYNC_DIRTY){ SYNC_DIRTY = false; touch(); }
       renderAll();
       return added;
     });
   }
   function setDate(d){
     DATE = d;
-    if(RULES) syncCommonForDate(DATE);
+    if(RULES) syncCommonForDate(DATE, PULLED);
     renderAll();
   }
   function toggleCommonDone(id){
@@ -1038,22 +1035,13 @@
     if(at !== bt) return at ? 1 : -1;
     return 0;
   }
-  function ruleOfCid(cid){
-    if(!RULES || !cid) return null;
-    for(var i = 0; i < RULES.length; i++){ if(RULES[i].id === cid) return RULES[i]; }
-    return null;
-  }
+  /* 체크리스트 행 — 큰 체크박스 + 할 일 제목만 (카테고리 줄·주기 배지·연필 없음) */
   function taskRowsHTML(list){
     var h = '<div class="tlist">';
     list.forEach(function(x){
-      var cat = C.catOf(x.c);
-      var r = x.cid ? ruleOfCid(x.cid) : null;
-      var rep = r ? (r.repeat || 'daily') : (x.repeat || '');
-      var badge = (rep && rep !== 'daily') ? '<em class="tcm tcm-' + esc(rep) + '">' + esc(REP_LABEL[rep] || '') + '</em>' : '';
       h += '<div class="trow' + (x.dn ? ' done' : '') + '" data-tg="' + esc(x.id) + '" role="button" tabindex="0" aria-pressed="' + (x.dn ? 'true' : 'false') + '">'
         + '<button type="button" class="tck" data-tg="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' ' + (x.dn ? '완료 해제' : '완료') + '">' + (x.dn ? '✓' : '') + '</button>'
-        + '<span class="tbody"><b>' + esc(x.t) + badge + '</b>'
-        + '<em class="tsub"><i style="background:' + cat.c + '"></i>' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</em></span>'
+        + '<span class="tbody"><b>' + esc(x.t) + '</b></span>'
         + '</div>';
     });
     return h + '</div>';
@@ -1070,14 +1058,11 @@
   function renderLogTaskList(){
     var day = C.getDay(DATA.days, DATE);
     var cm = day.b.filter(function(x){ return x && x.common; }).sort(cmSort);
-    var card = $('logTaskCard');
-    if(!cm.length){ card.hidden = true; $('logTaskList').innerHTML = ''; $('logTaskProg').textContent = ''; return; }
     var done = 0;
     cm.forEach(function(x){ if(x.dn) done++; });
-    card.hidden = false;
-    $('logTaskTitle').textContent = (DATE === C.todayKST()) ? '오늘 지시 체크리스트' : '지시 체크리스트';
+    $('logTaskTitle').textContent = C.labelDate(DATE);
     $('logTaskProg').textContent = '완료 ' + done + ' / ' + cm.length + '건';
-    $('logTaskList').innerHTML = taskRowsHTML(cm);
+    $('logTaskList').innerHTML = cm.length ? taskRowsHTML(cm) : '<div class="empty">이 날짜에 내려온 지시가 없어요.</div>';
   }
 
   /* ── 화면 그리기 ── */
@@ -1181,35 +1166,43 @@
     $('homeList').innerHTML = h;
   }
   function renderDate(){
-    var today = C.todayKST();
-    $('dLabel').innerHTML = esc(C.labelDate(DATE)) + (DATE === today ? '<span class="ttag">오늘</span>' : '');
     var seg = $('unitSeg').children;
     for(var i = 0; i < seg.length; i++) seg[i].className = (Number(seg[i].getAttribute('data-u')) === UNIT) ? 'on' : '';
     $('rangeBtn').className = 'dbtn' + (EXT ? ' on' : '');
     $('rangeBtn').textContent = EXT ? '확장 중' : '확장';
-    $('dToday').hidden = (DATE === today);
   }
+  /* 일지 탭 맨 위 월 달력 — 항상 표시. 날짜를 눌러도 화면 이동 없이 아래 체크리스트만 그 날짜로 바뀐다 */
   function renderCal(){
-    var el = $('calPop'); if(el.hidden) return;
+    var el = $('logCal'); if(!el) return;
     var y = calY, m = calM;
     var fd = new Date(Date.UTC(y, m, 1)).getUTCDay();
     var daysIn = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     var today = C.todayKST();
-    var h = '<div class="cal-h"><button type="button" class="navb" data-cm="-1" aria-label="이전 달">‹</button><b>' + y + '.' + C.pad(m + 1) + '</b><button type="button" class="navb" data-cm="1" aria-label="다음 달">›</button></div><div class="cal-g">';
+    $('calTitle').textContent = y + '년 ' + (m + 1) + '월';
+    var h = '';
     '일월화수목금토'.split('').forEach(function(d, i){ h += '<span class="cw' + (i === 0 ? ' sun' : '') + '">' + d + '</span>'; });
-    for(var i = 0; i < fd; i++) h += '<span></span>';
+    for(var i = 0; i < fd; i++) h += '<span aria-hidden="true"></span>';
     for(var d = 1; d <= daysIn; d++){
       var ds = y + '-' + C.pad(m + 1) + '-' + C.pad(d);
       var rec = DATA.days[ds];
-      var has = !!(rec && (((rec.b || []).length) || (rec.att && (rec.att.i || rec.att.o || (rec.att.s && rec.att.s.length)))));
-      h += '<button type="button" class="cd' + (ds === DATE ? ' sel' : '') + (ds === today ? ' today' : '') + (has ? ' has' : '') + '" data-d="' + ds + '">' + d + '</button>';
+      var blks = (rec && Array.isArray(rec.b)) ? rec.b : [];
+      var cm = blks.filter(function(x){ return x && x.common; });
+      var cmDone = 0; cm.forEach(function(x){ if(x.dn) cmDone++; });
+      var st = C.attState(rec && rec.att);
+      var sub = '';
+      if(cm.length) sub = '<span class="cds' + (cmDone === cm.length ? ' full' : '') + '">' + cmDone + '/' + cm.length + '</span>';
+      else if(st.k !== 'before' || blks.length) sub = '<i class="cddot"></i>';
+      h += '<button type="button" class="cd' + (ds === DATE ? ' sel' : '') + (ds === today ? ' today' : '') + '" data-d="' + ds + '"'
+        + (ds === DATE ? ' aria-current="date"' : '')
+        + ' aria-label="' + C.labelDate(ds) + (cm.length ? ' 완료 ' + cmDone + ' / ' + cm.length + '건' : '') + '">'
+        + '<span class="cdn">' + d + '</span>' + sub + '</button>';
     }
-    el.innerHTML = h + '</div>';
+    el.innerHTML = h;
   }
-  function toggleCal(){
-    var el = $('calPop');
-    el.hidden = !el.hidden;
-    if(!el.hidden){ calY = Number(DATE.slice(0, 4)); calM = Number(DATE.slice(5, 7)) - 1; renderCal(); }
+  function shiftCalMonth(n){
+    calM += n;
+    if(calM < 0){ calM = 11; calY--; } else if(calM > 11){ calM = 0; calY++; }
+    renderCal();
   }
   function renderTimeline(){
     var timed = C.getDay(DATA.days, DATE).b.filter(function(x){ return C.hasTime(x); });
@@ -1645,20 +1638,12 @@
       var row = e.target.closest ? e.target.closest('.trow[data-tg]') : null;
       if(row){ e.preventDefault(); toggleCommonDone(row.getAttribute('data-tg')); }
     });
-    // 일지 — 날짜 이동
-    $('dPrev').addEventListener('click', function(){ setDate(C.shiftDate(DATE, -1)); });
-    $('dNext').addEventListener('click', function(){ setDate(C.shiftDate(DATE, 1)); });
-    $('dToday').addEventListener('click', function(){ setDate(C.todayKST()); });
-    $('dCalBtn').addEventListener('click', toggleCal);
-    $('dLabel').addEventListener('click', toggleCal);
-    $('calPop').addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
-      if(b.getAttribute('data-cm')){
-        calM += Number(b.getAttribute('data-cm'));
-        if(calM < 0){ calM = 11; calY--; } else if(calM > 11){ calM = 0; calY++; }
-        renderCal(); return;
-      }
-      var d = b.getAttribute('data-d'); if(d){ $('calPop').hidden = true; setDate(d); }
+    // 일지 — 월 달력(상단 고정): 달 이동은 ‹ ›, 날짜를 누르면 아래 체크리스트만 그 날짜로 바뀐다
+    $('calPrev').addEventListener('click', function(){ shiftCalMonth(-1); });
+    $('calNext').addEventListener('click', function(){ shiftCalMonth(1); });
+    $('logCal').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-d]') : null; if(!b) return;
+      setDate(b.getAttribute('data-d'));
     });
     $('unitSeg').addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button') : null; if(!b) return;
@@ -1769,7 +1754,6 @@
     LAST_TODAY = td;
     if(TAB === 'home' || DATE === prev) DATE = td;
     calY = Number(td.slice(0, 4)); calM = Number(td.slice(5, 7)) - 1;
-    $('calPop').hidden = true;
     renderAll();
     loadRulesThenSync();   /* 새 날짜에 공통 지시를 다시 적용 */
     return true;
