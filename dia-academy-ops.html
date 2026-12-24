@@ -306,7 +306,7 @@
       <div class="ac-card" id="ac-btn-card">
         <div class="ac-card-hd">
           <b>⑥ 전체 버튼 클릭 순위</b>
-          <span>아카데미 홈·하위 페이지에서 누른 모든 버튼·링크(a·button) · 2026-12-24 배포 이후 실시간 집계</span>
+          <span>아카데미 홈·하위 페이지에서 누른 모든 버튼·링크(a·button) · 2026-12-24 배포 이후 실시간 집계 · GA4 과거 카카오톡 문의 7건 합산</span>
         </div>
         <div class="ac-kpi k3">
           <div class="ac-k"><span>전체 버튼 클릭</span><b id="b-all">-</b><em>모든 a·button 클릭</em></div>
@@ -315,9 +315,10 @@
         </div>
         <div class="ac-cap">카테고리별<span class="ac-cap-s">건수 · 비중</span></div>
         <div class="ac-ranks" id="b-cat"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-todaynote" id="b-ga4-note" style="display:none;"></div>
         <div class="ac-cap">많이 누른 버튼 Top 10<span class="ac-cap-s">홈 버튼 ID·class·이동 페이지 기준</span></div>
         <div class="ac-list" id="b-top"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-note">과거 GA4(11-26~12-23)에는 전체 버튼 클릭 기록이 없습니다 — GA4 자동 ‘click’ 이벤트는 외부 링크 클릭만 잽니다(아카데미 홈 12건 PC 7·모바일 5, 전체 사이트 5,162건). 버튼 카테고리·개별 버튼 순위는 2026-12-24 배포 이후 자체 집계만 표시합니다.</div>
+        <div class="ac-note">과거 GA4(11-26~12-23)에서 버튼 클릭으로 기록된 건 카카오톡 수강 문의(kakao_inquiry_click) 7건(12-18 1 · 12-20 1 · 12-23 5, 모두 모바일)뿐이라 카카오톡 수강 문의에만 합산합니다. 나머지 버튼 카테고리·개별 버튼 순위는 GA4에 기록이 없어 2026-12-24 배포 이후 자체 집계만 표시합니다. GA4 자동 ‘click’ 이벤트는 외부 링크 클릭만 잽니다(아카데미 홈 12건 PC 7·모바일 5, 전체 사이트 5,162건).</div>
       </div>
 
       <!-- ⑦ 섹션별 체류 시간 분석 -->
@@ -580,6 +581,7 @@
       }
       return o;
     }
+    function ga4KakaoTotal(){ var t = 0; for (var d in G.evd){ if (own(G.evd, d)) t += G.evd[d][1] || 0; } return t; }
     function setVal(id, val, unit){ var el = $(id); if(el) el.innerHTML = val + (unit ? '<small>' + unit + '</small>' : ''); }
     function barHtml(rv){ return '<div class="ac-bar"><i style="width:' + (Math.round(rv * 10) / 10) + '%;"></i></div>'; }
 
@@ -717,12 +719,23 @@
       }
       var tb = $('trend'); if(tb) tb.innerHTML = th;
 
-      /* ⑥ 전체 버튼 클릭 순위 */
-      var bt = o.btn.btn_all || 0;
+      /* ⑥ 전체 버튼 클릭 순위 — GA4 과거 kakao_inquiry_click(o.gInq, 모두 모바일) 합산 */
+      var gk = o.gInq || 0;
+      var bt = (o.btn.btn_all || 0) + gk;
       setVal('b-all', n(bt), '건');
-      setVal('b-mo', n(o.btn.btn_mo || 0), '건');
+      setVal('b-mo', n((o.btn.btn_mo || 0) + gk), '건');
       setVal('b-pc', n(o.btn.btn_pc || 0), '건');
-      var clist = BCATS.map(function(x, ix){ return { k: x[0], name: x[1], sub: x[2], v: o.btn['b_' + x[0]] || 0, idx: ix }; });
+      var bgn = $('b-ga4-note');
+      if (bgn){
+        if (p === 'today') { bgn.style.display = ''; bgn.textContent = 'GA4 과거 누적 ' + n(ga4KakaoTotal()) + '건은 7일·30일·전체 탭에 포함'; }
+        else bgn.style.display = 'none';
+      }
+      var clist = BCATS.map(function(x, ix){
+        var live = o.btn['b_' + x[0]] || 0;
+        var sub = x[2];
+        if (x[0] === 'kakao_inquiry' && gk > 0) sub += ' · GA4 과거 ' + n(gk) + '건 + 실시간 ' + n(live) + '건 합산';
+        return { k: x[0], name: x[1], sub: sub, v: live + (x[0] === 'kakao_inquiry' ? gk : 0), idx: ix };
+      });
       clist.sort(function(a, b){ return (b.v - a.v) || (a.idx - b.idx); });
       var maxB = 0;
       for(i = 0; i < clist.length; i++){ if(clist[i].v > maxB) maxB = clist[i].v; }
