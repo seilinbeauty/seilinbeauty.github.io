@@ -1,0 +1,318 @@
+/* SB 매니저 공용 모듈 (2026-12-24)
+   - sb-manager.html(회원용) · sb-manager-ops.html(운영진용) 이 함께 씁니다.
+   - 저장소: Firestore course_views (익명 읽기·views 맵 쓰기만 허용된 기존 규칙 그대로 사용)
+       · 승인 목록 : course_views/sb_mgr_access_v1  → views.a_<safeKey>=1/0, views.r_<safeKey>=1/0
+       · 회원 기록 : course_views/sbmgr_<safeKey>   → views.d(업무일지·출퇴근 JSON) · views.c(진단서 신청 JSON) · views.at
+   - safeKey 규칙은 sb-manager.html 과 sb-manager-ops.html 이 이 파일 하나를 같이 쓰므로 항상 같습니다. */
+(function(){
+  var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
+  var FSKEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+  var ACCESS_DOC = 'sb_mgr_access_v1';
+  var PREFIX = 'sbmgr_';
+
+  /* 업무 카테고리 (색상 칩) */
+  var CATS = [
+    { k: 'tx', n: '시술',       c: '#c2456a', bg: '#fdeef3', focus: 1 },
+    { k: 'cs', n: '상담',       c: '#9a4a9a', bg: '#f8edf8', focus: 1 },
+    { k: 'mk', n: '마케팅',     c: '#3466c4', bg: '#eaf2fd', focus: 1 },
+    { k: 'op', n: '운영·행정',  c: '#4e6182', bg: '#eef1f6', focus: 0 },
+    { k: 'ed', n: '교육·공부',  c: '#1f8a68', bg: '#e7f6ef', focus: 0 },
+    { k: 'pr', n: '정리·준비',  c: '#a8741f', bg: '#fbf3e1', focus: 0 },
+    { k: 'rs', n: '휴식',       c: '#6f7d89', bg: '#eff2f4', focus: 0 }
+  ];
+  var CATMAP = {};
+  CATS.forEach(function(x){ CATMAP[x.k] = x; });
+  function catOf(k){ return CATMAP[k] || CATMAP.op; }
+
+  /* 빠른 템플릿 (뷰티 원장님 실전 기본 루틴) */
+  var TPLS = [
+    { t: '오픈·청소 점검',   c: 'pr', d: 60 },
+    { t: '예약·고객 확인',   c: 'op', d: 30 },
+    { t: '시술',             c: 'tx', d: 60 },
+    { t: 'SNS·리뷰 업로드',  c: 'mk', d: 30 },
+    { t: '상담·응대',        c: 'cs', d: 30 },
+    { t: '마감 정산',        c: 'op', d: 30 }
+  ];
+
+  /* 진단서 제출 사유 */
+  var REASONS = ['병가', '결근', '지각·조퇴', '기타'];
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function kstDate(){ return new Date(Date.now() + 9 * 3600 * 1000); }
+  function todayKST(){ return kstDate().toISOString().slice(0, 10); }
+  function nowMin(){ var d = kstDate(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
+  function nowHM(){ var m = nowMin(); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function shiftDate(date, n){
+    var t = Date.parse(String(date) + 'T00:00:00Z');
+    if(isNaN(t)) return date;
+    return new Date(t + n * 86400000).toISOString().slice(0, 10);
+  }
+  function dow(date){
+    var t = Date.parse(String(date) + 'T00:00:00Z');
+    return isNaN(t) ? '' : '일월화수목금토'[new Date(t).getUTCDay()];
+  }
+  function labelDate(date){
+    var p = String(date || '').split('-');
+    return p.length === 3 ? (p[0] + '.' + p[1] + '.' + p[2] + ' (' + dow(date) + ')') : String(date || '');
+  }
+  function toMin(hm){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '').trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function fmtDur(min){
+    min = Math.max(0, Math.round(Number(min) || 0));
+    var h = Math.floor(min / 60), m = min % 60;
+    if(!h) return m + '분';
+    return h + '시간' + (m ? ' ' + m + '분' : '');
+  }
+  function esc(s){
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* 안전 열쇠 — 닉네임 → [0-9A-Za-z가-힣_] 만 남긴다 (Firestore 맵 필드 이름·문서 번호에 모두 안전) */
+  function sbKey(nick){
+    var s = String(nick === undefined || nick === null ? '' : nick).trim().replace(/^@+/, '');
+    s = s.replace(/[^0-9A-Za-z가-힣]+/g, '_').replace(/^_+|_+$/g, '');
+    return s || 'guest';
+  }
+
+  /* 관리자(운영진) 판별 — dia-members.js 명부의 방장(STAFF·세이린뷰티 본점). 부방장은 제외 */
+  function isAdmin(nick){
+    var n = String(nick || '').trim();
+    if(!n) return false;
+    if(n === 'STAFF') return true;
+    var M = window.DIA_MEMBERS || [];
+    for(var i = 0; i < M.length; i++){
+      if(M[i] && String(M[i].n || '').trim() === n){
+        return String(M[i].o || '').indexOf('방장') === 0;
+      }
+    }
+    return false;
+  }
+
+  /* ── Firestore ── */
+  function docUrl(id){ return BASE + 'documents/course_views/' + encodeURIComponent(id) + '?key=' + FSKEY; }
+  function fsGet(id){
+    return fetch(docUrl(id), { cache: 'no-store' }).then(function(r){
+      if(r.status === 404) return null;
+      if(!r.ok) throw new Error('fs ' + r.status);
+      return r.json();
+    });
+  }
+  /* views 맵 안의 원하는 칸만 골라 저장 (다른 칸은 건드리지 않음) */
+  function fsPatchViews(id, fields, paths){
+    var url = docUrl(id) + paths.map(function(p){ return '&updateMask.fieldPaths=' + encodeURIComponent('views.' + p); }).join('');
+    var body = { fields: { views: { mapValue: { fields: fields } } } };
+    return fetch(url, { method: 'PATCH', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function(r){
+        return r.text().then(function(t){
+          var d = {}; try{ d = t ? JSON.parse(t) : {}; }catch(e){}
+          if(r.ok) return d;
+          var e = new Error('fs ' + r.status); e.status = r.status; e.body = d; throw e;
+        });
+      });
+  }
+  function fsPatchField(id, key, val){
+    var f = {};
+    f[key] = (typeof val === 'number') ? { integerValue: String(val) } : { stringValue: String(val) };
+    return fsPatchViews(id, f, ['`' + key + '`']);
+  }
+  function viewsOf(doc){
+    var v = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields;
+    return v || {};
+  }
+  function strOf(node){ return (node && node.stringValue !== undefined) ? String(node.stringValue) : ''; }
+  function intOf(node){ return node && node.integerValue !== undefined ? (parseInt(node.integerValue, 10) || 0) : 0; }
+
+  /* 승인 목록 문서 읽기 → { 'a_키': 1, 'r_키': 1, ... } */
+  function getAccess(){
+    return fsGet(ACCESS_DOC).then(function(doc){
+      var v = viewsOf(doc), out = {};
+      Object.keys(v).forEach(function(k){ out[k] = intOf(v[k]); });
+      return out;
+    });
+  }
+  function setAccess(key, aVal, rVal){
+    var fields = {}, paths = [];
+    if(aVal !== undefined && aVal !== null){ fields['a_' + key] = { integerValue: String(aVal) }; paths.push('`a_' + key + '`'); }
+    if(rVal !== undefined && rVal !== null){ fields['r_' + key] = { integerValue: String(rVal) }; paths.push('`r_' + key + '`'); }
+    return fsPatchViews(ACCESS_DOC, fields, paths);
+  }
+
+  /* 회원 기록 문서 읽기 → { days:{}, certs:[], at:0 } */
+  function decodeDiary(doc){
+    var out = { days: {}, certs: [], at: 0 };
+    var v = viewsOf(doc);
+    try{
+      var d = JSON.parse(strOf(v.d) || 'null');
+      if(d && d.days && typeof d.days === 'object') out.days = d.days;
+    }catch(e){}
+    try{
+      var c = JSON.parse(strOf(v.c) || 'null');
+      if(Array.isArray(c)) out.certs = c;
+    }catch(e){}
+    out.at = Number(strOf(v.at)) || 0;
+    return out;
+  }
+  function encodeDays(days){ return JSON.stringify({ v: 1, days: days || {} }); }
+  function encodeCerts(certs){ return JSON.stringify(certs || []); }
+
+  /* sbmgr_ 로 시작하는 회원 기록 문서 전부 (운영진용) */
+  function queryAllMembers(){
+    var parent = 'projects/seilindia/databases/(default)/documents/course_views';
+    var q = { structuredQuery: {
+      from: [{ collectionId: 'course_views' }],
+      where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: parent + '/' + PREFIX } } },
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'LESS_THAN', value: { referenceValue: parent + '/' + PREFIX.slice(0, -1) + '`' } } }
+      ] } }
+    } };
+    return fetch(BASE + 'documents:runQuery?key=' + FSKEY, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) })
+      .then(function(r){ if(!r.ok) throw new Error('fs ' + r.status); return r.json(); })
+      .then(function(arr){
+        var out = [];
+        (arr || []).forEach(function(item){
+          if(!item || !item.document) return;
+          var id = String(item.document.name || '').split('/').pop() || '';
+          if(id.indexOf(PREFIX) !== 0) return;
+          out.push({ key: id.slice(PREFIX.length), doc: item.document });
+        });
+        return out;
+      });
+  }
+
+  /* ── 하루 데이터·효율 계산 ── */
+  function emptyDay(){ return { b: [], att: { i: '', o: '' } }; }
+  function getDay(days, date){
+    var d = (days && days[date]) || null;
+    if(!d) return emptyDay();
+    return { b: Array.isArray(d.b) ? d.b : [], att: (d.att && typeof d.att === 'object') ? { i: d.att.i || '', o: d.att.o || '' } : { i: '', o: '' } };
+  }
+  function workMinOf(att){
+    var i = toMin((att || {}).i), o = toMin((att || {}).o);
+    if(i === null || o === null) return null;
+    return o >= i ? (o - i) : (o + 1440 - i);
+  }
+  function calcDay(days, date){
+    var day = getDay(days, date), blks = day.b;
+    var plan = blks.length, done = 0, mins = 0, focus = 0, byCat = {};
+    blks.forEach(function(x){
+      var d = Math.max(0, (Number(x.e) || 0) - (Number(x.s) || 0));
+      mins += d;
+      if(x.dn) done++;
+      var c = catOf(x.c);
+      if(c.focus) focus += d;
+      byCat[c.k] = (byCat[c.k] || 0) + d;
+    });
+    var cats = CATS.map(function(c){ return { k: c.k, n: c.n, c: c.c, bg: c.bg, mins: byCat[c.k] || 0, pct: mins ? Math.round((byCat[c.k] || 0) * 100 / mins) : 0 }; })
+      .sort(function(a, b){ return b.mins - a.mins; });
+    var work = workMinOf(day.att);
+    return {
+      date: date, plan: plan, done: done,
+      rate: plan ? Math.round(done * 100 / plan) : 0,
+      mins: mins, focus: focus,
+      focusPct: mins ? Math.round(focus * 100 / mins) : 0,
+      cats: cats, att: day.att, work: work,
+      blank: (work !== null) ? Math.max(0, work - mins) : null
+    };
+  }
+  function calcRange(days, endDate, n){
+    var out = { plan: 0, done: 0, mins: 0, focus: 0, work: 0, days: [] };
+    for(var i = n - 1; i >= 0; i--){
+      var d = shiftDate(endDate, -i);
+      var c = calcDay(days, d);
+      out.plan += c.plan; out.done += c.done; out.mins += c.mins; out.focus += c.focus;
+      if(c.work !== null) out.work += c.work;
+      out.days.push({ date: d, dow: dow(d), plan: c.plan, done: c.done, rate: c.rate, mins: c.mins, work: c.work, blank: c.blank, att: c.att, focusPct: c.focusPct });
+    }
+    out.rate = out.plan ? Math.round(out.done * 100 / out.plan) : 0;
+    out.focusPct = out.mins ? Math.round(out.focus * 100 / out.mins) : 0;
+    out.blank = Math.max(0, out.work - out.mins);
+    return out;
+  }
+
+  /* ── 타임라인 그리기 ── */
+  function timelineHTML(days, date, unit, range){
+    unit = (unit === 15 || unit === 30 || unit === 60) ? unit : 30;
+    var day = getDay(days, date), blks = day.b.slice();
+    var R0 = (range && range[0]) || 480, R1 = (range && range[1]) || 1380;
+    var minS = R0, maxE = R1;
+    blks.forEach(function(x){
+      if(x.s < minS) minS = Math.max(0, Math.floor(x.s / 60) * 60);
+      if(x.e > maxE) maxE = Math.min(1440, Math.ceil(x.e / 60) * 60);
+    });
+    if(maxE <= minS) maxE = minS + 60;
+    var slotH = unit === 15 ? 24 : (unit === 30 ? 40 : 64);
+    var rows = '';
+    for(var m = minS; m < maxE; m += unit){
+      var lab = (m % 60 === 0) ? (pad(Math.floor(m / 60)) + ':00') : '';
+      rows += '<div class="tl-row" data-s="' + m + '" style="height:' + slotH + 'px">'
+        + '<div class="tl-t">' + lab + '</div>'
+        + '<div class="tl-c' + (m % 60 === 0 ? ' hr' : '') + '"></div></div>';
+    }
+    var sorted = blks.slice().sort(function(a, b){ return (a.s - b.s) || (a.e - b.e); });
+    var laneEnds = [];
+    sorted.forEach(function(x){
+      var ln = 0;
+      while(ln < laneEnds.length && laneEnds[ln] > x.s) ln++;
+      x._ln = ln; laneEnds[ln] = x.e;
+    });
+    function lanesOf(x){
+      var mx = x._ln;
+      sorted.forEach(function(y){ if(y !== x && y.s < x.e && y.e > x.s) mx = Math.max(mx, y._ln); });
+      return mx + 1;
+    }
+    var bhtml = '';
+    sorted.forEach(function(x){
+      var cat = catOf(x.c);
+      var top = (x.s - minS) / unit * slotH;
+      var h = Math.max(20, (x.e - x.s) / unit * slotH);
+      var n = lanesOf(x), w = 100 / n;
+      bhtml += '<div class="blk' + (x.dn ? ' done' : '') + '" data-id="' + esc(x.id) + '" role="button" tabindex="0"'
+        + ' style="top:' + (top + 1) + 'px;height:' + (h - 2) + 'px;left:calc(' + (x._ln * w) + '% + 2px);width:calc(' + w + '% - 4px);background:' + cat.bg + ';border-left:3px solid ' + cat.c + ';color:' + cat.c + ';">'
+        + '<div class="blk-t">' + (x.dn ? '✓ ' : '') + esc(x.t) + '</div>'
+        + '<div class="blk-s">' + pad(Math.floor(x.s / 60)) + ':' + pad(x.s % 60) + '–' + pad(Math.floor(x.e / 60)) + ':' + pad(x.e % 60) + ' · ' + cat.n + (x.m ? ' · ' + esc(x.m) : '') + '</div>'
+        + (x.ad ? '<div class="blk-ad">운영 코멘트 · ' + esc(x.ad) + '</div>' : '')
+        + '</div>';
+    });
+    return {
+      minS: minS, maxE: maxE, slotH: slotH,
+      html: '<div class="tl" data-unit="' + unit + '"><div class="tl-slots">' + rows + '</div><div class="tl-blocks">' + bhtml + '</div></div>'
+    };
+  }
+
+  /* 타임라인 공용 CSS */
+  function injectCSS(){
+    if(document.getElementById('sbCoreCss')) return;
+    var st = document.createElement('style');
+    st.id = 'sbCoreCss';
+    st.textContent =
+      '.tl{position:relative;border:1px solid #f0e2e7;border-radius:12px;background:#fff;overflow:hidden}' +
+      '.tl-slots{padding:0}' +
+      '.tl-row{display:flex;align-items:stretch}' +
+      '.tl-t{width:50px;flex:0 0 50px;font-size:10.5px;color:#9a8a90;font-weight:700;display:flex;align-items:flex-start;justify-content:flex-end;padding:2px 6px 0 0;box-sizing:border-box;background:#fcfafb;border-right:1px solid #f4e8ed;font-variant-numeric:tabular-nums}' +
+      '.tl-c{flex:1;border-top:1px solid #f6edf1;box-sizing:border-box}' +
+      '.tl-c.hr{border-top-color:#ead9e0}' +
+      '.tl-blocks{position:absolute;top:0;bottom:0;left:50px;right:0;pointer-events:none}' +
+      '.blk{position:absolute;pointer-events:auto;border-radius:8px;padding:3px 7px;box-sizing:border-box;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(140,80,100,.1)}' +
+      '.blk-t{font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.blk-s{font-size:10.5px;font-weight:600;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}' +
+      '.blk-ad{font-size:10px;font-weight:700;color:#8a5a2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.blk.done{opacity:.72}' +
+      '@media (min-width:768px){.tl-t{width:56px;flex-basis:56px;font-size:11px}.tl-blocks{left:56px}}';
+    document.head.appendChild(st);
+  }
+
+  window.SBCore = {
+    BASE: BASE, FSKEY: FSKEY, ACCESS_DOC: ACCESS_DOC, PREFIX: PREFIX,
+    CATS: CATS, TPLS: TPLS, REASONS: REASONS, catOf: catOf, esc: esc,
+    pad: pad, todayKST: todayKST, nowMin: nowMin, nowHM: nowHM, shiftDate: shiftDate, dow: dow, labelDate: labelDate,
+    toMin: toMin, fmtDur: fmtDur, sbKey: sbKey, isAdmin: isAdmin,
+    fsGet: fsGet, fsPatchField: fsPatchField, fsPatchViews: fsPatchViews, viewsOf: viewsOf, strOf: strOf, intOf: intOf,
+    getAccess: getAccess, setAccess: setAccess, decodeDiary: decodeDiary, encodeDays: encodeDays, encodeCerts: encodeCerts, queryAllMembers: queryAllMembers,
+    emptyDay: emptyDay, getDay: getDay, workMinOf: workMinOf, calcDay: calcDay, calcRange: calcRange,
+    timelineHTML: timelineHTML, injectCSS: injectCSS
+  };
+})();
