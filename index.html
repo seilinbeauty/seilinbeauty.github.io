@@ -4497,9 +4497,11 @@
     })();
   </script>
 
-  <!-- 아카데미 실시간 세분화 이벤트 집계 (2026-12-24)
-       course_views/aca_ev_v1 의 views.dYYYYMMDD.<칸> 을 1씩 올린다(increment 트랜스폼).
+  <!-- 아카데미 실시간 세분화 이벤트 집계 (2026-12-24 · 같은 날 2차: 모든 버튼 클릭 + 섹션 체류 시간 추가)
+       course_views/aca_ev_v1 의 views.dYYYYMMDD.<칸> 을 increment 트랜스폼으로 올린다.
        칸: pv·uv(유입·기기별), inq(수강 문의 클릭: 위치·기기·유입별), cur(커리큘럼), dgs·dgd(자가진단 시작·완료), sc50·sc90(스크롤 50%·90%)
+          btn_all·btn_mo·btn_pc(전체 버튼 클릭), b_<카테고리>(버튼 카테고리), bl_<버튼키>(개별 버튼)
+          dw_<섹션>(섹션 체류 초), dv_<섹션>(섹션 도달 세션)
        기존 analytics/{날짜}.aca 조회수와 GA4 이벤트 전송은 그대로 둔다. -->
   <script>
     (function () {
@@ -4540,11 +4542,12 @@
           } catch (e) { return 'direct'; }
         }
         var CH = channel();
-        function inc(keys) {
+        function send(pairs) {
           try {
+            if (!pairs || !pairs.length) return;
             var ts = [];
-            for (var i = 0; i < keys.length; i++) {
-              ts.push({ fieldPath: 'views.' + DKEY + '.' + keys[i], increment: { integerValue: '1' } });
+            for (var i = 0; i < pairs.length; i++) {
+              ts.push({ fieldPath: 'views.' + DKEY + '.' + pairs[i][0], increment: { integerValue: String(pairs[i][1] || 1) } });
             }
             var body = { writes: [{ update: { name: EV_DOC, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: ts }] };
             fetch(FB_BASE + 'documents:commit?key=' + FB_KEY, {
@@ -4552,6 +4555,11 @@
               body: JSON.stringify(body), cache: 'no-store', keepalive: true
             }).catch(function () {});
           } catch (e) {}
+        }
+        function inc(keys, n) {
+          var p = [];
+          for (var i = 0; i < keys.length; i++) p.push([keys[i], n || 1]);
+          send(p);
         }
         /* ① 페이지뷰 · 방문자(같은 기기 30분에 1회) — 유입 채널·기기별 */
         inc(['pv', 'pv_' + DEV, 'pv_' + CH]);
@@ -4611,6 +4619,131 @@
         }
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
+
+        /* ⑤ 모든 버튼·링크 클릭 기록 (2026-12-24 추가) — a, button, [role=button] 전부
+           카테고리 b_<키> · 개별 버튼 bl_<키>(id·class·파일명에서 뽑은 고정 키만, 자유텍스트·긴 URL 없음) · 전체 btn_all/btn_mo/btn_pc */
+        function btnCat(t) {
+          var href = (t.getAttribute && t.getAttribute('href')) || '';
+          var cl = (typeof t.className === 'string') ? t.className : '';
+          if (href.indexOf('pf.kakao.com') !== -1) return 'kakao_inquiry';
+          if (href.indexOf('curriculum.html') !== -1) return 'curriculum';
+          if (cl.indexOf('diag-opt') !== -1 || cl.indexOf('diag-reset') !== -1 || t.id === 'diagResetBtn') return 'diag_btn';
+          if (cl.indexOf('diag-copy') !== -1 || t.id === 'diagCopyBtn') return 'copy_form';
+          if (href.indexOf('tel:') === 0) return 'ext_tel';
+          if (/instagram\.com|ig\.me/i.test(href)) return 'ext_insta';
+          if (/naver\.com|naver\.me/i.test(href)) return 'ext_naver';
+          if (/^dia[^\/]*\.html/i.test(href)) return 'ext_dia';
+          if (t.closest && t.closest('.review-card, .review-item, .gallery-item, .gallery-grid')) return 'review_media';
+          if (href.charAt(0) === '#' || (t.closest && t.closest('header, nav'))) return 'nav_menu';
+          if (/\.html($|[?#])/.test(href) || href.indexOf('news/') === 0) return 'subpage_link';
+          return 'etc_btn';
+        }
+        function btnKey(t) {
+          try {
+            var id = String(t.id || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+            var cl = (typeof t.className === 'string') ? t.className : '';
+            var href = (t.getAttribute && t.getAttribute('href')) || '';
+            var base = href.replace(/^https?:\/\/[^\/]+/i, '').split('?')[0].split('#')[0];
+            if (id) return id.slice(0, 22);
+            if (cl.indexOf('diag-opt') !== -1) return 'diag_opt';
+            if (cl.indexOf('diag-kakao') !== -1) return 'kakao_diag';
+            if (href.indexOf('pf.kakao.com') !== -1) {
+              if (cl.indexOf('float') !== -1) return 'kakao_float';
+              if (cl.indexOf('nav-btn') !== -1) return 'kakao_nav';
+              if (cl.indexOf('course-btn') !== -1) return 'kakao_course';
+              if (cl.indexOf('btn-hero-primary') !== -1) return 'kakao_hero';
+              return 'kakao_btn';
+            }
+            if (href.indexOf('curriculum.html') !== -1) {
+              if (cl.indexOf('course-btn') !== -1) return 'curriculum_course';
+              return 'curriculum_link';
+            }
+            if (href === '#' && cl.indexOf('brand') !== -1) return 'brand';
+            if (cl.indexOf('hero-top-banner') !== -1) return 'hero_banner';
+            if (cl.indexOf('btn-hero-secondary') !== -1) return 'hero_diag';
+            if (href.charAt(0) === '#') return ('a_' + href.slice(1)).replace(/[^A-Za-z0-9_]/g, '').toLowerCase().slice(0, 20);
+            var m = /(?:^|\/)([a-z0-9-]+)\.html/i.exec(base);
+            if (m) return ('p_' + m[1]).replace(/-/g, '_').toLowerCase().slice(0, 22);
+            if (cl) { var c = cl.split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, '').toLowerCase(); if (c) return c.slice(0, 22); }
+            return '';
+          } catch (e) { return ''; }
+        }
+        document.addEventListener('click', function (e) {
+          try {
+            var t = e.target && e.target.closest ? e.target.closest('a, button, [role="button"]') : null;
+            if (!t) return;
+            var cat = btnCat(t);
+            var keys = ['btn_all', 'btn_' + DEV, 'b_' + cat];
+            var bk = btnKey(t);
+            if (bk) keys.push('bl_' + bk);
+            inc(keys);
+          } catch (ex) {}
+        }, true);
+
+        /* ⑥ 섹션별 체류 시간 (2026-12-24 추가)
+           실제 섹션: .hero / #reviews / #evidence / #authority / #difference / #courses / #addon / #diagnosis / #portfolio / #faq / #inquire / .closing-band / footer
+           화면에 보이는 동안의 초를 메모리에 쌓고 15초마다 · 탭 전환 · 페이지 이탈 시 1회 몰아서 increment.
+           dw_<섹션> = 누적 초, dv_<섹션> = 도달 세션(세션당 1회). 한 번 flush 최대 300초. */
+        var SECS = [
+          ['hero', '.hero'], ['reviews', '#reviews'], ['evidence', '#evidence'], ['authority', '#authority'],
+          ['difference', '#difference'], ['courses', '#courses'], ['addon', '#addon'], ['diagnosis', '#diagnosis'],
+          ['portfolio', '#portfolio'], ['faq', '#faq'], ['inquire', '#inquire'], ['closing', '.closing-band'], ['footer', 'footer']
+        ];
+        var vis = {}, acc = {}, lastT = Date.now();
+        function secTick() {
+          try {
+            var now = Date.now(), dt = (now - lastT) / 1000; lastT = now;
+            if (dt <= 0) return;
+            if (dt > 5) dt = 5;
+            if (document.visibilityState !== 'visible') return;
+            for (var k in vis) { if (vis[k]) acc[k] = (acc[k] || 0) + dt; }
+          } catch (e) {}
+        }
+        setInterval(secTick, 1000);
+        try {
+          var els = [];
+          for (var si = 0; si < SECS.length; si++) {
+            var el = document.querySelector(SECS[si][1]);
+            if (el) { el.__acaSec = SECS[si][0]; els.push(el); }
+          }
+          if (els.length && 'IntersectionObserver' in window) {
+            var vh = window.innerHeight || 800;
+            var io = new IntersectionObserver(function (entries) {
+              try {
+                secTick();
+                for (var i = 0; i < entries.length; i++) {
+                  var en = entries[i], k = en.target.__acaSec;
+                  if (!k) continue;
+                  var on = en.isIntersecting && (en.intersectionRatio >= 0.35 || en.intersectionRect.height >= vh * 0.35);
+                  if (on && !vis[k]) {
+                    vis[k] = 1;
+                    if (!sget('aca_dv_' + k)) { sset('aca_dv_' + k); inc(['dv_' + k]); }
+                  } else if (!on && vis[k]) { vis[k] = 0; }
+                }
+              } catch (e2) {}
+            }, { threshold: [0, 0.1, 0.2, 0.35, 0.5, 0.75, 1] });
+            for (var ei = 0; ei < els.length; ei++) io.observe(els[ei]);
+          }
+        } catch (e3) {}
+        function flushDwell() {
+          try {
+            secTick();
+            var pairs = [];
+            for (var k in acc) {
+              if (!Object.prototype.hasOwnProperty.call(acc, k)) continue;
+              if (acc[k] >= 1) {
+                var s = Math.round(acc[k]);
+                if (s > 300) s = 300;
+                if (s > 0) pairs.push(['dw_' + k, s]);
+              }
+              acc[k] = 0;
+            }
+            if (pairs.length) send(pairs);
+          } catch (e4) {}
+        }
+        setInterval(flushDwell, 15000);
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushDwell(); });
+        window.addEventListener('pagehide', flushDwell);
       } catch (e) {}
     })();
   </script>

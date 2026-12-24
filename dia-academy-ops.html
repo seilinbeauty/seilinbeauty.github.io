@@ -168,6 +168,8 @@
 
     .ac-load { padding: 12px 2px; font-size: 12px; color: #bfa7b1; }
     .ac-note { font-size: 10.5px; color: #b39aa4; margin-top: 10px; line-height: 1.65; word-break: keep-all; }
+    .ac-todaynote { margin: 9px 0 0; padding: 8px 11px; border-radius: 10px; border: 1px solid #f3d9c8; background: #fff7f1; font-size: 11.5px; font-weight: 700; color: #9a5a37; line-height: 1.55; }
+    .ac-sub2 { font-size: 10.5px; color: #b39aa4; line-height: 1.5; margin-top: 1px; }
 
     /* 상태 뱃지 */
     .ac-chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.6; white-space: nowrap; }
@@ -222,7 +224,7 @@
         <p class="ac-sub">세이린 아카데미 홈의 방문, 수강 문의 버튼 클릭, 유입 경로, 전환 흐름을 실시간으로 확인합니다.</p>
       </div>
 
-      <div class="ac-start" id="ac-start">수강 문의 클릭·전환 집계 시작 시각: 2026-12-24 (배포 이후 실시간)</div>
+      <div class="ac-start" id="ac-start">과거 GA4 실측: 2026-11-26 ~ 2026-12-23 (어제까지 고정) · 자체 실시간 집계: 2026-12-24 16:46 배포 이후 · 11-26~12-23은 GA4 실측, 12-24는 자체 집계로 합산(중복 없음) · 11-25는 자체 조회수만 포함</div>
 
       <!-- 기간 선택 -->
       <div class="ac-card ac-pcard">
@@ -239,16 +241,18 @@
       <div class="ac-card" id="ac-kpi-card">
         <div class="ac-card-hd">
           <b>① 핵심 KPI<span class="ac-cap-s" id="ac-period-label"></span></b>
-          <span>아카데미 홈(index.html) 실시간 집계 · 관리자·자동화 접속 제외 · 방문자는 같은 기기 30분에 1회</span>
+          <span>GA4 11-26~12-23 실측 + 자체 실시간(12-24~) 합산 · 관리자·자동화 접속 제외 · 방문자는 같은 기기 30분에 1회</span>
         </div>
         <div class="ac-kpi k3" id="kpi-grid">
-          <div class="ac-k"><span>방문자</span><b id="k-uv">-</b><em>같은 기기 30분에 1회</em></div>
-          <div class="ac-k"><span>페이지뷰</span><b id="k-pv">-</b><em>index.html 열람 수</em></div>
-          <div class="ac-k"><span>수강 문의 클릭</span><b id="k-inq">-</b><em>카카오톡 문의 버튼</em></div>
+          <div class="ac-k"><span>방문자</span><b id="k-uv">-</b><em>GA4 활성 사용자(일별 합) + 자체 방문자</em></div>
+          <div class="ac-k"><span>세션</span><b id="k-se">-</b><em>GA4 세션수 · 자체 실시간은 세션 미집계</em></div>
+          <div class="ac-k"><span>페이지뷰</span><b id="k-pv">-</b><em>GA4 조회수 + 자체 조회수</em></div>
+          <div class="ac-k"><span>수강 문의 클릭</span><b id="k-inq">-</b><em>카톡 문의 버튼 · GA4 7건 + 자체</em></div>
           <div class="ac-k"><span>문의 클릭 전환율</span><b id="k-cvr">-</b><em>수강 문의 클릭 ÷ 방문자</em></div>
-          <div class="ac-k"><span>커리큘럼 클릭</span><b id="k-cur">-</b><em>curriculum.html 이동</em></div>
-          <div class="ac-k"><span>자가진단 완료</span><b id="k-dgd">-</b><em>30초 진단 결과 열림</em></div>
+          <div class="ac-k"><span>커리큘럼 클릭</span><b id="k-cur">-</b><em>GA4 미수집 · 자체 집계만</em></div>
+          <div class="ac-k"><span>자가진단 완료</span><b id="k-dgd">-</b><em>진단 결과 열림 · GA4 4건 + 자체</em></div>
         </div>
+        <div class="ac-todaynote" id="k-today-note" style="display:none;"></div>
       </div>
 
       <!-- ② 수강 문의 버튼 위치별 클릭 순위 -->
@@ -258,7 +262,7 @@
           <span>카카오톡 수강 문의 버튼을 누른 위치 · 건수와 비중</span>
         </div>
         <div class="ac-ranks" id="pos-rank"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-note">히어로 = 첫 화면 큰 버튼 · 과정카드 = 정규·추가 클래스 카드 버튼 · 상단바 = 헤더 오른쪽 버튼 · 자가진단 = 진단 결과창 버튼 · 하단양식 = 문의 양식 아래 버튼 · 플로팅 = 모바일 하단 고정 버튼 · 기타 = 지역·안내 등 하위 페이지의 문의 버튼</div>
+        <div class="ac-note">히어로 = 첫 화면 큰 버튼 · 과정카드 = 정규·추가 클래스 카드 버튼 · 상단바 = 헤더 오른쪽 버튼 · 자가진단 = 진단 결과창 버튼 · 하단양식 = 문의 양식 아래 버튼 · 플로팅 = 모바일 하단 고정 버튼 · 기타 = 지역·안내 등 하위 페이지의 문의 버튼<br>GA4 과거(11-26~12-23)는 버튼 위치 파라미터가 없어(맞춤 측정기준 0개) ‘위치 미구분’으로 따로 표시합니다. 위치별 구분은 2026-12-24 자체 집계부터입니다.</div>
       </div>
 
       <!-- ③ 전환 퍼널 -->
@@ -275,13 +279,17 @@
       <div class="ac-card" id="ac-ch-card">
         <div class="ac-card-hd">
           <b>④ 유입 경로별 · 기기별 분석</b>
-          <span>방문자 · 페이지뷰 · 수강 문의 클릭을 유입 경로와 기기로 나눠 봅니다</span>
+          <span>GA4 과거 실측(11-26~12-23)과 자체 실시간(12-24~)을 나눠 보여줍니다</span>
         </div>
-        <div class="ac-cap">유입 경로별</div>
+        <div class="ac-cap">GA4 과거 실측 · 유입 경로별<span class="ac-cap-s">아카데미 전체 페이지 · 11-26~12-23</span></div>
+        <div class="ac-list" id="g-ch-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-cap">GA4 과거 실측 · 기기별<span class="ac-cap-s">아카데미 전체 페이지 · 11-26~12-23</span></div>
+        <div class="ac-list" id="g-dev-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-cap">자체 실시간 · 유입 경로별<span class="ac-cap-s">2026-12-24 배포 이후</span></div>
         <div class="ac-list" id="ch-list"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-cap">기기별</div>
+        <div class="ac-cap">자체 실시간 · 기기별<span class="ac-cap-s">2026-12-24 배포 이후</span></div>
         <div class="ac-list" id="dev-list"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-note">유입 경로·기기 세분화는 2026-12-24 집계 시작 이후 값입니다. 카카오톡·인스타그램 앱 안에서 열린 경우와 주소를 직접 열거나 북마크·같은 사이트 안 이동으로 들어온 경우(직접)를 구분합니다.</div>
+        <div class="ac-note">GA4 유입 경로는 세션 소스/매체를 여섯 갈래로 묶었습니다 — 직접(direct/none) · 네이버(naver 검색·블로그·플레이스·광고, pcmap.place.naver 등) · 구글(google organic) · 인스타그램(instagram.com) · 카카오(admin-site.kakaosecure.net 인앱) · 기타(다음·seilinbeauty.deed.page·(not set)·facebook·tmap 등). GA4 활성 사용자는 기간 내 중복 제거 값이라 채널별 합(아카데미 212 · 홈 196)이 총계(206 · 190)와 다를 수 있고, 세션·조회수는 합계와 일치합니다.</div>
       </div>
 
       <!-- ⑤ 최근 14일 날짜별 추이 -->
@@ -291,13 +299,44 @@
           <span>방문자 · 조회수 · 수강 문의 클릭 · 막대는 그날 조회수를 14일 최대값에 견준 길이</span>
         </div>
         <div class="ac-days" id="trend"><div class="ac-load">불러오는 중…</div></div>
-        <div class="ac-note">조회수·방문자는 2026-11-25부터 기록되어 있고, 수강 문의 클릭 등 세분화 이벤트는 2026-12-24부터 기록됩니다. 방문자는 날짜별 합계라 같은 사람이 여러 날 들어오면 날마다 셉니다.</div>
+        <div class="ac-note">11-26~12-23은 GA4 실측(방문자=활성 사용자, 페이지뷰=조회수, 문의 클릭=kakao_inquiry_click), 12-24부터는 자체 집계입니다. 방문자는 날짜별 합계라 같은 사람이 여러 날 들어오면 날마다 셉니다. GA4 일별 합산 방문자 223명은 기간 내 중복 제거 206명과 다릅니다.</div>
       </div>
 
-      <!-- ⑥ SEO · 서치콘솔 · 광고 최신 기준선 -->
+      <!-- ⑥ 전체 버튼 클릭 순위 -->
+      <div class="ac-card" id="ac-btn-card">
+        <div class="ac-card-hd">
+          <b>⑥ 전체 버튼 클릭 순위</b>
+          <span>아카데미 홈·하위 페이지에서 누른 모든 버튼·링크(a·button) · 2026-12-24 배포 이후 실시간 집계</span>
+        </div>
+        <div class="ac-kpi k3">
+          <div class="ac-k"><span>전체 버튼 클릭</span><b id="b-all">-</b><em>모든 a·button 클릭</em></div>
+          <div class="ac-k"><span>모바일</span><b id="b-mo">-</b><em>모바일 기기 클릭</em></div>
+          <div class="ac-k"><span>PC</span><b id="b-pc">-</b><em>PC 클릭</em></div>
+        </div>
+        <div class="ac-cap">카테고리별<span class="ac-cap-s">건수 · 비중</span></div>
+        <div class="ac-ranks" id="b-cat"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-cap">많이 누른 버튼 Top 10<span class="ac-cap-s">홈 버튼 ID·class·이동 페이지 기준</span></div>
+        <div class="ac-list" id="b-top"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">과거 GA4(11-26~12-23)에는 전체 버튼 클릭 기록이 없습니다 — GA4 자동 ‘click’ 이벤트는 외부 링크 클릭만 잽니다(아카데미 홈 12건 PC 7·모바일 5, 전체 사이트 5,162건). 버튼 카테고리·개별 버튼 순위는 2026-12-24 배포 이후 자체 집계만 표시합니다.</div>
+      </div>
+
+      <!-- ⑦ 섹션별 체류 시간 분석 -->
+      <div class="ac-card" id="ac-dwell-card">
+        <div class="ac-card-hd">
+          <b>⑦ 섹션별 체류 시간 분석</b>
+          <span>홈 화면 섹션별 평균 체류 초 · 도달 세션 수 · 2026-12-24 배포 이후 실시간 집계</span>
+        </div>
+        <div class="ac-ranks" id="dwell-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">화면에 35% 이상 보이는 동안의 시간을 초로 누적해 15초마다·탭 이탈 시 전송합니다(1회 최대 300초). 평균 체류 = 누적 초 ÷ 도달 세션. 섹션별 체류 시간은 2026-12-24 배포 이후 실시간 집계입니다.</div>
+        <div class="ac-cap">GA4 페이지별 평균 참여 시간<span class="ac-cap-s">GA4 11-26~12-24 실측 · 창고 GA4 API</span></div>
+        <div class="ac-list" id="g-pages"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">GA4 ‘페이지 및 화면’ 보고서의 아카데미 홈 평균 참여 시간 21초(조회수 276 · 활성 사용자 190)와 같은 값(참여 시간 합계 ÷ 활성 사용자). GA4에는 섹션별 체류 분해가 없어(미수집) 섹션별 수치는 자체 집계만입니다.</div>
+      </div>
+
+      <!-- ⑧ SEO · 서치콘솔 · 광고 최신 기준선 -->
       <div class="ac-card" id="ac-seo-card">
         <div class="ac-card-hd">
-          <b>⑥ SEO · 서치콘솔 · 광고 최신 기준선</b>
+          <b>⑧ SEO · 서치콘솔 · 광고 최신 기준선</b>
           <span>실시간 아님 · 구글 서치콘솔 2026-12-24 실측 · 네이버 검색광고 2026-12-19 03:37 실측</span>
         </div>
         <div class="ac-kpi k4">
@@ -319,9 +358,10 @@
   <script src="dia-search.js?v=3"></script>
 
   <script>
-  /* 아카데미 상세 통계 — 실시간 Firestore 집계 (2026-12-24)
+  /* 아카데미 상세 통계 — GA4 과거 실측(11-26~12-23) + 자체 실시간 Firestore 집계(12-24~) (2026-12-24 2차)
      읽는 곳 1: analytics 컬렉션 — analytics/{날짜}.aca = 아카데미 홈 조회수, analytics/{날짜}_v.aca = 방문자(같은 기기 30분 1회)
-     읽는 곳 2: course_views/aca_ev_v1 — views.dYYYYMMDD.<칸> (index.html·하위 페이지가 1씩 올린 세분화 이벤트) */
+     읽는 곳 2: course_views/aca_ev_v1 — views.dYYYYMMDD.<칸> (index.html·하위 페이지가 1씩 올린 세분화 이벤트)
+     GA4 실측값은 2026-12-24 17시 GA4 탐색·보고서와 창고 visit.gs(mode=ga4)로 확인한 값을 고정으로 박아 둠(11-26~12-23, 어제까지). */
   (function(){
     var KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
     var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
@@ -344,13 +384,99 @@
       ['float', '플로팅', '모바일 하단 고정 버튼'],
       ['etc', '기타', '지역·안내 등 하위 페이지 버튼']
     ];
+    var BCATS = [
+      ['kakao_inquiry', '카카오톡 수강 문의', '카톡 문의 버튼(히어로·과정·상단·진단·하단·플로팅)'],
+      ['curriculum', '커리큘럼 이동', 'curriculum.html 링크'],
+      ['diag_btn', '자가진단 버튼', '선택지 클릭 · 다시 고르기'],
+      ['copy_form', '양식·요약 복사', '진단 결과 요약 복사'],
+      ['review_media', '후기·사진 보기', '후기·갤러리 영역 클릭'],
+      ['nav_menu', '상단 메뉴·앵커 이동', '헤더·로고·섹션 이동'],
+      ['subpage_link', '아카데미 하위 페이지 이동', '지역·주제 페이지 링크'],
+      ['ext_naver', '네이버 링크', '블로그·플레이스·예약'],
+      ['ext_insta', '인스타그램 링크', '인스타그램 이동'],
+      ['ext_dia', '다이아 커뮤니티 이동', 'dia*.html 링크'],
+      ['ext_tel', '전화 링크', 'tel: 링크'],
+      ['etc_btn', '기타 버튼·링크', '그 밖의 클릭']
+    ];
+    var BLNAME = {
+      brand: '로고(맨 위로)', hero_banner: '히어로 상단 배너(후기 보기)', kakao_hero: '히어로 카톡 수강 문의',
+      hero_diag: '히어로 30초 진단 보기', kakao_nav: '상단바 카톡 문의', kakao_course: '과정 카드 카톡 문의',
+      curriculum_course: '과정 카드 커리큘럼 보기', curriculum_link: '커리큘럼 링크(진단 결과 등)',
+      diag_opt: '자가진단 선택지', diagcopybtn: '진단 결과 요약 복사', kakao_diag: '진단 결과 카톡 문의',
+      diagresetbtn: '자가진단 다시 고르기', inquirekakao: '하단 문의 양식 카톡 문의', floatkakao: '플로팅 카톡 버튼',
+      a_diagnosis: '상단 메뉴 30초 진단', a_why: '상단 메뉴 아카데미 특장점', a_courses: '상단 메뉴 정규 클래스',
+      a_portfolio: '상단 메뉴 실습 갤러리', a_reviews: '상단 메뉴 수강 후기', p_board: '게시판(board.html)',
+      p_dia: '다이아 커뮤니티(dia.html)', p_curriculum: 'curriculum.html', kakao_btn: '카톡 문의 버튼(하위 페이지)'
+    };
+    var SECS = [
+      ['hero', '첫 화면(히어로)'], ['reviews', '수강 후기'], ['evidence', '배출 현장'], ['authority', '운영 기준'],
+      ['difference', '다른 곳과 무엇이 다른가'], ['courses', '정규 클래스'], ['addon', '추가·심화 클래스'],
+      ['diagnosis', '30초 셀프 진단'], ['portfolio', '실습 갤러리'], ['faq', '커리큘럼·자주 묻는 질문'],
+      ['inquire', '1:1 창업 및 수강 문의'], ['closing', '마무리 (세이린을 고르는 이유)'], ['footer', '푸터']
+    ];
+
+    /* ── GA4 세이린뷰티 아카데미(G-N7KQ4JLLS2 · 속성 564365830) 11-26~12-23 실측 ── */
+    var G = {
+      from: '2026-11-26', to: '2026-12-23',
+      /* 아카데미 전체 페이지 일별 [활성 사용자, 세션, 조회수] — GA4 API(창고 visit.gs mode=ga4 · 지난 28일) */
+      day: {
+        '2026-11-26': [4, 4, 4], '2026-11-27': [6, 6, 6], '2026-11-28': [7, 12, 15], '2026-11-29': [0, 0, 0],
+        '2026-11-30': [29, 29, 44], '2026-12-01': [3, 3, 4], '2026-12-02': [3, 3, 3], '2026-12-03': [33, 33, 43],
+        '2026-12-04': [18, 18, 20], '2026-12-05': [15, 20, 48], '2026-12-06': [12, 12, 21], '2026-12-07': [8, 8, 8],
+        '2026-12-08': [7, 7, 11], '2026-12-09': [2, 2, 2], '2026-12-10': [4, 4, 6], '2026-12-11': [4, 5, 7],
+        '2026-12-12': [5, 6, 7], '2026-12-13': [7, 8, 10], '2026-12-14': [12, 13, 20], '2026-12-15': [8, 8, 9],
+        '2026-12-16': [4, 5, 5], '2026-12-17': [6, 6, 8], '2026-12-18': [4, 4, 4], '2026-12-19': [3, 3, 3],
+        '2026-12-20': [4, 4, 4], '2026-12-21': [5, 5, 7], '2026-12-22': [2, 2, 2], '2026-12-23': [8, 8, 12]
+      },
+      /* 아카데미 페이지 일별 이벤트 [scroll(GA4 자동 90%), kakao_inquiry_click, self_diagnosis_complete] — GA4 탐색 실측 */
+      evd: {
+        '2026-11-27': [1, 0, 0], '2026-11-30': [9, 0, 0], '2026-12-02': [1, 0, 0], '2026-12-03': [11, 0, 0],
+        '2026-12-04': [1, 0, 0], '2026-12-05': [11, 0, 0], '2026-12-07': [2, 0, 0], '2026-12-08': [2, 0, 0],
+        '2026-12-11': [1, 0, 0], '2026-12-14': [6, 0, 0], '2026-12-16': [3, 0, 0], '2026-12-17': [3, 0, 0],
+        '2026-12-18': [0, 1, 0], '2026-12-20': [0, 1, 0], '2026-12-22': [1, 0, 0], '2026-12-23': [1, 5, 4]
+      },
+      /* 아카데미 전체 페이지 기기별 [키, 이름, 활성 사용자, 세션, 조회수] — 기간 내 중복 제거 */
+      acaDev: [['pc', 'PC', 130, 159, 224], ['mo', '모바일', 76, 79, 109]],
+      /* 아카데미 전체 페이지 유입 경로별 — [키, 이름, 설명, 활성 사용자, 세션, 조회수] */
+      acaCh: [
+        ['direct', '직접', '주소 직접 · 북마크 · 앱 · 같은 사이트 안 이동', 148, 155, 192],
+        ['naver', '네이버', 'm.blog.naver · m.search.naver · naver organic · pcmap.place.naver · blog.naver · ad.search.naver 등', 30, 31, 64],
+        ['google', '구글', 'google / organic', 10, 22, 36],
+        ['other', '기타', '다음 · seilinbeauty.deed.page · (not set) · facebook · tmap 등', 18, 24, 35],
+        ['insta', '인스타그램', 'instagram.com / referral', 5, 5, 5],
+        ['kakao', '카카오', 'admin-site.kakaosecure.net / referral (카카오 인앱)', 1, 1, 1]
+      ],
+      /* 홈(/, /index.html) 기준 요약 — GA4 탐색 */
+      homeNote: '홈(/, /index.html) 기준: 활성 190 · 세션 208 · 조회 276 (PC 123 · 138 · 186 / 모바일 67 · 70 · 90) · 문의 클릭 7건(네이버 블로그 4 · 직접 3)',
+      /* 전체 사이트(다이아 포함) 참고 — GA4 탐색 */
+      site: '전체 사이트(다이아 포함) 참고: 활성 447 · 세션 1,360 · 조회 4,288 · GA4 자동 click 5,162(PC 418 · 모바일 4,744) · scroll 1,311 · 평균 참여 1분 55초',
+      /* 페이지별 평균 참여 시간 — [경로, 표시명, 조회수, 활성 사용자, 평균 참여 초] · GA4 11-26~12-24(오늘 포함) API 실측 */
+      pages: [
+        ['/', '홈 (/)', 260, 183, 21.6],
+        ['/index.html', '/index.html', 17, 13, 16.1],
+        ['/curriculum.html', '/curriculum.html', 13, 8, 23.6],
+        ['/salon-info.html', '/salon-info.html', 6, 6, 6.2],
+        ['/seoul-yeongdeungpo-lash.html', '/seoul-yeongdeungpo-lash.html', 5, 1, 32.0],
+        ['/beauty-news.html', '/beauty-news.html', 4, 4, 2.2],
+        ['/news/20261205-gangseo-academy.html', '/news/20261205-gangseo-academy.html', 4, 1, 8.0],
+        ['/lash-academy.html', '/lash-academy.html', 3, 2, 7.0]
+      ]
+    };
+
     var S = { pv: {}, ev: {}, period: 'today', ready: false };
     function $(id){ return document.getElementById(id); }
     function n(x){ return Number(x || 0).toLocaleString('ko-KR'); }
+    function own(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
     function ratio(a, b){ if(!b) return 0; var r = a / b * 100; return r > 100 ? 100 : r; }
     function kstToday(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
     function shiftDay(d, off){ return new Date(new Date(d + 'T00:00:00Z').getTime() + off * 86400000).toISOString().slice(0, 10); }
     function md(d){ return d.slice(5); }
+    function fmtSec(s){ s = Math.round(s || 0); if (s < 60) return s + '초'; return Math.floor(s / 60) + '분 ' + (s % 60) + '초'; }
+    function blLabel(k){
+      if (own(BLNAME, k)) return BLNAME[k];
+      if (k.indexOf('p_') === 0) return '바로가기 ' + k.slice(2).replace(/_/g, '-') + '.html';
+      return k;
+    }
 
     function fetchAnalytics(token, acc){
       var u = BASE + 'documents/analytics?pageSize=300&key=' + KEY + (token ? '&pageToken=' + encodeURIComponent(token) : '');
@@ -395,8 +521,9 @@
     }
     function allDates(){
       var set = {}, k;
-      for(k in S.pv){ if(Object.prototype.hasOwnProperty.call(S.pv, k)) set[k] = 1; }
-      for(k in S.ev){ if(Object.prototype.hasOwnProperty.call(S.ev, k)) set[k] = 1; }
+      for(k in S.pv){ if(own(S.pv, k)) set[k] = 1; }
+      for(k in S.ev){ if(own(S.ev, k)) set[k] = 1; }
+      for(k in G.day){ if(own(G.day, k)) set[k] = 1; }
       return Object.keys(set).sort();
     }
     function rangeDays(a, b){
@@ -420,16 +547,17 @@
       return '전체 누적 (' + md(days[0]) + ' ~ ' + md(days[days.length - 1]) + ' · ' + days.length + '일)';
     }
     function agg(days){
-      var o = { pv: 0, uv: 0, inq: 0, cur: 0, dgs: 0, dgd: 0, sc50: 0, sc90: 0, pos: {}, ch: {}, dev: {} };
+      var o = { pv: 0, uv: 0, se: 0, inq: 0, cur: 0, dgs: 0, dgd: 0, sc50: 0, sc90: 0, gInq: 0, gDgd: 0, gSc: 0, pos: {}, ch: {}, dev: {}, btn: {}, dw: {}, dv: {} };
       var i, k;
       for(i = 0; i < POS.length; i++) o.pos[POS[i][0]] = 0;
       for(i = 0; i < CHS.length; i++) o.ch[CHS[i][0]] = { uv: 0, pv: 0, inq: 0 };
       for(i = 0; i < DEVS.length; i++) o.dev[DEVS[i][0]] = { uv: 0, pv: 0, inq: 0 };
       for(i = 0; i < days.length; i++){
         var d = days[i];
-        var P = S.pv[d] || {};
+        var gd = G.day[d];
+        if (gd) { o.uv += gd[0]; o.se += gd[1]; o.pv += gd[2]; }
+        else { var P = S.pv[d] || {}; o.pv += P.pv || 0; o.uv += P.uv || 0; }
         var E = S.ev[d] || {};
-        o.pv += P.pv || 0; o.uv += P.uv || 0;
         o.inq += E.inq || 0; o.cur += E.cur || 0; o.dgs += E.dgs || 0; o.dgd += E.dgd || 0;
         o.sc50 += E.sc50 || 0; o.sc90 += E.sc90 || 0;
         for(k = 0; k < POS.length; k++){ o.pos[POS[k][0]] += E['inq_' + POS[k][0]] || 0; }
@@ -441,10 +569,18 @@
           var dv = DEVS[k][0];
           o.dev[dv].uv += E['uv_' + dv] || 0; o.dev[dv].pv += E['pv_' + dv] || 0; o.dev[dv].inq += E['inq_' + dv] || 0;
         }
+        for(k in E){
+          if(!own(E, k)) continue;
+          if (k.indexOf('btn_') === 0 || k.indexOf('b_') === 0 || k.indexOf('bl_') === 0) o.btn[k] = (o.btn[k] || 0) + E[k];
+          else if (k.indexOf('dw_') === 0) o.dw[k.slice(3)] = (o.dw[k.slice(3)] || 0) + E[k];
+          else if (k.indexOf('dv_') === 0) o.dv[k.slice(3)] = (o.dv[k.slice(3)] || 0) + E[k];
+        }
+        var ge = G.evd[d];
+        if (ge) { o.gSc += ge[0]; o.gInq += ge[1]; o.gDgd += ge[2]; o.sc90 += ge[0]; o.inq += ge[1]; o.dgd += ge[2]; }
       }
       return o;
     }
-    function setVal(id, val, unit){ var el = $(id); if(el) el.innerHTML = val + '<small>' + unit + '</small>'; }
+    function setVal(id, val, unit){ var el = $(id); if(el) el.innerHTML = val + (unit ? '<small>' + unit + '</small>' : ''); }
     function barHtml(rv){ return '<div class="ac-bar"><i style="width:' + (Math.round(rv * 10) / 10) + '%;"></i></div>'; }
 
     function draw(){
@@ -456,14 +592,21 @@
 
       /* ① 핵심 KPI */
       setVal('k-uv', n(o.uv), '명');
+      if (o.se) setVal('k-se', n(o.se), '세션'); else setVal('k-se', '-', '');
       setVal('k-pv', n(o.pv), '회');
       setVal('k-inq', n(o.inq), '건');
       setVal('k-cvr', o.uv ? (o.inq / o.uv * 100).toFixed(1) : '0.0', '%');
       setVal('k-cur', n(o.cur), '건');
       setVal('k-dgd', n(o.dgd), '건');
+      var tn = $('k-today-note');
+      if (tn){
+        if (p === 'today' && o.inq === 0) { tn.style.display = ''; tn.textContent = '이전 GA4(11-26~12-23): 문의 클릭 7건 · 자가진단 4건'; }
+        else tn.style.display = 'none';
+      }
 
       /* ② 수강 문의 버튼 위치별 클릭 순위 */
       var list = POS.map(function(x, ix){ return { k: x[0], name: x[1], sub: x[2], v: o.pos[x[0]] || 0, idx: ix }; });
+      if (o.gInq > 0) list.push({ k: 'ga4', name: '위치 미구분 (GA4 과거)', sub: 'GA4 11-26~12-23 실측 · 버튼 위치 파라미터 없음(맞춤 측정기준 0개) → 위치별 구분은 12-24 자체 집계부터', v: o.gInq, idx: 90 });
       list.sort(function(a, b){ return (b.v - a.v) || (a.idx - b.idx); });
       var maxP = 0;
       for(i = 0; i < list.length; i++){ if(list[i].v > maxP) maxP = list[i].v; }
@@ -485,13 +628,13 @@
 
       /* ③ 전환 퍼널 */
       var steps = [
-        ['1', '홈 진입', '페이지뷰(열람 수)', o.pv, 0],
-        ['2', '스크롤 50%', '첫 화면을 넘겨 절반 이상 본 세션', o.sc50, 0],
-        ['3', '스크롤 90%', '페이지 끝까지 가까이 본 세션', o.sc90, 0],
-        ['4', '자가진단 시작', '30초 자가진단 첫 선택', o.dgs, 0],
-        ['5', '자가진단 완료', '진단 결과창 열림', o.dgd, 0],
-        ['6', '커리큘럼 이동', 'curriculum.html 클릭', o.cur, 0],
-        ['7', '수강 문의 클릭', '카카오톡 수강 문의 버튼 클릭', o.inq, 0]
+        ['1', '홈 진입', '페이지뷰(열람 수) · GA4 조회수 포함', o.pv, 0],
+        ['2', '스크롤 50%', '첫 화면을 넘겨 절반 이상 본 세션 · GA4 미수집(자체 집계만)', o.sc50, 0],
+        ['3', '스크롤 90%', '페이지 끝까지 가까이 본 세션 · GA4 자동 scroll 포함(아카데미 페이지 기준)', o.sc90, 0],
+        ['4', '자가진단 시작', '30초 자가진단 첫 선택 · GA4 미수집(자체 집계만)', o.dgs, 0],
+        ['5', '자가진단 완료', '진단 결과창 열림 · GA4 self_diagnosis_complete 포함', o.dgd, 0],
+        ['6', '커리큘럼 이동', 'curriculum.html 클릭 · GA4 미수집(자체 집계만)', o.cur, 0],
+        ['7', '수강 문의 클릭', '카카오톡 수강 문의 버튼 클릭 · GA4 kakao_inquiry_click 포함', o.inq, 0]
       ];
       var fh = '';
       for(i = 0; i < steps.length; i++){
@@ -509,7 +652,24 @@
       }
       var fb = $('funnel'); if(fb) fb.innerHTML = fh;
 
-      /* ④ 유입 경로별 · 기기별 */
+      /* ④ 유입 경로별 · 기기별 — GA4 과거 실측(고정) + 자체 실시간 */
+      var gchh = '';
+      for(i = 0; i < G.acaCh.length; i++){
+        var gc = G.acaCh[i];
+        gchh += '<div class="ac-row"><div class="ac-name">' + gc[1] + '<small>' + gc[2] + '</small></div>'
+          + '<div class="ac-val">활성 <b>' + n(gc[3]) + '</b> · 세션 <b>' + n(gc[4]) + '</b> · 조회 <b>' + n(gc[5]) + '</b></div></div>';
+      }
+      var gcb = $('g-ch-list'); if(gcb) gcb.innerHTML = gchh;
+      var gdevh = '';
+      for(i = 0; i < G.acaDev.length; i++){
+        var gd2 = G.acaDev[i];
+        gdevh += '<div class="ac-row"><div class="ac-name">' + gd2[1] + '<small>' + (gd2[0] === 'pc' ? 'desktop' : 'mobile') + '</small></div>'
+          + '<div class="ac-val">활성 <b>' + n(gd2[2]) + '</b> · 세션 <b>' + n(gd2[3]) + '</b> · 조회 <b>' + n(gd2[4]) + '</b></div></div>';
+      }
+      gdevh += '<div class="ac-sub2" style="padding:6px 2px 0;">' + G.homeNote + '</div>';
+      gdevh += '<div class="ac-sub2" style="padding:2px 2px 0;">' + G.site + '</div>';
+      var gdb = $('g-dev-list'); if(gdb) gdb.innerHTML = gdevh;
+
       var chh = '';
       for(i = 0; i < CHS.length; i++){
         var c = o.ch[CHS[i][0]];
@@ -525,20 +685,28 @@
       }
       var db = $('dev-list'); if(db) db.innerHTML = dhh;
 
-      /* ⑤ 최근 14일 날짜별 추이 */
+      /* ⑤ 최근 14일 날짜별 추이 — GA4 실측일과 자체 집계일 구분 */
       var today = kstToday();
       var tdays = rangeDays(shiftDay(today, -13), today);
       var maxT = 0;
-      for(i = 0; i < tdays.length; i++){ var pp = (S.pv[tdays[i]] || {}).pv || 0; if(pp > maxT) maxT = pp; }
+      for(i = 0; i < tdays.length; i++){
+        var gdd = G.day[tdays[i]];
+        var pp = gdd ? gdd[2] : ((S.pv[tdays[i]] || {}).pv || 0);
+        if(pp > maxT) maxT = pp;
+      }
       var th = '';
       for(i = tdays.length - 1; i >= 0; i--){
         var dd = tdays[i];
+        var gd3 = G.day[dd];
         var P2 = S.pv[dd] || {};
         var E2 = S.ev[dd] || {};
-        var pvV = P2.pv || 0, uvV = P2.uv || 0, iqV = E2.inq || 0;
+        var pvV, uvV, seV, iqV, isG = 0;
+        if (gd3) { uvV = gd3[0]; seV = gd3[1]; pvV = gd3[2]; iqV = (G.evd[dd] || [0, 0, 0])[1]; isG = 1; }
+        else { uvV = P2.uv || 0; pvV = P2.pv || 0; iqV = E2.inq || 0; seV = 0; }
         var tag = dd === today ? ' (오늘)' : (dd === shiftDay(today, -1) ? ' (어제)' : '');
+        var chip = isG ? '<span class="ac-chip ok">GA4</span>' : '<span class="ac-chip live">자체</span>';
         th += '<div class="ac-day">'
-          + '<div class="ac-day-hd"><b>' + md(dd) + tag + '</b><span>문의 클릭 <b>' + n(iqV) + '</b>건</span></div>'
+          + '<div class="ac-day-hd"><b>' + md(dd) + tag + ' ' + chip + '</b><span>' + (isG ? '세션 <b>' + n(seV) + '</b> · ' : '') + '문의 클릭 <b>' + n(iqV) + '</b>건</span></div>'
           + '<div class="ac-day-nums">'
           + '<div><span>방문자</span><b>' + n(uvV) + '명</b></div>'
           + '<div><span>페이지뷰</span><b>' + n(pvV) + '회</b></div>'
@@ -548,6 +716,61 @@
           + '</div>';
       }
       var tb = $('trend'); if(tb) tb.innerHTML = th;
+
+      /* ⑥ 전체 버튼 클릭 순위 */
+      var bt = o.btn.btn_all || 0;
+      setVal('b-all', n(bt), '건');
+      setVal('b-mo', n(o.btn.btn_mo || 0), '건');
+      setVal('b-pc', n(o.btn.btn_pc || 0), '건');
+      var clist = BCATS.map(function(x, ix){ return { k: x[0], name: x[1], sub: x[2], v: o.btn['b_' + x[0]] || 0, idx: ix }; });
+      clist.sort(function(a, b){ return (b.v - a.v) || (a.idx - b.idx); });
+      var maxB = 0;
+      for(i = 0; i < clist.length; i++){ if(clist[i].v > maxB) maxB = clist[i].v; }
+      var bh = '';
+      for(i = 0; i < clist.length; i++){
+        var bi = clist[i];
+        var bshare = bt ? (bi.v / bt * 100).toFixed(1) : '0.0';
+        bh += '<div class="ac-rank"><div class="ac-rank-hd"><span class="ac-rank-no">' + (i + 1) + '</span><b>' + bi.name + '</b>'
+          + '<span class="ac-rank-v"><b>' + n(bi.v) + '</b>건 · ' + bshare + '%</span></div>'
+          + '<div class="ac-rank-sub">' + bi.sub + '</div>' + barHtml(maxB ? (bi.v / maxB * 100) : 0) + '</div>';
+      }
+      var bcb = $('b-cat'); if(bcb) bcb.innerHTML = bh;
+      var btop = [];
+      for (var bk in o.btn) if (own(o.btn, bk) && bk.indexOf('bl_') === 0 && o.btn[bk] > 0) btop.push({ k: bk.slice(3), v: o.btn[bk] });
+      btop.sort(function(a, b){ return b.v - a.v; });
+      var bth = '';
+      for (i = 0; i < btop.length && i < 10; i++){
+        var ti = btop[i];
+        bth += '<div class="ac-row"><div class="ac-name">' + blLabel(ti.k) + '<small>' + ti.k + '</small></div><div class="ac-val"><b>' + n(ti.v) + '</b>건</div></div>';
+      }
+      if (!bth) bth = '<div class="ac-load">아직 버튼 클릭 기록이 없습니다. (2026-12-24 배포 이후 집계 시작)</div>';
+      var btb = $('b-top'); if(btb) btb.innerHTML = bth;
+
+      /* ⑦ 섹션별 체류 시간 분석 */
+      var drows = [];
+      for(i = 0; i < SECS.length; i++){
+        var dwv = o.dw[SECS[i][0]] || 0, dvv = o.dv[SECS[i][0]] || 0;
+        if (dwv > 0 || dvv > 0) drows.push({ name: SECS[i][1], dw: dwv, dv: dvv, avg: dvv ? dwv / dvv : 0 });
+      }
+      drows.sort(function(a, b){ return (b.avg - a.avg) || (b.dw - a.dw); });
+      var maxA = 0;
+      for(i = 0; i < drows.length; i++){ if(drows[i].avg > maxA) maxA = drows[i].avg; }
+      var dh = '';
+      for(i = 0; i < drows.length; i++){
+        var di = drows[i];
+        dh += '<div class="ac-rank"><div class="ac-rank-hd"><span class="ac-rank-no">' + (i + 1) + '</span><b>' + di.name + '</b>'
+          + '<span class="ac-rank-v">평균 <b>' + di.avg.toFixed(1) + '</b>초 · 총 <b>' + fmtSec(di.dw) + '</b> · 도달 <b>' + n(di.dv) + '</b></span></div>'
+          + '<div class="ac-rank-sub">누적 ' + n(di.dw) + '초 · 도달 세션 ' + n(di.dv) + ' · 평균 = 누적 ÷ 도달</div>'
+          + barHtml(maxA ? (di.avg / maxA * 100) : 0) + '</div>';
+      }
+      if (!dh) dh = '<div class="ac-load">아직 섹션 체류 기록이 없습니다. (2026-12-24 배포 이후 집계 시작)</div>';
+      var dl = $('dwell-list'); if(dl) dl.innerHTML = dh;
+      var gph = '';
+      for(i = 0; i < G.pages.length; i++){
+        var gp = G.pages[i];
+        gph += '<div class="ac-row"><div class="ac-name">' + gp[1] + '<small>조회 ' + n(gp[2]) + ' · 활성 ' + n(gp[3]) + '</small></div><div class="ac-val">평균 <b>' + gp[4].toFixed(1) + '</b>초</div></div>';
+      }
+      var gpb = $('g-pages'); if(gpb) gpb.innerHTML = gph;
 
       /* 동기화 시각 */
       var syncEl = $('ac-sync-time');
@@ -594,7 +817,6 @@
     };
   })();
   </script>
-
   <script>
   /* 스태프 잠금 — 운영센터(dia-info.html)와 같은 비밀번호(0423)를 쓰고,
      같은 탭에서 운영센터·마케팅 프로 관리를 열어 둔 경우 sessionStorage 인증을 이어받아 그대로 통과한다. */

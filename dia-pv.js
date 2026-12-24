@@ -198,6 +198,76 @@
     }catch(e){}
   })();
 
+  /* 아카데미 하위 페이지 모든 버튼·링크 클릭 집계 (2026-12-24 2차)
+     - 다이아 페이지(dia*.html)와 아카데미 홈(index.html — index.html 자체 스크립트가 담당)은 제외합니다.
+     - a, button, [role=button] 클릭을 course_views/aca_ev_v1 의 views.dYYYYMMDD 에 increment 로 기록:
+       btn_all / btn_mo·pc · b_<카테고리> · bl_<고정 키(id·class·파일명 기반, 자유텍스트 없음)> */
+  (function(){
+    try{
+      var page = String(location.pathname || '').split('/').pop().toLowerCase();
+      if(!page || page === 'index.html' || !/\.html$/.test(page)) return;
+      if(page.indexOf('dia') === 0) return;
+      if(typeof window.fetch !== 'function') return;
+      var dev = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(String(navigator.userAgent || '')) ? 'mo' : 'pc';
+      function catOf(t){
+        var href = (t.getAttribute && t.getAttribute('href')) || '';
+        var cl = (typeof t.className === 'string') ? t.className : '';
+        if (href.indexOf('pf.kakao.com') !== -1) return 'kakao_inquiry';
+        if (href.indexOf('curriculum.html') !== -1) return 'curriculum';
+        if (href.indexOf('tel:') === 0) return 'ext_tel';
+        if (/instagram\.com|ig\.me/i.test(href)) return 'ext_insta';
+        if (/naver\.com|naver\.me/i.test(href)) return 'ext_naver';
+        if (/^dia[^\/]*\.html/i.test(href)) return 'ext_dia';
+        if (cl.indexOf('diag-opt') !== -1 || cl.indexOf('diag-copy') !== -1 || cl.indexOf('diag-reset') !== -1) return 'diag_btn';
+        if (href.charAt(0) === '#' || (t.closest && t.closest('header, nav'))) return 'nav_menu';
+        if (/^(?:\/(?:index\.html)?|index\.html)(?:[?#].*)?$/i.test(href)) return 'subpage_link';
+        if (/\.html($|[?#])/i.test(href) || href.indexOf('/news/') === 0 || href.indexOf('news/') === 0) return 'subpage_link';
+        if (t.closest && t.closest('.review-card, .review-item, .gallery-item, .gallery-grid')) return 'review_media';
+        return 'etc_btn';
+      }
+      function keyOf(t){
+        try{
+          var id = String(t.id || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+          if (id) return id.slice(0, 22);
+          var cl = (typeof t.className === 'string') ? t.className : '';
+          var href = (t.getAttribute && t.getAttribute('href')) || '';
+          var base = href.replace(/^https?:\/\/[^\/]+/i, '').split('?')[0].split('#')[0];
+          if (href.indexOf('pf.kakao.com') !== -1) return 'kakao_btn';
+          if (href.indexOf('curriculum.html') !== -1) return 'curriculum_link';
+          if (href.charAt(0) === '#') return ('a_' + href.slice(1)).replace(/[^A-Za-z0-9_]/g, '').toLowerCase().slice(0, 20);
+          var m = /(?:^|\/)([a-z0-9-]+)\.html/i.exec(base);
+          if (m) return ('p_' + m[1]).replace(/-/g, '_').toLowerCase().slice(0, 22);
+          if (cl) { var c = cl.split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, '').toLowerCase(); if (c) return c.slice(0, 22); }
+          return '';
+        }catch(e){ return ''; }
+      }
+      document.addEventListener('click', function(e){
+        try{
+          if (skip() || !window.fetch) return;
+          var t = e.target && e.target.closest ? e.target.closest('a, button, [role="button"]') : null;
+          if (!t) return;
+          var dk = 'd' + kstDay().replace(/-/g, '');
+          var p = 'views.' + dk + '.';
+          var cat = catOf(t);
+          var keys = ['btn_all', 'btn_' + dev, 'b_' + cat];
+          var k = keyOf(t);
+          if (k) keys.push('bl_' + k);
+          var ts = [];
+          for (var i = 0; i < keys.length; i++) ts.push({ fieldPath: p + keys[i], increment: { integerValue: '1' } });
+          var body = { writes: [{
+            update: { name: 'projects/seilindia/databases/(default)/documents/' + COLL + '/aca_ev_v1', fields: {} },
+            updateMask: { fieldPaths: [] },
+            updateTransforms: ts
+          }] };
+          fetch(BASE + 'documents:commit?key=' + KEY, {
+            method: 'POST', cache: 'no-store', keepalive: true,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+          }).catch(function(){});
+        }catch(ex){}
+      }, true);
+    }catch(e){}
+  })();
+
   /* 전역 클릭 트래커 (2026-12-11) — 로그인 회원이 어떤 페이지에서 무엇을 눌렀는지 기록 */
   var _ckQueue = Promise.resolve();
   var _ckLast = '';
