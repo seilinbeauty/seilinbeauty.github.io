@@ -3324,13 +3324,77 @@ document.addEventListener('DOMContentLoaded', function(){
           <div id="ops-stats">
           <div id="ops-now" style="display:flex;justify-content:center;align-items:baseline;gap:8px;margin:0 0 8px;font-size:13px;color:#8a8a8a;"><span id="ops-date">2026년 11월 16일 월요일</span><strong id="ops-time" style="font-size:18px;font-weight:800;color:#c2456a;letter-spacing:.5px;">--:--</strong></div>
           <div id="ops-asof" style="display:flex;justify-content:center;align-items:baseline;gap:5px;margin:0 0 10px;font-size:11.5px;color:#b09aa3;">데이터 최신화 <strong style="font-weight:800;color:#c2456a;">11-23 마감</strong> 자동 갱신</div>
-          <div id="fb-analytics-bar" style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:0 0 14px;font-size:12px;color:#7d6a72;"></div>
+          <style id="ops-simple-css">
+#ops-top-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
+#ops-top-bar .ops-top-btns{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;}
+#ops-refresh-btn{cursor:pointer;}
+.ops-simple{margin:0 0 6px;}
+.ops-sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+@media(min-width:881px){.ops-sum-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}}
+.ops-sum-card{background:#fff;border:1px solid #f0e2e7;border-radius:14px;padding:14px 15px 12px;min-width:0;box-sizing:border-box;}
+.ops-sum-l{font-size:12px;font-weight:700;color:#9a8b91;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ops-sum-v{font-size:26px;font-weight:800;color:#332b2f;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ops-sum-v small{font-size:12px;font-weight:600;color:#c08fa2;margin-left:3px;}
+.ops-sum-s{font-size:11.5px;color:#a98d97;margin-top:9px;line-height:1.45;word-break:keep-all;}
+.ops-sum-s b{color:#c2456a;font-weight:800;}
+.ops-card{background:#fff;border:1px solid #f0e2e7;border-radius:14px;padding:14px 15px 12px;margin-bottom:12px;box-sizing:border-box;min-width:0;}
+.ops-card-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.ops-card-t{font-size:13px;font-weight:800;color:#8a7b81;}
+.ops-card-s{font-size:11px;color:#c3adb6;}
+.ops-trend-bars{display:flex;align-items:flex-end;gap:5px;margin-top:10px;min-height:124px;}
+.ops-trend-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.ops-trend-v{font-size:11px;font-weight:800;color:#c2456a;line-height:1.2;margin-bottom:3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ops-trend-bar{width:100%;max-width:30px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#f2a3bb,#d55576);min-height:3px;}
+.ops-trend-bar.today{background:linear-gradient(180deg,#e1789a,#b83961);}
+.ops-trend-d{font-size:10px;color:#9a8b81;margin-top:5px;white-space:nowrap;}
+.ops-trend-u{font-size:9.5px;color:#c08fa2;margin-top:1px;white-space:nowrap;}
+.ops-trend-empty{width:100%;text-align:center;font-size:12px;color:#b9a9af;padding:28px 0;}
+.ops-brief{margin-top:4px;}
+.ops-brief-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid #f9f1f4;font-size:12.5px;line-height:1.45;}
+.ops-brief-row:first-child{border-top:0;}
+.ops-brief-row>span{color:#8a7b81;flex:0 0 auto;}
+.ops-brief-row>b{color:#332b2f;font-weight:800;text-align:right;min-width:0;word-break:keep-all;}
+.ops-detail-toggle{display:block;width:100%;margin:2px 0 14px;padding:11px 12px;border:1.5px dashed #e6a8bc;border-radius:12px;background:#fffafc;color:#c2456a;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.4;}
+.ops-detail-toggle[aria-expanded="true"]{border-style:solid;background:#fdf1f6;}
+.ops-detail-wrap.is-collapsed{max-height:0;overflow:hidden;visibility:hidden;}
+#ops-pro-game-course .ops-vgroups{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(max-width:640px){#ops-pro-game-course .ops-vgroups{grid-template-columns:1fr;}}
+@media(max-width:400px){.ops-sum-v{font-size:23px;}.ops-trend-bars{gap:3px;}.ops-trend-d{font-size:9.5px;}}
+</style>
+          <div id="ops-top-bar">
+            <div class="ops-top-btns">
+              <a class="ops-layout-btn" href="dia-pro-ops.html" style="text-decoration:none;display:inline-flex;align-items:center;">📊 마케팅 프로 관리</a>
+              <a class="ops-layout-btn" href="dia-academy-ops.html" style="text-decoration:none;display:inline-flex;align-items:center;">🎓 아카데미 상세 통계</a>
+              <button type="button" class="ops-layout-btn" id="ops-refresh-btn">↻ 새로고침</button>
+            </div>
+          </div>
+          <div id="ops-simple">
+            <div class="ops-sum-grid">
+              <div class="ops-sum-card"><div class="ops-sum-l">오늘 방문</div><div class="ops-sum-v"><span id="sum-visit">-</span><small>명</small></div><div class="ops-sum-s">조회 <b id="sum-view">-</b>회</div></div>
+              <div class="ops-sum-card"><div class="ops-sum-l">어제 품앗이</div><div class="ops-sum-v"><span id="sum-join">-</span><small>명 참여</small></div><div class="ops-sum-s">완료 <b id="sum-comp">-</b>명 · <span id="sum-pom-date">어제</span></div></div>
+              <div class="ops-sum-card"><div class="ops-sum-l">품앗이방 총원</div><div class="ops-sum-v"><span id="sum-members">-</span><small>명</small></div><div class="ops-sum-s">카톡 오픈채팅 명부 기준</div></div>
+              <div class="ops-sum-card"><div class="ops-sum-l">마케팅 프로 이용</div><div class="ops-sum-v"><span id="sum-pro">-</span><small>회</small></div><div class="ops-sum-s">오늘 · 7일 <b id="sum-pro7">-</b>회 · 누적 <b id="sum-proall">-</b>회</div></div>
+            </div>
+            <div class="ops-card" id="ops-trend-card">
+              <div class="ops-card-hd"><span class="ops-card-t">최근 7일 방문 추이</span><span class="ops-card-s">다이아 커뮤니티 조회수 · 방문자</span></div>
+              <div id="ops-trend-bars" class="ops-trend-bars"><div class="ops-trend-empty">불러오는 중…</div></div>
+            </div>
+            <div class="ops-card" id="ops-brief-card">
+              <div class="ops-card-hd"><span class="ops-card-t">핵심 현황</span><span class="ops-card-s">다이아 커뮤니티 기준</span></div>
+              <div id="ops-brief-list" class="ops-brief">
+                <div class="ops-brief-row"><span>유입 환경</span><b id="sum-src">-</b></div>
+                <div class="ops-brief-row"><span>⭐ 즐겨찾기 등록</span><b id="sum-fav">-</b></div>
+                <div class="ops-brief-row"><span>어제 미완료·지각(봉사)</span><b id="sum-warn">-</b></div>
+                <div class="ops-brief-row"><span>현재 접속 중</span><b id="sum-online">-</b></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="ops-detail-toggle" id="ops-detail-toggle" aria-expanded="false" aria-controls="ops-detail-wrap">세부 통계 펼쳐보기 ▾</button>
+          <div id="ops-detail-wrap" class="ops-detail-wrap is-collapsed">
           <style>.ops-layout-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 12px;}.ops-layout-btn{padding:6px 14px;border-radius:999px;border:1.5px solid #e6a8bc;background:#fdf0f4;color:#b83961;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.4;}.ops-layout-btn:hover{background:#fae1e9;}.ops-layout-btn.on{background:linear-gradient(90deg,#ef9ab4,#d55576);color:#fff;border-color:transparent;}.ops-layout-mode{font-size:11px;font-weight:800;color:#b35172;background:#fdf1f5;padding:4px 9px;border-radius:999px;margin-right:auto;}.ops-layout-board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;}.ops-layout-board>[data-ops-sec]{grid-column:span 12;min-width:0;margin:0 !important;box-sizing:border-box;position:relative;}.ops-layout-board>[data-ops-sec].is-sized{overflow:auto;}.ops-layout-board>[data-ops-sec].is-narrow.ops-kpi{grid-template-columns:repeat(2,1fr) !important;gap:10px !important;}.ops-layout-board>[data-ops-sec].is-narrow .ops-vgroups{grid-template-columns:1fr !important;}.ops-layout-board>[data-ops-sec].is-narrow .ops-gs-row{grid-template-columns:repeat(2,1fr);}.is-stats-edit .ops-layout-board>[data-ops-sec]{outline:2px dashed #eab6c6;outline-offset:2px;border-radius:14px;}.is-stats-edit .ops-layout-board>[data-ops-sec].is-dragging{opacity:.55;outline-color:#d55576;}.is-stats-edit .ops-layout-board>[data-ops-sec].is-drop-target{outline:2px solid #d55576;}.ops-sec-ctrl{display:none;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;margin:0 0 10px;border-radius:10px;background:#fdf4f7;border:1px solid #f0d7e0;font-size:11px;color:#5a464d;user-select:none;}.is-stats-edit .ops-sec-ctrl{display:flex;}.is-stats-edit .ops-kpi>.ops-sec-ctrl{grid-column:1 / -1;margin-bottom:0;}.ops-sec-drag{cursor:grab;font-weight:900;color:#c2456a;padding:2px 5px;border-radius:6px;background:#fff;border:1px solid #f0d7e0;touch-action:none;}.ops-sec-title{font-weight:800;color:#8a495f;margin-right:auto;font-size:11.5px;white-space:nowrap;}.ops-sec-grp{display:inline-flex;align-items:center;gap:3px;}.ops-sec-b{padding:2px 6px;border-radius:6px;border:1px solid #e9cfd8;background:#fff;color:#7a626a;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.4;}.ops-sec-b[data-on="1"]{background:#d55576;color:#fff;border-color:#d55576;}.ops-sec-resize{display:none;position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:6px;background:#fdf0f4;border:1px solid #eab6c6;color:#c2456a;font-size:12px;line-height:20px;text-align:center;cursor:ns-resize;touch-action:none;z-index:5;user-select:none;}.is-stats-edit .ops-sec-resize{display:block;}</style>
           <div class="ops-layout-bar" id="ops-layout-bar">
             <span class="ops-layout-mode" id="ops-layout-mode" style="display:none;"></span>
             <button type="button" class="ops-layout-btn" id="ops-layout-reset" style="display:none;">↺ 기본으로</button>
-            <a class="ops-layout-btn" href="dia-pro-ops.html" style="text-decoration:none;display:inline-flex;align-items:center;">📊 마케팅 프로 관리</a>
-            <a class="ops-layout-btn" href="dia-academy-ops.html" style="text-decoration:none;display:inline-flex;align-items:center;">🎓 아카데미 상세 통계</a>
             <button type="button" class="ops-layout-btn" id="ops-layout-toggle">🎛️ 통계 배치 편집</button>
           </div>
           <div class="ops-layout-board" id="ops-layout-board">
@@ -3432,10 +3496,10 @@ document.addEventListener('DOMContentLoaded', function(){
               <div class="ops-visit-note">GA4는 태그 설치일(11월 19일) 이후 방문부터 집계되고, 당일 수치는 몇 시간 늦게 반영됩니다.</div>
             </div>
           </div>
-          <div class="ops-visit" id="ops-pro-game-course" data-ops-sec="progame" data-ops-title="도구 · 게임 · 강의 통계" style="margin-top:14px;">
+          <div class="ops-visit" id="ops-pro-game-course" data-ops-sec="progame" data-ops-title="도구 · 강의 통계" style="margin-top:14px;">
             <div class="ops-visit-hd">
-              <span class="ops-visit-t">도구 · 게임 · 강의</span>
-              <span class="ops-visit-s">다이아마케팅 프로 · 미니게임 · 뷰티수강</span>
+              <span class="ops-visit-t">도구 · 강의</span>
+              <span class="ops-visit-s">다이아마케팅 프로 · 뷰티수강</span>
             </div>
             <div class="ops-vgroups">
               <div class="ops-vg dia">
@@ -3445,16 +3509,6 @@ document.addEventListener('DOMContentLoaded', function(){
                   <div><div class="ops-visit-l">7일 합계</div><div class="ops-visit-v" id="pgc-pro-7">-<small>회</small></div></div>
                   <div><div class="ops-visit-l">누적 사용</div><div class="ops-visit-v" id="pgc-pro-all">-<small>회</small></div></div>
                 </div>
-              </div>
-              <div class="ops-vg aca">
-                <div class="ops-vg-h"><i></i>미니게임</div>
-                <div class="ops-vg-nums">
-                  <div><div class="ops-visit-l">오늘 플레이</div><div class="ops-visit-v" id="gs-today">-<small>회</small></div></div>
-                  <div><div class="ops-visit-l">어제 플레이</div><div class="ops-visit-v" id="gs-yday">-<small>회</small></div></div>
-                  <div><div class="ops-visit-l">7일 합계</div><div class="ops-visit-v" id="gs-7">-<small>회</small></div></div>
-                </div>
-                <div id="gs-games" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:#7a6a70;"><span>운세 <b>-</b></span><span>사주 <b>-</b></span><span>타로 <b>-</b></span><span>짝맞추기 <b>-</b></span><span>반응속도 <b>-</b></span><span>로또 <b>-</b></span></div>
-                <div id="gs-players" style="margin-top:8px;padding-top:8px;border-top:1px dashed #ece2e5;font-size:11.5px;color:#55484d;display:flex;flex-direction:column;gap:3px;"></div>
               </div>
               <div class="ops-vg prk">
                 <div class="ops-vg-h"><i></i>강의별 조회수</div>
@@ -3467,67 +3521,7 @@ document.addEventListener('DOMContentLoaded', function(){
               </div>
             </div>
           </div>
-          <script>
-          /* 다이아마케팅 프로 요약 숫자 — dia_tools_stats_v1 (상세 통계는 dia-pro-ops.html) */
-          (function(){
-            var t = document.getElementById('pgc-pro-today');
-            var w = document.getElementById('pgc-pro-7');
-            var a = document.getElementById('pgc-pro-all');
-            if (!t || !w || !a) return;
-            var URL = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_tools_stats_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
-            function day(ago){ return new Date(Date.now() + 9 * 3600000 - ago * 86400000).toISOString().slice(0, 10); }
-            function readMap(node){
-              var out = {}, f = node && node.mapValue && node.mapValue.fields;
-              if (!f) return out;
-              Object.keys(f).forEach(function(k){ out[k] = parseInt((f[k] && f[k].integerValue) || "0", 10) || 0; });
-              return out;
-            }
-            function sum(m){ var s = 0; Object.keys(m).forEach(function(k){ s += m[k]; }); return s; }
-            function put(el, v){
-              el.innerHTML = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "<small>회</small>";
-            }
-            fetch(URL, { cache: "no-store" })
-              .then(function(r){ return r.ok ? r.json() : null; })
-              .then(function(doc){
-                var f = doc && doc.fields;
-                if (!f) return;
-                var tot = (f.totals && f.totals.mapValue && f.totals.mapValue.fields) || {};
-                var days = (f.days && f.days.mapValue && f.days.mapValue.fields) || {};
-                var dsum = function(d){
-                  var n = days[d] && days[d].mapValue && days[d].mapValue.fields;
-                  return n ? sum(readMap(n.actions)) : 0;
-                };
-                var week = 0;
-                for (var i = 0; i < 7; i++) week += dsum(day(i));
-                put(t, dsum(day(0)));
-                put(w, week);
-                put(a, sum(readMap(tot.actions)));
-              })
-              .catch(function(){});
-          })();
-          </script>
-          <div class="ops-visit" id="ops-inactive-new" data-ops-sec="inactivenew" data-ops-title="미참여 · 신규 원장님" style="margin-top:14px;">
-            <div class="ops-visit-hd">
-              <span class="ops-visit-t">미참여 · 최근 60일 신규</span>
-              <span class="ops-visit-s">재실 명부 기준 · 방장 제외</span>
-            </div>
-            <div class="ops-vgroups" style="grid-template-columns:repeat(2,1fr);">
-              <div class="ops-vg dia">
-                <div class="ops-vg-h"><i></i>미접속 원장님</div>
-                <div class="ops-vg-nums" style="grid-template-columns:1fr;">
-                  <div><div class="ops-visit-l">누적 0회 · 장기 미참여</div><div class="ops-visit-v" id="ops-never-cnt">-<small>명</small></div></div>
-                </div>
-                <div id="ops-never-list" style="margin-top:10px;max-height:220px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;font-size:11px;"></div>
-              </div>
-              <div class="ops-vg aca">
-                <div class="ops-vg-h"><i></i>최근 60일 이내 신규 원장님</div>
-                <div class="ops-vg-nums" style="grid-template-columns:1fr;">
-                  <div><div class="ops-visit-l">최근 60일 입장 · 참여 0회</div><div class="ops-visit-v" id="ops-new60-cnt">-<small>명</small></div></div>
-                </div>
-                <div id="ops-new60-list" style="margin-top:10px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:11.5px;"></div>
-              </div>
-            </div>
-          </div>          <div id="ops-charts-wrap" data-ops-sec="charts" data-ops-title="기간별 그래프 · 차트"><div class="ops-tabs"><button class="ops-tab" data-panel="ops-panel-total" data-on="1" type="button">메인</button><button class="ops-tab" data-panel="ops-panel-day" data-on="0" type="button">일별</button><button class="ops-tab" data-panel="ops-panel-week" data-on="0" type="button">주별</button><button class="ops-tab" data-panel="ops-panel-month" data-on="0" type="button">월별</button></div>
+          <div id="ops-charts-wrap" data-ops-sec="charts" data-ops-title="기간별 그래프 · 차트"><div class="ops-tabs"><button class="ops-tab" data-panel="ops-panel-total" data-on="1" type="button">메인</button><button class="ops-tab" data-panel="ops-panel-day" data-on="0" type="button">일별</button><button class="ops-tab" data-panel="ops-panel-week" data-on="0" type="button">주별</button><button class="ops-tab" data-panel="ops-panel-month" data-on="0" type="button">월별</button></div>
           <div class="ops-panel" id="ops-panel-total">
           <div class="ops-sub-row">
           <div class="ops-sub-wrap"><div class="ops-sub"><div class="ops-sub-tabs"><button class="ops-sub-tab" data-sub="ops-sub-mem" data-on="1" type="button">전체 회원</button><button class="ops-sub-tab" data-sub="ops-sub-par" data-on="0" type="button">전체 참여</button><button class="ops-sub-tab" data-sub="ops-sub-on" data-on="0" type="button">정시 완료</button></div><div class="ops-sub-panel" id="ops-sub-mem">          <div style="border:1px solid #f0e2e7;border-radius:16px;background:#fff;padding:18px 18px 14px;margin-bottom:0;">
@@ -4802,6 +4796,7 @@ document.addEventListener('DOMContentLoaded', function(){
                   </div>
               </div>
             </div>
+          </div>
           </div>
           </div>
           </div>
@@ -6158,7 +6153,7 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 
-<script src="dia-pass-data.js?v=1" defer></script><script src="dia-pass-live.js?v=1" defer></script><script src="dia-tag.js?v=2" defer></script><script src="dia-tag-admin.js?v=4" defer></script><script src="dia-board.js?v=6" defer></script><script src="dia-fb.js?v=17" defer></script><script src="dia-pin.js?v=4" defer></script><script src="dia-pin-admin.js?v=3" defer></script><script src="dia-fbstat.js?v=4" defer></script><script src="dia-gamestat.js?v=6" defer></script><script src="dia-cat-admin.js?v=1" defer></script><script src="dia-pages-admin.js?v=1" defer></script><script src="dia-santa-admin.js?v=16" defer></script><!-- 운영 센터 '#️⃣ 해시태그', '🎅 산타 설정' 탭, 회원 목록 '암호' 칸 -->
+<script src="dia-pass-data.js?v=1" defer></script><script src="dia-pass-live.js?v=1" defer></script><script src="dia-tag.js?v=2" defer></script><script src="dia-tag-admin.js?v=4" defer></script><script src="dia-board.js?v=6" defer></script><script src="dia-fb.js?v=18" defer></script><script src="dia-pin.js?v=4" defer></script><script src="dia-pin-admin.js?v=3" defer></script><script src="dia-fbstat.js?v=4" defer></script><script src="dia-gamestat.js?v=7" defer></script><script src="dia-cat-admin.js?v=1" defer></script><script src="dia-pages-admin.js?v=1" defer></script><script src="dia-santa-admin.js?v=16" defer></script><!-- 운영 센터 '#️⃣ 해시태그', '🎅 산타 설정' 탭, 회원 목록 '암호' 칸 -->
 <script>
 (function(){
   var DEFAULT_ORDER = ['fb', 'kpi', 'visit', 'progame', 'inactivenew', 'charts'];
@@ -6453,6 +6448,147 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 <script src="dia-members.js?v=9"></script>
+<script id="ops-simple-js">
+(function(){
+  var PARSE_URL = 'https://script.google.com/macros/s/AKfycbxLu7nD0RH1FkCKdmgQkP7AybLKit34KN9ISnuW_pHwYrLW7EaqsWddNWBSGWfJ0S-V5A/exec?key=UpSPqZHyuXkR8k71iPJFWr3y9o2sCPjq&mode=dia_parse&days=14';
+  var TOOLS_URL = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_tools_stats_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+  var CH_URL = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_channels_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+  function $(id){ return document.getElementById(id); }
+  function fmt(v){ if(v === undefined || v === null) return '-'; return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function day(ago){ return new Date(Date.now() + 9 * 3600 * 1000 - ago * 86400000).toISOString().slice(0, 10); }
+  function set(id, html){ var e = $(id); if(e) e.innerHTML = html; }
+
+  // 상세 통계 접기 / 펼치기
+  var tg = $('ops-detail-toggle'), wrap = $('ops-detail-wrap');
+  if(tg && wrap){
+    tg.addEventListener('click', function(){
+      var open = !wrap.classList.contains('is-collapsed');
+      if(open){
+        wrap.classList.add('is-collapsed');
+        tg.setAttribute('aria-expanded', 'false');
+        tg.textContent = '세부 통계 펼쳐보기 ▾';
+      } else {
+        wrap.classList.remove('is-collapsed');
+        tg.setAttribute('aria-expanded', 'true');
+        tg.textContent = '세부 통계 접기 ▴';
+        if(typeof window.__OPS_LAYOUT_REFRESH__ === 'function') window.__OPS_LAYOUT_REFRESH__();
+      }
+    });
+  }
+  var rb = $('ops-refresh-btn');
+  if(rb) rb.addEventListener('click', function(){ rb.disabled = true; try{ location.reload(); }catch(e){ rb.disabled = false; } });
+
+  // 품앗이방 총원
+  function drawMembers(){
+    var c = (window.DIA_MEMBERS && window.DIA_MEMBERS.length) ? window.DIA_MEMBERS.length : null;
+    if(c !== null) set('sum-members', fmt(c));
+  }
+
+  // 오늘 방문 · 최근 7일 방문 추이
+  function drawTrend(days){
+    var box = $('ops-trend-bars'); if(!box) return;
+    var list = (days || []).slice(0, 7).reverse();
+    if(!list.length){ box.innerHTML = '<div class="ops-trend-empty">아직 방문 기록이 없습니다.</div>'; return; }
+    var max = 0; list.forEach(function(d){ max = Math.max(max, d.dia || 0); });
+    if(max <= 0) max = 1;
+    var today = day(0), html = '';
+    list.forEach(function(d){
+      var v = d.dia || 0, u = d.diaU || 0;
+      var h = Math.round(v / max * 80) + 3;
+      var mmdd = String(d.date || '').slice(5).replace('-', '/');
+      var cls = (d.date === today) ? ' today' : '';
+      html += '<div class="ops-trend-col" title="' + mmdd + ' · 조회 ' + fmt(v) + '회 · 방문 ' + fmt(u) + '명">'
+        + '<div class="ops-trend-v">' + fmt(v) + '</div>'
+        + '<div class="ops-trend-bar' + cls + '" style="height:' + h + 'px;"></div>'
+        + '<div class="ops-trend-d">' + mmdd + '</div>'
+        + '<div class="ops-trend-u">방문 ' + fmt(u) + '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+  function drawVisits(){
+    if(!(window.DiaFB && DiaFB.visitStats)) return;
+    DiaFB.visitStats(14).then(function(d){
+      if(!d) return;
+      set('sum-visit', fmt(d.today && d.today.diaU));
+      set('sum-view', fmt(d.today && d.today.dia));
+      drawTrend(d.days);
+    }).catch(function(){});
+  }
+
+  // 어제 품앗이 참여·완료 + 미완료·지각(봉사)·확인 필요
+  function drawPumasi(){
+    fetch(PARSE_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      if(!d || !d.ok || !d.days) return;
+      var yKey = day(1), yd = d.days[yKey];
+      if(!yd){
+        var keys = Object.keys(d.days).sort();
+        for(var i = keys.length - 1; i >= 0; i--){
+          var x = d.days[keys[i]];
+          if(keys[i] !== d.today && x && !x.open){ yd = x; yKey = keys[i]; break; }
+        }
+      }
+      if(!yd) return;
+      var c = yd.counts || {};
+      var joins = (c.join_people !== undefined) ? c.join_people : Object.keys(yd.joins || {}).length;
+      var comps = (c.comp_people !== undefined) ? c.comp_people : Object.keys(yd.comps || {}).length;
+      var miss = (c.missing !== undefined) ? c.missing : Object.keys(yd.missing || {}).length;
+      var late = (c.late_people !== undefined) ? c.late_people : Object.keys(yd.late || {}).length;
+      var chk = (yd.need_check || []).length;
+      set('sum-join', fmt(joins));
+      set('sum-comp', fmt(comps));
+      var pd = $('sum-pom-date'); if(pd) pd.textContent = yKey.slice(5).replace('-', '/');
+      set('sum-warn', (miss + late) + '건 · 확인 필요 ' + chk + '건');
+    }).catch(function(){});
+  }
+
+  // 마케팅 프로 이용 (오늘 · 7일 · 누적)
+  function drawPro(){
+    fetch(TOOLS_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+      if(!doc || !doc.fields){ set('sum-pro', '0'); set('sum-pro7', '0'); set('sum-proall', '0'); return; }
+      var f = doc.fields;
+      function readMap(node){ var out = {}, mf = node && node.mapValue && node.mapValue.fields; if(!mf) return out; Object.keys(mf).forEach(function(k){ out[k] = parseInt((mf[k] && mf[k].integerValue) || '0', 10) || 0; }); return out; }
+      function sum(m){ var s = 0; Object.keys(m).forEach(function(k){ s += m[k]; }); return s; }
+      var tot = (f.totals && f.totals.mapValue && f.totals.mapValue.fields) || {};
+      var days = (f.days && f.days.mapValue && f.days.mapValue.fields) || {};
+      var dsum = function(d){ var node = days[d] && days[d].mapValue && days[d].mapValue.fields; return node ? sum(readMap(node.actions)) : 0; };
+      var w = 0; for(var i = 0; i < 7; i++) w += dsum(day(i));
+      set('sum-pro', fmt(dsum(day(0))));
+      set('sum-pro7', fmt(w));
+      set('sum-proall', fmt(sum(readMap(tot.actions))));
+    }).catch(function(){});
+  }
+
+  // 유입 환경(카톡 인앱 vs 일반 브라우저) · 즐겨찾기
+  function drawChannels(){
+    fetch(CH_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+      var views = (doc && doc.fields && doc.fields.views && doc.fields.views.mapValue && doc.fields.views.mapValue.fields) || {};
+      var s = {kakao:0, browser:0, standalone:0, insta:0}, fav = 0, favAnon = 0;
+      Object.keys(views).forEach(function(k){
+        if(k.indexOf('__src__') === 0 || k.indexOf('__src_') === 0){
+          var sf = (views[k] && views[k].mapValue && views[k].mapValue.fields) || {};
+          Object.keys(s).forEach(function(en){ if(sf[en] && sf[en].integerValue) s[en] += parseInt(sf[en].integerValue, 10) || 0; });
+        } else if(k.indexOf('__fav_anon__') === 0){ favAnon++; }
+        else if(k.indexOf('__fav__') === 0){ fav++; }
+      });
+      var tot = s.kakao + s.browser + s.standalone + s.insta;
+      if(tot > 0) set('sum-src', '카톡 인앱 ' + Math.round(s.kakao * 100 / tot) + '% · 일반 브라우저 ' + Math.round(s.browser * 100 / tot) + '%');
+      else set('sum-src', '아직 기록 없음');
+      set('sum-fav', favAnon ? (fav ? (fav + '명 · 비로그인 ' + favAnon + '건') : (favAnon + '건 (비로그인)')) : (fav + '명'));
+    }).catch(function(){});
+  }
+
+  function copyOnline(){
+    var src = $('on-total'); if(!src) return;
+    var v = (src.textContent || '').trim();
+    if(v && v !== '-') set('sum-online', fmt(v) + '명');
+  }
+
+  function start(){ drawMembers(); drawVisits(); drawPumasi(); drawPro(); drawChannels(); setTimeout(copyOnline, 2500); }
+  if(document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+  setInterval(function(){ if(!document.hidden) copyOnline(); }, 15000);
+})();
+</script>
 <script>
 (function(){
   var body = document.getElementById('mem-body');
@@ -6730,79 +6866,6 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script>
 (function(){
-  var box = document.getElementById("ops-page-stats");
-  if (!box) return;
-  var LABELS = {
-    dia_home: "다이아 홈",
-    dia_shop: "뷰티샵 직거래",
-    dia_course: "전국 뷰티수강 비교",
-    dia_tools: "다이아 마케팅 프로",
-    dia_workspace: "다이아 워크스페이스",
-    dia_guide: "품앗이 가이드",
-    dia_qna: "Q&A 문의",
-    dia_mypage: "마이페이지",
-    dia_notice: "공지 · 알림",
-    dia_pass: "완료패스",
-    dia_rest: "휴식 공지",
-    dia_link: "참여 링크",
-    dia_info: "운영 센터",
-    academy_home: "아카데미 홈",
-    parking: "주차 안내"
-  };
-  var FB_DOC = "https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_page_stats_v1?key=AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY";
-  fetch(FB_DOC)
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(doc){
-      var dMap = doc && doc.fields && doc.fields.days && doc.fields.days.mapValue && doc.fields.days.mapValue.fields;
-      if (!dMap) {
-        box.innerHTML = "<div style=\"font-size:11.5px;color:#b39aa4;padding:8px 0;\">카테고리 · 페이지별 통계는 지금부터 방문이 들어오는 대로 자동 집계됩니다.</div>";
-        return;
-      }
-      var now = new Date();
-      var kst = new Date(now.getTime() + 9 * 3600000);
-      var today = kst.toISOString().slice(0, 10);
-      var days7 = [];
-      for (var i = 0; i < 7; i++) {
-        days7.push(new Date(kst.getTime() - i * 86400000).toISOString().slice(0, 10));
-      }
-      var agg = {};
-      days7.forEach(function(d){
-        var pMap = dMap[d] && dMap[d].mapValue && dMap[d].mapValue.fields;
-        if (!pMap) return;
-        Object.keys(pMap).forEach(function(pk){
-          var it = pMap[pk] && pMap[pk].mapValue && pMap[pk].mapValue.fields;
-          if (!it) return;
-          var v = parseInt((it.v && it.v.integerValue) || "0", 10) || 0;
-          var u = parseInt((it.u && it.u.integerValue) || "0", 10) || 0;
-          if (!agg[pk]) agg[pk] = { todayU: 0, todayV: 0, weekV: 0 };
-          agg[pk].weekV += v;
-          if (d === today) {
-            agg[pk].todayU += u;
-            agg[pk].todayV += v;
-          }
-        });
-      });
-      var rows = Object.keys(agg).map(function(pk){
-        return { key: pk, name: LABELS[pk] || pk, todayU: agg[pk].todayU, todayV: agg[pk].todayV, weekV: agg[pk].weekV };
-      }).sort(function(a, b){ return (b.todayV - a.todayV) || (b.weekV - a.weekV); });
-
-      if (!rows.length) {
-        box.innerHTML = "<div style=\"font-size:11.5px;color:#b39aa4;padding:8px 0;\">카테고리 · 페이지별 통계는 지금부터 방문이 들어오는 대로 자동 집계됩니다.</div>";
-        return;
-      }
-      var html = "<div style=\"font-size:12px;font-weight:800;color:#8a7b81;margin-bottom:6px;\">카테고리 · 페이지별 방문 현황</div>";
-      html += "<table class=\"ops-visit-tb\"><thead><tr><th>페이지 / 카테고리</th><th>오늘 방문자</th><th>오늘 조회수</th><th>7일 조회수</th></tr></thead><tbody>";
-      rows.forEach(function(r){
-        html += "<tr><td>" + r.name + "</td><td>" + r.todayU + "명</td><td>" + r.todayV + "회</td><td>" + r.weekV + "회</td></tr>";
-      });
-      html += "</tbody></table>";
-      box.innerHTML = html;
-    })
-    .catch(function(){});
-})();
-</script>
-<script>
-(function(){
   var mpBox = document.getElementById("visit-member-pages");
   if (mpBox && window.DiaFB && window.DiaFB.getMemberPages) {
     var esc1 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
@@ -6828,98 +6891,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }).catch(function(){});
   }
 
-  var neverListEl = document.getElementById("ops-never-list");
-  var neverCntEl = document.getElementById("ops-never-cnt");
-  var newListEl = document.getElementById("ops-new60-list");
-  var newCntEl = document.getElementById("ops-new60-cnt");
-  if (!neverListEl || !newListEl) return;
 
-  var esc2 = function(s){ return String(s === undefined || s === null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
-  function norm(s){ return String(s || "").replace(/\s+/g, "").toLowerCase(); }
-  // 퇴장 회원은 어떤 명단에도 넣지 않는다 (pumasi/left-members.json, 2026-11-29 지시)
-  var LEFT_IG = ["eye_lavin", "joy_de_nail", "youu_smp", "mauve_yoon", "beauty_days2", "keepu_studio", "_newnoon_", "studio_2um", "_clover_lash", "nailming_", "myua.brow", "black.city_brow", "aesthetic_time_01", "onend_lash", "pium.au", "nari_butiq", "_jihye_kiiara", "llenar._.waxing", "naillish"];
-  function isLeft(nick){
-    var n = norm(nick);
-    for (var i = 0; i < LEFT_IG.length; i++){ if (n.indexOf(norm(LEFT_IG[i])) > -1) return true; }
-    return false;
-  }
-  var NEVER_BASE = ["경기/93_nail_", "경기/bonnie_extension/", "경기/halobeauty___k/반영", "경기/hedini_studio_", "경기/leeji_nail/네일", "경기/mueard.waxing/왁싱", "경기/sio_lashhh/속눈썹", "경기/yoonbrow__/속눈썹", "경남 /hey.lee.ee /반영구", "대구/labelbrows/반영구", "대전/ _.b_x_b._ /반영구", "부산/le.belle_lash/속눈럽", "부산/lloveenaill/네일", "부산/n.de_nuel/네일", "서울/5wol_lash/토탈", "서울/@eveof_studio", "서울/beau_onne/속눈썹", "서울/dyeon.seoul/반영구", "서울/lehee.studio/속눈썹", "서울/lisseybrow/반영구", "서울/nudiwaxing/왁싱", "수원/hion_lash_/속눈썹", "수원/la_bu_na/네일", "울산/nailndd/네일", "인천/browchaeum_/반영구", "인천/browe____/반영구", "인천/eye_min/반영구", "인천/mielnailbrow_/네일 속눈썹", "인천/uni.salon/네일", "제주/ro_salon_/속눈썹", "창원/gangshop/토탈", "춘천/_brow.name/반영구"];
-  var NEW60 = [["11-02", "전북/long_bou_tique속눈썹"], ["11-11", "서울/lehee.studio/속눈썹"], ["11-12", "경기/hedini_studio_"], ["11-13", "춘천/_brow.name/반영구"], ["11-15", "서울/mubit_brow/반영구"], ["11-17", "경기/93_nail_"], ["11-17", "부산/_ella_beauty._/토탈"], ["11-19", "수원/hion_lash_/속눈썹"], ["11-23", "수원/la_bu_na/네일"], ["11-24", "서울/nudiwaxing/왁싱"], ["11-24", "창원/gangshop/토탈"], ["11-25", "서울/nuzzik_beauty /토탈"], ["11-25", "천안 /hiu_haerin/헤어"], ["11-26", "서울/noble.wxaing/왁싱"], ["11-28", "서울/meriel_lash/속눈썹"], ["11-29", "경기/halobeauty___k/반영"], ["11-29", "제주/ro_salon_/속눈썹"], ["12-02", "원주/riona_beauty_"], ["12-03", "대전/coldpla_rieur/"], ["12-07", "경남 /hey.lee.ee /반영구"], ["12-10", "서울/lisseybrow/반영구"], ["12-17", "안산/brow.uu/반영구"], ["12-23", "인천/mielnailbrow_/네일 속눈썹"], ["12-24", "경기/mueard.waxing/왁싱"]];
-
-  function renderNever(arr){
-    if (neverCntEl) neverCntEl.innerHTML = arr.length + "<small>명</small>";
-    neverListEl.innerHTML = arr.map(function(n){
-      return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(n) + "</span>";
-    }).join("");
-  }
-  function renderNew60(arr){
-    if (newCntEl) newCntEl.innerHTML = arr.length + "<small>명</small>";
-    newListEl.innerHTML = arr.map(function(it){
-      return "<span style=\"background:#fff8fa;border:1px solid #f0dbe3;border-radius:8px;padding:3px 7px;color:#5c4a50;font-weight:600;\">" + esc2(it[0] + " " + it[1]) + "</span>";
-    }).join("");
-  }
-  // 명단은 회원 목록 표를 기준으로 바로 그린다 (창고 응답을 기다리지 않음)
-  function tableRows(){
-    var out = [];
-    document.querySelectorAll('table.mem tbody tr[data-nick]').forEach(function(tr){
-      var nick = (tr.getAttribute('data-nick') || '').trim();
-      if (!nick) return;
-      var pv = ((tr.querySelector('.c-pass') || {}).textContent || '').replace(/[^0-9]/g, '');
-      var rv = ((tr.querySelector('.c-role') || {}).textContent || '');
-      out.push({ nick: nick, pass: parseInt(pv || '0', 10), role: rv });
-    });
-    return out;
-  }
-  function draw(seen){
-    seen = seen || {};
-    var rows = tableRows();
-    var inTable = {};
-    rows.forEach(function(r){ inTable[norm(r.nick)] = r; });
-    function passOf(nick){
-      var r = inTable[norm(nick)];
-      return r ? r.pass : 0;
-    }
-    function isAdmin(nick){
-      var r = inTable[norm(nick)];
-      return r ? (r.role.indexOf('관리자') > -1 || r.role.indexOf('휴식') > -1) : false;
-    }
-    // 최근 60일 신규: 카톡 전문·창고 전체 스캔 결과 기준 (퇴장·참여 이력자 제외)
-    var newArr = NEW60.filter(function(it){
-      var nick = it[1];
-      if (isLeft(nick) || isAdmin(nick)) return false;
-      if (seen[norm(nick)]) return false;
-      if (passOf(nick) > 0) return false;
-      return true;
-    });
-    renderNew60(newArr);
-
-    // 미접속: 60일 신규가 아니고 · 참여 이력 없고 · 퇴장 아님 · 패스 0장
-    var newSet = {};
-    newArr.forEach(function(it){ newSet[norm(it[1])] = true; });
-    var list = NEVER_BASE.filter(function(nick){
-      var k = norm(nick);
-      if (isLeft(nick) || isAdmin(nick) || newSet[k]) return false;
-      if (seen[k]) return false;
-      if (passOf(nick) > 0) return false;
-      return true;
-    });
-    renderNever(list);
-  }
-  draw({});
-  if (window.DiaFB && window.DiaFB.getWarehouse) {
-    var gaveUp = false;
-    setTimeout(function(){ gaveUp = true; }, 6000);
-    window.DiaFB.getWarehouse().then(function(wh){
-      if (gaveUp || !wh || !wh.days) return;
-      var seen = {};
-      Object.keys(wh.days).forEach(function(dk){
-        var d = wh.days[dk] || {};
-        (d.shops || []).forEach(function(x){ if (x && x.sender) seen[norm(x.sender)] = true; });
-        Object.keys(d.joins || {}).forEach(function(k){ seen[norm(k)] = true; });
-      });
-      draw(seen);
-    }).catch(function(){});
-  }
 })();
 </script>
 <style>
@@ -7105,7 +7077,12 @@ document.addEventListener('DOMContentLoaded', function(){
 (function(){
   var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
   var KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
-  var NAMES = { 'dia':'다이아 홈', 'dia-tools':'다이아 마케팅 프로', 'dia-course':'전국 뷰티수강 비교', 'dia-shop':'뷰티샵 직거래', 'dia-link':'참여 링크', 'dia-pass':'완료패스', 'dia-notice':'공지', 'dia-rest':'휴식', 'dia-qna':'Q&A', 'dia-guide':'가이드', 'dia-mypage':'마이페이지', 'dia-chat':'수강 채팅', 'dia-my-course':'내 수강' };
+  var NAMES = { 'academy':'아카데미 홈', 'etc':'기타 하위 페이지', 'dia':'다이아 홈', 'dia-tools':'다이아 마케팅 프로', 'dia-course':'전국 뷰티수강 비교', 'dia-shop':'뷰티샵 직거래', 'dia-shop-write':'매물 등록', 'dia-link':'참여 링크', 'dia-pass':'완료패스', 'dia-notice':'공지 알림', 'dia-board-notice':'공지사항', 'dia-rest':'휴식 공지', 'dia-qna':'질문·답변', 'dia-guide':'품앗이 가이드', 'dia-guide-legacy':'품앗이 가이드(예전)', 'dia-guides':'운영 룰 안내서', 'dia-mypage':'마이페이지', 'dia-chat':'수강 채팅', 'dia-my-course':'내 수강', 'dia-support':'소상공인24 지원금', 'dia-info':'운영 센터', 'dia-pro-ops':'마케팅 프로 관리', 'dia-academy-ops':'아카데미 상세 통계', 'dia-editor':'다이아 사이트 에디터', 'dia-santa':'미니 산타 스토리북', 'dia-workspace':'다이아 워크스페이스', 'dia-preview':'미리보기', 'dia-real-preview':'미리보기', 'dia-preview-join':'회원가입(미리보기)', 'dia-preview-login':'로그인(미리보기)', 'dia-preview-mock':'다이아 미리보기' };
+  function pageName(k){
+    var key = String(k || '').replace(/\.html$/i, '');
+    if (key === 'index') key = 'academy';
+    return NAMES[key] || '기타 페이지';
+  }
   function day(n){ return new Date(Date.now() + 9 * 3600 * 1000 - n * 86400000).toISOString().slice(0, 10); }
   function get(d){
     return fetch(BASE + 'documents/course_views/pv_' + d + '?key=' + KEY, {cache:'no-store'})
@@ -7135,7 +7112,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!list.length){ box.innerHTML = '<div class="ops-visit-note" style="margin-top:12px;">아직 쌓인 기록이 없습니다. 오늘부터 페이지별로 집계됩니다.</div>'; return; }
     var h = '<div class="ops-cap" style="margin:0 0 8px;">페이지별 방문</div><table class="ops-visit-tb"><thead><tr><th style="text-align:left;">페이지</th><th>오늘 조회</th><th>7일 조회</th><th>오늘 방문자</th></tr></thead><tbody>';
     list.forEach(function(k){
-      h += '<tr><td>' + (NAMES[k] || k) + '</td><td>' + (today[k] || 0) + '</td><td>' + (total[k] || 0) + '</td><td>' + (uvToday[k] || 0) + '</td></tr>';
+      h += '<tr><td>' + pageName(k) + '</td><td>' + (today[k] || 0) + '</td><td>' + (total[k] || 0) + '</td><td>' + (uvToday[k] || 0) + '</td></tr>';
     });
     h += '</tbody></table>';
     box.innerHTML = h;

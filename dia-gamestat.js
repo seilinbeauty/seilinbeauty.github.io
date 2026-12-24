@@ -16,6 +16,7 @@
   }
 
   function paintGames(){
+    if(!document.getElementById('gs-today')) return;   // 미니게임 카드 제거(2026-12-24) — 남은 DOM ID 없으면 건너뜀
     if(!visible(box)) return;
     var days = [], i;
     for(i = 0; i < 7; i++) days.push(dayAgo(i));

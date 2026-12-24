@@ -562,9 +562,17 @@
     }]).then(function(){ return true; }, function(){ return false; });
   }
   function getAnalytics(){
-    return req('documents/analytics?pageSize=30', null, 'GET').then(function(d){
+    // 문서 목록(pageSize=30)은 이름 오름차순이라 2000-01-01 빈 문서가 앞에 끼면 최근 날짜가 창 밖으로 밀린다.
+    // 오늘부터 30일 전까지 날짜 문서(analytics/{날짜}, analytics/{날짜}_v)를 정확히 지정해 읽는다 (2026-12-24 수정).
+    var base = Date.now() + 9 * 3600 * 1000, list = [], i;
+    for(i = 0; i < 30; i++){ list.push(new Date(base - i * 86400000).toISOString().slice(0, 10)); }
+    var q = [];
+    list.forEach(function(d){ q.push(name('analytics', d)); q.push(name('analytics', d + '_v')); });
+    return req('documents:batchGet', { documents: q }).then(function(rows){
       var out = {};
-      ((d && d.documents) || []).forEach(function(doc){
+      (rows || []).forEach(function(r){
+        var doc = r && r.found;
+        if(!doc) return;
         var id = String(doc.name || '').split('/').pop();
         var f = doc.fields || {};
         var iv = function(k){ return (f[k] && f[k].integerValue !== undefined) ? (parseInt(f[k].integerValue, 10) || 0) : null; };
@@ -752,23 +760,23 @@
     n = Math.max(1, Math.min(14, Number(n) || 7));
     var list = [], i;
     for(i = 0; i < n; i++){ list.push(new Date(Date.now() + 9 * 3600 * 1000 - i * 86400000).toISOString().slice(0, 10)); }
-    return Promise.all(list.map(function(d){
-      return req('documents/course_views/' + encodeURIComponent(d), null, 'GET').then(function(doc){
-        var v = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue;
-        var out = {};
-        if(v && v.fields){
-          for(var k in v.fields){ out[k] = parseInt((v.fields[k] && v.fields[k].integerValue) || 0, 10) || 0; }
-        }
-        return { day: d, views: (v ? out : null) };
-      }, function(){ return { day: d, views: null }; });
-    })).then(function(rows){
+    // 한 날짜씩 GET 하면 없는 날 문서마다 404가 쌓이므로 batchGet 한 번으로 읽는다 (2026-12-24)
+    var q = list.map(function(d){ return name('course_views', d); });
+    return req('documents:batchGet', { documents: q }).then(function(rows){
       var byDay = {}, total = {};
-      rows.forEach(function(r){
-        byDay[r.day] = r.views;
-        if(r.views){ for(var k in r.views){ total[k] = (total[k] || 0) + r.views[k]; } }
+      list.forEach(function(d, idx){
+        var r = rows && rows[idx], doc = r && r.found;
+        var v = doc && doc.fields && doc.fields.views && doc.fields.views.mapValue;
+        var views = null;
+        if(v && v.fields){
+          views = {};
+          for(var k in v.fields){ views[k] = parseInt((v.fields[k] && v.fields[k].integerValue) || 0, 10) || 0; }
+        }
+        byDay[d] = views;
+        if(views){ for(var k2 in views){ total[k2] = (total[k2] || 0) + views[k2]; } }
       });
       return { days: byDay, total: total };
-    });
+    }, function(){ return { days: {}, total: {} }; });
   }
 
   // 전체 기간 course_views 누적 합계 — { total: {강의: 횟수} }
