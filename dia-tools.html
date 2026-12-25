@@ -2542,6 +2542,7 @@
           <div class="cb-top">
             <button type="button" class="cb-btn cb-primary" id="clAdd">+ 사진 추가</button>
             <button type="button" class="cb-btn" id="clAuto">눈매 자동 인식·배치</button>
+            <button type="button" class="cb-btn" id="clManual">점 직접 배치</button>
             <button type="button" class="cb-btn" id="clSave">저장</button>
             <button type="button" class="cb-btn cb-lock" id="clLock" aria-pressed="false">사진 잠금</button>
             <button type="button" class="cb-btn" id="clLabels" aria-pressed="false" aria-label="포인트 이름 표시" title="포인트 이름 표시">라벨</button>
@@ -2553,7 +2554,7 @@
           <div id="clHelp" class="cb-help" hidden>
             <b>사용법</b><br>
             ① <b>+ 사진 추가</b>로 고객 눈 사진을 올리면 눈매를 자동으로 인식해 가이드를 배치합니다.<br>
-            ② 자동 인식이 안 되면 눈머리·눈꼬리·상·하안검·동공·눈썹 기준점을 끌어 맞추면 아래 분석 수치가 바로 바뀝니다.<br>
+            ② 자동 인식이 안 되면 <b>점 직접 배치</b>로 기준점을 만든 뒤 눈머리·눈꼬리·상·하안검·동공·눈썹 기준점을 끌어 맞추면 아래 분석 수치가 바로 바뀝니다.<br>
             ③ <b>미리보기 컬</b>을 고르면 눈꺼풀 위 속눈썹 리프트선이 바뀝니다. <b>라벨</b>을 켜면 기준점 이름이 겹치지 않게 표시되고, 점을 끌면 그 점의 이름만 크게 보입니다. <b>사진 잠금</b>을 켜면 사진은 그대로 두고 가이드·기준점만 움직입니다.<br>
             ④ <b>저장</b>을 누르면 가이드선을 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
           </div>
@@ -13579,43 +13580,84 @@
     for (var i = 0; i < L.length; i++){ var p = L[i]; out[i] = { x: x0 + p.x * w, y: y0 + p.y * h, z: p.z }; }
     return out;
   }
-  /* ── FaceLandmarker(@mediapipe/tasks-vision) — 2026-12-26 교체: GPU 시도 → 실패 시 CPU 자동 폴백,
-     로드 실패 시 기존 FaceMesh 로 자동 폴백. 얼굴 랜드마크 478개 토폴로지는 FaceMesh refineLandmarks 와 동일(468·473=동공). ── */
+  /* ── FaceLandmarker(@mediapipe/tasks-vision) — 2026-12-26 교체 · 모바일 CPU 우선(갤럭시 Z 폴드7 긴급 수정):
+     · 모바일(Android/iPhone UA)은 WebGL 델리게이트(GPU)에서 빈 결과·컨텍스트 손실이 나는 기기가 있어 CPU 인스턴스를 먼저 만든다.
+     · GPU 로 시도했다가 예외 또는 빈 결과(faceLandmarks 없음)면 CPU 인스턴스를 새로 만들어 같은 이미지로 즉시 재시도하고, 성공한 델리게이트를 캐시한다.
+     · 모듈/WASM/모델 로드는 12~25초 타임아웃을 두고, 실패는 원인 코드(fl_cdn·fl_wasm·fl_init_timeout·fl_load)로 남긴 뒤 기존 FaceMesh 로 폴백한다.
+     · 얼굴 랜드마크 478개 토폴로지는 FaceMesh refineLandmarks 와 동일(468·473=동공). ── */
   var CN_FL_VER = "0.10.21";
   var CN_FL_BASES = [
     { mod: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + CN_FL_VER + "/vision_bundle.mjs", wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + CN_FL_VER + "/wasm" },
     { mod: "https://unpkg.com/@mediapipe/tasks-vision@" + CN_FL_VER + "/vision_bundle.mjs", wasm: "https://unpkg.com/@mediapipe/tasks-vision@" + CN_FL_VER + "/wasm" }
   ];
   var CN_FL_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-  var cnFlAux = { lm: null, p: null, info: null, imp: null };
+  function cnErrCode(e){ return String((e && (e.code || e.message)) || e || "err").replace(/\s+/g, " ").slice(0, 48); }
+  function cnFlIsMobile(){
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+      return /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent || "");
+    } catch (e) { return false; }
+  }
+  var cnFlAux = { imp: null, fs: null, inst: {}, bad: {}, pend: {}, active: null, info: null };
+  function cnFlTimeout(p, ms, code){
+    return new Promise(function(res, rej){
+      var done = false, to = setTimeout(function(){ if (done) return; done = true; var e = new Error(code); e.code = code; rej(e); }, ms);
+      Promise.resolve(p).then(function(v){ if (done) return; done = true; clearTimeout(to); res(v); }, function(e){ if (done) return; done = true; clearTimeout(to); rej(e); });
+    });
+  }
   function cnFlImport(url){
     if (!cnFlAux.imp) cnFlAux.imp = new Function("u", "return import(u)");
     return cnFlAux.imp(url);
   }
-  function cnFlInit(){
-    if (cnFlAux.lm) return Promise.resolve(cnFlAux.lm);
-    if (cnFlAux.p) return cnFlAux.p;
-    var i = 0, tried = [];
+  function cnFlDelegateOrder(){ return cnFlIsMobile() ? ["CPU", "GPU"] : ["GPU", "CPU"]; }
+  /* 모듈·WASM 파일셋 로드 — jsdelivr → unpkg 순서로 시도, 성공분 캐시 */
+  function cnFlLoadFs(){
+    if (cnFlAux.fs) return Promise.resolve(cnFlAux.fs);
+    if (cnFlAux.pend.fs) return cnFlAux.pend.fs;
+    var i = 0, errs = [];
     function next(){
-      if (i >= CN_FL_BASES.length){ cnFlAux.p = null; var e = new Error("fl_load"); e.tried = tried; return Promise.reject(e); }
-      var base = CN_FL_BASES[i++];
-      return cnFlImport(base.mod).then(function(mod){
-        return mod.FilesetResolver.forVisionTasks(base.wasm).then(function(fs){
-          function opt(d){ return { baseOptions: { modelAssetPath: CN_FL_MODEL, delegate: d }, runningMode: "IMAGE", numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true }; }
-          return mod.FaceLandmarker.createFromOptions(fs, opt("GPU")).then(function(lm){
-            cnFlAux.info = { delegate: "GPU", base: base.mod, modVer: CN_FL_VER };
-            return lm;
-          }, function(errG){
-            return mod.FaceLandmarker.createFromOptions(fs, opt("CPU")).then(function(lm){
-              cnFlAux.info = { delegate: "CPU", gpuErr: String((errG && errG.message) || errG).slice(0, 120), base: base.mod, modVer: CN_FL_VER };
-              return lm;
-            });
-          });
+      if (i >= CN_FL_BASES.length){ var e = new Error("fl_cdn"); e.code = "fl_cdn"; e.detail = errs.join(" | "); return Promise.reject(e); }
+      var base = CN_FL_BASES[i++], host = base.mod.split("/")[2];
+      return cnFlTimeout(cnFlImport(base.mod).catch(function(e){ var n = new Error("fl_cdn"); n.code = "fl_cdn"; n.detail = cnErrCode(e); throw n; }), 12000, "fl_cdn").then(function(mod){
+        return cnFlTimeout(mod.FilesetResolver.forVisionTasks(base.wasm).catch(function(e){ var n = new Error("fl_wasm"); n.code = "fl_wasm"; n.detail = cnErrCode(e); throw n; }), 12000, "fl_wasm").then(function(fs){
+          return { fs: fs, mod: mod, base: base };
         });
-      }, function(err){ tried.push(base.mod.split("/")[2] + ":" + String((err && err.message) || err)); return next(); });
+      }).catch(function(err){ errs.push(host + ":" + cnErrCode(err)); return next(); });
     }
-    cnFlAux.p = next().then(function(lm){ cnFlAux.lm = lm; return lm; }, function(e){ cnFlAux.p = null; throw e; });
-    return cnFlAux.p;
+    cnFlAux.pend.fs = next().then(function(v){ cnFlAux.pend.fs = null; cnFlAux.fs = v; return v; }, function(e){ cnFlAux.pend.fs = null; e.detail = errs.join(" | "); throw e; });
+    return cnFlAux.pend.fs;
+  }
+  /* 델리게이트별 FaceLandmarker 인스턴스 (1회 생성 후 캐시) */
+  function cnFlGet(d){
+    if (cnFlAux.inst[d]) return Promise.resolve(cnFlAux.inst[d]);
+    if (cnFlAux.pend[d]) return cnFlAux.pend[d];
+    var pr = cnFlLoadFs().then(function(P){
+      var opt = { baseOptions: { modelAssetPath: CN_FL_MODEL, delegate: d }, runningMode: "IMAGE", numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true };
+      return cnFlTimeout(P.mod.FaceLandmarker.createFromOptions(P.fs, opt), 25000, "fl_init_timeout").then(function(lm){ cnFlAux.inst[d] = lm; return lm; });
+    });
+    cnFlAux.pend[d] = pr.then(function(lm){ cnFlAux.pend[d] = null; return lm; }, function(e){ cnFlAux.pend[d] = null; throw e; });
+    return cnFlAux.pend[d];
+  }
+  function cnFlSetActive(d){
+    cnFlAux.active = d;
+    cnFlAux.info = { delegate: d, base: cnFlAux.fs && cnFlAux.fs.base.mod, modVer: CN_FL_VER };
+  }
+  function cnFlInit(){
+    if (cnFlAux.active && cnFlAux.inst[cnFlAux.active]) return Promise.resolve(cnFlAux.inst[cnFlAux.active]);
+    if (cnFlAux.pend.init) return cnFlAux.pend.init;
+    var order = cnFlDelegateOrder(), i = 0, errs = [];
+    function next(){
+      if (i >= order.length){ var e = new Error("fl_load"); e.code = "fl_load"; e.detail = errs.join(" | "); return Promise.reject(e); }
+      var d = order[i++];
+      if (cnFlAux.bad[d]){ errs.push(d + ":" + cnFlAux.bad[d]); return next(); }
+      return cnFlGet(d).then(function(lm){ cnFlSetActive(d); return lm; }, function(err){
+        cnFlAux.bad[d] = cnErrCode(err);
+        errs.push(d + ":" + cnFlAux.bad[d] + (err && err.detail ? "(" + String(err.detail).slice(0, 60) + ")" : ""));
+        return next();
+      });
+    }
+    cnFlAux.pend.init = next().then(function(lm){ cnFlAux.pend.init = null; return lm; }, function(e){ cnFlAux.pend.init = null; throw e; });
+    return cnFlAux.pend.init;
   }
   function cnFlEuler(m){
     /* facialTransformationMatrixes[0].data (4x4, column-major): R[row][col] = data[col*4+row]
@@ -13625,51 +13667,102 @@
     function rd(v){ return Math.round(v * 10) / 10; }
     return { yaw: rd(Math.atan2(r02, r22) * D), pitch: rd(Math.asin(Math.max(-1, Math.min(1, -r12))) * D), roll: rd(Math.atan2(r10, r11) * D) };
   }
-  function cnFlDetect(cv){
-    return cnFlInit().then(function(lm){
-      var r = lm.detect(cv);
-      var L = (r && r.faceLandmarks && r.faceLandmarks[0]) || null;
-      var pose = null, blink = null;
-      try {
-        var bs = r && r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
-        if (bs){
-          blink = {};
-          for (var i = 0; i < bs.length; i++){
-            var nm = bs[i].categoryName;
-            if (nm === "eyeBlinkLeft" || nm === "eyeBlinkRight") blink[nm] = Math.round(bs[i].score * 1000) / 1000;
-          }
+  function cnFlExtract(r, d){
+    var L = (r && r.faceLandmarks && r.faceLandmarks[0]) || null;
+    var pose = null, blink = null;
+    try {
+      var bs = r && r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
+      if (bs){
+        blink = {};
+        for (var i = 0; i < bs.length; i++){
+          var nm = bs[i].categoryName;
+          if (nm === "eyeBlinkLeft" || nm === "eyeBlinkRight") blink[nm] = Math.round(bs[i].score * 1000) / 1000;
         }
-      } catch (e) {}
-      try {
-        var mtx = r && r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
-        if (mtx && mtx.data && mtx.data.length >= 12) pose = cnFlEuler(mtx.data);
-      } catch (e) {}
-      return { L: L, pose: pose, blink: blink, engine: "face_landmarker", delegate: cnFlAux.info && cnFlAux.info.delegate };
+      }
+    } catch (e) {}
+    try {
+      var mtx = r && r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
+      if (mtx && mtx.data && mtx.data.length >= 12) pose = cnFlEuler(mtx.data);
+    } catch (e) {}
+    return { L: L || null, pose: pose, blink: blink, engine: "face_landmarker", delegate: d };
+  }
+  function cnFlRunOne(d, cv){
+    return cnFlGet(d).then(function(lm){
+      var r;
+      try { r = lm.detect(cv); }
+      catch (err){ var e = new Error("fl_detect_err"); e.code = "fl_detect_err"; e.detail = d + ": " + cnErrCode(err); throw e; }
+      return cnFlExtract(r, d);
+    });
+  }
+  /* FaceLandmarker 감지 — active 델리게이트(모바일=CPU)로 먼저, 예외·빈 결과면 CPU 인스턴스로 한 번 더 시도. 성공한 델리게이트를 캐시. */
+  function cnFlDetect(cv, trace){
+    trace = trace || [];
+    return cnFlInit().then(function(){
+      var first = cnFlAux.active, order = [first];
+      if (first !== "CPU") order.push("CPU");
+      var i = 0;
+      function attempt(){
+        var d = order[i++];
+        if (!d) return { L: null, pose: null, blink: null, engine: "face_landmarker", delegate: first };
+        if (i > 1 && cnFlAux.bad[d]){ trace.push("FL-" + d + ":이전오류(" + cnFlAux.bad[d] + ")"); return attempt(); }
+        return cnFlRunOne(d, cv).then(function(o){
+          if (o.L){
+            if (d !== first){ cnFlSetActive(d); trace.push("FL-" + d + ":전환성공"); }
+            return o;
+          }
+          trace.push("FL-" + d + ":빈결과");
+          return attempt();
+        }, function(err){
+          trace.push("FL-" + d + ":오류(" + cnErrCode(err) + ")");
+          /* 실패한 델리게이트 인스턴스는 버린다(모바일 GPU 컨텍스트 손실 등) */
+          try { if (cnFlAux.inst[d] && cnFlAux.inst[d].close) cnFlAux.inst[d].close(); } catch (e2) {}
+          delete cnFlAux.inst[d];
+          cnFlAux.bad[d] = cnErrCode(err);
+          return attempt();
+        });
+      }
+      return attempt();
+    });
+  }
+  /* 기존 FaceMesh 폴백 — 못 돌면 fm_fail, 돌았는데 얼굴이 없으면 fm_empty */
+  function cnFmFaceMesh(cv, trace){
+    var errs = [], ran = false;
+    function send(conf){
+      return cnFmSend(cv, { minDetectionConfidence: conf, minTrackingConfidence: conf }).then(function(r){
+        ran = true;
+        var L = r && r.multiFaceLandmarks && r.multiFaceLandmarks[0];
+        return L ? { L: L, pose: null, blink: null, engine: "face_mesh", delegate: null } : null;
+      });
+    }
+    return send(0.5).catch(function(e){ errs.push(cnErrCode(e)); return null; }).then(function(o){
+      return o || send(0.25).catch(function(e){ errs.push(cnErrCode(e)); return null; });
+    }).then(function(o){
+      if (o){ trace.push("FM:성공"); return o; }
+      var e = new Error(ran ? "fm_empty" : "fm_fail"); e.code = ran ? "fm_empty" : "fm_fail"; e.detail = errs.join(" | ");
+      trace.push(ran ? "FM:빈결과" : "FM:오류(" + (errs[0] || "fail") + ")");
+      throw e;
     });
   }
   function cnFmDetect1(cv, dbg){
-    /* FaceLandmarker 우선 → (로드·감지 실패 또는 얼굴 못 찾음) 기존 FaceMesh 로 자동 폴백 */
-    var t = performance.now();
-    function fmFallback(reason){
-      if (dbg && reason) dbg.flErr = String(reason).slice(0, 160);
-      function send(conf){
-        return cnFmSend(cv, { minDetectionConfidence: conf, minTrackingConfidence: conf }).then(function(r){
-          var L = r && r.multiFaceLandmarks && r.multiFaceLandmarks[0];
-          if (L) return { L: L, pose: null, blink: null, engine: "face_mesh", delegate: null };
-          return null;
-        });
-      }
-      return send(0.5).catch(function(){ return null; }).then(function(o){ return o || send(0.25).catch(function(){ return null; }); }).then(function(o){
-        if (!o) throw new Error("noface");
-        return o;
-      });
+    /* FaceLandmarker(모바일 CPU 우선·GPU 실패/빈 결과 시 CPU 재시도) → (로드 실패·얼굴 못 찾음) 기존 FaceMesh 로 자동 폴백.
+       실패는 code 로 구분한다: noface(엔진은 돌았는데 얼굴 없음) / fm_fail·fl_load(엔진·네트워크 문제). */
+    var t = performance.now(), trace = [];
+    function done(o){ o.ms = Math.round(performance.now() - t); o.trace = trace.slice(); if (dbg){ try { dbg.trace = o.trace; } catch (e) {} } return o; }
+    function fail(code, detail){
+      var e = new Error(code); e.code = code; e.detail = String(detail || "").slice(0, 240); e.trace = trace.slice(); e.ms = Math.round(performance.now() - t);
+      if (dbg){ try { dbg.trace = e.trace; dbg.failCode = code; dbg.errDetail = e.detail; } catch (e2) {} }
+      return e;
     }
-    return cnFlDetect(cv).then(function(o){
-      if (o.L) return o;
-      return fmFallback("noface_fl");
+    return cnFlDetect(cv, trace).then(function(o){
+      if (o.L) return done(o);
+      return cnFmFaceMesh(cv, trace).then(done, function(e2){ throw fail("noface", (e2 && e2.detail) || ""); });
     }, function(e1){
-      return fmFallback((e1 && e1.message) || e1);
-    }).then(function(o){ o.ms = Math.round(performance.now() - t); return o; });
+      trace.push("FL:초기화실패(" + cnErrCode(e1) + ")");
+      return cnFmFaceMesh(cv, trace).then(done, function(e2){
+        var ran = e2 && e2.code === "fm_empty";
+        throw fail(ran ? "noface" : "fm_fail", "fl=" + ((e1 && (e1.detail || e1.message)) || "") + " | fm=" + ((e2 && (e2.detail || e2.message)) || ""));
+      });
+    });
   }
   function cnFmWarnText(pose, blink){
     var msgs = [];
@@ -13688,8 +13781,18 @@
     var el = document.getElementById(id); if (!el) return;
     if (text){ el.textContent = text; el.hidden = false; } else { el.hidden = true; el.textContent = ""; }
   }
+  /* 자동 인식 실패 한 줄 안내 — 엔진/네트워크 오류(fm_fail 등)와 얼굴 없음(noface)을 구분하고, 실제 원인 코드·메시지를 그대로 보여준다.
+     다음 실기기 캡처에서 원인이 한눈에 보이도록 문장을 뭉개지 않는다. */
+  function cnFmFailText(err, what){
+    var e = err || {}, code = e.code || "noface";
+    var tr = (e.trace || []).slice(-5).join(" › ");
+    var d = String(e.detail || "").replace(/\s+/g, " ").trim().slice(0, 70);
+    var head = (code === "noface") ? ((what || "얼굴") + "을 찾지 못했어요 · 자동 인식 실패") : "자동 인식 엔진 오류(" + code + ")";
+    return head + " · 원인: " + (tr || code) + (d ? " · " + d : "");
+  }
   window.__cnFmWarnText = cnFmWarnText;
   window.__cnFmShowWarn = cnFmShowWarn;
+  window.__cnFmFailText = cnFmFailText;
 
   function cnFmRescue(pre, W, H, dbg){
     /* 1차에서 얼굴을 못 찾았을 때: 가운데 정사각(짧은 변의 72%) 크롭으로 한 번 더 시도 */
@@ -13707,7 +13810,7 @@
       if (o.blink) dbg.blink = o.blink;
       if (o.engine) { dbg.engine = o.engine; dbg.delegate = o.delegate || null; }
       return cnFmMapL(L, x0 / W, y0 / H, side / W, side / H);
-    }, function(e){ dbg.rescue = { ok: false, err: String((e && e.message) || e) }; return null; });
+    }, function(e){ dbg.rescue = { ok: false, err: String((e && e.message) || e), code: (e && e.code) || "noface", detail: String((e && e.detail) || "").slice(0, 160), trace: (e && e.trace) || [] }; return null; });
   }
   function cnFmRecognize(img, kind){
     var dbg = { kind: kind, start: Date.now(), path: "single" };
@@ -13723,13 +13826,15 @@
       return cnFmDetect1(pre.cv, dbg).then(function(o1){
         dbg.engine = o1.engine; dbg.delegate = o1.delegate || null;
         dbg.pose = o1.pose || null; dbg.blink = o1.blink || null;
-        dbg.pass1 = { ms: o1.ms, n: o1.L ? o1.L.length : 0 };
+        dbg.pass1 = { ms: o1.ms, n: o1.L ? o1.L.length : 0, trace: o1.trace || [] };
         var L1 = o1.L;
         if (!cnFmValid(L1)){
           dbg.path = "rescue";
           return cnFmRescue(pre, W, H, dbg).then(function(Lr){
             if (Lr) return { L: Lr, pre: pre };
-            throw new Error("noface");
+            var rr = dbg.rescue || {};
+            var re = new Error(rr.code || "noface"); re.code = rr.code || "noface"; re.detail = rr.detail || ""; re.trace = rr.trace || [];
+            throw re;
           });
         }
         var b = cnFmBBox(L1);
@@ -13772,6 +13877,13 @@
     }).then(function(res){
       dbg.ms = Math.round(performance.now() - tAll);
       return res;
+    }, function(e){
+      /* 실패 원인을 화면(토스트·배지)과 __fmDebug 에 그대로 남긴다 — noface(얼굴 없음)와 엔진/네트워크 오류를 구분 */
+      dbg.ms = Math.round(performance.now() - tAll);
+      dbg.failCode = (e && e.code) || "noface";
+      dbg.trace = (e && e.trace) || dbg.trace || [];
+      dbg.errDetail = String((e && (e.detail || e.message)) || "").slice(0, 240);
+      throw e;
     });
   }
   window.__cnFmRecognize = cnFmRecognize;
@@ -14478,17 +14590,19 @@
       var b = btn || $("clAuto");
       if (b.disabled) return;
       var lb = b.textContent; b.disabled = true; b.textContent = "인식 중…";
+      try { cnFmShowWarn("clFmWarn", "눈매를 자동으로 인식하는 중…"); } catch (e0) {}
       cnFmRecognize(img, "lash").then(function(res){
         var L = res && res.L;
-        if (!L) throw new Error("noface");
+        if (!L){ var ne = new Error("noface"); ne.code = "noface"; throw ne; }
         applyLandmarks(L); pushHistory(); draw(); updateBar();
         try { var d = window.__fmDebug.lash || {}; cnFmShowWarn("clFmWarn", cnFmWarnText(d.pose, d.blink)); } catch (e) {}
         toast("눈매를 인식해 가이드를 배치했습니다. 점을 끌어 미세 조정하세요.");
       }).catch(function(err){
-        var m = String((err && err.message) || "");
-        try { cnFmShowWarn("clFmWarn", ""); } catch (e2) {}
-        if (m === "noface") toast("사진에서 눈을 찾지 못했어요. 점을 끌어 맞춰 주세요.");
-        else toast("자동 인식을 건너뛰었어요. 점을 끌어 맞춰 주세요.");
+        var code = (err && err.code) || "noface";
+        /* 실패 원인은 배지에 한 줄로 — 얼굴이 없는 것(noface)과 엔진·네트워크 오류를 구분한다 */
+        try { cnFmShowWarn("clFmWarn", cnFmFailText(err, "눈")); } catch (e2) {}
+        if (code === "noface") toast("사진에서 눈을 찾지 못했어요. ‘점 직접 배치’로 점을 놓아 주세요.");
+        else toast("자동 인식 엔진에 문제가 생겼어요. 아래 원인을 확인해 주세요.");
         draw(); updateBar();
       }).then(function(){ b.disabled = false; b.textContent = lb; });
     }
@@ -14501,7 +14615,8 @@
       readImage(f, function(im){
         img = im; imgW = im.naturalWidth || im.width; imgH = im.naturalHeight || im.height;
         st.off = { x: 0, y: 0 }; st.auto = false;
-        defaultLashAnchors();
+        /* 인식 성공 전에는 기본(가짜) 기준점을 깔지 않는다 — 실패한 사진 위에 엉뚱한 점이 남지 않게 */
+        st.anchors = {};
         hist = []; hidx = -1;
         empty.style.display = "none";
         fit(); pushHistory(); updateBar();
@@ -14512,6 +14627,14 @@
       });
     });
     $("clAuto").addEventListener("click", function(){ runAuto(this); });
+    /* 수동 배치 — 자동 인식이 안 될 때만 사용자가 눌러 기본 위치에 기준점을 만든다 */
+    var clMan = $("clManual");
+    if (clMan) clMan.addEventListener("click", function(){
+      if (!img){ toast("먼저 사진을 추가해 주세요."); return; }
+      defaultLashAnchors(); st.auto = false;
+      pushHistory(); draw(); updateBar();
+      toast("기준점을 기본 위치에 배치했습니다. 점을 끌어 맞춰 주세요.");
+    });
 
     /* ── 저장 (가이드선 합성 PNG) ── */
     $("clSave").addEventListener("click", function(){
@@ -15197,7 +15320,8 @@
       readImage(f, function(im){
         img = im; imgW = im.naturalWidth || im.width; imgH = im.naturalHeight || im.height;
         st.off = { x: 0, y: 0 }; st.scale = 1; syncScaleUI();
-        defaultAnchors();
+        /* 인식 성공 전에는 기본(가짜) 앵커·눈썹 점을 깔지 않는다 — 실패한 사진 위에 엉뚱한 점이 남지 않게 */
+        st.anchors = {}; st.pts = {}; st.orig = null;
         hist = []; hidx = -1;
         empty.style.display = "none";
         st.orig = null;
@@ -15352,9 +15476,10 @@
       var b = btn || $("cbAuto");
       if (b.disabled) return;
       var lb = b.textContent; b.disabled = true; b.textContent = "인식 중…";
+      try { cnFmShowWarn("cbFmWarn", "얼굴·눈썹을 자동으로 인식하는 중…"); } catch (e0) {}
       cnFmRecognize(img, "brow").then(function(res){
         var L = res && res.L;
-        if (!L) throw new Error("noface");
+        if (!L){ var ne = new Error("noface"); ne.code = "noface"; throw ne; }
         applyLandmarks(L);
         var before = symMetrics();
         symmetrize();
@@ -15362,10 +15487,11 @@
         try { var d = window.__fmDebug.brow || {}; cnFmShowWarn("cbFmWarn", cnFmWarnText(d.pose, d.blink)); } catch (e) {}
         toast("얼굴·눈썹 인식 완료 — 좌우 대칭 " + (before ? before.sym + "% → " : "") + "보정했습니다. 점을 끌어 미세 조정하세요.");
       }).catch(function(err){
-        var m = String((err && err.message) || "");
-        try { cnFmShowWarn("cbFmWarn", ""); } catch (e2) {}
-        if (m === "noface") toast("사진에서 얼굴을 찾지 못했어요. 점을 끌어 맞춰 주세요.");
-        else toast("자동 인식을 건너뛰었어요. 점을 끌어 맞춰 주세요.");
+        var code = (err && err.code) || "noface";
+        /* 실패 원인은 배지에 한 줄로 — 얼굴이 없는 것(noface)과 엔진·네트워크 오류를 구분한다 */
+        try { cnFmShowWarn("cbFmWarn", cnFmFailText(err, "얼굴")); } catch (e2) {}
+        if (code === "noface") toast("사진에서 얼굴을 찾지 못했어요. ‘설정 → 가이드 전체 초기화’로 점을 직접 배치할 수 있어요.");
+        else toast("자동 인식 엔진에 문제가 생겼어요. 아래 원인을 확인해 주세요.");
         draw(); updateSymBar();
       }).then(function(){ b.disabled = false; b.textContent = lb; });
     }
