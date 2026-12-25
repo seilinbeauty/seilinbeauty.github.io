@@ -13422,6 +13422,15 @@
     return '<svg class="cn-svg" viewBox="0 0 400 152" role="img" aria-label="추천 눈썹 모양 예상 미리보기 (참고용)">' + defs + body + '</svg>';
   }
 
+  /* ── 캔버스 좌표 단일 변환 (속눈썹펌·반영구 공용) ──
+     FaceMesh 정규화 좌표(0~1, 원본 사진 기준) ↔ 캔버스 CSS 픽셀.
+     사진은 캔버스 폭을 꽉 채우고 높이는 사진 비율(CH = CW × imgH/imgW)로 맞춰 그리므로
+     정규화 좌표 (nx, ny) 는 항상 (nx × CW, ny × CH) 에 대응한다. */
+  function cnNormToCanvas(nx, ny, cw, ch){ return { x: nx * cw, y: ny * ch }; }
+  function cnCanvasToNorm(x, y, cw, ch){ return { x: x / cw, y: y / ch }; }
+  window.__cnNormToCanvas = cnNormToCanvas;
+  window.__cnCanvasToNorm = cnCanvasToNorm;
+
   /* ── 정적 이미지 미리보기 (assets/curl · assets/brow, 없으면 인라인 SVG 폴백) ── */
   var CN_ASSET = { curl: "assets/curl/curl-", brow: "assets/brow/brow-", tech: "assets/brow/tech-" };
   var CN_CURL_SLUG = { J: "j", JC: "jc", C: "c", CC: "c", LC: "lc", L: "l", "L+": "l", U: "u", M: "u", CU: "u", CUL: "u", D: "d" };
@@ -13703,7 +13712,7 @@
     var hist = [], hidx = -1, HM = 40;
 
     function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
-    function toCss(p){ return { x: (p.x + st.off.x) * S, y: (p.y + st.off.y) * S }; }
+    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }
     function defaultLashAnchors(){
       var W = imgW, H = imgH;
       var cy = H * 0.47, ew = W * 0.15, eh = H * 0.055;
@@ -13842,10 +13851,10 @@
       ctx.stroke();
       ctx.restore();
     }
-    function label(txt, x, y, color){
+    function label(txt, x, y, color, align){
       ctx.save();
       ctx.font = "700 10.5px Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
       ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
@@ -13868,8 +13877,8 @@
       ctx.restore();
     }
     function draw(){
-      if (!img || CW < 10) return;
-      S = CW / imgW; CH = Math.round(imgH * S);
+      if (!img) return;
+      if (!syncCanvasSize()) return;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, CW, CH);
       ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, CW, CH);
@@ -13903,23 +13912,40 @@
       /* 기준점 */
       ANC.forEach(function(k){
         if (!A[k]) return;
-        var isBrow = k.charAt(1) === "B";
+        var isBrow = k.charAt(1) === "B", p = A[k];
         ctx.save();
-        ctx.beginPath(); ctx.arc(A[k].x, A[k].y, isBrow ? 3.8 : 4.4, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, isBrow ? 3.8 : 4.4, 0, Math.PI * 2);
         ctx.fillStyle = isBrow ? "#fbbf24" : "#34d399"; ctx.fill();
         ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.restore();
-        if (!exporting) label(AN_LABEL[k], A[k].x, A[k].y - 8, isBrow ? "#fde68a" : "#a7f3d0");
+        if (exporting) return;
+        var tx = p.x, ty = p.y - 8, al = "center";
+        if (k === "lO"){ tx = p.x - 7; ty = p.y + 5; al = "right"; }
+        else if (k === "rO"){ tx = p.x + 7; ty = p.y + 5; al = "left"; }
+        else if (k === "lI"){ tx = p.x + 5; ty = p.y - 11; al = "left"; }
+        else if (k === "rI"){ tx = p.x - 5; ty = p.y - 11; al = "right"; }
+        else if (k === "lLo" || k === "rLo"){ ty = p.y + 16; }
+        else if (k === "lP" || k === "rP"){ ty = p.y + 17; }
+        label(AN_LABEL[k], tx, ty, isBrow ? "#fde68a" : "#a7f3d0", al);
       });
     }
 
-    function fit(){
-      if (!img) return;
+    function syncCanvasSize(){
+      if (!img) return false;
       var w = stage.clientWidth || 0;
-      if (w < 20) return;
-      CW = w; S = CW / imgW; CH = Math.round(imgH * S);
-      cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
-      cv.style.height = CH + "px";
+      if (w < 20) return false;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      /* 사진이 바뀌면(가로·세로 크기 변경) S·CH 를 항상 다시 계산 — 이전 사진 기준 크기가 남아 생기는 밀림·검은 띠 방지 */
+      CW = w; S = CW / imgW; CH = Math.max(1, Math.round(imgH * S));
+      var bw = Math.max(1, Math.round(CW * DPR)), bh = Math.max(1, Math.round(CH * DPR));
+      if (cv.width !== bw) cv.width = bw;
+      if (cv.height !== bh) cv.height = bh;
+      cv.style.width = "100%";
+      cv.style.height = "auto";   /* 속성 비율(CW:CH = 사진 비율) 그대로 — 캔버스와 사진이 항상 1:1 일치, 검은 띠 없음 */
+      return true;
+    }
+    function fit(){
+      if (!syncCanvasSize()) return;
       draw();
     }
 
@@ -13952,7 +13978,8 @@
       if (!drag) return;
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
-      var dx = dxCss / S, dy = dyCss / S;
+      var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
+      var dx = dn.x * imgW, dy = dn.y * imgH;
       if (drag.kind === "photo"){
         st.off.x = drag.orig.x + dx; st.off.y = drag.orig.y + dy;
       } else if (drag.kind === "anc"){
@@ -13989,7 +14016,7 @@
     }
     function applyLandmarks(L){
       var W = imgW, H = imgH;
-      function xy(i){ return { x: L[i].x * W, y: L[i].y * H }; }
+      function xy(i){ return window.__cnNormToCanvas(L[i].x, L[i].y, W, H); }
       function lr(i, j){ var a = xy(i), b = xy(j); return a.x <= b.x ? [a, b] : [b, a]; }
       var o = lr(33, 263), inn = lr(133, 362), up = lr(159, 386), lo = lr(145, 374), br = lr(105, 334);
       var hasIris = !!(L[468] && L[473]);
@@ -14043,6 +14070,7 @@
         hist = []; hidx = -1;
         empty.style.display = "none";
         fit(); pushHistory(); updateBar();
+        requestAnimationFrame(fit); setTimeout(fit, 200);
         toast("사진을 추가했습니다. 눈매를 자동으로 인식합니다.");
         runAuto();
       });
@@ -14094,6 +14122,8 @@
       draw();
     });
     window.addEventListener("resize", function(){ clearTimeout(window.__clFitT); window.__clFitT = setTimeout(fit, 120); });
+    window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
+    if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__clFitT); window.__clFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
       if (ev && ev.detail && ev.detail.view === "v_consult_lash") setTimeout(fit, 30);
     });
@@ -14219,7 +14249,7 @@
       computeLayout();
       if (!(st.thick > 0)) st.thick = Math.max(8, W * 0.012);
     }
-    function toCss(p){ return { x: (p.x + st.off.x) * S, y: (p.y + st.off.y) * S }; }
+    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }
 
     /* ── 히스토리 ── */
     function snap(){ return JSON.stringify({ a: st.anchors, p: st.pts, o: st.off, pat: st.pat, thick: st.thick, sc: st.scale }); }
@@ -14394,17 +14424,17 @@
         for (k = 0; k < 22; k++){ dot(rnd(), 0.34); }
       }
     }
-    function label(txt, x, y, color){
+    function label(txt, x, y, color, align){
       ctx.save();
       ctx.font = "700 10.5px Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
       ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
     }
     function draw(){
-      if (!img || CW < 10) { return; }
-      S = CW / imgW; CH = Math.round(imgH * S);
+      if (!img) return;
+      if (!syncCanvasSize()) return;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, CW, CH);
       ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, CW, CH);
@@ -14521,13 +14551,22 @@
       try { updateSymBar(); } catch (e) {}
     }
 
-    function fit(){
-      if (!img) return;
+    function syncCanvasSize(){
+      if (!img) return false;
       var w = stage.clientWidth || 0;
-      if (w < 20) return;
-      CW = w; S = CW / imgW; CH = Math.round(imgH * S);
-      cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
-      cv.style.height = CH + "px";
+      if (w < 20) return false;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      /* 사진이 바뀌면(가로·세로 크기 변경) S·CH 를 항상 다시 계산 — 이전 사진 기준 크기가 남아 생기는 밀림·검은 띠 방지 */
+      CW = w; S = CW / imgW; CH = Math.max(1, Math.round(imgH * S));
+      var bw = Math.max(1, Math.round(CW * DPR)), bh = Math.max(1, Math.round(CH * DPR));
+      if (cv.width !== bw) cv.width = bw;
+      if (cv.height !== bh) cv.height = bh;
+      cv.style.width = "100%";
+      cv.style.height = "auto";   /* 속성 비율(CW:CH = 사진 비율) 그대로 — 캔버스와 사진이 항상 1:1 일치, 검은 띠 없음 */
+      return true;
+    }
+    function fit(){
+      if (!syncCanvasSize()) return;
       draw();
     }
 
@@ -14573,7 +14612,8 @@
       if (!drag) return;
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
-      var dx = dxCss / S, dy = dyCss / S;
+      var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
+      var dx = dn.x * imgW, dy = dn.y * imgH;
       if (drag.kind === "scale") {
         var pp = evtXY(e), pivC = toCss(scalePivot());
         var d1 = Math.sqrt((pp.x - pivC.x) * (pp.x - pivC.x) + (pp.y - pivC.y) * (pp.y - pivC.y));
@@ -14612,6 +14652,7 @@
         empty.style.display = "none";
         st.orig = null;
         fit(); pushHistory(); updateSymBar();
+        requestAnimationFrame(fit); setTimeout(fit, 200);
         toast("사진을 추가했습니다. 얼굴·눈썹을 자동으로 인식합니다.");
         runAuto();
       });
@@ -14714,7 +14755,7 @@
     }
     function applyLandmarks(L){
       var W = imgW, H = imgH;
-      function xy(i){ return { x: L[i].x * W, y: L[i].y * H }; }
+      function xy(i){ return window.__cnNormToCanvas(L[i].x, L[i].y, W, H); }
       function lr(i, j){ var a = xy(i), b = xy(j); return a.x <= b.x ? [a, b] : [b, a]; }
       var o = lr(33, 263), inn = lr(133, 362), nose = lr(98, 327);
       var el = o[0], er = o[1], il = inn[0], ir = inn[1], nl = nose[0], nr = nose[1];
@@ -15005,6 +15046,8 @@
     /* ── 화면 전환·크기 변경 ── */
     window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, tech: st.tech, browColor: st.browColor, colorPicked: st.colorPicked, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics() }; };
     window.addEventListener("resize", function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 120); });
+    window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
+    if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
       if (ev && ev.detail && ev.detail.view === "v_consult_brow") setTimeout(fit, 30);
     });
