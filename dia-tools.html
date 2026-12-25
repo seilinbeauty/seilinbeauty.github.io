@@ -781,6 +781,7 @@
   .cb-stage canvas{display:block;width:100%;height:auto;cursor:grab;}
   .cb-stage canvas.is-drag{cursor:grabbing;}
   .cb-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#cbd5e1;font-size:12.5px;line-height:1.6;background:#111827;}
+  .cn-fmwarn{margin-top:8px;padding:8px 11px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:12px;font-weight:700;line-height:1.45;}
   .cb-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px;font-size:11px;color:#6b7280;}
   .cb-legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle;}
   .cb-chk{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:#374151;font-weight:600;}
@@ -2543,6 +2544,7 @@
             <button type="button" class="cb-btn" id="clAuto">눈매 자동 인식·배치</button>
             <button type="button" class="cb-btn" id="clSave">저장</button>
             <button type="button" class="cb-btn cb-lock" id="clLock" aria-pressed="false">사진 잠금</button>
+            <button type="button" class="cb-btn" id="clLabels" aria-pressed="false" aria-label="포인트 이름 표시" title="포인트 이름 표시">라벨</button>
             <button type="button" class="cb-btn" id="clUndo" aria-label="실행 취소" title="실행 취소">↶</button>
             <button type="button" class="cb-btn" id="clRedo" aria-label="다시 실행" title="다시 실행">↷</button>
             <button type="button" class="cb-btn" id="clHelpBtn">사용법</button>
@@ -2552,7 +2554,7 @@
             <b>사용법</b><br>
             ① <b>+ 사진 추가</b>로 고객 눈 사진을 올리면 눈매를 자동으로 인식해 가이드를 배치합니다.<br>
             ② 자동 인식이 안 되면 눈머리·눈꼬리·상·하안검·동공·눈썹 기준점을 끌어 맞추면 아래 분석 수치가 바로 바뀝니다.<br>
-            ③ <b>미리보기 컬</b>을 고르면 눈꺼풀 위 컬 아치가 바뀝니다. <b>사진 잠금</b>을 켜면 사진은 그대로 두고 가이드·기준점만 움직입니다.<br>
+            ③ <b>미리보기 컬</b>을 고르면 눈꺼풀 위 속눈썹 리프트선이 바뀝니다. <b>라벨</b>을 켜면 기준점 이름이 겹치지 않게 표시되고, 점을 끌면 그 점의 이름만 크게 보입니다. <b>사진 잠금</b>을 켜면 사진은 그대로 두고 가이드·기준점만 움직입니다.<br>
             ④ <b>저장</b>을 누르면 가이드선을 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
           </div>
           <div class="cb-techbar">
@@ -2566,18 +2568,19 @@
                 <button type="button" class="cb-chip" data-curl="D">D컬</button>
               </div>
             </div>
-            <div class="cb-techrow"><span class="cb-tl">가이드선 투명도</span><input type="range" id="clGuideOp" min="10" max="100" value="85" aria-label="가이드선 투명도"><em class="cb-tv" id="clGuideOpV">85%</em></div>
+            <div class="cb-techrow"><span class="cb-tl">가이드선 투명도</span><input type="range" id="clGuideOp" min="10" max="100" value="60" aria-label="가이드선 투명도"><em class="cb-tv" id="clGuideOpV">60%</em></div>
             <div class="cb-techrow"><span class="cb-tl">미리보기 크기</span><input type="range" id="clCurlSize" min="60" max="150" value="100" aria-label="컬 미리보기 크기"><em class="cb-tv" id="clCurlSizeV">100%</em></div>
           </div>
           <div class="cb-stage" id="clStage">
             <canvas id="clCanvas" aria-label="눈매 가이드 편집 화면"></canvas>
             <div class="cb-empty" id="clEmpty">+ 사진 추가를 눌러 고객 눈 사진을 올려 주세요.<br>사진을 올리면 눈매를 자동으로 인식해 가이드를 배치합니다. 사진은 저장되지 않습니다.</div>
           </div>
+          <div class="cn-fmwarn" id="clFmWarn" role="status" hidden></div>
           <div class="cb-legend">
             <span><i style="background:#93c5fd;"></i>눈꼬리 기준선(수평·대각)</span>
             <span><i style="background:#34d399;"></i>상·하안검 아치</span>
             <span><i style="background:#f9a8d4;"></i>SPINE(중심축)</span>
-            <span><i style="background:#fb7185;"></i>추천 컬 미리보기 아치</span>
+            <span><i style="background:#fb7185;"></i>추천 컬 미리보기(속눈썹 리프트선)</span>
             <span><i style="background:#34d399;"></i>기준점(눈머리·눈꼬리·동공·눈썹)</span>
           </div>
           <div class="cb-bar cl-bar4" id="clBar">
@@ -2704,7 +2707,7 @@
               <label><input type="checkbox" id="cbShowGuide" checked> 가이드선</label>
               <label><input type="checkbox" id="cbShowSpine" checked> SPINE</label>
               <label><input type="checkbox" id="cbShowShape" checked> 모양선</label>
-              <label><input type="checkbox" id="cbShowLabels" checked> 포인트 이름</label>
+              <label><input type="checkbox" id="cbShowLabels"> 포인트 이름</label>
             </div>
             <div class="btn-row">
               <button type="button" class="cb-btn" id="cbResetOff">사진 위치 초기화</button>
@@ -2738,6 +2741,7 @@
             <canvas id="cbCanvas" aria-label="눈썹 대칭 가이드 편집 화면"></canvas>
             <div class="cb-empty" id="cbEmpty">+ 사진 추가를 눌러 고객 얼굴 사진을 올려 주세요.<br>사진을 올리면 얼굴·눈썹을 자동으로 인식해 대칭 가이드를 배치합니다. 사진은 저장되지 않습니다.</div>
           </div>
+          <div class="cn-fmwarn" id="cbFmWarn" role="status" hidden></div>
           <div class="cb-legend">
             <span><i style="background:#f4c56a;"></i>A~E 모양선(눈썹 아웃라인)</span>
             <span><i style="background:#67e8f9;"></i>원본 인식(대칭 보정 전)</span>
@@ -13431,6 +13435,348 @@
   window.__cnNormToCanvas = cnNormToCanvas;
   window.__cnCanvasToNorm = cnCanvasToNorm;
 
+  /* ── 얼굴 인식 공용 엔진 (2026-12-26): 인식 전용 오프스크린 전처리 + 2차 크롭 재인식 + 진단 로그 ──
+     · 화면에 표시하는 사진(img)과 그리기 캔버스는 건드리지 않는다 — 인식(FaceMesh.send)에 넘기는 캔버스에서만 보정한다.
+     · 어두운 사진(평균 휘도 < 95)·저대비 사진(표준편차 < 30)만 자동 감마·완만한 대비 보정, 정상 사진은 그대로 통과.
+     · 얼굴이 작은 사진(짧은 변 대비 얼굴 폭·높이 < 0.55)은 얼굴 중심 1.6배 정사각 박스로 잘라(긴 변 640~800px) 2차 인식 후 정규화 좌표로 역변환한다.
+     · 결과 경로·수치는 window.__fmDebug[kind] 에만 기록한다(화면 미노출). */
+  window.__fmDebug = { lash: null, brow: null };
+  var CN_FM_BASES = [
+    "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/",
+    "https://unpkg.com/@mediapipe/face_mesh@0.4.1633559619/"
+  ];
+  var cnFmBase = null, cnFmLoadP = null, cnFmAux = { warm: null };
+  function cnFmLoadScript(base){
+    return new Promise(function(res, rej){
+      var sc = document.createElement("script"); sc.src = base + "face_mesh.js"; sc.async = true;
+      var done = false;
+      sc.onload = function(){ if (done) return; done = true; window.FaceMesh ? res() : rej(new Error("nofm")); };
+      sc.onerror = function(){ if (done) return; done = true; rej(new Error("cdn")); };
+      document.head.appendChild(sc);
+      setTimeout(function(){ if (!done && !window.FaceMesh){ done = true; rej(new Error("timeout")); } }, 12000);
+    });
+  }
+  function cnFmLoad(){
+    if (window.FaceMesh) return Promise.resolve(cnFmBase || CN_FM_BASES[0]);
+    if (cnFmLoadP) return cnFmLoadP;
+    var i = 0, tried = [];
+    function next(){
+      if (i >= CN_FM_BASES.length){ cnFmLoadP = null; var e = new Error("cdn"); e.tried = tried; return Promise.reject(e); }
+      var base = CN_FM_BASES[i++];
+      return cnFmLoadScript(base).then(function(){ cnFmBase = base; return base; },
+        function(err){ tried.push(base.split("/")[2] + ":" + err.message); return next(); });
+    }
+    cnFmLoadP = next();
+    return cnFmLoadP;
+  }
+  function cnFmSend(input, opts){
+    /* 한 번의 인식마다 새 FaceMesh 인스턴스를 만들어 쓴다 — 인스턴스를 재사용하면 직전 프레임의
+       빈/이전 결과가 먼저 onResults 로 들어와 엉뚱한 좌표로 처리될 수 있다(실측: 16:9·원거리에서 faces 0). */
+    return cnFmLoad().then(function(base){
+      return new Promise(function(res, rej){
+        var fm = null, done = false;
+        var to = setTimeout(function(){ if (!done){ done = true; rej(new Error("timeout")); try { fm && fm.close && fm.close(); } catch (e) {} } }, 40000);
+        try {
+          fm = new window.FaceMesh({ locateFile: function(f){ return base + f; } });
+          fm.setOptions(Object.assign({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }, opts || {}));
+          fm.onResults(function(r){ if (done) return; done = true; clearTimeout(to); try { fm.close && fm.close(); } catch (e) {} res(r); });
+          var pr = fm.send({ image: input });
+          if (pr && pr.catch) pr.catch(function(e){ if (!done){ done = true; clearTimeout(to); try { fm.close && fm.close(); } catch (e2) {} rej(e); } });
+        } catch (e) { if (!done){ done = true; clearTimeout(to); try { fm && fm.close && fm.close(); } catch (e2) {} rej(e); } }
+      });
+    });
+  }
+  function cnFmWarm(){
+    if (cnFmAux.warm) return cnFmAux.warm;
+    /* FaceLandmarker 우선 워밍업(모델·WASM·GPU 셰이더 캐시) → 실패하면 FaceMesh 워밍업 */
+    cnFmAux.warm = cnFlInit().then(function(lm){
+      try {
+        var c = document.createElement("canvas"); c.width = 96; c.height = 96;
+        var x = c.getContext("2d"); x.fillStyle = "#8b8f96"; x.fillRect(0, 0, 96, 96);
+        lm.detect(c);
+      } catch (e) {}
+      try { window.__fmDebug.loaded = (cnFlAux.info && cnFlAux.info.base) || "tasks-vision"; window.__fmDebug.delegate = cnFlAux.info && cnFlAux.info.delegate; } catch (e) {}
+    }).catch(function(e){
+      try { window.__fmDebug.flErr = String((e && e.message) || e).slice(0, 160); } catch (e2) {}
+      return cnFmLoad().then(function(base){
+        try { window.__fmDebug.loaded = base; } catch (e) {}
+        var c = document.createElement("canvas"); c.width = 96; c.height = 96;
+        var x = c.getContext("2d"); x.fillStyle = "#8b8f96"; x.fillRect(0, 0, 96, 96);
+        return cnFmSend(c, { minDetectionConfidence: 0.9 }).catch(function(){});
+      }).catch(function(){});
+    });
+    return cnFmAux.warm;
+  }
+  function cnFmSampleLuma(cv, n){
+    var ratio = cv.width / cv.height;
+    var sw = ratio >= 1 ? n : Math.max(8, Math.round(n * ratio));
+    var sh = ratio >= 1 ? Math.max(8, Math.round(n / ratio)) : n;
+    var sm = document.createElement("canvas"); sm.width = sw; sm.height = sh;
+    var sx = sm.getContext("2d", { willReadFrequently: true });
+    sx.drawImage(cv, 0, 0, sw, sh);
+    var d = sx.getImageData(0, 0, sw, sh).data, cnt = sw * sh, arr = new Float32Array(cnt);
+    var sum = 0, sum2 = 0;
+    for (var i = 0, p = 0; p < cnt; i += 4, p++){
+      var y = 0.2126 * d[i] + 0.7152 * d[i+1] + 0.0722 * d[i+2];
+      arr[p] = y; sum += y; sum2 += y * y;
+    }
+    var mean = sum / cnt;
+    return { mean: mean, std: Math.sqrt(Math.max(0, sum2 / cnt - mean * mean)), arr: arr };
+  }
+  function cnFmPreprocess(img, W, H){
+    var MAXS = 1024, sc = Math.min(1, MAXS / Math.max(W, H));
+    var w = Math.max(1, Math.round(W * sc)), h = Math.max(1, Math.round(H * sc));
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    var c = cv.getContext("2d", { willReadFrequently: true });
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+    c.drawImage(img, 0, 0, w, h);
+    var st = cnFmSampleLuma(cv, 64);
+    var out = { mean: Math.round(st.mean * 10) / 10, std: Math.round(st.std * 10) / 10, gamma: 1, gain: 1, adjusted: false, w: w, h: h, cv: cv };
+    var gamma = 1;
+    if (st.mean < 95 && st.mean > 3){
+      gamma = Math.log(140 / 255) / Math.log(st.mean / 255);
+      if (!isFinite(gamma)) gamma = 1;
+      gamma = Math.max(0.36, Math.min(1, gamma));
+      gamma = Math.round(gamma * 100) / 100;
+    }
+    /* 감마 적용 후 밝기 분포(64px 샘플) → 저대비면 완만한 대비 스트레치(최대 1.35배) */
+    var arr = st.arr, n = arr.length, sum = 0, sum2 = 0, i;
+    for (i = 0; i < n; i++){ var v = Math.pow(arr[i] / 255, gamma) * 255; sum += v; sum2 += v * v; }
+    var m1 = sum / n, sd1 = Math.sqrt(Math.max(0, sum2 / n - m1 * m1));
+    var gain = 1;
+    if (sd1 < 30 && sd1 > 2) gain = Math.max(1, Math.min(1.35, 38 / sd1));
+    gain = Math.round(gain * 100) / 100;
+    out.gamma = gamma; out.gain = gain;
+    if (gamma < 1 || gain > 1){
+      var d = c.getImageData(0, 0, w, h), a = d.data;
+      var lut = new Uint8ClampedArray(256);
+      for (var k = 0; k < 256; k++) lut[k] = Math.round(Math.pow(k / 255, gamma) * 255);
+      for (var j = 0; j < a.length; j += 4){
+        var r = lut[a[j]], g = lut[a[j+1]], b = lut[a[j+2]];
+        if (gain > 1){ r = m1 + (r - m1) * gain; g = m1 + (g - m1) * gain; b = m1 + (b - m1) * gain; }
+        a[j] = r; a[j+1] = g; a[j+2] = b;
+      }
+      c.putImageData(d, 0, 0);
+      out.adjusted = true;
+    }
+    var st2 = cnFmSampleLuma(cv, 64);
+    out.afterMean = Math.round(st2.mean * 10) / 10; out.afterStd = Math.round(st2.std * 10) / 10;
+    return out;
+  }
+  function cnFmBBox(L){
+    var x0 = 1, x1 = 0, y0 = 1, y1 = 0, n = Math.min(468, L.length);
+    for (var i = 0; i < n; i++){ var p = L[i]; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  }
+  function cnFmValid(L){
+    if (!L || L.length < 468) return false;
+    var ok = 0, tot = 0;
+    for (var i = 0; i < 468; i += 9){ tot++; var p = L[i]; if (p && isFinite(p.x) && isFinite(p.y) && p.x > -0.08 && p.x < 1.08 && p.y > -0.08 && p.y < 1.08) ok++; }
+    return ok / tot >= 0.95;
+  }
+  function cnFmMapL(L, x0, y0, w, h){
+    var out = new Array(L.length);
+    for (var i = 0; i < L.length; i++){ var p = L[i]; out[i] = { x: x0 + p.x * w, y: y0 + p.y * h, z: p.z }; }
+    return out;
+  }
+  /* ── FaceLandmarker(@mediapipe/tasks-vision) — 2026-12-26 교체: GPU 시도 → 실패 시 CPU 자동 폴백,
+     로드 실패 시 기존 FaceMesh 로 자동 폴백. 얼굴 랜드마크 478개 토폴로지는 FaceMesh refineLandmarks 와 동일(468·473=동공). ── */
+  var CN_FL_VER = "0.10.21";
+  var CN_FL_BASES = [
+    { mod: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + CN_FL_VER + "/vision_bundle.mjs", wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + CN_FL_VER + "/wasm" },
+    { mod: "https://unpkg.com/@mediapipe/tasks-vision@" + CN_FL_VER + "/vision_bundle.mjs", wasm: "https://unpkg.com/@mediapipe/tasks-vision@" + CN_FL_VER + "/wasm" }
+  ];
+  var CN_FL_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+  var cnFlAux = { lm: null, p: null, info: null, imp: null };
+  function cnFlImport(url){
+    if (!cnFlAux.imp) cnFlAux.imp = new Function("u", "return import(u)");
+    return cnFlAux.imp(url);
+  }
+  function cnFlInit(){
+    if (cnFlAux.lm) return Promise.resolve(cnFlAux.lm);
+    if (cnFlAux.p) return cnFlAux.p;
+    var i = 0, tried = [];
+    function next(){
+      if (i >= CN_FL_BASES.length){ cnFlAux.p = null; var e = new Error("fl_load"); e.tried = tried; return Promise.reject(e); }
+      var base = CN_FL_BASES[i++];
+      return cnFlImport(base.mod).then(function(mod){
+        return mod.FilesetResolver.forVisionTasks(base.wasm).then(function(fs){
+          function opt(d){ return { baseOptions: { modelAssetPath: CN_FL_MODEL, delegate: d }, runningMode: "IMAGE", numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true }; }
+          return mod.FaceLandmarker.createFromOptions(fs, opt("GPU")).then(function(lm){
+            cnFlAux.info = { delegate: "GPU", base: base.mod, modVer: CN_FL_VER };
+            return lm;
+          }, function(errG){
+            return mod.FaceLandmarker.createFromOptions(fs, opt("CPU")).then(function(lm){
+              cnFlAux.info = { delegate: "CPU", gpuErr: String((errG && errG.message) || errG).slice(0, 120), base: base.mod, modVer: CN_FL_VER };
+              return lm;
+            });
+          });
+        });
+      }, function(err){ tried.push(base.mod.split("/")[2] + ":" + String((err && err.message) || err)); return next(); });
+    }
+    cnFlAux.p = next().then(function(lm){ cnFlAux.lm = lm; return lm; }, function(e){ cnFlAux.p = null; throw e; });
+    return cnFlAux.p;
+  }
+  function cnFlEuler(m){
+    /* facialTransformationMatrixes[0].data (4x4, column-major): R[row][col] = data[col*4+row]
+       R = Ry(yaw)·Rx(pitch)·Rz(roll) 기준 — 실측: 정면 사진 yaw -0.8°·pitch 4°·roll -0.1°, 15° 회전 사진 roll ∓15° */
+    var r12 = m[9], r02 = m[8], r22 = m[10], r10 = m[1], r11 = m[5];
+    var D = 180 / Math.PI;
+    function rd(v){ return Math.round(v * 10) / 10; }
+    return { yaw: rd(Math.atan2(r02, r22) * D), pitch: rd(Math.asin(Math.max(-1, Math.min(1, -r12))) * D), roll: rd(Math.atan2(r10, r11) * D) };
+  }
+  function cnFlDetect(cv){
+    return cnFlInit().then(function(lm){
+      var r = lm.detect(cv);
+      var L = (r && r.faceLandmarks && r.faceLandmarks[0]) || null;
+      var pose = null, blink = null;
+      try {
+        var bs = r && r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
+        if (bs){
+          blink = {};
+          for (var i = 0; i < bs.length; i++){
+            var nm = bs[i].categoryName;
+            if (nm === "eyeBlinkLeft" || nm === "eyeBlinkRight") blink[nm] = Math.round(bs[i].score * 1000) / 1000;
+          }
+        }
+      } catch (e) {}
+      try {
+        var mtx = r && r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
+        if (mtx && mtx.data && mtx.data.length >= 12) pose = cnFlEuler(mtx.data);
+      } catch (e) {}
+      return { L: L, pose: pose, blink: blink, engine: "face_landmarker", delegate: cnFlAux.info && cnFlAux.info.delegate };
+    });
+  }
+  function cnFmDetect1(cv, dbg){
+    /* FaceLandmarker 우선 → (로드·감지 실패 또는 얼굴 못 찾음) 기존 FaceMesh 로 자동 폴백 */
+    var t = performance.now();
+    function fmFallback(reason){
+      if (dbg && reason) dbg.flErr = String(reason).slice(0, 160);
+      function send(conf){
+        return cnFmSend(cv, { minDetectionConfidence: conf, minTrackingConfidence: conf }).then(function(r){
+          var L = r && r.multiFaceLandmarks && r.multiFaceLandmarks[0];
+          if (L) return { L: L, pose: null, blink: null, engine: "face_mesh", delegate: null };
+          return null;
+        });
+      }
+      return send(0.5).catch(function(){ return null; }).then(function(o){ return o || send(0.25).catch(function(){ return null; }); }).then(function(o){
+        if (!o) throw new Error("noface");
+        return o;
+      });
+    }
+    return cnFlDetect(cv).then(function(o){
+      if (o.L) return o;
+      return fmFallback("noface_fl");
+    }, function(e1){
+      return fmFallback((e1 && e1.message) || e1);
+    }).then(function(o){ o.ms = Math.round(performance.now() - t); return o; });
+  }
+  function cnFmWarnText(pose, blink){
+    var msgs = [];
+    if (pose && (pose.yaw != null || pose.pitch != null)){
+      var y = Math.abs(pose.yaw || 0), p = Math.abs(pose.pitch || 0);
+      if (y > 22 || p > 18) msgs.push("고개가 돌아가 있어요 (좌우 " + Math.round(pose.yaw) + "° · 위아래 " + Math.round(pose.pitch) + "°)");
+    }
+    if (blink){
+      var b = Math.max(blink.eyeBlinkLeft || 0, blink.eyeBlinkRight || 0);
+      if (b > 0.55) msgs.push("눈을 감은 것 같아요 (감김 " + Math.round(b * 100) + "%)");
+    }
+    if (!msgs.length) return "";
+    return msgs.join(" · ") + " — 정면 사진을 권장해요. 점은 그대로 조정할 수 있어요.";
+  }
+  function cnFmShowWarn(id, text){
+    var el = document.getElementById(id); if (!el) return;
+    if (text){ el.textContent = text; el.hidden = false; } else { el.hidden = true; el.textContent = ""; }
+  }
+  window.__cnFmWarnText = cnFmWarnText;
+  window.__cnFmShowWarn = cnFmShowWarn;
+
+  function cnFmRescue(pre, W, H, dbg){
+    /* 1차에서 얼굴을 못 찾았을 때: 가운데 정사각(짧은 변의 72%) 크롭으로 한 번 더 시도 */
+    var shortS = Math.min(W, H), side = shortS * 0.72;
+    var x0 = (W - side) / 2, y0 = (H - side) / 2, target = 800;
+    var cv = document.createElement("canvas"); cv.width = target; cv.height = target;
+    var c = cv.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+    c.drawImage(pre.cv, (x0 / W) * pre.w, (y0 / H) * pre.h, (side / W) * pre.w, (side / H) * pre.h, 0, 0, target, target);
+    var t = performance.now();
+    return cnFmDetect1(cv, null).then(function(o){
+      var L = o && o.L;
+      dbg.rescue = { ms: Math.round(performance.now() - t), ok: !!L, side: Math.round(side), engine: o && o.engine };
+      if (!cnFmValid(L)) return null;
+      if (o.pose) dbg.pose = o.pose;
+      if (o.blink) dbg.blink = o.blink;
+      if (o.engine) { dbg.engine = o.engine; dbg.delegate = o.delegate || null; }
+      return cnFmMapL(L, x0 / W, y0 / H, side / W, side / H);
+    }, function(e){ dbg.rescue = { ok: false, err: String((e && e.message) || e) }; return null; });
+  }
+  function cnFmRecognize(img, kind){
+    var dbg = { kind: kind, start: Date.now(), path: "single" };
+    try { window.__fmDebug[kind] = dbg; } catch (e) {}
+    var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+    var tAll = performance.now();
+    return Promise.resolve(img.decode ? img.decode().catch(function(){}) : null).then(function(){
+      var pre = cnFmPreprocess(img, W, H);
+      dbg.pre = { mean: pre.mean, std: pre.std, afterMean: pre.afterMean, afterStd: pre.afterStd, gamma: pre.gamma, gain: pre.gain, adjusted: pre.adjusted, size: [pre.w, pre.h] };
+      dbg.tPre = Math.round(performance.now() - tAll);
+      return pre;
+    }).then(function(pre){
+      return cnFmDetect1(pre.cv, dbg).then(function(o1){
+        dbg.engine = o1.engine; dbg.delegate = o1.delegate || null;
+        dbg.pose = o1.pose || null; dbg.blink = o1.blink || null;
+        dbg.pass1 = { ms: o1.ms, n: o1.L ? o1.L.length : 0 };
+        var L1 = o1.L;
+        if (!cnFmValid(L1)){
+          dbg.path = "rescue";
+          return cnFmRescue(pre, W, H, dbg).then(function(Lr){
+            if (Lr) return { L: Lr, pre: pre };
+            throw new Error("noface");
+          });
+        }
+        var b = cnFmBBox(L1);
+        dbg.pass1.bbox = { x: +b.x.toFixed(4), y: +b.y.toFixed(4), w: +b.w.toFixed(4), h: +b.h.toFixed(4) };
+        return { L: L1, pre: pre };
+      });
+    }).then(function(res){
+      if (dbg.path === "rescue"){ dbg.cropCheck = { need: false, rescue: true }; dbg.ms = Math.round(performance.now() - tAll); return res; }
+      var L1 = res.L, pre = res.pre;
+      var b = cnFmBBox(L1), shortS = Math.min(W, H);
+      var faceW = b.w * W, faceH = b.h * H, fw = faceW / shortS, fh = faceH / shortS;
+      var need = (fw < 0.55 || fh < 0.55);
+      dbg.cropCheck = { faceW: Math.round(faceW), faceH: Math.round(faceH), short: shortS, faceWshort: +fw.toFixed(3), faceHshort: +fh.toFixed(3), need: need };
+      if (!need){ dbg.ms = Math.round(performance.now() - tAll); return res; }
+      /* 2차 크롭: 얼굴 중심 1.6배 여백 정사각 박스 → 긴 변 640~800px 로 리샘플 */
+      var side = Math.min(Math.min(W, H), Math.max(faceW, faceH) * 1.6);
+      var x0 = Math.min(Math.max(0, b.cx * W - side / 2), W - side);
+      var y0 = Math.min(Math.max(0, b.cy * H - side / 2), H - side);
+      var target = Math.round(Math.max(640, Math.min(800, side)));
+      var nx0 = x0 / W, ny0 = y0 / H, nw = side / W, nh = side / H;
+      var cv2 = document.createElement("canvas"); cv2.width = target; cv2.height = target;
+      var c2 = cv2.getContext("2d"); c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = "high";
+      c2.drawImage(pre.cv, nx0 * pre.w, ny0 * pre.h, nw * pre.w, nh * pre.h, 0, 0, target, target);
+      dbg.crop = { rect: { x: +nx0.toFixed(4), y: +ny0.toFixed(4), w: +nw.toFixed(4), h: +nh.toFixed(4) }, px: [Math.round(x0), Math.round(y0), Math.round(side)], canvas: target };
+      return cnFmDetect1(cv2, null).then(function(o2){
+        var L2 = o2 && o2.L;
+        dbg.pass2 = { ms: o2 && o2.ms, ok: false, n: L2 ? L2.length : 0, engine: o2 && o2.engine };
+        if (!cnFmValid(L2)){ dbg.path = "fallback1"; return res; }
+        var LM = cnFmMapL(L2, nx0, ny0, nw, nh);
+        var b2 = cnFmBBox(LM);
+        var ok2 = Math.abs(b2.cx - b.cx) < 0.12 && Math.abs(b2.cy - b.cy) < 0.12 && b2.w > b.w * 0.55 && b2.w < b.w * 1.8 && b2.h > b.h * 0.55 && b2.h < b.h * 1.8;
+        dbg.pass2.ok = ok2;
+        dbg.pass2.bbox = { x: +b2.x.toFixed(4), y: +b2.y.toFixed(4), w: +b2.w.toFixed(4), h: +b2.h.toFixed(4) };
+        if (!ok2){ dbg.path = "fallback1"; return res; }
+        dbg.path = "crop2";
+        if (o2.pose) dbg.pose2 = o2.pose;           /* 크롭 인식의 자세는 참고값 — 경고 판정은 원본 구도(pass1) 기준 */
+        if (o2.blink) dbg.blink = o2.blink;         /* 눈감김은 고해상 크롭 값 우선 */
+        return { L: LM, pre: pre };
+      }, function(e2){ dbg.pass2 = { ok: false, err: String((e2 && e2.message) || e2) }; dbg.path = "fallback1"; return res; });
+    }).then(function(res){
+      dbg.ms = Math.round(performance.now() - tAll);
+      return res;
+    });
+  }
+  window.__cnFmRecognize = cnFmRecognize;
+  window.__cnFmWarm = cnFmWarm;
+
   /* ── 정적 이미지 미리보기 (assets/curl · assets/brow, 없으면 인라인 SVG 폴백) ── */
   var CN_ASSET = { curl: "assets/curl/curl-", brow: "assets/brow/brow-", tech: "assets/brow/tech-" };
   var CN_CURL_SLUG = { J: "j", JC: "jc", C: "c", CC: "c", LC: "lc", L: "l", "L+": "l", U: "u", M: "u", CU: "u", CUL: "u", D: "d" };
@@ -13707,7 +14053,7 @@
     var DPR = Math.min(window.devicePixelRatio || 1, 2);
     var ANC = ["lO", "lI", "lU", "lLo", "lP", "lBr", "rO", "rI", "rU", "rLo", "rP", "rBr"];
     var AN_LABEL = { lO: "눈꼬리", lI: "눈머리", lU: "상안검", lLo: "하안검", lP: "동공", lBr: "눈썹", rO: "눈꼬리", rI: "눈머리", rU: "상안검", rLo: "하안검", rP: "동공", rBr: "눈썹" };
-    var st = { anchors: {}, off: { x: 0, y: 0 }, curl: "C", guideOp: 85, curlSize: 100, locked: false, auto: false };
+    var st = { anchors: {}, off: { x: 0, y: 0 }, curl: "C", guideOp: 60, curlSize: 100, locked: false, auto: false, showLabels: false, _hover: null, _k: 1 };
     var exporting = false;
     var hist = [], hidx = -1, HM = 40;
 
@@ -13851,28 +14197,90 @@
       ctx.stroke();
       ctx.restore();
     }
-    function label(txt, x, y, color, align){
+    var FONT_STACK = "Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
+    function labelFont(px){ return "700 " + px + "px " + FONT_STACK; }
+    function drawText(txt, x, y, color, align, fs){
       ctx.save();
-      ctx.font = "700 10.5px Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
+      ctx.font = labelFont(fs);
       ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
-      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(txt, x, y);
+      ctx.lineWidth = Math.max(2, Math.round(fs * 0.3)); ctx.strokeStyle = "rgba(0,0,0,.62)";
+      ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
     }
-    function drawCurlPreview(U, w, ga){
+    function roundPath(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    function drawPill(txt, px, py, color, fs){
+      if (exporting) return;
+      ctx.save();
+      ctx.font = labelFont(fs);
+      var w = ctx.measureText(txt).width + fs * 1.0, h = fs + Math.round(fs * 0.6);
+      var x = Math.max(4, Math.min(CW - w - 4, px - w / 2)), y = py - h - 7;
+      if (y < 4) y = py + 9;
+      ctx.fillStyle = "rgba(15,23,42,.92)";
+      roundPath(x, y, w, h, h / 2); ctx.fill();
+      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2; roundPath(x, y, w, h, h / 2); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+    function makeLabelPlacer(){
+      var rects = [];
+      return {
+        hit: function(r){
+          for (var i = 0; i < rects.length; i++){
+            var q = rects[i];
+            if (!(r.x1 < q.x0 - 2 || r.x0 > q.x1 + 2 || r.y1 < q.y0 - 2 || r.y0 > q.y1 + 2)) return true;
+          }
+          return false;
+        },
+        add: function(r){ rects.push(r); },
+        rect: function(txt, tx, ty, align, fs){
+          var w = ctx.measureText(txt).width, h = fs;
+          var x0 = align === "right" ? tx - w : (align === "left" ? tx : tx - w / 2);
+          return { x0: x0, x1: x0 + w, y0: ty - h, y1: ty };
+        }
+      };
+    }
+
+    /* ── 추천 컬 미리보기: 상안검 라인에서 뻗는 속눈썹 리프트 가닥(뿌리→끝 가는 선 · 선택 컬 곡률) ── */
+    function drawCurlPreview(I, U, O, w, ga, kE){
       var code = st.curl || "C";
-      var L = Math.max(18, w * 0.62) * ((st.curlSize || 100) / 100);
+      var sizeMul = (st.curlSize || 100) / 100;
+      var arc = sampleCR([I, U, O], 14);
+      function at(t){
+        var fi = Math.max(0, Math.min(1, t)) * (arc.length - 1), i0 = Math.floor(fi), i1 = Math.min(arc.length - 1, i0 + 1), f = fi - i0;
+        return { x: arc[i0].x + (arc[i1].x - arc[i0].x) * f, y: arc[i0].y + (arc[i1].y - arc[i0].y) * f };
+      }
+      var od = (O.x >= I.x) ? 1 : -1;               // 바깥쪽(눈꼬리) 방향
+      var L0 = Math.max(10, w * 0.60) * sizeMul;
+      var n = 8;
+      var wRoot = Math.max(0.9, Math.min(3.2, w / 26));
       ctx.save();
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      var list = [[-0.22, -1, 0.84], [-0.07, -1, 0.96], [0.07, 1, 0.96], [0.22, 1, 0.84]];
-      for (var i = 0; i < list.length; i++){
-        var off = list[i][0] * w, dir = list[i][1], ln = L * list[i][2];
-        var pts = window.__cnCurlPoints(code, ln, { dir: dir });
-        ctx.beginPath();
-        ctx.moveTo(U.x + off + pts[0][0], U.y - 1 + pts[0][1]);
-        for (var j = 1; j < pts.length; j++) ctx.lineTo(U.x + off + pts[j][0], U.y - 1 + pts[j][1]);
-        ctx.strokeStyle = rgba("#fb7185", Math.min(1, ga + 0.15)); ctx.lineWidth = i === 1 || i === 2 ? 2.6 : 2;
-        ctx.stroke();
+      for (var i = 0; i < n; i++){
+        var u = i / (n - 1);
+        var t = 0.10 + 0.84 * u;                   // 눈머리 → 눈꼬리 순서로 뿌리를 놓는다
+        var rp = at(t);
+        var tilt = od * (-4 + 15 * u);             // 바깥 가닥일수록 바깥으로 살짝 벌어짐
+        var len = L0 * (0.80 + 0.20 * Math.sin(Math.PI * (0.15 + 0.8 * u)));
+        var pts = window.__cnCurlPoints(code, len, { dir: od, tilt: tilt, N: 24 });
+        var N = pts.length - 1;
+        function part(upto, lw, alpha, col){
+          var e = Math.max(1, Math.round(N * upto));
+          ctx.beginPath();
+          ctx.moveTo(rp.x + pts[0][0], rp.y + pts[0][1]);
+          for (var j = 1; j <= e; j++) ctx.lineTo(rp.x + pts[j][0], rp.y + pts[j][1]);
+          ctx.strokeStyle = rgba(col, Math.min(1, alpha)); ctx.lineWidth = lw; ctx.stroke();
+        }
+        part(1, Math.max(0.6, wRoot * 0.40), ga * 0.55, "#fb7185");   // 끝까지 가는 선
+        part(0.62, Math.max(0.8, wRoot * 0.70), ga * 0.72, "#fb7185");
+        part(0.32, wRoot, ga * 0.9, "#fda4af");                        // 뿌리 굵게
       }
       ctx.restore();
     }
@@ -13887,49 +14295,85 @@
       ANC.forEach(function(k){ if (st.anchors[k]) A[k] = toCss(st.anchors[k]); });
       var has = A.lO && A.rO && A.lI && A.rI && A.lU && A.rU && A.lLo && A.rLo;
       var ga = st.guideOp / 100;
+      /* 얼굴 폭 비례 스케일: 양 눈 가로폭(눈머리–눈꼬리) CSS px 기준. 3:4 모바일(약 41px)=1, 작은 얼굴일수록 축소 */
+      var eyeW = has ? (dist(A.lO, A.lI) + dist(A.rO, A.rI)) / 2 : 41;
+      var kE = Math.max(0.4, Math.min(1.9, eyeW / 41));
+      var rDot = Math.max(1.6, 3.0 * kE), rBr = Math.max(1.5, 2.7 * kE);
+      st._k = Math.round(kE * 100) / 100; st._eyeW = Math.round(eyeW * 10) / 10;
+      var gw = Math.max(0.65, kE);
       if (has){
         ["l", "r"].forEach(function(sd){
           var O = A[sd + "O"], I = A[sd + "I"], U = A[sd + "U"], Lo = A[sd + "Lo"], P = A[sd + "P"];
           var w = dist(O, I);
           var dir = sd === "l" ? -1 : 1; // 왼쪽 눈은 바깥이 -x
-          // 수평 기준선(눈머리에서) + 눈꼬리 대각선
-          seg(I, { x: I.x + dir * w * 1.12, y: I.y }, "#93c5fd", ga * 0.8, 1.1, [5, 4]);
-          seg(I, O, "#93c5fd", ga * 0.95, 1.4);
+          // 수평 기준선(눈머리에서) + 눈꼬리 대각선 — 얼굴을 가리지 않게 얇고 옅게
+          seg(I, { x: I.x + dir * w * 1.12, y: I.y }, "#93c5fd", ga * 0.5, 0.9 * gw, [5, 4]);
+          seg(I, O, "#93c5fd", ga * 0.55, 1.0 * gw);
           // 상·하안검 아치
-          strokeCurve([I, U, O], "#34d399", ga * 0.95, 1.7);
-          strokeCurve([I, Lo, O], "#34d399", ga * 0.8, 1.3, [4, 3]);
+          strokeCurve([I, U, O], "#34d399", ga * 0.55, 1.15 * gw);
+          strokeCurve([I, Lo, O], "#34d399", ga * 0.45, 0.95 * gw, [4, 3]);
           // 동공 표시
-          if (P){ ctx.save(); ctx.beginPath(); ctx.arc(P.x, P.y, 3.4, 0, Math.PI * 2); ctx.fillStyle = rgba("#ffffff", ga * 0.9); ctx.fill(); ctx.strokeStyle = rgba("#111827", ga); ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
-          // 추천 컬 미리보기 아치
-          drawCurlPreview(U, w, ga);
+          if (P){ ctx.save(); ctx.beginPath(); ctx.arc(P.x, P.y, Math.max(1.4, 2.4 * kE), 0, Math.PI * 2); ctx.fillStyle = rgba("#ffffff", ga * 0.8); ctx.fill(); ctx.strokeStyle = rgba("#111827", ga * 0.85); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+          // 추천 컬 미리보기(속눈썹 리프트 가닥)
+          drawCurlPreview(I, U, O, w, ga, kE);
         });
         // SPINE 중심축 (양 눈머리 사이 중앙)
         var spx = (A.lI.x + A.rI.x) / 2;
-        seg({ x: spx, y: 0 }, { x: spx, y: CH }, "#f9a8d4", ga, 1.4, [7, 5]);
-        seg({ x: spx - 10, y: CH * 0.5 }, { x: spx + 10, y: CH * 0.5 }, "#f9a8d4", ga, 1.2);
-        if (!exporting) label("SPINE", spx + 24, 16, "#f9a8d4");
+        seg({ x: spx, y: 0 }, { x: spx, y: CH }, "#f9a8d4", ga * 0.7, 1.0 * gw, [7, 5]);
+        seg({ x: spx - 10 * kE, y: CH * 0.5 }, { x: spx + 10 * kE, y: CH * 0.5 }, "#f9a8d4", ga * 0.8, 1.0 * gw);
+        if (!exporting) drawText("SPINE", Math.min(CW - 4, spx + 22), Math.max(15, 10.5 * kE), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)));
       }
-      /* 기준점 */
+      /* 기준점 — 얼굴 크기에 비례해 작고 또렷하게 */
       ANC.forEach(function(k){
         if (!A[k]) return;
         var isBrow = k.charAt(1) === "B", p = A[k];
+        var r = isBrow ? rBr : rDot;
         ctx.save();
-        ctx.beginPath(); ctx.arc(p.x, p.y, isBrow ? 3.8 : 4.4, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = isBrow ? "#fbbf24" : "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.9, 1.3 * kE); ctx.stroke();
         ctx.restore();
-        if (exporting) return;
-        var tx = p.x, ty = p.y - 8, al = "center";
-        if (k === "lO"){ tx = p.x - 7; ty = p.y + 5; al = "right"; }
-        else if (k === "rO"){ tx = p.x + 7; ty = p.y + 5; al = "left"; }
-        else if (k === "lI"){ tx = p.x + 5; ty = p.y - 11; al = "left"; }
-        else if (k === "rI"){ tx = p.x - 5; ty = p.y - 11; al = "right"; }
-        else if (k === "lLo" || k === "rLo"){ ty = p.y + 16; }
-        else if (k === "lP" || k === "rP"){ ty = p.y + 17; }
-        label(AN_LABEL[k], tx, ty, isBrow ? "#fde68a" : "#a7f3d0", al);
       });
+      if (exporting) return;
+      /* 라벨: 기본은 점만 표시(라벨 버튼으로 켜고 끔) · 켜면 겹침 자동 회피 · 터치·드래그 중인 점만 크게 강조 */
+      var fs = Math.max(8, Math.min(20, 10.5 * kE));
+      var activeKey = (drag && drag.kind === "anc") ? drag.key : (st._hover || null);
+      var shown = [];
+      if (st.showLabels){
+        var order = ["lBr", "rBr", "lO", "rO", "lI", "rI", "lU", "rU", "lP", "rP", "lLo", "rLo"];
+        var placer = makeLabelPlacer();
+        ctx.save(); ctx.font = labelFont(fs);
+        /* 점(원) 영역은 먼저 점유 — 라벨이 점 위를 덮지 않게 */
+        order.forEach(function(k){ var q = A[k]; if (!q) return; var rq = (k.charAt(1) === "B") ? rBr : rDot; placer.add({ x0: q.x - rq - 1, x1: q.x + rq + 1, y0: q.y - rq - 1, y1: q.y + rq + 1 }); });
+        order.forEach(function(k){
+          var p = A[k]; if (!p || k === activeKey) return;
+          var isB = k.charAt(1) === "B";
+          var col = isB ? "#fde68a" : "#a7f3d0";
+          var r = isB ? rBr : rDot;
+          var cand = [
+            { x: p.x, y: p.y - r - 5, a: "center" },
+            { x: p.x, y: p.y + r + 5 + fs, a: "center" },
+            { x: p.x + r + 5, y: p.y + fs * 0.35, a: "left" },
+            { x: p.x - r - 5, y: p.y + fs * 0.35, a: "right" }
+          ];
+          for (var ci = 0; ci < cand.length; ci++){
+            var rc = placer.rect(AN_LABEL[k], cand[ci].x, cand[ci].y, cand[ci].a, fs);
+            if (rc.x0 < 2 || rc.x1 > CW - 2 || rc.y0 < 2) continue;
+            if (placer.hit(rc)) continue;
+            placer.add(rc);
+            drawText(AN_LABEL[k], cand[ci].x, cand[ci].y, col, cand[ci].a, fs);
+            shown.push(k);
+            break;
+          }
+        });
+        ctx.restore();
+      }
+      st._shown = shown;
+      if (activeKey && A[activeKey]){
+        var pa = A[activeKey];
+        drawPill(AN_LABEL[activeKey], pa.x, pa.y - Math.max(3, (activeKey.charAt(1) === "B" ? rBr : rDot) + 2), (activeKey.charAt(1) === "B") ? "#fbbf24" : "#34d399", Math.max(12.5, Math.min(20, 12.5 * kE)));
+      }
     }
-
     function syncCanvasSize(){
       if (!img) return false;
       var w = stage.clientWidth || 0;
@@ -13975,7 +14419,13 @@
       e.preventDefault();
     });
     cv.addEventListener("pointermove", function(e){
-      if (!drag) return;
+      if (!drag){
+        if (e.pointerType === "mouse" && img){
+          var hp = evtXY(e), hh = hitTest(hp), hk = hh ? hh.key : null;
+          if (hk !== st._hover){ st._hover = hk; draw(); }
+        }
+        return;
+      }
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
       var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
@@ -13988,32 +14438,18 @@
       draw(); updateBar();
       e.preventDefault();
     });
+    cv.addEventListener("pointerleave", function(){ if (st._hover){ st._hover = null; draw(); } });
     function endDrag(e){
       if (!drag) return;
       var d = drag; drag = null; cv.classList.remove("is-drag");
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
       if (d.moved) pushHistory();
+      draw();
     }
     cv.addEventListener("pointerup", endDrag);
     cv.addEventListener("pointercancel", endDrag);
 
-    /* ── 자동 인식 (MediaPipe FaceMesh · refineLandmarks) ── */
-    var FM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/";
-    var fmPromise = null;
-    function loadFaceMesh(){
-      if (window.FaceMesh) return Promise.resolve();
-      if (fmPromise) return fmPromise;
-      fmPromise = new Promise(function(res, rej){
-        var sc = document.createElement("script");
-        sc.src = FM_BASE + "face_mesh.js"; sc.async = true;
-        var done = false;
-        sc.onload = function(){ if (done) return; done = true; window.FaceMesh ? res() : rej(new Error("nofm")); };
-        sc.onerror = function(){ if (done) return; done = true; fmPromise = null; rej(new Error("cdn")); };
-        document.head.appendChild(sc);
-        setTimeout(function(){ if (!done && !window.FaceMesh){ done = true; fmPromise = null; rej(new Error("timeout")); } }, 8000);
-      });
-      return fmPromise;
-    }
+    /* ── 자동 인식 (공용 엔진: 전처리 → 1차 → 얼굴이 작으면 2차 크롭 재인식) ── */
     function applyLandmarks(L){
       var W = imgW, H = imgH;
       function xy(i){ return window.__cnNormToCanvas(L[i].x, L[i].y, W, H); }
@@ -14028,35 +14464,34 @@
         lBr: br[0], rBr: br[1]
       };
       st.auto = true;
+      try {
+        var db = window.__fmDebug.lash || (window.__fmDebug.lash = {});
+        db.iris = { has: hasIris, n: L.length,
+          p468: L[468] ? [+L[468].x.toFixed(4), +L[468].y.toFixed(4)] : null,
+          p473: L[473] ? [+L[473].x.toFixed(4), +L[473].y.toFixed(4)] : null };
+        db.anchorNorm = {};
+        ANC.forEach(function(k){ db.anchorNorm[k] = [+(st.anchors[k].x / W).toFixed(4), +(st.anchors[k].y / H).toFixed(4)]; });
+      } catch (e) {}
     }
     function runAuto(btn){
       if (!img){ toast("먼저 사진을 추가해 주세요."); return; }
       var b = btn || $("clAuto");
       if (b.disabled) return;
       var lb = b.textContent; b.disabled = true; b.textContent = "인식 중…";
-      loadFaceMesh().then(function(){
-        if (!window.FaceMesh) throw new Error("nofm");
-        var fm = new window.FaceMesh({ locateFile: function(f){ return FM_BASE + f; } });
-        fm.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-        return new Promise(function(res, rej){
-          var done = false;
-          var to = setTimeout(function(){ if (!done){ done = true; rej(new Error("timeout")); try { fm.close && fm.close(); } catch (e) {} } }, 25000);
-          fm.onResults(function(r){ if (done) return; done = true; clearTimeout(to); try { fm.close && fm.close(); } catch (e) {} res(r); });
-          try { fm.send({ image: img }); } catch (e) { done = true; clearTimeout(to); rej(e); }
-        });
-      }).then(function(r){
-        var L = r && r.multiFaceLandmarks && r.multiFaceLandmarks[0];
+      cnFmRecognize(img, "lash").then(function(res){
+        var L = res && res.L;
         if (!L) throw new Error("noface");
         applyLandmarks(L); pushHistory(); draw(); updateBar();
+        try { var d = window.__fmDebug.lash || {}; cnFmShowWarn("clFmWarn", cnFmWarnText(d.pose, d.blink)); } catch (e) {}
         toast("눈매를 인식해 가이드를 배치했습니다. 점을 끌어 미세 조정하세요.");
       }).catch(function(err){
         var m = String((err && err.message) || "");
+        try { cnFmShowWarn("clFmWarn", ""); } catch (e2) {}
         if (m === "noface") toast("사진에서 눈을 찾지 못했어요. 점을 끌어 맞춰 주세요.");
         else toast("자동 인식을 건너뛰었어요. 점을 끌어 맞춰 주세요.");
         draw(); updateBar();
       }).then(function(){ b.disabled = false; b.textContent = lb; });
     }
-
     /* ── 사진 ── */
     var file = $("clFile");
     add.addEventListener("click", function(){ file.click(); });
@@ -14071,6 +14506,7 @@
         empty.style.display = "none";
         fit(); pushHistory(); updateBar();
         requestAnimationFrame(fit); setTimeout(fit, 200);
+        try { cnFmShowWarn("clFmWarn", ""); } catch (e) {}
         toast("사진을 추가했습니다. 눈매를 자동으로 인식합니다.");
         runAuto();
       });
@@ -14102,6 +14538,13 @@
       this.setAttribute("aria-pressed", st.locked ? "true" : "false");
       toast(st.locked ? "사진을 잠갔습니다. 이제 가이드·기준점만 움직입니다." : "사진 잠금을 풀었습니다.");
     });
+    var lbBtn = $("clLabels");
+    if (lbBtn) lbBtn.addEventListener("click", function(){
+      st.showLabels = !st.showLabels;
+      this.classList.toggle("is-on", st.showLabels);
+      this.setAttribute("aria-pressed", st.showLabels ? "true" : "false");
+      draw();
+    });
     $("clUndo").addEventListener("click", undo);
     $("clRedo").addEventListener("click", redo);
     $("clHelpBtn").addEventListener("click", function(){ var h = $("clHelp"); h.hidden = !h.hidden; });
@@ -14125,7 +14568,7 @@
     window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
     if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__clFitT); window.__clFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
-      if (ev && ev.detail && ev.detail.view === "v_consult_lash") setTimeout(fit, 30);
+      if (ev && ev.detail && ev.detail.view === "v_consult_lash"){ setTimeout(fit, 30); try { cnFmWarm(); } catch (e) {} }
     });
 
     /* ── 사진으로 상담 리포트 ── */
@@ -14184,7 +14627,7 @@
     });
 
     window.__clState = function(){
-      return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, anchors: JSON.parse(JSON.stringify(st.anchors)), curl: st.curl, guideOp: st.guideOp, curlSize: st.curlSize, locked: st.locked, auto: st.auto, hist: hist.length, hidx: hidx, off: st.off, measure: measure() };
+      return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, anchors: JSON.parse(JSON.stringify(st.anchors)), curl: st.curl, guideOp: st.guideOp, curlSize: st.curlSize, locked: st.locked, auto: st.auto, hist: hist.length, hidx: hidx, off: st.off, measure: measure(), labels: !!st.showLabels, k: st._k || 1, eyeW: st._eyeW || 0, shown: (st._shown || []).slice(), hover: st._hover || null };
     };
     window.__clSetCurl = function(code){
       var map = { J: "J", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
@@ -14212,7 +14655,7 @@
       ratio: "f", color: "#f4c56a", shapeOp: 90, spineOp: 80, guideOp: 70,
       spine: true, adjust: true, locked: false, scale: 1,
       tech: "combo", techPicked: false, browColor: "#3a2518", browColorName: "다크브라운", colorPicked: false, orig: null,
-      showGuide: true, showSpine: true, showShape: true, showLabels: true
+      showGuide: true, showSpine: true, showShape: true, showLabels: false, _hover: null, _k: 1, _eyeSpan: 0
     };
     var exporting = false;
     var hist = [], hidx = -1, HM = 40;
@@ -14365,11 +14808,11 @@
       ctx.clip();
       drawBrowTexture(sm, th, taper, alpha);
       ctx.restore();
-      ctx.strokeStyle = rgba(colorHex, alpha); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = rgba(colorHex, alpha); ctx.lineWidth = Math.max(1, 1.5 * (st._k || 1)); ctx.stroke();
       // 가운데 결선
       ctx.beginPath(); ctx.moveTo(sm[0].x, sm[0].y);
       for (var c = 1; c < sm.length; c++) ctx.lineTo(sm[c].x, sm[c].y);
-      ctx.strokeStyle = rgba(colorHex, alpha * 0.45); ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke();
+      ctx.strokeStyle = rgba(colorHex, alpha * 0.45); ctx.lineWidth = Math.max(0.7, (st._k || 1)); ctx.setLineDash([3, 3]); ctx.stroke();
       ctx.restore();
     }
     function browTaperAt(taper, t){
@@ -14377,6 +14820,7 @@
       return taper[a] * (1 - f) + taper[b] * f;
     }
     function drawBrowTexture(sm, th, taper, alpha){
+      var ks = Math.max(0.6, Math.min(1.9, st._k || 1));
       var tech = st.tech || "combo";
       var col = st.browColor || "#3a2518";
       var M = sm.length - 1;
@@ -14390,7 +14834,7 @@
         var x1 = p.x - outward * 0.16 * h, y1 = p.y + h;
         var x2 = p.x + outward * (0.26 + slant) * h, y2 = p.y - h;
         ctx.save();
-        ctx.strokeStyle = rgba(col, Math.min(1, op * alpha)); ctx.lineWidth = w; ctx.lineCap = "round";
+        ctx.strokeStyle = rgba(col, Math.min(1, op * alpha)); ctx.lineWidth = Math.max(0.6, w * ks); ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(x1, y1);
         ctx.quadraticCurveTo((x1 + x2) / 2 - outward * h * 0.1, (y1 + y2) / 2, x2, y2);
         ctx.stroke();
@@ -14400,7 +14844,7 @@
         var p = at(t), h = hh(t);
         var yy = p.y + (rnd() * 2 - 1) * h * 0.9, xx = p.x + (rnd() - 0.5) * Math.max(2, h * 0.34);
         ctx.save();
-        ctx.fillStyle = rgba(col, Math.min(1, op * alpha)); ctx.beginPath(); ctx.arc(xx, yy, 0.6 + rnd() * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rgba(col, Math.min(1, op * alpha)); ctx.beginPath(); ctx.arc(xx, yy, (0.6 + rnd() * 0.7) * Math.max(0.7, ks), 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
       var k, t;
@@ -14424,13 +14868,55 @@
         for (k = 0; k < 22; k++){ dot(rnd(), 0.34); }
       }
     }
-    function label(txt, x, y, color, align){
+    var FONT_STACK = "Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
+    function labelFont(px){ return "700 " + px + "px " + FONT_STACK; }
+    function drawText(txt, x, y, color, align, fs){
       ctx.save();
-      ctx.font = "700 10.5px Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
+      ctx.font = labelFont(fs);
       ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
-      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(txt, x, y);
+      ctx.lineWidth = Math.max(2, Math.round(fs * 0.3)); ctx.strokeStyle = "rgba(0,0,0,.62)";
+      ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
+    }
+    function roundPath(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    function drawPill(txt, px, py, color, fs){
+      if (exporting) return;
+      ctx.save();
+      ctx.font = labelFont(fs);
+      var w = ctx.measureText(txt).width + fs * 1.0, h = fs + Math.round(fs * 0.6);
+      var x = Math.max(4, Math.min(CW - w - 4, px - w / 2)), y = py - h - 7;
+      if (y < 4) y = py + 9;
+      ctx.fillStyle = "rgba(15,23,42,.92)";
+      roundPath(x, y, w, h, h / 2); ctx.fill();
+      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2; roundPath(x, y, w, h, h / 2); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+    function makeLabelPlacer(){
+      var rects = [];
+      return {
+        hit: function(r){
+          for (var i = 0; i < rects.length; i++){
+            var q = rects[i];
+            if (!(r.x1 < q.x0 - 2 || r.x0 > q.x1 + 2 || r.y1 < q.y0 - 2 || r.y0 > q.y1 + 2)) return true;
+          }
+          return false;
+        },
+        add: function(r){ rects.push(r); },
+        rect: function(txt, tx, ty, align, fs){
+          var w = ctx.measureText(txt).width, h = fs;
+          var x0 = align === "right" ? tx - w : (align === "left" ? tx : tx - w / 2);
+          return { x0: x0, x1: x0 + w, y0: ty - h, y1: ty };
+        }
+      };
     }
     function draw(){
       if (!img) return;
@@ -14447,34 +14933,39 @@
       var ga = st.guideOp / 100;
       var sa = st.spineOp / 100;
       var ha = st.shapeOp / 100;
+      /* 얼굴 폭 비례 스케일: 양 눈꼬리 거리 CSS px 기준. 3:4 모바일(약 139px)=1, 작은 얼굴일수록 축소 */
+      var eyeSpan = (A.el && A.er) ? dist(A.el, A.er) : 139;
+      var kE = Math.max(0.4, Math.min(1.9, eyeSpan / 139));
+      st._k = Math.round(kE * 100) / 100; st._eyeSpan = Math.round(eyeSpan * 10) / 10;
+      var gw = Math.max(0.65, kE);
 
       /* 가이드선 */
       if (st.showGuide) {
-        var topY = hasP ? Math.max(0, Math.min(P.lA.y, P.lC.y, P.lE.y) - 28) : Math.round(CH * 0.12);
+        var topY = hasP ? Math.max(0, Math.min(P.lA.y, P.lC.y, P.lE.y) - 28 * kE) : Math.round(CH * 0.12);
         if (A.el && A.er) {
-          seg({ x: Math.min(A.el.x, A.er.x) - 14, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.85, 1.1);
+          seg({ x: Math.min(A.el.x, A.er.x) - 14 * gw, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14 * gw, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.85, 1.1 * gw);
         }
         if (A.nl && A.nr) {
-          seg(A.nl, A.nr, "#93c5fd", ga * 0.85, 1.1);
+          seg(A.nl, A.nr, "#93c5fd", ga * 0.85, 1.1 * gw);
           // 콧볼 → 위로 수직선 (앞머리 기준)
-          seg({ x: A.nl.x, y: A.nl.y }, { x: A.nl.x, y: topY }, "#93c5fd", ga * 0.9, 1.1);
-          seg({ x: A.nr.x, y: A.nr.y }, { x: A.nr.x, y: topY }, "#93c5fd", ga * 0.9, 1.1);
+          seg({ x: A.nl.x, y: A.nl.y }, { x: A.nl.x, y: topY }, "#93c5fd", ga * 0.9, 1.1 * gw);
+          seg({ x: A.nr.x, y: A.nr.y }, { x: A.nr.x, y: topY }, "#93c5fd", ga * 0.9, 1.1 * gw);
           // 콧볼 → 눈꼬리 연장 대각선 (꼬리 기준)
-          if (A.el) seg(A.nl, extend(A.nl, A.el, topY), "#93c5fd", ga * 0.9, 1.1, [5, 4]);
-          if (A.er) seg(A.nr, extend(A.nr, A.er, topY), "#93c5fd", ga * 0.9, 1.1, [5, 4]);
+          if (A.el) seg(A.nl, extend(A.nl, A.el, topY), "#93c5fd", ga * 0.9, 1.1 * gw, [5, 4]);
+          if (A.er) seg(A.nr, extend(A.nr, A.er, topY), "#93c5fd", ga * 0.9, 1.1 * gw, [5, 4]);
         }
         if (hasP) {
-          var fx = Math.min(P.lA.x, P.rA.x) - 30, ftx = Math.max(P.lA.x, P.rA.x) + 30;
+          var fx = Math.min(P.lA.x, P.rA.x) - 30 * kE, ftx = Math.max(P.lA.x, P.rA.x) + 30 * kE;
           var fy = (P.lA.y + P.rA.y) / 2;
-          seg({ x: fx, y: fy }, { x: ftx, y: fy }, "#93c5fd", ga * 0.8, 1);
+          seg({ x: fx, y: fy }, { x: ftx, y: fy }, "#93c5fd", ga * 0.8, 1 * gw);
           var py = (P.lC.y + P.rC.y) / 2;
-          seg({ x: Math.min(P.lC.x, P.rC.x) - 30, y: py }, { x: Math.max(P.lC.x, P.rC.x) + 30, y: py }, "#93c5fd", ga * 0.8, 1);
+          seg({ x: Math.min(P.lC.x, P.rC.x) - 30 * kE, y: py }, { x: Math.max(P.lC.x, P.rC.x) + 30 * kE, y: py }, "#93c5fd", ga * 0.8, 1 * gw);
           var ty = (P.lE.y + P.rE.y) / 2;
-          seg({ x: Math.min(P.lE.x, P.rE.x) - 20, y: ty }, { x: Math.max(P.lE.x, P.rE.x) + 20, y: ty }, "#93c5fd", ga * 0.8, 1);
+          seg({ x: Math.min(P.lE.x, P.rE.x) - 20 * kE, y: ty }, { x: Math.max(P.lE.x, P.rE.x) + 20 * kE, y: ty }, "#93c5fd", ga * 0.8, 1 * gw);
           // 좌우 대칭 연결 점선
-          seg(P.lA, P.rA, "#93c5fd", ga * 0.9, 1, [3, 3]);
-          seg(P.lC, P.rC, "#93c5fd", ga * 0.9, 1, [3, 3]);
-          seg(P.lE, P.rE, "#93c5fd", ga * 0.9, 1, [3, 3]);
+          seg(P.lA, P.rA, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
+          seg(P.lC, P.rC, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
+          seg(P.lE, P.rE, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
         }
       }
       /* SPINE */
@@ -14483,9 +14974,9 @@
         if (A.nl && A.nr) cxs = (A.nl.x + A.nr.x) / 2;
         else if (hasP) cxs = (Math.max(P.lA.x, P.lC.x) + Math.min(P.rA.x, P.rC.x)) / 2;
         if (cxs !== null) {
-          seg({ x: cxs, y: 0 }, { x: cxs, y: CH }, "#f9a8d4", sa, 1.4, [7, 5]);
-          seg({ x: cxs - 10, y: CH * 0.5 }, { x: cxs + 10, y: CH * 0.5 }, "#f9a8d4", sa, 1.2);
-          if (st.showLabels) label("SPINE", cxs + 24, 16, "#f9a8d4");
+          seg({ x: cxs, y: 0 }, { x: cxs, y: CH }, "#f9a8d4", sa, 1.4 * gw, [7, 5]);
+          seg({ x: cxs - 10 * kE, y: CH * 0.5 }, { x: cxs + 10 * kE, y: CH * 0.5 }, "#f9a8d4", sa, 1.2 * gw);
+          if (!exporting) drawText("SPINE", Math.min(CW - 4, cxs + 22), Math.max(15, 10.5 * kE), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)));
         }
       }
       /* 원본 인식 눈썹(대칭 보정 전) — 대칭 가이드와 차이 비교 */
@@ -14496,7 +14987,7 @@
           var o1 = sampleCR([OP.lA, OP.lB, OP.lC, OP.lD, OP.lE], 6);
           var o2 = sampleCR([OP.rA, OP.rB, OP.rC, OP.rD, OP.rE], 6);
           ctx.save();
-          ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeStyle = rgba("#67e8f9", Math.min(1, ha + 0.25));
+          ctx.lineWidth = 1.5 * gw; ctx.setLineDash([4, 3]); ctx.strokeStyle = rgba("#67e8f9", Math.min(1, ha + 0.25));
           ctx.beginPath(); ctx.moveTo(o1[0].x, o1[0].y);
           for (var oi = 1; oi < o1.length; oi++) ctx.lineTo(o1[oi].x, o1[oi].y);
           ctx.stroke();
@@ -14511,15 +15002,15 @@
         browBand(["lA","lB","lC","lD","lE"], st.color, ha);
         browBand(["rA","rB","rC","rD","rE"], st.color, ha);
       }
-      /* 기준점 (콧볼·눈꼬리·눈머리) */
+      /* 기준점 (콧볼·눈꼬리·눈머리) — 얼굴 크기에 비례 */
+      var rAnc = Math.max(1.7, 3.6 * kE), rPt = Math.max(2.0, 4.2 * kE);
       ANC.forEach(function(k){
         if (!A[k]) return;
         ctx.save();
-        ctx.beginPath(); ctx.arc(A[k].x, A[k].y, 4.2, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(A[k].x, A[k].y, rAnc, 0, Math.PI * 2);
         ctx.fillStyle = "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(1, 1.5 * kE); ctx.stroke();
         ctx.restore();
-        if (st.showLabels) label(AN_LABEL[k], A[k].x, A[k].y - 7, "#a7f3d0");
       });
       /* 눈썹 포인트 A~E */
       if (hasP) {
@@ -14527,30 +15018,81 @@
           var p = P[k]; if (!p) return;
           if (!exporting && st.adjust) {
             ctx.save();
-            ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(p.x, p.y, rPt, 0, Math.PI * 2);
             ctx.fillStyle = "#111827"; ctx.fill();
-            ctx.strokeStyle = st.color; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(1.2, 2 * kE); ctx.stroke();
             ctx.restore();
           }
-          if (st.showLabels) label(k.charAt(1), p.x, p.y - 8, st.color === "#ffffff" ? "#ffffff" : "#fde68a");
         });
       }
       /* 크기 조절 드래그 핸들 (오른쪽 아래 모서리) */
       if (hasP && !exporting) {
-        var hp = { x: CW - 24, y: CH - 24 };
+        var hs = Math.max(8, 10 * kE);
+        var hp = { x: CW - hs - 14, y: CH - hs - 14 };
         st._scaleHandle = hp;
         ctx.save();
-        ctx.beginPath(); ctx.arc(hp.x, hp.y, 10, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, hs, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(17,24,39,.88)"; ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = "#ffffff"; ctx.font = "800 11px Cabin, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 " + Math.max(9, Math.round(11 * kE)) + "px Cabin, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText("⤢", hp.x, hp.y + 0.5);
         ctx.restore();
-        if (st.showLabels) label("크기 조절", hp.x - 6, hp.y - 14, "#e5e7eb");
       } else st._scaleHandle = null;
+      if (!exporting){
+        /* 라벨: 기본 OFF(설정 탭에서 켜고 끔) · 켜면 겹침 자동 회피 · 터치·드래그 중인 점만 크게 강조 */
+        var fs = Math.max(8, Math.min(20, 10.5 * kE));
+        var activeKey = drag ? drag.key : (st._hover || null);
+        var shown = [];
+        if (st.showLabels){
+          var placer = makeLabelPlacer();
+          ctx.save(); ctx.font = labelFont(fs);
+          /* 점(원) 영역은 먼저 점유 — 라벨이 점 위를 덮지 않게 */
+          PTS.forEach(function(k){ var q = P[k]; if (q) placer.add({ x0: q.x - rPt - 1, x1: q.x + rPt + 1, y0: q.y - rPt - 1, y1: q.y + rPt + 1 }); });
+          ANC.forEach(function(k){ var q = A[k]; if (q) placer.add({ x0: q.x - rAnc - 1, x1: q.x + rAnc + 1, y0: q.y - rAnc - 1, y1: q.y + rAnc + 1 }); });
+          if (st._scaleHandle) placer.add({ x0: st._scaleHandle.x - hs - 1, x1: st._scaleHandle.x + hs + 1, y0: st._scaleHandle.y - hs - 1, y1: st._scaleHandle.y + hs + 1 });
+          function place(txt, p, col, r) {
+            if (!p) return false;
+            if (activeKey === p.__k) return false;
+            var cand = [
+              { x: p.x, y: p.y - r - 5, a: "center" },
+              { x: p.x, y: p.y + r + 5 + fs, a: "center" },
+              { x: p.x + r + 5, y: p.y + fs * 0.35, a: "left" },
+              { x: p.x - r - 5, y: p.y + fs * 0.35, a: "right" }
+            ];
+            for (var ci = 0; ci < cand.length; ci++){
+              var rc = placer.rect(txt, cand[ci].x, cand[ci].y, cand[ci].a, fs);
+              if (rc.x0 < 2 || rc.x1 > CW - 2 || rc.y0 < 2) continue;
+              if (placer.hit(rc)) continue;
+              placer.add(rc);
+              drawText(txt, cand[ci].x, cand[ci].y, col, cand[ci].a, fs);
+              shown.push(p.__k);
+              return true;
+            }
+            return false;
+          }
+          var letterCol = st.color === "#ffffff" ? "#ffffff" : "#fde68a";
+          /* A~E 글자 먼저, 그다음 기준점 이름 */
+          PTS.forEach(function(k){ if (P[k]){ P[k].__k = k; place(k.charAt(1), P[k], letterCol, rPt); } });
+          ANC.forEach(function(k){ if (A[k]){ A[k].__k = k; place(AN_LABEL[k], A[k], "#a7f3d0", rAnc); } });
+          if (st._scaleHandle){
+            var hp2 = st._scaleHandle;
+            var hr = placer.rect("크기 조절", hp2.x - 6, hp2.y - hs - 6, "center", fs);
+            if (!placer.hit(hr) && hr.y0 > 2){ placer.add(hr); drawText("크기 조절", hp2.x - 6, hp2.y - hs - 6, "#e5e7eb", "center", fs); }
+          }
+          /* 드래그 중인 점은 글자 라벨을 제외하지 않고 pill 로만 강조 */
+          ctx.restore();
+        }
+        st._shown = shown;
+        if (activeKey){
+          var actP = P[activeKey] || A[activeKey];
+          if (actP){
+            var actTxt = (activeKey.charAt(0) === "l" || activeKey.charAt(0) === "r") && activeKey.length === 2 && activeKey.charAt(1) >= "A" && activeKey.charAt(1) <= "E" ? activeKey.charAt(1) : (AN_LABEL[activeKey] || activeKey);
+            drawPill(actTxt, actP.x, actP.y - Math.max(3, rPt + 2), (P[activeKey] ? (st.color === "#ffffff" ? "#ffffff" : "#fbbf24") : "#34d399"), Math.max(12.5, Math.min(20, 12.5 * kE)));
+          }
+        }
+      }
       try { updateSymBar(); } catch (e) {}
     }
-
     function syncCanvasSize(){
       if (!img) return false;
       var w = stage.clientWidth || 0;
@@ -14609,7 +15151,13 @@
       e.preventDefault();
     });
     cv.addEventListener("pointermove", function(e){
-      if (!drag) return;
+      if (!drag){
+        if (e.pointerType === "mouse" && img){
+          var hp0 = evtXY(e), hh0 = hitTest(hp0), hk0 = (hh0 && hh0.kind !== "scale") ? hh0.key : null;
+          if (hk0 !== st._hover){ st._hover = hk0; draw(); }
+        }
+        return;
+      }
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
       var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
@@ -14629,11 +15177,13 @@
       draw();
       e.preventDefault();
     });
+    cv.addEventListener("pointerleave", function(){ if (st._hover){ st._hover = null; draw(); } });
     function endDrag(e){
       if (!drag) return;
       var d = drag; drag = null; cv.classList.remove("is-drag");
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
       if (d.moved) pushHistory();
+      draw();
     }
     cv.addEventListener("pointerup", endDrag);
     cv.addEventListener("pointercancel", endDrag);
@@ -14653,28 +15203,13 @@
         st.orig = null;
         fit(); pushHistory(); updateSymBar();
         requestAnimationFrame(fit); setTimeout(fit, 200);
+        try { cnFmShowWarn("cbFmWarn", ""); } catch (e) {}
         toast("사진을 추가했습니다. 얼굴·눈썹을 자동으로 인식합니다.");
         runAuto();
       });
     });
 
-    /* ── 얼굴 기준 자동 인식·배치 (MediaPipe FaceMesh — CDN 실패 시 수동 폴백) ── */
-    var FM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/";
-    var fmPromise = null;
-    function loadFaceMesh(){
-      if (window.FaceMesh) return Promise.resolve();
-      if (fmPromise) return fmPromise;
-      fmPromise = new Promise(function(res, rej){
-        var sc = document.createElement("script");
-        sc.src = FM_BASE + "face_mesh.js"; sc.async = true;
-        var done = false;
-        sc.onload = function(){ if (done) return; done = true; window.FaceMesh ? res() : rej(new Error("nofm")); };
-        sc.onerror = function(){ if (done) return; done = true; fmPromise = null; rej(new Error("cdn")); };
-        document.head.appendChild(sc);
-        setTimeout(function(){ if (!done && !window.FaceMesh) { done = true; fmPromise = null; rej(new Error("timeout")); } }, 8000);
-      });
-      return fmPromise;
-    }
+    /* ── 얼굴 기준 자동 인식·배치 (공용 엔진: 전처리 → 1차 → 얼굴이 작으면 2차 크롭 재인식) ── */
     /* ── 정밀 대칭 측정 · 자동 대칭 보정 (2026-12-26) ── */
     function symFrame(){
       var A = st.anchors;
@@ -14806,32 +15341,29 @@
       st.orig = {};
       ["lA", "lB", "lC", "lD", "lE", "rA", "rB", "rC", "rD", "rE"].forEach(function(k){ st.orig[k] = { x: st.pts[k].x, y: st.pts[k].y }; });
       st.scale = 1; syncScaleUI();
+      try {
+        var db = window.__fmDebug.brow || (window.__fmDebug.brow = {});
+        db.anchorNorm = {}; ["nl","nr","el","er","il","ir"].forEach(function(k){ db.anchorNorm[k] = [+(st.anchors[k].x / W).toFixed(4), +(st.anchors[k].y / H).toFixed(4)]; });
+        db.ptsNorm = {}; ["lA","lB","lC","lD","lE","rA","rB","rC","rD","rE"].forEach(function(k){ db.ptsNorm[k] = [+(st.pts[k].x / W).toFixed(4), +(st.pts[k].y / H).toFixed(4)]; });
+      } catch (e) {}
     }
     function runAuto(btn){
       if (!img){ toast("먼저 사진을 추가해 주세요."); return; }
       var b = btn || $("cbAuto");
       if (b.disabled) return;
       var lb = b.textContent; b.disabled = true; b.textContent = "인식 중…";
-      loadFaceMesh().then(function(){
-        if (!window.FaceMesh) throw new Error("nofm");
-        var fm = new window.FaceMesh({ locateFile: function(f){ return FM_BASE + f; } });
-        fm.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-        return new Promise(function(res, rej){
-          var done = false;
-          var to = setTimeout(function(){ if (!done) { done = true; rej(new Error("timeout")); try { fm.close && fm.close(); } catch (e) {} } }, 25000);
-          fm.onResults(function(r){ if (done) return; done = true; clearTimeout(to); try { fm.close && fm.close(); } catch (e) {} res(r); });
-          try { fm.send({ image: img }); } catch (e) { done = true; clearTimeout(to); rej(e); }
-        });
-      }).then(function(r){
-        var L = r && r.multiFaceLandmarks && r.multiFaceLandmarks[0];
+      cnFmRecognize(img, "brow").then(function(res){
+        var L = res && res.L;
         if (!L) throw new Error("noface");
         applyLandmarks(L);
         var before = symMetrics();
         symmetrize();
         pushHistory(); draw(); updateSymBar();
+        try { var d = window.__fmDebug.brow || {}; cnFmShowWarn("cbFmWarn", cnFmWarnText(d.pose, d.blink)); } catch (e) {}
         toast("얼굴·눈썹 인식 완료 — 좌우 대칭 " + (before ? before.sym + "% → " : "") + "보정했습니다. 점을 끌어 미세 조정하세요.");
       }).catch(function(err){
         var m = String((err && err.message) || "");
+        try { cnFmShowWarn("cbFmWarn", ""); } catch (e2) {}
         if (m === "noface") toast("사진에서 얼굴을 찾지 못했어요. 점을 끌어 맞춰 주세요.");
         else toast("자동 인식을 건너뛰었어요. 점을 끌어 맞춰 주세요.");
         draw(); updateSymBar();
@@ -15044,12 +15576,12 @@
     });
 
     /* ── 화면 전환·크기 변경 ── */
-    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, tech: st.tech, browColor: st.browColor, colorPicked: st.colorPicked, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics() }; };
+    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, tech: st.tech, browColor: st.browColor, colorPicked: st.colorPicked, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics(), labels: !!st.showLabels, k: st._k || 1, eyeSpan: st._eyeSpan || 0, shown: (st._shown || []).slice(), hover: st._hover || null }; };
     window.addEventListener("resize", function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 120); });
     window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
     if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
-      if (ev && ev.detail && ev.detail.view === "v_consult_brow") setTimeout(fit, 30);
+      if (ev && ev.detail && ev.detail.view === "v_consult_brow"){ setTimeout(fit, 30); try { cnFmWarm(); } catch (e) {} }
     });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
