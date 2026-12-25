@@ -10127,7 +10127,7 @@
       else feed.innerHTML = ig.feed.map(function(x){
         var stats = (x.likes > 0 ? '<b>♥ ' + fmt(x.likes) + '</b>' : '') + '<b>💬 ' + fmt(x.comments) + '</b>';
         return '<a class="v2-ig-card" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="인스타 피드" referrerpolicy="no-referrer">' : '<span class="v2-dim" style="position:static;background:none;color:#9aa1ab;padding:8px;">사진 없음</span>') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="인스타 피드" loading="lazy" referrerpolicy="no-referrer">' : '<span class="v2-dim" style="position:static;background:none;color:#9aa1ab;padding:8px;">사진 없음</span>') +
           '<span>' + stats + '</span></a>';
       }).join("");
     }
@@ -10138,7 +10138,7 @@
         var rStats = (x.plays > 0 ? '<b>▶ ' + fmt(x.plays) + '</b>' : '') + (x.likes > 0 ? '<b>♥ ' + fmt(x.likes) + '</b>' : '');
         if (!rStats && x.comments > 0) rStats = '<b>💬 ' + fmt(x.comments) + '</b>';
         return '<a class="v2-ig-card" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="릴스" referrerpolicy="no-referrer">' : '') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="릴스" loading="lazy" referrerpolicy="no-referrer">' : '') +
           (rStats ? '<span>' + rStats + '</span>' : '') + '</a>';
       }).join("");
     }
@@ -10147,7 +10147,7 @@
       if (!ig.highlights.length) hl.innerHTML = '<span class="v2-dim">하이라이트는 공개 수집에 제공되지 않는 경우가 있습니다.</span>';
       else hl.innerHTML = ig.highlights.map(function(x){
         return '<a class="v2-ig-hl-i" href="' + esc(x.url || "#") + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="하이라이트" referrerpolicy="no-referrer">' : '<img alt="하이라이트">') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="하이라이트" loading="lazy" referrerpolicy="no-referrer">' : '<img alt="하이라이트">') +
           esc(x.title) + '</a>';
       }).join("");
     }
