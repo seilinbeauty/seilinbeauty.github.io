@@ -953,6 +953,20 @@
   .cn-bim-cap{padding:6px 9px;font-size:10.5px;font-weight:800;color:#374151;background:#fff;border-top:1px solid #eef1f5;line-height:1.25;word-break:keep-all;}
   .cn-bim-cap b{color:#be123c;}
   .cb-techrow .cb-mini{padding:5px 9px;font-size:10.5px;}
+  /* 컨설팅 대분류 잠금 게이트 (비밀번호, 같은 탭 세션 유지) */
+  #view-v_consult_lash, #view-v_consult_brow{position:relative;}
+  .cn-gate{position:absolute;inset:0;z-index:30;background:#f7f8fa;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 40px;border-radius:16px;}
+  .cn-gate[hidden]{display:none;}
+  .cn-gate-in{background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 12px 32px rgba(16,24,40,.10);padding:26px 22px 22px;text-align:center;width:100%;max-width:360px;}
+  .cn-gate-ico{font-size:28px;line-height:1;}
+  .cn-gate-in b{display:block;margin-top:8px;font-size:16px;font-weight:900;color:#111827;letter-spacing:-.02em;}
+  .cn-gate-in p{margin:6px 0 14px;font-size:12px;color:#6b7280;line-height:1.55;}
+  .cn-gate-pw{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:20px;font-weight:800;letter-spacing:.35em;padding:12px 10px;border:1px solid #d5d9df;border-radius:12px;font-family:inherit;color:#111827;background:#fff;}
+  .cn-gate-pw:focus{outline:none;border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08);}
+  .cn-gate-err{min-height:18px;margin-top:7px;font-size:11.5px;font-weight:800;color:#be123c;}
+  .cn-gate-btn{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;}
+  .sf-lock{font-size:11px;margin-left:3px;}
+  @media(max-width:560px){.cn-gate{padding:36px 12px 30px;}}
   /* 07 순위 기록장 — 대시보드형 균형 배치 (2026-12-26) */
   #blk-comp_rank-rank .bench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:14px;}
   #blk-comp_rank-rank .bench > .card{display:flex;flex-direction:column;}
@@ -1018,7 +1032,7 @@
       <button type="button" class="ct-tab" data-group="f_blog" role="tab" aria-selected="false" aria-expanded="false">블로그</button>
       <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타</button>
       <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM</button>
-      <button type="button" class="ct-tab" data-group="f_consult" role="tab" aria-selected="false" aria-expanded="false">컨설팅</button>
+      <button type="button" class="ct-tab" data-group="f_consult" role="tab" aria-selected="false" aria-expanded="false">컨설팅<span class="sf-lock" aria-label="잠금">🔒</span></button>
     </div>
     <div class="side-folder is-mo-on" data-folder="f_diag">
       <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
@@ -1055,7 +1069,7 @@
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_consult">
-      <button type="button" class="sf-head" aria-expanded="false"><span>컨설팅</span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>컨설팅<span class="sf-lock" aria-label="잠금">🔒</span></span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn" data-view="v_consult_lash" data-tab="consult_lash"><span>속눈썹펌 컨설팅</span></button>
         <button type="button" class="s-btn" data-view="v_consult_brow" data-tab="consult_brow"><span>반영구 컨설팅</span></button>
@@ -2503,6 +2517,16 @@
       </div>
     </section>
     <section class="v2-view" id="view-v_consult_lash" data-view="v_consult_lash">
+      <div class="cn-gate" id="clGate" role="dialog" aria-modal="true" aria-labelledby="clGateT">
+        <div class="cn-gate-in">
+          <div class="cn-gate-ico">🔒</div>
+          <b id="clGateT">컨설팅 잠금</b>
+          <p>비밀번호를 입력하면 속눈썹펌 컨설팅 화면이 열립니다.</p>
+          <input type="password" id="clGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="컨설팅 비밀번호">
+          <div class="cn-gate-err" id="clGateErr" aria-live="polite"></div>
+          <button type="button" class="btn-primary cn-gate-btn" id="clGateBtn">열기</button>
+        </div>
+      </div>
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 사진 상담</span>
@@ -2599,6 +2623,16 @@
       </div>
     </section>
     <section class="v2-view" id="view-v_consult_brow" data-view="v_consult_brow">
+      <div class="cn-gate" id="cbGate" role="dialog" aria-modal="true" aria-labelledby="cbGateT">
+        <div class="cn-gate-in">
+          <div class="cn-gate-ico">🔒</div>
+          <b id="cbGateT">컨설팅 잠금</b>
+          <p>비밀번호를 입력하면 반영구 컨설팅 화면이 열립니다.</p>
+          <input type="password" id="cbGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="컨설팅 비밀번호">
+          <div class="cn-gate-err" id="cbGateErr" aria-live="polite"></div>
+          <button type="button" class="btn-primary cn-gate-btn" id="cbGateBtn">열기</button>
+        </div>
+      </div>
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 사진 상담</span>
@@ -12937,7 +12971,8 @@
   }
   function cnParseTime(v){
     var s = String(v || "");
-    var m = s.match(/(\d+(?:\.\d+)?)\s*[~～\-–]\s*(\d+(?:\.\d+)?)\s*분/);
+    var m = s.match(/(\d+(?:\.\d+)?)\s*(\d+(?:\.\d+)?)\s*분\s*[~～∼〜\-–]\s*\d*\s*분?/);
+    m = s.match(/(\d+(?:\.\d+)?)\s*분?\s*[~～∼〜\-–]\s*(\d+(?:\.\d+)?)\s*분/);
     if (m) return m[1] + "~" + m[2] + "분";
     m = s.match(/(\d+(?:\.\d+)?)\s*분/);
     if (m) return m[1] + "분";
@@ -12945,7 +12980,9 @@
   }
   function cnParseRetouch(v){
     var s = String(v || "");
-    var m = s.match(/(\d+)\s*[~～\-–]\s*(\d+)\s*주/);
+    var m = s.match(/(\d+)\s*주\s*[~～∼〜\-–]\s*(\d+)\s*주/);
+    if (m) return { main: m[1] + "~" + m[2] + "주 후", sub: s };
+    m = s.match(/(\d+)\s*[~～∼〜\-–]\s*(\d+)\s*주/);
     if (m) return { main: m[1] + "~" + m[2] + "주 후", sub: s };
     m = s.match(/(\d+)\s*주/);
     if (m) return { main: m[1] + "주 후", sub: s };
@@ -13224,11 +13261,53 @@
   function cnBrowShapeOf(t){
     var s = String(t || "");
     if (/각진|앵글|모던/.test(s)) return "angular";
+    if (/세미\s*아치/.test(s)) return "semi";
+    if (/소프트\s*아치|부드러운\s*아치/.test(s)) return "soft";
+    if (/아치/.test(s)) return /소프트|부드러운|자연/.test(s) ? "soft" : "arch";
     if (/일자|직선|스트레이트/.test(s)) return "flat";
     if (/라운드|둥근|둥글/.test(s)) return "round";
-    if (/아치/.test(s)){ if (/세미/.test(s)) return "semi"; if (/소프트|부드러운|자연/.test(s)) return "soft"; return "arch"; }
     if (/자연/.test(s)) return "natural";
     return "soft";
+  }
+  /* 문장 속에서 눈썹 모양 이름만 추출: "부드럽고 온화한 … 소프트 아치형" → "소프트 아치형" */
+  function cnBrowShapeName(v){
+    var s = String(v || "").replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+    var re = /(세미\s*아치|소프트\s*아치|부드러운\s*아치|자연\s*라운드|일자\s*아치|자연\s*아치|일자형|라운드형|앵글형|아치형|각진\s*형|각진|모던|일자|라운드|앵글|아치)/g, m, last = "";
+    while ((m = re.exec(s))) last = m[0].replace(/\s+/g, " ").trim();
+    if (!last) return "";
+    if (!/(형|스타일|모양)$/.test(last)) last += "형";
+    return last;
+  }
+  /* 문장 속에서 시술 기법만 추출: "자연스럽고 결을 살려주는 마이크로블레이딩" → 기법 + 짧은 설명 */
+  function cnBrowTech(v){
+    var s = String(v || "").replace(/\s+/g, " ").trim();
+    var pm = s.match(/\(([^)]+)\)/);
+    var micro = /마이크로\s*블레이딩|마이크로블레이딩|엠보/.test(s), pow = /파우더|수지|섀도우|음영/.test(s), combo = /콤보/.test(s);
+    var main = combo || (micro && pow) ? "콤보" : (micro ? "마이크로블레이딩" : (pow ? "파우더" : ""));
+    var sub = "";
+    if (pm) sub = pm[1].trim();
+    else {
+      var rest = s.replace(/콤보|마이크로\s*블레이딩|마이크로블레이딩|엠보|파우더|수지|섀도우|음영/g, " ").replace(/[·,\/]+/g, " ").replace(/\s+/g, " ").trim();
+      sub = cnClip(rest, 22);
+    }
+    if (!main){ main = cnClip(s, 14); sub = ""; }
+    return { main: main, sub: sub };
+  }
+  /* 유지 기간 문장에서 기간만: "… 약 1년 ~ 1년 6개월 정도 유지됩니다." → "1년 ~ 1년 6개월" */
+  function cnTechFromCombo(v){
+    var s = String(v || "");
+    if (/콤보|combo/i.test(s)) return "combo";
+    if (/엠보|마이크로\s*블레이딩|마이크로블레이딩|자연눈썹/.test(s)) return "embo";
+    if (/파우더|수지|섀도우|음영/.test(s)) return "powder";
+    return "combo";
+  }
+  function cnKeepMain(v){
+    var s = String(v || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    var re = /(\d+(?:\.\d+)?\s*(?:년|개월|주|회|일)(?:\s*(?:반|\d+\s*개월))?)/g, m, arr = [];
+    while ((m = re.exec(s))){ var t = m[1].replace(/\s+/g, " ").trim(); if (arr.indexOf(t) < 0) arr.push(t); }
+    if (!arr.length) return cnClip(s, 12);
+    if (arr.length >= 2) return arr[0] + " ~ " + arr[arr.length - 1];
+    return arr[0];
   }
   var CN_BCOLORS = [
     { key: "ash",     re: /애쉬|애시|ash/i, name: "애쉬 브라운", short: "애쉬브라운", hex: "#6c6058" },
@@ -13448,6 +13527,11 @@
     var known = [vState, vCurl, vRod, vTime, vDesign, vCare, vRetouch, vCaution, vMent].filter(function(x){ return !!x; }).length;
     var curls = cnParseCurls(vCurl);
     if (known < 4 || !curls.first) return null;
+    if (!vTime){
+      var tm = String(txt).match(/(?:방치|연화)[^\n]{0,40}?(\d+(?:\.\d+)?\s*분?\s*[~～∼〜\-–]\s*\d+(?:\.\d+)?\s*분)/);
+      if (tm) vTime = tm[1];
+      else if (!vTime){ for (var ti = 0; ti < rep.items.length; ti++){ if (/시간|약제|연화/.test(rep.items[ti].label)){ vTime = rep.items[ti].value; break; } } }
+    }
     var rod = cnParseRod(vRod);
     var time = cnParseTime(vTime);
     var ret = cnParseRetouch(vRetouch);
@@ -13566,16 +13650,12 @@
     var vMent = cnPick(rep, /상담\s*멘트|멘트/);
     var known = [vState, vShape, vCombo, vColor, vSize, vPoint, vKeep, vCaution, vMent].filter(function(x){ return !!x; }).length;
     if (known < 4 || !vShape) return null;
-    var shapeKey = cnBrowShapeOf(vShape);
-    var shapeName = cnClip(String(vShape).replace(/\([^)]*\)/g, "").trim(), 16) || "추천 눈썹";
+    var shapeName = cnBrowShapeName(vShape);
+    var shapeKey = shapeName ? cnBrowShapeOf(shapeName) : cnBrowShapeOf(vShape);
+    if (!shapeName) shapeName = cnClip(String(vShape).replace(/\([^)]*\)/g, "").trim(), 14) || "추천 눈썹";
     var apiColor = cnDetectBrowColor(vColor);
-    var combo = (function(v){
-      var s = String(v || "").trim();
-      var m = s.match(/^([^()]{1,22}?)\s*\(([^)]+)\)/);
-      if (m) return { main: m[1].trim(), sub: m[2].trim() };
-      return { main: s, sub: "" };
-    })(vCombo);
-    var keep = String(vKeep || "").replace(/^약\s*/, "").replace(/\s*[~～]\s*/g, " ~ ").trim();
+    var combo = cnBrowTech(vCombo);
+    var keep = cnKeepMain(vKeep);
     var ment = cnStripQuotes(vMent);
     window.__cnBrowLast = { shapeKey: shapeKey, shapeName: shapeName, apiColor: apiColor };
     var mb = measure ? cnMBars([
@@ -13607,7 +13687,7 @@
       '</div>' +
       cnMentCard(ment) +
     '</div>';
-    return { html: html, apiColor: apiColor };
+    return { html: html, apiColor: apiColor, tech: cnTechFromCombo(vCombo) };
   };
 
   /* ================= 속눈썹펌 컨설팅 — 눈매 가이드 캔버스 + 상세 분석 + 상담 리포트 ================= */
@@ -14101,7 +14181,7 @@
       anchors: {}, pts: {}, off: { x: 0, y: 0 }, pat: [6, 3, 2.5, 2], thick: 14,
       ratio: "f", color: "#f4c56a", shapeOp: 90, spineOp: 80, guideOp: 70,
       spine: true, adjust: true, locked: false, scale: 1,
-      tech: "combo", browColor: "#3a2518", browColorName: "다크브라운", colorPicked: false, orig: null,
+      tech: "combo", techPicked: false, browColor: "#3a2518", browColorName: "다크브라운", colorPicked: false, orig: null,
       showGuide: true, showSpine: true, showShape: true, showLabels: true
     };
     var exporting = false;
@@ -14799,7 +14879,7 @@
     /* ── 시술 기법 칩 · 눈썹 색상 (캔버스 오버레이 + 리포트 미리보기 동시 반영) ── */
     Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(b){
       b.addEventListener("click", function(){
-        st.tech = b.getAttribute("data-tech");
+        st.tech = b.getAttribute("data-tech"); st.techPicked = true;
         Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(x){ x.classList.toggle("is-on", x === b); });
         draw();
         try { window.__cnRefreshBrowPreview(); } catch (e) {}
@@ -14822,7 +14902,13 @@
     var scRst = $("cbScaleReset");
     if (scRst) scRst.addEventListener("click", function(){ if (!img) return; scaleGuide(1); pushHistory(); toast("눈썹 가이드를 자동 맞춤 크기로 되돌렸습니다."); });
     window.__cbSetScale = function(v){ scaleGuide((parseInt(v, 10) || 100) / 100); };
-    window.__cnBrowState = function(){ return { tech: st.tech, color: st.browColor, colorName: st.browColorName, colorPicked: st.colorPicked, hasImg: !!img }; };
+    window.__cnBrowState = function(){ return { tech: st.tech, color: st.browColor, colorName: st.browColorName, colorPicked: st.colorPicked, techPicked: st.techPicked, hasImg: !!img }; };
+    window.__cnSetBrowTech = function(tech){
+      if (!tech || st.techPicked) return;
+      st.tech = tech;
+      Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(x){ x.classList.toggle("is-on", x.getAttribute("data-tech") === tech); });
+      draw();
+    };
     window.__cnSetBrowColor = function(hex, name){
       if (!hex || st.colorPicked) return;
       st.browColor = hex; st.browColorName = name || BCOLORS[hex] || "";
@@ -14882,6 +14968,9 @@
           var rep = window.__cnRenderBrow(txt, $("cbPref").value, symMetrics());
           if (rep){
             out.className = "cn-out is-report"; out.innerHTML = rep.html;
+            if (rep.tech && !st.techPicked){
+              try { window.__cnSetBrowTech(rep.tech); window.__cnRefreshBrowPreview(); } catch (e) {}
+            }
             if (rep.apiColor && !st.colorPicked){
               st.browColor = rep.apiColor.hex; st.browColorName = rep.apiColor.short || rep.apiColor.name;
               $("cbBrowColorName").textContent = st.browColorName;
@@ -14889,6 +14978,7 @@
                 x.classList.toggle("is-on", String(x.getAttribute("data-color")).toLowerCase() === String(rep.apiColor.hex).toLowerCase());
               });
               draw();
+              try { window.__cnRefreshBrowPreview(); } catch (e) {}
             }
           } else {
             out.className = "cn-out"; out.textContent = txt;
@@ -14920,6 +15010,47 @@
     });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
+  })();
+
+  /* ── 컨설팅 대분류 잠금 게이트 (세션 유지, 평문 비밀번호 미노출) ── */
+  (function(){
+    var CL_PW = atob("MDAwMA==");
+    var CL_SS = "dia_consult_unlock";
+    var CL_VIEWS = ["view-v_consult_lash", "view-v_consult_brow"];
+    function isOpen(){ try { return sessionStorage.getItem(CL_SS) === "1"; } catch (e) { return false; } }
+    function applyOpen(){
+      CL_VIEWS.forEach(function(id){
+        var v = document.getElementById(id); if (!v) return;
+        v.classList.add("is-unlocked"); v.classList.remove("is-gated");
+        var g = v.querySelector(".cn-gate"); if (g) g.hidden = true;
+      });
+    }
+    function unlockAll(){
+      try { sessionStorage.setItem(CL_SS, "1"); } catch (e) {}
+      applyOpen();
+      toast("컨설팅 잠금이 해제되었습니다.");
+      try { document.dispatchEvent(new CustomEvent("dia:consult-unlocked")); } catch (e) {}
+    }
+    function initGate(id){
+      var v = document.getElementById(id); if (!v) return;
+      var g = v.querySelector(".cn-gate"); if (!g) return;
+      if (isOpen()){ v.classList.add("is-unlocked"); g.hidden = true; return; }
+      v.classList.add("is-gated");
+      var pw = g.querySelector(".cn-gate-pw"), err = g.querySelector(".cn-gate-err"), btn = g.querySelector(".cn-gate-btn");
+      function attempt(){
+        var val = String(pw.value || "").trim();
+        if (val === CL_PW){ err.textContent = ""; pw.value = ""; unlockAll(); }
+        else {
+          err.textContent = "비밀번호가 맞지 않습니다.";
+          try { pw.focus(); pw.select(); } catch (e) {}
+        }
+      }
+      btn.addEventListener("click", attempt);
+      pw.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); attempt(); } });
+      pw.addEventListener("input", function(){ if (err.textContent) err.textContent = ""; });
+    }
+    initGate("view-v_consult_lash");
+    initGate("view-v_consult_brow");
   })();
 })();
 </script>
