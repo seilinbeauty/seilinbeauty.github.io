@@ -1,99 +1,130 @@
-/* 전 페이지 카테고리/페이지별 방문자·조회수 집계 (2026-11-28 커비) */
+/* 아카데미 전 페이지 방문 기록 (2026-12-26 커비)
+   - 저장: course_views/aca_ev_v1 의 views.dYYYYMMDD.pg_<페이지>_pv / pg_<페이지>_uv / pg_<페이지>_ev_<이벤트>
+     (documents:commit + increment 트랜스폼 · 동시 방문에도 덮어쓰기 없음 · 기존 보안규칙 views 맵 안에 저장)
+   - 페이지 조회수(pv): 같은 기기·같은 페이지 30분에 1회(새로고침 중복 방지) · 방문자(uv): 기기당 하루 1회
+   - 페이지 이벤트(이벤트 위임): board-charts.html 'PDF 받기' 클릭(pg_board_charts_html_ev_pdf),
+     lash-lift-game.html '새로 시작'(ev_start)·'시술 완료'(ev_finish)·'다시 시술하기'(ev_again)
+   - 로컬·자동화 브라우저·?notrack=1·dia_no_track 기기, 관리·미리보기 페이지(preview·*-ops·sb-* 등)는 세지 않습니다.
+   - 페이지 이름(pg_ 키)은 파일 이름을 영문 슬러그로 바꾼 것이고, 한글 표시명은 dia-academy-ops.html 이 담당합니다. */
 (function(){
-  try {
-    if (!window.fetch) return;
-    if (/[?&]notrack=1/.test(location.search)) {
-      try { localStorage.setItem('dia_no_track', '1'); } catch(e){}
-      return;
-    }
+  var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
+  var KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
+  var EV_DOC = 'projects/seilindia/databases/(default)/documents/course_views/aca_ev_v1';
+
+  var MAP = {
+    'dia.html': 'dia_home',
+    'dia-shop.html': 'dia_shop',
+    'dia-shop-write.html': 'dia_shop',
+    'dia-course.html': 'dia_course',
+    'dia-my-course.html': 'dia_course',
+    'dia-tools.html': 'dia_tools',
+    'dia-guide.html': 'dia_guide',
+    'dia-qna.html': 'dia_qna',
+    'dia-mypage.html': 'dia_mypage',
+    'dia-notice.html': 'dia_notice',
+    'dia-board-notice.html': 'dia_notice',
+    'dia-pass.html': 'dia_pass',
+    'dia-rest.html': 'dia_rest',
+    'dia-link.html': 'dia_link',
+    'dia-info.html': 'dia_info',
+    'index.html': 'academy_home',
+    'parking.html': 'parking'
+  };
+  var SKIPF = /^(dia-info|dia-editor|dia-preview.*|dia-real-preview|dia-academy-ops|dia-pro-ops|dia-pages-admin|dia-workspace|sb-.*|cd-test|messenger|preview-.*|index-v124.*|naverfc.*)\.html$/;
+
+  function fileName(){
+    return (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  }
+  function slugOf(file){
+    if (Object.prototype.hasOwnProperty.call(MAP, file)) return MAP[file];
+    return String(file).replace(/\.html$/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+  function kstDay(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function trackOff(){
     try {
-      if (localStorage.getItem('dia_no_track') === '1') return;
-    } catch(e){}
-    if (navigator.webdriver) return;
-
-    var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    var MAP = {
-      'dia.html': 'dia_home',
-      'dia-shop.html': 'dia_shop',
-      'dia-shop-write.html': 'dia_shop',
-      'dia-course.html': 'dia_course',
-      'dia-my-course.html': 'dia_course',
-      'dia-tools.html': 'dia_tools',
-      'dia-guide.html': 'dia_guide',
-      'dia-qna.html': 'dia_qna',
-      'dia-mypage.html': 'dia_mypage',
-      'dia-notice.html': 'dia_notice',
-      'dia-board-notice.html': 'dia_notice',
-      'dia-pass.html': 'dia_pass',
-      'dia-rest.html': 'dia_rest',
-      'dia-link.html': 'dia_link',
-      'dia-info.html': 'dia_info',
-      'index.html': 'academy_home',
-      'parking.html': 'parking'
-    };
-    var pKey = MAP[file] || file.replace(/[^a-z0-9]/g, '_');
-
-    var now = new Date();
-    var kst = new Date(now.getTime() + 9 * 3600000);
-    var day = kst.toISOString().slice(0, 10);
-
-    var ssKey = 'dia_pt_' + day + '_' + pKey;
-    var alreadyView = false;
-    try {
-      if (sessionStorage.getItem(ssKey)) alreadyView = true;
-      else sessionStorage.setItem(ssKey, '1');
-    } catch(e){}
-    if (alreadyView) return;
-
-    var visKey = 'dia_pv_' + day + '_' + pKey;
-    var isNewVisitor = false;
-    try {
-      if (!localStorage.getItem(visKey)) {
-        isNewVisitor = true;
-        localStorage.setItem(visKey, '1');
+      if (!window.fetch) return true;
+      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) return true;
+      if (navigator.webdriver === true) return true;
+      if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|\bbot\b|crawler|spider/i.test(navigator.userAgent || '')) return true;
+      if (/[?&]notrack=1(?:&|$)/.test(location.search || '')) {
+        try { localStorage.setItem('dia_no_track', '1'); } catch(e){}
+        return true;
       }
+      try { if (localStorage.getItem('dia_no_track') === '1') return true; } catch(e){}
+    } catch(e){ return true; }
+    return false;
+  }
+  function send(keys){
+    try {
+      if (!keys || !keys.length) return;
+      var ts = [];
+      for (var i = 0; i < keys.length; i++) ts.push({ fieldPath: keys[i], increment: { integerValue: '1' } });
+      var body = { writes: [{
+        update: { name: EV_DOC, fields: {} },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: ts
+      }] };
+      fetch(BASE + 'documents:commit?key=' + KEY, {
+        method: 'POST', cache: 'no-store', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).catch(function(){});
     } catch(e){}
+  }
 
-    var FB_DOC = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/documents/course_views/dia_page_stats_v1';
-    var FB_KEY = 'AIzaSyDQ1PusFvVlbgWyh0pU-2MoW7PzJZHNDKY';
-
-    fetch(FB_DOC + '?key=' + FB_KEY)
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(doc){
-        var cur = 0, curU = 0;
+  /* 페이지뷰(pv) · 방문자(uv) */
+  try {
+    if (!trackOff()) {
+      var file = fileName();
+      if (!SKIPF.test(file)) {
+        var slug = slugOf(file);
+        var day = kstDay();
+        var dkey = 'd' + day.replace(/-/g, '');
+        var prefix = 'views.' + dkey + '.pg_' + slug;
+        var keys = [];
+        var doPv = true;
         try {
-          var dMap = doc && doc.fields && doc.fields.days && doc.fields.days.mapValue && doc.fields.days.mapValue.fields;
-          var pMap = dMap && dMap[day] && dMap[day].mapValue && dMap[day].mapValue.fields;
-          var item = pMap && pMap[pKey] && pMap[pKey].mapValue && pMap[pKey].mapValue.fields;
-          if (item) {
-            cur = parseInt((item.v && item.v.integerValue) || '0', 10) || 0;
-            curU = parseInt((item.u && item.u.integerValue) || '0', 10) || 0;
-          }
+          var last = Number(sessionStorage.getItem('dia_pg_pv_' + day + '_' + slug) || 0);
+          if (last && (Date.now() - last) < 1800000) doPv = false;
+          else sessionStorage.setItem('dia_pg_pv_' + day + '_' + slug, String(Date.now()));
         } catch(e){}
-
-        var nextV = cur + 1;
-        var nextU = curU + (isNewVisitor ? 1 : 0);
-        if (nextU < 1) nextU = 1;
-
-        var body = { fields: { days: { mapValue: { fields: {} } } } };
-        body.fields.days.mapValue.fields[day] = { mapValue: { fields: {} } };
-        body.fields.days.mapValue.fields[day].mapValue.fields[pKey] = {
-          mapValue: {
-            fields: {
-              v: { integerValue: String(nextV) },
-              u: { integerValue: String(nextU) }
-            }
+        if (doPv) keys.push(prefix + '_pv');
+        try {
+          if (!localStorage.getItem('dia_pg_uv_' + day + '_' + slug)) {
+            localStorage.setItem('dia_pg_uv_' + day + '_' + slug, '1');
+            keys.push(prefix + '_uv');
           }
-        };
-        var mask = 'updateMask.fieldPaths=' + encodeURIComponent('days.' + day + '.' + pKey);
-        return fetch(FB_DOC + '?' + mask + '&key=' + FB_KEY, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-      })
-      .catch(function(){});
-  } catch (e) {}
+        } catch(e){ keys.push(prefix + '_uv'); }
+        if (keys.length) send(keys);
+      }
+    }
+  } catch(e){}
+
+  /* 페이지별 주요 행동 (이벤트 위임 · 기존 동작을 막지 않도록 캡처 단계에서 읽기만 함) */
+  try {
+    document.addEventListener('click', function(e){
+      try {
+        if (trackOff()) return;
+        var f = fileName();
+        if (SKIPF.test(f)) return;
+        if (f !== 'board-charts.html' && f !== 'lash-lift-game.html') return;
+        var t = e.target && e.target.closest ? e.target.closest('a, button') : null;
+        if (!t) return;
+        var ev = '';
+        if (f === 'board-charts.html') {
+          var href = (t.getAttribute && t.getAttribute('href')) || '';
+          if ((typeof t.className === 'string' && t.className.indexOf('chart-btn-dl') !== -1) || /\.pdf($|[?#])/i.test(href)) ev = 'pdf';
+        } else if (f === 'lash-lift-game.html') {
+          if (t.id === 'resetBtn') ev = 'start';
+          else if (t.id === 'againBtn') ev = 'again';
+          else if (t.id === 'finishBtn') ev = 'finish';
+        }
+        if (!ev) return;
+        var dkey2 = 'd' + kstDay().replace(/-/g, '');
+        send(['views.' + dkey2 + '.pg_' + slugOf(f) + '_ev_' + ev]);
+      } catch(ex){}
+    }, true);
+  } catch(e){}
 
   /* 회원별 페이지 방문 · 체류 시간 트래커 (course_views/dia_user_trace_v1) */
   try {

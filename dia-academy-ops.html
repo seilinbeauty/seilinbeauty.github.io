@@ -353,6 +353,16 @@
         </div>
         <div class="ac-note">이 카드는 실시간 집계가 아니라 가장 최근 실측값 기준선입니다.</div>
       </div>
+
+      <!-- ⑨ 아카데미 페이지별 방문(실시간) -->
+      <div class="ac-card" id="ac-pages-card">
+        <div class="ac-card-hd">
+          <b>⑨ 아카데미 페이지별 방문(실시간)</b>
+          <span>아카데미 모든 페이지의 dia-track.js 집계 · 선택한 기간 합산 · 조회수 많은 순 · 2026-12-26 실시간 수집 시작</span>
+        </div>
+        <div class="ac-list" id="pg-list"><div class="ac-load">불러오는 중…</div></div>
+        <div class="ac-note">조회 = 같은 기기에서 같은 페이지를 30분 안에 다시 열면 1회로 셉니다. 방문자 = 기기마다 하루 1회. 관리자·미리보기 페이지와 다이아 커뮤니티(dia*.html)는 제외합니다.</div>
+      </div>
     </div>
   </section>
 
@@ -409,6 +419,36 @@
       a_portfolio: '상단 메뉴 실습 갤러리', a_reviews: '상단 메뉴 수강 후기', p_board: '게시판(board.html)',
       p_dia: '다이아 커뮤니티(dia.html)', p_curriculum: 'curriculum.html', kakao_btn: '카톡 문의 버튼(하위 페이지)'
     };
+    /* ⑨ 아카데미 페이지별 방문 — aca_ev_v1 의 pg_<페이지>_pv / _uv / _ev_<이벤트> 한글 표시명 */
+    var PGNAME = {
+      academy_home: '아카데미 메인', board_html: '자료실', board_charts_html: '시술 상담지·동의서',
+      lash_lift_game_html: '속눈썹펌 시술 시뮬레이션', book_html: '《팔리는 심리》 전자책', parking: '주차 캘린더',
+      curriculum_html: '커리큘럼', course_brow_html: '전국 반영구 수강', course_nail_html: '전국 네일 수강',
+      course_skin_html: '전국 피부관리 수강', course_smp_html: '전국 두피문신(SMP) 수강', course_waxing_html: '전국 왁싱 수강',
+      beauty_news_html: '보도자료·뷰티 정보', salon_info_html: '본점 시술 안내·가격표', hwagok_oneday_html: '화곡동 속눈썹펌 원데이',
+      ig_html: '인스타그램 링크', lash_academy_html: '속눈썹펌 학원',
+      lash_aftercare_html: '속눈썹펌 후 관리', lash_beginner_html: '독학·초보 입문', lash_certificate_html: '자격증·수료 루트',
+      lash_consult_html: '고객 상담·컴플레인', lash_cost_html: '수강 비용', lash_damage_html: '손상모 복구 펌',
+      lash_duration_html: '배우는 기간', lash_evening_html: '저녁반·직장인', lash_extension_html: '연장 차이·병행',
+      lash_eyeshape_html: '눈매별 롯드', lash_license_html: '자격증·미용사 면허', lash_marketing_html: '1인샵 마케팅',
+      lash_men_html: '남자 속눈썹펌', lash_oneday_html: '원데이 클래스', lash_photo_html: '시술 사진·보정',
+      lash_profit_html: '손익·객단가 관리', lash_retake_html: '재수강', lash_retention_html: '유지력·풀림 교정',
+      lash_reviews_html: '수강 후기', lash_revisit_html: '재방문율·단골 관리', lash_safety_html: '안전 기준',
+      lash_shopinshop_html: '샵인샵 창업', lash_short_html: '짧은 속눈썹 교정', lash_sidejob_html: '투잡·부업',
+      lash_softening_html: '연화·와인딩', lash_speed_html: '시술시간 40분 단축', lash_startup_html: '창업반',
+      lash_supplies_html: '재료·롯드 세팅', lash_under_html: '언더 속눈썹펌', lash_weekend_html: '주말반',
+      blacktint_lash_html: '블랙틴팅펌 수강', browlift_lash_html: '브로우 리프트 수강', noglue_lash_html: '노글루펌 수강'
+    };
+    var PGREGION = {
+      anyang: '안양', balsan: '발산역', banpo: '반포', bucheon: '부천', bundang: '분당', deungchon: '등촌', dongdaemun: '동대문',
+      eunpyeong: '은평', gangdong: '강동', gangnam: '강남', gimpo: '김포', gongdeok: '공덕', goyang: '고양', gunpo: '군포',
+      guro: '구로', gwanghwamun: '광화문', gwangmyeong: '광명', hanam: '하남', hapjeong: '합정', hongdae: '홍대', ilsan: '일산',
+      incheon: '인천', jamsil: '잠실', kkachisan: '까치산역', magok: '마곡', mokdong: '목동', namyangju: '남양주', nowon: '노원',
+      paju: '파주', pangyo: '판교', sadang: '사당', seongsu: '성수', seoul_gangseo: '서울·강서구', seoul_mapo: '마포·홍대',
+      seoul_yeongdeungpo: '영등포·목동', shinjung: '신정동', siheung: '시흥', sindorim: '신도림', sinlim: '신림', songdo: '송도',
+      songpa: '송파', suwon: '수원', ujangsan: '우장산', wangsimni: '왕십리', yeongdeungpo: '영등포', yeouido: '여의도', yongsan: '용산'
+    };
+    var PGEV = { pdf: 'PDF 받기', start: '시뮬레이션 시작', finish: '시뮬레이션 완료', again: '다시 시술하기' };
     var SECS = [
       ['hero', '첫 화면(히어로)'], ['reviews', '수강 후기'], ['evidence', '배출 현장'], ['authority', '운영 기준'],
       ['difference', '다른 곳과 무엇이 다른가'], ['courses', '정규 클래스'], ['addon', '추가·심화 클래스'],
@@ -477,6 +517,12 @@
       if (own(BLNAME, k)) return BLNAME[k];
       if (k.indexOf('p_') === 0) return '바로가기 ' + k.slice(2).replace(/_/g, '-') + '.html';
       return k;
+    }
+    function pgLabel(slug){
+      if (own(PGNAME, slug)) return PGNAME[slug];
+      var m = /^(.+)_lash_html$/.exec(slug);
+      if (m) return (own(PGREGION, m[1]) ? PGREGION[m[1]] : '지역') + ' 속눈썹펌';
+      return '아카데미 페이지';
     }
 
     function fetchAnalytics(token, acc){
@@ -784,6 +830,45 @@
         gph += '<div class="ac-row"><div class="ac-name">' + gp[1] + '<small>조회 ' + n(gp[2]) + ' · 활성 ' + n(gp[3]) + '</small></div><div class="ac-val">평균 <b>' + gp[4].toFixed(1) + '</b>초</div></div>';
       }
       var gpb = $('g-pages'); if(gpb) gpb.innerHTML = gph;
+
+      /* ⑨ 아카데미 페이지별 방문(실시간) — aca_ev_v1 의 pg_<페이지>_pv / _uv / _ev_<이벤트> 를 선택 기간으로 합산 */
+      var pgAcc = {}, pgEv = {};
+      for(i = 0; i < days.length; i++){
+        var E9 = S.ev[days[i]] || {};
+        for(var p9 in E9){
+          if(!own(E9, p9) || p9.indexOf('pg_') !== 0) continue;
+          var m9 = /^pg_(.+)_(pv|uv)$/.exec(p9);
+          if (m9) {
+            if (m9[1].indexOf('dia_') === 0) continue;
+            var po9 = pgAcc[m9[1]] || (pgAcc[m9[1]] = { pv: 0, uv: 0 });
+            po9[m9[2]] += E9[p9];
+            continue;
+          }
+          var me9 = /^pg_(.+)_ev_([a-z0-9_]+)$/.exec(p9);
+          if (me9 && me9[1].indexOf('dia_') !== 0) {
+            var eo9 = pgEv[me9[1]] || (pgEv[me9[1]] = {});
+            eo9[me9[2]] = (eo9[me9[2]] || 0) + E9[p9];
+            if (!pgAcc[me9[1]]) pgAcc[me9[1]] = { pv: 0, uv: 0 };
+          }
+        }
+      }
+      var pgList = [];
+      for(var ps9 in pgAcc) if(own(pgAcc, ps9) && (pgAcc[ps9].pv > 0 || pgAcc[ps9].uv > 0 || pgEv[ps9])) pgList.push({ slug: ps9, pv: pgAcc[ps9].pv, uv: pgAcc[ps9].uv });
+      pgList.sort(function(a, b){ return (b.pv - a.pv) || (b.uv - a.uv) || (pgLabel(a.slug) < pgLabel(b.slug) ? -1 : 1); });
+      var pgh = '';
+      for(i = 0; i < pgList.length; i++){
+        var pi9 = pgList[i];
+        var evh = '';
+        if (pgEv[pi9.slug]) {
+          var evs = [];
+          for (var ek in pgEv[pi9.slug]) if (own(pgEv[pi9.slug], ek)) evs.push((PGEV[ek] || '이벤트') + ' ' + n(pgEv[pi9.slug][ek]) + '회');
+          evh = evs.join(' · ');
+        }
+        pgh += '<div class="ac-row"><div class="ac-name">' + pgLabel(pi9.slug) + (evh ? '<small>' + evh + '</small>' : '') + '</div>'
+          + '<div class="ac-val">조회 <b>' + n(pi9.pv) + '</b> · 방문자 <b>' + n(pi9.uv) + '</b></div></div>';
+      }
+      if (!pgh) pgh = '<div class="ac-load">실시간 수집 시작됨 (2026-12-26 이후 방문부터 표시)</div>';
+      var pgb = $('pg-list'); if(pgb) pgb.innerHTML = pgh;
 
       /* 동기화 시각 */
       var syncEl = $('ac-sync-time');
