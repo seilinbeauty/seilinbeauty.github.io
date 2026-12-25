@@ -582,6 +582,11 @@
     #poLinkedBar .po-lb-btns { width: 100%; justify-content: space-between; }
     #poLinkedBar .po-lb-rediag { flex: 1 1 auto; }
   }
+  /* 플레이스 올인원 — 원클릭 통합 분석을 누르기 전에는 결과 영역을 보여주지 않는다 (2026-12-26) */
+  #view-v_place_all.po-gated > .v2-block,
+  #view-v_place_all.po-gated > #poLinkedBar { display: none !important; }
+  #view-v_place_all .po-gate-note { display: none; }
+  #view-v_place_all.po-gated:not(.po-unlinked) > .po-gate-note { display: block; margin: 0 0 16px; padding: 14px 16px; background: #fff; border: 1px dashed #e5d6dd; border-radius: 14px; font-size: 13px; color: #6b7280; text-align: center; line-height: 1.6; }
 
   /* 나머지 탭 — 연동 회원 요약 바 · 중복 입력폼 접힘 (2026-12-22) */
   .ao-bar { display: none; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; background: #fff; border: 1px solid #f0d7e0; border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; box-shadow: var(--shadow); }
@@ -1061,7 +1066,7 @@
       </div>
       </div>
     </section>
-    <section class="v2-view" id="view-v_place_all" data-view="v_place_all">
+    <section class="v2-view po-gated" id="view-v_place_all" data-view="v_place_all">
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
@@ -1074,6 +1079,7 @@
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_place_all" hidden></div>
+      <div class="po-gate-note" id="poGateNote">⚡ 위 ‘원클릭 통합 분석’ 버튼을 누르면 플레이스 통합 분석 결과가 표시됩니다.</div>
       <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
         <div class="bench" style="grid-template-columns:minmax(0,1fr);">
           <section class="card" id="rmCard">
@@ -8059,6 +8065,7 @@
   var fkrDefault = $("fkrRows") ? String($("fkrRows").value || "") : "";
   var fkrTried = "";
   window.__diaAutoFkr = function(){
+    if (!window.__diaPoGateOpen) return;   /* 2026-12-26: 플레이스 올인원은 원클릭 통합 분석을 누르기 전까지 자동 실행하지 않는다 */
     var el = $("fkrUrl");
     if (!el || el.__diaAutoFkr !== "1") return;
     var u = String(el.value || "").trim();
@@ -9334,6 +9341,12 @@
   function runFlow(viewId){
     var flow = FLOW[viewId];
     if (!flow || busy[viewId]) return;
+    /* 플레이스 올인원은 이 버튼을 누를 때에만 결과 영역을 연다 (2026-12-26) */
+    if (viewId === "v_place_all") {
+      var pgv = $("view-v_place_all");
+      if (pgv) pgv.classList.remove("po-gated");
+      window.__diaPoGateOpen = true;
+    }
     busy[viewId] = true;
     var btn = document.querySelector('[data-v2run="' + viewId + '"]');
     var box = $("v2prog-" + viewId);
@@ -11583,6 +11596,7 @@
     if (bg && !bg.__rmChain) { bg.__rmChain = "1"; bg.addEventListener("click", function(){ chainMain("gen"); }); }
   }
   function maybeAutoRun(){
+    if (!window.__diaPoGateOpen) return;   /* 2026-12-26: 원클릭 통합 분석을 누르기 전에는 자동 실행하지 않는다 */
     if (RM.running || RM.entryAuto || RM.everRan) return;   /* 화면에 다시 들어와도 1회만 */
     var vv = $("view-v_place_all");
     if (!vv || !vv.classList.contains("is-on")) return;       /* 플레이스 올인원 화면이 열려 있을 때만 */
@@ -11595,6 +11609,7 @@
      진단 → 대표키워드·소개글·길안내 생성 → 순위 지도 조회를 1회 자동으로 이어서 실행한다 (2026-12-22).
      RM.entryAuto 로 재진입·이벤트 중복 호출을 막는다. */
   function autoChainOnEnter(){
+    if (!window.__diaPoGateOpen) return false;   /* 2026-12-26: 원클릭 통합 분석을 누르기 전에는 자동 실행하지 않는다 */
     if (CHAIN.busy || RM.running || RM.entryAuto || RM.everRan) return false;
     var vv = $("view-v_place_all");
     if (!vv || !vv.classList.contains("is-on")) return false;
