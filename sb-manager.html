@@ -153,6 +153,10 @@
   .arow-x{flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line2);border-radius:12px;background:#fff;color:var(--s2);font-size:13px;font-weight:600;cursor:pointer;padding:0;}
   #attAdd{width:100%;margin-bottom:8px;}
   .linkbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:4px;border:0;background:none;padding:0;min-height:44px;font-size:12.5px;font-weight:500;color:var(--s2);cursor:pointer;text-align:center;}
+  /* 퇴근 누락 안내 1줄 (지난 날 출근만 있고 퇴근이 빈 날이 있을 때만) */
+  .hmiss{display:block;width:100%;margin:0 0 6px;border:1px solid #fcd9b8;background:#fff7ed;border-radius:12px;padding:10px 12px;color:#c2410c;font-size:12px;font-weight:600;line-height:1.4;text-align:left;cursor:pointer;font-family:inherit;}
+  .hmiss b{font-weight:800;}
+  .hmiss:active{background:#ffedd5;}
 
   /* 홈 — 핵심 지표 2x2 */
   .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -225,6 +229,12 @@
   .cal-g .cd .cds{font-size:9.5px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;}
   .cal-g .cd .cds.full{color:#0b8a5f;}
   .cal-g .cd .cddot{width:5px;height:5px;border-radius:50%;background:var(--brand);display:block;}
+  .cal-g .cd .cdmiss{display:inline-block;font-size:8.5px;font-weight:800;line-height:1.45;padding:0 4px;border-radius:999px;background:#fff1e6;color:#c2410c;letter-spacing:-.02em;}
+  .cal-g .cd.sel .cdmiss{background:#fff;color:#c2410c;}
+  /* 일지 탭 — 선택한 날짜가 퇴근 누락일 때만 보이는 보정 줄 (달력 카드 안) */
+  .missbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:#fff7ed;border:1px solid #fcd9b8;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;color:#c2410c;min-width:0;}
+  .missbar span{min-width:0;line-height:1.35;}
+  .missbar .btn{flex:0 0 auto;background:#e8590c;border-color:#e8590c;color:#fff;font-weight:700;}
   .cal-g .cd.today{box-shadow:inset 0 0 0 1.5px var(--brand);}
   .cal-g .cd.sel{background:var(--brand);color:#fff;font-weight:800;}
   .cal-g .cd.sel .cds{color:#fff;}
@@ -563,6 +573,7 @@
         <div class="atthist" id="attHist" hidden></div>
         <div class="herototal" id="heroTotal" hidden></div>
         <button type="button" class="linkbtn" data-att="edit">시간 직접 수정</button>
+        <button type="button" class="hmiss" id="heroMiss" hidden></button>
       </div>
 
       <div class="kpis" id="homeKpis"></div>
@@ -587,6 +598,10 @@
           <button type="button" class="navb" id="calNext" aria-label="다음 달">›</button>
         </div>
         <div class="cal-g" id="logCal"></div>
+        <div class="missbar" id="missBar" hidden>
+          <span id="missBarTxt"></span>
+          <button type="button" class="btn sm pri" id="missFix">시간 직접 수정</button>
+        </div>
       </div>
       <div class="card tcard" id="logTaskCard">
         <div class="cardhd"><h3 id="logTaskTitle">지시 체크리스트</h3><span class="tprog" id="logTaskProg"></span></div>
@@ -703,7 +718,7 @@
 
 <script src="dia-members.js?v=10"></script>
 <script src="dia-pin.js?v=4"></script>
-<script src="sb-core.js?v=7"></script>
+<script src="sb-core.js?v=8"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -716,6 +731,7 @@
   var TAB = 'home', STAT_R = 'today';
   var LAST_TODAY = C.todayKST();
   var ATT_ROWS = [];
+  var ATT_DATE = '';   /* 출퇴근 시각 수정 모달이 대상으로 하는 날짜 */
   var RULES = null;
   var PULLED = false, SYNC_DIRTY = false;
   var PANES = { home: 'tabHome', log: 'tabLog', stats: 'tabStats', more: 'tabMore' };
@@ -1069,7 +1085,7 @@
   function renderAll(){
     renderClock(); renderHero(); renderHomeKpis(); renderHomeList(); renderTaskList();
     renderDate(); renderTimeline(); renderLogTaskList();
-    renderStats(); renderCert(); renderMore(); renderCal();
+    renderStats(); renderCert(); renderMore(); renderCal(); renderMissBar();
   }
   function renderClock(){
     var d = new Date(Date.now() + 9 * 3600000);
@@ -1102,6 +1118,7 @@
   }
   function renderHero(){
     var st = todayState(), segs = st.segs || [];
+    renderHeroMiss();
     var badge = $('heroState'), box = $('attBtns'), tot = $('heroTotal');
     renderAttHist(null);
     if(st.k === 'before'){
@@ -1128,6 +1145,30 @@
   }
   function kpiCard(l, v, sub, cls){
     return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><div class="kl">' + l + '</div><div class="kv">' + v + '</div><div class="ks">' + sub + '</div></div>';
+  }
+  /* ── 퇴근 누락 (지난 날 출근만 있고 퇴근 시각이 빈 상태) ── */
+  function missedList(){ return C.missedDates(DATA.days, C.todayKST()); }
+  function mmdd(ds){ return Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10)); }
+  function missedLabel(ds){
+    return (ds === C.shiftDate(C.todayKST(), -1)) ? ('전날(' + mmdd(ds) + ')') : (mmdd(ds) + ' (' + C.dow(ds) + ')');
+  }
+  function renderHeroMiss(){
+    var el = $('heroMiss'); if(!el) return;
+    var list = missedList();
+    if(!list.length){ el.hidden = true; el.innerHTML = ''; el.removeAttribute('data-d'); return; }
+    var latest = list[list.length - 1];
+    el.setAttribute('data-d', latest);
+    el.innerHTML = '<b>' + esc(missedLabel(latest)) + ' 퇴근 누락</b>' + (list.length > 1 ? ' 외 ' + (list.length - 1) + '일' : '')
+      + ' · 일지 탭 또는 시간 직접 수정에서 보정해 주세요';
+    el.hidden = false;
+  }
+  /* 일지 탭: 선택한 날짜가 퇴근 누락이면 달력 아래 보정 줄 표시 */
+  function renderMissBar(){
+    var el = $('missBar'); if(!el) return;
+    var miss = C.isMissedOut(C.getDay(DATA.days, DATE).att, DATE, C.todayKST());
+    if(!miss){ el.hidden = true; $('missBarTxt').textContent = ''; return; }
+    $('missBarTxt').textContent = mmdd(DATE) + ' 퇴근 누락 · 퇴근 시각을 넣어 주세요';
+    el.hidden = false;
   }
   function renderHomeKpis(){
     var c = C.calcDay(DATA.days, DATE);
@@ -1189,12 +1230,14 @@
       var cm = blks.filter(function(x){ return x && x.common; });
       var cmDone = 0; cm.forEach(function(x){ if(x.dn) cmDone++; });
       var st = C.attState(rec && rec.att);
+      var miss = C.isMissedOut(rec && rec.att, ds, today);
       var sub = '';
       if(cm.length) sub = '<span class="cds' + (cmDone === cm.length ? ' full' : '') + '">' + cmDone + '/' + cm.length + '</span>';
-      else if(st.k !== 'before' || blks.length) sub = '<i class="cddot"></i>';
-      h += '<button type="button" class="cd' + (ds === DATE ? ' sel' : '') + (ds === today ? ' today' : '') + '" data-d="' + ds + '"'
+      else if(!miss && (st.k !== 'before' || blks.length)) sub = '<i class="cddot"></i>';
+      if(miss) sub += '<span class="cdmiss">누락</span>';
+      h += '<button type="button" class="cd' + (ds === DATE ? ' sel' : '') + (ds === today ? ' today' : '') + (miss ? ' miss' : '') + '" data-d="' + ds + '"'
         + (ds === DATE ? ' aria-current="date"' : '')
-        + ' aria-label="' + C.labelDate(ds) + (cm.length ? ' 완료 ' + cmDone + ' / ' + cm.length + '건' : '') + '">'
+        + ' aria-label="' + C.labelDate(ds) + (miss ? ' 퇴근 누락' : '') + (cm.length ? ' 완료 ' + cmDone + ' / ' + cm.length + '건' : '') + '">'
         + '<span class="cdn">' + d + '</span>' + sub + '</button>';
     }
     el.innerHTML = h;
@@ -1501,12 +1544,14 @@
       if(so) so.value = r.o || '';
     });
   }
-  function openAtt(){
-    var day = C.getDay(DATA.days, DATE);
+  function openAtt(dateStr){
+    ATT_DATE = dateStr || DATE;
+    var day = C.getDay(DATA.days, ATT_DATE);
     var st = C.attState(day.att);
     ATT_ROWS = st.segs.map(function(x){ return { i: x.i || '', o: x.o || '' }; });
     if(!ATT_ROWS.length) ATT_ROWS = [{ i: '', o: '' }];
-    $('attMdDate').textContent = C.labelDate(DATE) + (DATE === C.todayKST() ? ' · 오늘' : '');
+    var today = C.todayKST();
+    $('attMdDate').textContent = C.labelDate(ATT_DATE) + (ATT_DATE === today ? ' · 오늘' : '') + (C.isMissedOut(day.att, ATT_DATE, today) ? ' · 퇴근 누락' : '');
     $('attErr').textContent = '';
     renderAttRows();
     $('attMd').hidden = false;
@@ -1533,13 +1578,13 @@
     for(var x = 0; x < kept.length - 1; x++){
       if(!kept[x].o){ $('attErr').textContent = (x + 1) + '회 퇴근 시각을 넣어 주세요.'; return; }
     }
-    var day = ensureDay(DATE);
+    var day = ensureDay(ATT_DATE || DATE);
     day.att = C.attFromSegs(kept);
     touch(); closeMd('attMd'); renderAll();
     toast(kept.length ? '출퇴근 시각을 저장했어요.' : '출퇴근 기록을 지웠어요.');
   }
   function clearAtt(){
-    var day = ensureDay(DATE);
+    var day = ensureDay(ATT_DATE || DATE);
     day.att = C.attFromSegs([]);
     touch(); closeMd('attMd'); renderAll();
     toast('출퇴근 기록을 지웠어요.');
@@ -1601,6 +1646,8 @@
 
     // 홈 — 출퇴근 버튼·수정 링크
     $('heroCard').addEventListener('click', function(e){
+      var hm = e.target.closest ? e.target.closest('#heroMiss') : null;
+      if(hm){ var md = hm.getAttribute('data-d'); if(md) openAtt(md); return; }
       var b = e.target.closest ? e.target.closest('[data-att]') : null; if(!b) return;
       var act = b.getAttribute('data-att');
       if(act === 'in') attIn();
@@ -1638,6 +1685,8 @@
       var row = e.target.closest ? e.target.closest('.trow[data-tg]') : null;
       if(row){ e.preventDefault(); toggleCommonDone(row.getAttribute('data-tg')); }
     });
+    // 일지 — 퇴근 누락 보정 버튼
+    $('missFix').addEventListener('click', function(){ openAtt(DATE); });
     // 일지 — 월 달력(상단 고정): 달 이동은 ‹ ›, 날짜를 누르면 아래 체크리스트만 그 날짜로 바뀐다
     $('calPrev').addEventListener('click', function(){ shiftCalMonth(-1); });
     $('calNext').addEventListener('click', function(){ shiftCalMonth(1); });

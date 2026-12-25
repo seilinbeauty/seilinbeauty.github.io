@@ -127,6 +127,7 @@
   .b-ok{background:#e9f8ee;color:#218748;}
   .b-off{background:#f3f1f2;color:#9c8f94;}
   .b-adm{background:#f5eef8;color:#7a4b8f;}
+  .b-miss{background:#fff1e6;color:#c2410c;border:1px solid #fcd9b8;}
   .obtn{border:1px solid #e6d4db;background:#fff;color:var(--s2);border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;min-height:32px;}
   .obtn.on{background:#e9f8ee;border-color:#bfe0c8;color:#1d7a42;}
   .obtn.hot{background:#fff3da;border-color:#efd6a6;color:#a2620a;}
@@ -179,6 +180,7 @@
   .drow .dd{font-weight:800;color:var(--ink);}
   .drow .dt{font-weight:700;font-variant-numeric:tabular-nums;}
   .drow .dm{font-weight:800;color:var(--pink-deep);font-variant-numeric:tabular-nums;}
+  .drow .dm:empty{display:none;}
   .drow .db{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;}
   .drow .obtn{margin-left:auto;padding:5px 8px;min-height:28px;font-size:11px;}
   .drow.sel-day{background:#fff8fa;border-radius:8px;padding-left:6px;padding-right:6px;}
@@ -435,7 +437,7 @@
 </div>
 
 <script src="dia-members.js?v=10"></script>
-<script src="sb-core.js?v=7"></script>
+<script src="sb-core.js?v=8"></script>
 <script>
 (function(){
   var C = window.SBCore;
@@ -562,7 +564,7 @@
       var a = ACCESS['a_' + r.key] || 0, rq = ACCESS['r_' + r.key] || 0;
       var m = MEMBERS[r.key] || { days: {}, certs: [], at: 0 };
       var wait = (m.certs || []).filter(function(x){ return x.st !== 'done'; }).length;
-      return { key: r.key, nick: r.nick, ig: r.ig, admin: r.admin, a: r.admin ? 1 : a, r: rq, m: m, last: lastDateOf(m), wait: wait, ta: todayAttTxt(m) };
+      return { key: r.key, nick: r.nick, ig: r.ig, admin: r.admin, a: r.admin ? 1 : a, r: rq, m: m, last: lastDateOf(m), wait: wait, ta: todayAttTxt(m), miss: C.missedDates(m.days, C.todayKST()) };
     });
   }
   function counts(){
@@ -609,6 +611,7 @@
       else if(r.r === 1) badges += '<span class="badge b-req">승인 요청</span>';
       else badges += '<span class="badge b-off">미승인</span>';
       if(r.wait) badges += '<span class="badge b-req">진단서 ' + r.wait + '건</span>';
+      if(r.miss && r.miss.length) badges += '<span class="badge b-miss">퇴근 누락' + (r.miss.length > 1 ? ' ' + r.miss.length + '일' : '') + '</span>';
       var meta = [];
       if(r.last) meta.push('최근 기록 <b>' + r.last.slice(5).replace('-', '.') + '</b>');
       if(r.ta) meta.push('<b>' + esc(r.ta) + '</b>');
@@ -848,7 +851,7 @@
     if(!r){ $('dName').textContent = DK; $('dMeta').textContent = ''; $('dToggle').hidden = true; return; }
     $('dName').innerHTML = esc(r.nick) + (r.admin ? '<span class="badge b-adm">관리자 자동</span>' : (r.a === 1 ? '<span class="badge b-ok">승인됨</span>' : (r.r === 1 ? '<span class="badge b-req">승인 요청</span>' : '<span class="badge b-off">미승인</span>')));
     var m = r.m || { days: {}, certs: [] };
-    $('dMeta').textContent = (r.ig ? '@' + r.ig + ' · ' : '') + '최근 기록 ' + (r.last || '없음') + ' · 진단서 ' + (m.certs || []).length + '건';
+    $('dMeta').textContent = (r.ig ? '@' + r.ig + ' · ' : '') + '최근 기록 ' + (r.last || '없음') + ' · 진단서 ' + (m.certs || []).length + '건' + (r.miss && r.miss.length ? ' · 퇴근 누락 ' + r.miss.length + '일' : '');
     var tb = $('dToggle');
     if(r.admin){ tb.hidden = true; }
     else {
@@ -981,7 +984,17 @@
     var m = memberData();
     var today = C.todayKST();
     var c7 = C.calcRange(m.days, today, 7);
-    var h = '<h3>최근 7일 출퇴근 · 빈 시간</h3><div class="vrows">';
+    var miss = C.missedDates(m.days, today);
+    var h = '';
+    if(miss.length){
+      h += '<h3 style="color:#c2410c;">퇴근 누락 · 보정 필요 ' + miss.length + '일</h3><div class="vrows">';
+      miss.slice().reverse().forEach(function(dt){
+        h += '<div class="vrow"><span>' + esc(C.labelDate(dt)) + ' <span class="badge b-miss">퇴근 누락</span></span>'
+          + '<button type="button" class="obtn hot" data-attedit="' + esc(dt) + '">퇴근 시각 입력</button></div>';
+      });
+      h += '</div>';
+    }
+    h += '<h3' + (miss.length ? ' style="margin-top:14px;"' : '') + '>최근 7일 출퇴근 · 빈 시간</h3><div class="vrows">';
     var todayC = C.calcDay(m.days, today);
     var tst = C.attState(todayC.att);
     var tTxt = '출근 기록 없음';
@@ -995,10 +1008,12 @@
     c7.days.slice().reverse().forEach(function(d){
       var att = d.att || {};
       var st = C.attState(att);
+      var missRow = C.isMissedOut(att, d.date, today);
       h += '<div class="drow' + (d.date === DDATE ? ' sel-day' : '') + '">'
         + '<span class="dd">' + d.date.slice(5).replace('-', '.') + ' (' + d.dow + ')' + (d.date === today ? ' 오늘' : '') + '</span>'
         + '<span class="dt">' + (st.k === 'before' ? '미기록' : esc(C.attRangesText(att))) + '</span>'
-        + '<span class="dm">' + (d.work !== null ? C.fmtDur(d.work) : (st.k === 'working' ? '근무 중' : '—')) + '</span>'
+        + '<span class="dm">' + (missRow ? '' : (d.work !== null ? C.fmtDur(d.work) : (st.k === 'working' ? '근무 중' : '—'))) + '</span>'
+        + (missRow ? '<span class="badge b-miss" style="margin-left:0;">퇴근 누락</span>' : '')
         + '<span class="db">기록 ' + C.fmtDur(d.mins) + ' · 빈 ' + (d.blank !== null ? C.fmtDur(d.blank) : '—') + '</span>'
         + '<button type="button" class="obtn" data-attedit="' + d.date + '">수정</button></div>';
     });
@@ -1073,7 +1088,7 @@
     day.att = C.attFromSegs(kept);
     $('attMd').hidden = true;
     renderDetail();
-    pushMember().then(function(){ toast(kept.length ? '출퇴근 시각을 저장했어요.' : '출퇴근 기록을 지웠어요.'); buildRows(); }).catch(function(){ toast('저장하지 못했어요.'); });
+    pushMember().then(function(){ toast(kept.length ? '출퇴근 시각을 저장했어요.' : '출퇴근 기록을 지웠어요.'); buildRows(); renderDetailHead(); }).catch(function(){ toast('저장하지 못했어요.'); });
   }
   function clearAtt(){
     var dateStr = $('attMd').getAttribute('data-date') || DDATE;
@@ -1081,7 +1096,7 @@
     day.att = C.attFromSegs([]);
     $('attMd').hidden = true;
     renderDetail();
-    pushMember().then(function(){ toast('출퇴근 기록을 지웠어요.'); buildRows(); }).catch(function(){ toast('저장하지 못했어요.'); });
+    pushMember().then(function(){ toast('출퇴근 기록을 지웠어요.'); buildRows(); renderDetailHead(); }).catch(function(){ toast('저장하지 못했어요.'); });
   }
 
   /* ── 상세: 효율 요약 ── */

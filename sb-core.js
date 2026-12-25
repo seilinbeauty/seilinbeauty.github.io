@@ -410,6 +410,23 @@
     }).filter(function(t){ return t; }).join(', ');
   }
   function attCount(att){ return normAtt(att).s.length; }
+  /* 출근 기록은 있는데 퇴근 시각이 비어 있는 채 날짜가 지난 상태 = '퇴근 누락'.
+     오늘(근무 중)은 누락이 아니고, 어제 이전 날짜만 누락으로 본다. */
+  function isMissedOut(att, date, today){
+    today = today || todayKST();
+    if(!date || String(date) >= today) return false;
+    return attState(att).k === 'working';
+  }
+  /* 퇴근 누락이 있는 지난 날짜 목록 (오래된 순) */
+  function missedDates(days, today){
+    today = today || todayKST();
+    var out = [];
+    Object.keys(days || {}).forEach(function(d){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      if(isMissedOut(days[d] && days[d].att, d, today)) out.push(d);
+    });
+    return out.sort();
+  }
   function calcDay(days, date){
     var day = getDay(days, date), blks = day.b;
     var plan = blks.length, done = 0, mins = 0, focus = 0, byCat = {};
@@ -558,6 +575,7 @@
     commonRulesForDate: commonRulesForDate, syncCommonBlocks: syncCommonBlocks, hasTime: hasTime,
     emptyDay: emptyDay, getDay: getDay, workMinOf: workMinOf, calcDay: calcDay, calcRange: calcRange,
     attFromSegs: attFromSegs, normAtt: normAtt, segMin: segMin, attState: attState, liveWorkMinOf: liveWorkMinOf, attRangesText: attRangesText, attCount: attCount,
+    isMissedOut: isMissedOut, missedDates: missedDates,
     timelineHTML: timelineHTML, injectCSS: injectCSS
   };
 })();
