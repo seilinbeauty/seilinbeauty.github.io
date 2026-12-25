@@ -206,7 +206,7 @@
     }
     .sp-detail-head { padding: 26px 28px 22px; background: linear-gradient(180deg, #fdf7f9 0%, #ffffff 100%); border-bottom: 1px solid #f7e9ee; }
     .sp-detail-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .sp-detail h1 { font-size: 24px; font-weight: 800; line-height: 1.38; letter-spacing: -.5px; }
+    .sp-detail h1, .sp-detail #spTitle { font-size: 24px; font-weight: 800; line-height: 1.38; letter-spacing: -.5px; }
     .sp-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 12.5px; color: var(--text-muted); }
     .sp-meta div { display: inline-flex; align-items: center; gap: 6px; }
     .sp-meta b { color: var(--text-main); font-weight: 800; }
@@ -275,7 +275,7 @@
       .sp-search { flex: 1 1 100%; }
       .sp-select { flex: 1 1 100%; width: 100%; }
       .sp-detail-head { padding: 20px 17px 18px; }
-      .sp-detail h1 { font-size: 19.5px; }
+      .sp-detail h1, .sp-detail #spTitle { font-size: 19.5px; }
       .sp-detail-body { padding: 18px 17px 4px; }
       .sp-sec p { font-size: 13.5px; line-height: 1.8; }
       .sp-cta-wrap { padding: 2px 17px 20px; }
@@ -327,7 +327,7 @@
       <article class="sp-detail">
         <div class="sp-detail-head">
           <div class="sp-detail-top" id="spDetailTop"></div>
-          <h1 id="spTitle">지원금 공고</h1>
+          <h2 id="spTitle">지원금 공고</h2>
           <div class="sp-meta" id="spMeta"></div>
         </div>
         <div class="sp-detail-body">
@@ -631,8 +631,8 @@
       setMeta('name', 'twitter:description', desc);
       var link = document.querySelector('link[rel="canonical"]');
       if(link) link.href = BASE + '?id=' + encodeURIComponent(it.id);
-      var h1 = document.querySelector('#spDetail h1');
-      if(h1) h1.setAttribute('itemprop', 'headline');
+      var headline = document.querySelector('#spTitle');
+      if(headline) headline.setAttribute('itemprop', 'headline');
       injectLd(it, desc);
 
       track('support_view', { id: it.id, region: it.region, title: it.title });
