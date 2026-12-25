@@ -790,7 +790,6 @@
       <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
         <button type="button" class="s-btn is-on" data-view="v_diag" data-tab="diag"><span>매장 진단·성과</span></button>
-        <button type="button" class="s-btn" data-view="v_margin" data-tab="margin"><span>매출·손익·프로모션</span></button>
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_place">
@@ -1068,134 +1067,6 @@
             <div id="fnlOut" class="out-box" style="min-height:140px;"></div>
           </section>
         </div>
-      </div>
-    </section>
-    <section class="v2-view" id="view-v_margin" data-view="v_margin">
-      <div class="v2-hero">
-        <div class="v2-hero-l">
-          <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
-          <h1 class="v2-title">매출·손익·프로모션</h1>
-          <p class="v2-desc">시술 손익 → 회원권 설계 → 프로모션 손익까지 같은 숫자로 이어서 계산합니다.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>시술 손익</span><span class="v2-flow-i"><i>02</i>회원권</span><span class="v2-flow-i"><i>03</i>프로모션</span></div>
-        </div>
-        <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_margin"><b>⚡ 분석 시작</b><em>3단계 자동 실행</em></button>
-        </div>
-      </div>
-      <div class="v2-prog" id="v2prog-v_margin" hidden></div>
-      <div class="v2-block" id="tab-margin" data-k="margin-margin">
-        <div class="v2-step-hd"><span class="v2-step-n">01</span><div class="v2-step-tt"><h2 class="v2-step-t">시술 손익 · 마진</h2><p class="v2-step-s">판매가·재료비·소요시간·고정비로 손익분기와 시간당 수익을 계산합니다.</p></div><span class="v2-step-chip">분석</span></div>
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">1건당 순마진</div><div class="kpi-v" id="kMgUnit">-</div><div class="kpi-d" id="kMgRate">마진율 -%</div></div>
-        <div class="kpi"><div class="kpi-l">시간당 실질 순수익</div><div class="kpi-v" id="kMgHour">-</div><div class="kpi-d" id="kMgTime">소요시간 기준</div></div>
-        <div class="kpi"><div class="kpi-l">고정비 손익분기 (월)</div><div class="kpi-v" id="kMgBep">-</div><div class="kpi-d" id="kMgBepDay">일 -건 필요</div></div>
-        <div class="kpi"><div class="kpi-l">목표 순수익 달성 (월)</div><div class="kpi-v" id="kMgGoal">-</div><div class="kpi-d" id="kMgGoalDay">주 5일 기준 일 -건</div></div>
-      </div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">시술 원가 · 시간당 수익 계산</h2><p class="card-sub">시술 가격, 재료비, 소요시간, 월 고정비를 입력하면 즉시 손익분기점과 목표 건수를 계산합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">주력 시술명</label><input id="mgName" class="inp" placeholder="예: 속눈썹펌"></div>
-            <div><label class="lbl">시술 판매가 (원)</label><input id="mgPrice" type="number" class="inp" value="50000"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">1회 재료·소모품비 (원)</label><input id="mgCost" type="number" class="inp" value="3500"></div>
-            <div><label class="lbl">시술 소요시간 (분)</label><input id="mgMin" type="number" class="inp" value="60"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">카드·플랫폼 수수료 (%)</label><input id="mgFee" type="number" step="0.1" class="inp" value="3.5"></div>
-            <div><label class="lbl">월 고정비 합계 (월세·관리·광고)</label><input id="mgFixed" type="number" class="inp" value="1800000"></div>
-          </div>
-          <div><label class="lbl">월 목표 순수익 (원)</label><input id="mgTarget" type="number" class="inp" value="5000000"></div>
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnMgAi">AI 수익 구조 개선 처방</button>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">손익 시뮬레이션 · 마진 진단</h2><p class="card-sub">단가 인상·시간 단축 시 월 순수익 변화와 AI 수익성 개선 코멘트입니다.</p></div></div>
-          <div id="mgOut" class="out-box"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnCopyMg" style="width:100%;">손익 진단 복사</button></div>
-        </section>
-      </div>
-      
-      </div>
-      <div class="v2-block" id="blk-margin-membership" data-k="margin-membership">
-        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">회원권 설계</h2><p class="v2-step-s">회차별 할인율과 판매가, 손익분기 방어선을 실시간 계산합니다.</p></div><span class="v2-step-chip">분석</span></div>
-      <div class="kpi-row">
-        <div class="kpi"><div class="kpi-l">10회권 1회당 순수익</div><div class="kpi-v" id="kMem10">-</div><div class="kpi-d" id="kMem10Sub">마진율 -%</div></div>
-        <div class="kpi"><div class="kpi-l">10회권 총 판매가</div><div class="kpi-v" id="kMem10Price">-</div><div class="kpi-d" id="kMem10Disc">할인 -%</div></div>
-        <div class="kpi"><div class="kpi-l">회원권 총 순수익</div><div class="kpi-v" id="kMem10Profit">-</div><div class="kpi-d">10회 · 원가 차감</div></div>
-        <div class="kpi"><div class="kpi-l">손익분기 최대 할인선</div><div class="kpi-v" id="kMemMaxDisc">-</div><div class="kpi-d">이 선 넘으면 손해</div></div>
-      </div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">회원권 조건 입력</h2><p class="card-sub">정상가와 원가를 넣고 회차별 할인율(또는 판매가)을 조정하면 실시간으로 다시 계산됩니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">1회 정상 시술가 (원)</label><input id="memPrice" type="number" class="inp" value="50000"></div>
-            <div><label class="lbl">1회 원가 (재료비+인건비·고정비)</label><input id="memCost" type="number" class="inp" value="12000"></div>
-          </div>
-          <label class="lbl">회차별 할인율(%) → 판매가 자동 계산</label>
-          <div class="g3">
-            <div><input id="memD3" type="number" step="0.1" class="inp" value="10" aria-label="3회권 할인율"><div class="cnt-inline">3회권 할인율 %</div></div>
-            <div><input id="memD5" type="number" step="0.1" class="inp" value="15" aria-label="5회권 할인율"><div class="cnt-inline">5회권 할인율 %</div></div>
-            <div><input id="memD10" type="number" step="0.1" class="inp" value="25" aria-label="10회권 할인율"><div class="cnt-inline">10회권 할인율 %</div></div>
-          </div>
-          <label class="lbl">회차별 판매가 (직접 수정하면 할인율이 다시 계산됩니다)</label>
-          <div class="g3">
-            <div><input id="memP3" type="number" class="inp" aria-label="3회권 판매가"><div class="cnt-inline">3회권 판매가</div></div>
-            <div><input id="memP5" type="number" class="inp" aria-label="5회권 판매가"><div class="cnt-inline">5회권 판매가</div></div>
-            <div><input id="memP10" type="number" class="inp" aria-label="10회권 판매가"><div class="cnt-inline">10회권 판매가</div></div>
-          </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnMemCalc">계산 새로고침</button></div>
-          <label class="lbl" style="margin-top:16px;">회원권 안내 카드 만들기 (고객 전달용 이미지)</label>
-          <div class="g3">
-            <div><select id="memCardRounds" class="sel" aria-label="카드 회차"><option value="3">3회권</option><option value="5">5회권</option><option value="10" selected>10회권</option></select></div>
-            <div><input id="memCardShop" class="inp" placeholder="매장명" aria-label="카드 매장명"></div>
-            <div><input id="memCardValid" class="inp" value="결제일로부터 6개월" placeholder="유효기간" aria-label="카드 유효기간"></div>
-          </div>
-          <label class="lbl">혜택 문구</label>
-          <input id="memCardBenefit" class="inp" placeholder="예: 예약 우선 배정">
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnMemCard">카드 이미지 생성</button>
-            <button type="button" class="btn-ghost" id="btnMemDown">PNG 다운로드</button>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">회차별 손익 · 마진 표</h2><p class="card-sub">1회당 실수령 단가·순수익·마진율·손익분기 이탈 방어선을 실시간 계산합니다.</p></div></div>
-          <div class="kw-tbl-wrap">
-            <table class="kw-tbl mem-tbl">
-              <thead><tr><th>회차</th><th class="num">총 판매가</th><th class="num">1회 실수령</th><th class="num">1회 순수익</th><th class="num">마진율</th><th>손익분기 방어선</th></tr></thead>
-              <tbody id="memTblBody"></tbody>
-            </table>
-          </div>
-          <div id="memSummary" class="out-box" style="min-height:96px;"></div>
-          <label class="lbl">고객 안내 카드 미리보기</label>
-          <canvas id="memCanvas" width="1080" height="1350" style="width:100%;max-width:330px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:#f9fafb;"></canvas>
-        </section>
-      </div>
-      
-      </div>
-      <div class="v2-block" id="blk-x-promo" data-k="x-promo">
-        <div class="v2-step-hd"><span class="v2-step-n">03</span><div class="v2-step-tt"><h2 class="v2-step-t">프로모션 · 이벤트 손익</h2><p class="v2-step-s">할인·증정이 남기는 순마진과 손익분기 이탈선을 계산합니다.</p></div><span class="v2-step-chip">연동</span></div>
-      <div class="bench">
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">프로모션 · 이벤트 손익 계산</h2><p class="card-sub">시술 손익의 판매가·원가·수수료를 그대로 불러와 할인·증정이 남기는 순마진을 계산합니다.</p></div></div>
-          <div class="g2">
-            <div><label class="lbl">할인율 (%)</label><input id="v2PrRate" type="number" step="1" class="inp" value="20"></div>
-            <div><label class="lbl">증정 원가 (원)</label><input id="v2PrGift" type="number" class="inp" value="0" placeholder="예: 3000"></div>
-          </div>
-          <div class="g2">
-            <div><label class="lbl">이벤트 기간 (일)</label><input id="v2PrDays" type="number" class="inp" value="14"></div>
-            <div><label class="lbl">하루 예약 (건)</label><input id="v2PrQty" type="number" class="inp" value="4"></div>
-          </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="v2PrRun">프로모션 손익 계산</button></div>
-          <div class="mini-note">시술 손익 카드의 판매가·원가·카드 수수료를 그대로 씁니다. 값을 먼저 저장해 두면 더 정확합니다.</div>
-        </section>
-        <section class="card">
-          <div class="card-hd"><div><h2 class="card-t">할인선 · 순마진 시뮬레이션</h2><p class="card-sub">손익분기 이탈 전까지 얼마나 걸 수 있는지, 이벤트 총 순수익은 얼마인지 봅니다.</p></div></div>
-          <div id="v2PrOut" class="out-box" style="min-height:220px;">계산 버튼을 누르면 할인선과 총 순수익이 나옵니다.</div>
-        </section>
-      </div>
       </div>
     </section>
     <section class="v2-view po-gated" id="view-v_place_all" data-view="v_place_all">
@@ -2615,7 +2486,6 @@
      #comp_rank, #review_kw …)도 같은 블록으로 열리게 별칭을 남깁니다. */
   var V2_VIEWS = {
     v_diag:        { group: "f_diag",  locked: false, stat: "diag", blocks: ["x-board", "diag-area", "comp_rank-radar", "diag-funnel"] },
-    v_margin:      { group: "f_diag",  locked: false, stat: "margin", blocks: ["margin-margin", "margin-membership", "x-promo"] },
     v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-rankmap", "place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
     v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-ab", "place_ads-bid"] },
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-weekly"] },
@@ -2694,10 +2564,9 @@
     conti_lock:["copy","conti"], viral_lock:["copy","viral"], ba:["copy","ba"], tag:["copy","tag"],
     influencer_lock:["exp","influencer"],
     area:["diag","area"], funnel_lock:["diag","funnel"],
-    membership:["margin","membership"],
     ret:["crm","ret"], qr:["crm","qr"],
     plc_lock:["place_fullauto","traffic"], place_auto_lock:["place_fullauto","weekly"],
-    ig:["x","ig"], story:["x","story"], promo:["x","promo"], blogkw:["x","blogkw"]
+    ig:["x","ig"], story:["x","story"], blogkw:["x","blogkw"]
   };
 
   // 해시태그 20선 생성기 (인스타·릴스 올인원)
@@ -3652,62 +3521,6 @@
     setTimeout(function(){ if ((locEl.value || "").trim()) fill(); }, 250);
   })(0);
 
-  // 14. 시술 손익 · 시간당 마진 계산기
-  var mgOut = document.getElementById("mgOut");
-  function calcMargin(){
-    var nm = (document.getElementById("mgName").value || "시술").trim();
-    var p = parseFloat(document.getElementById("mgPrice").value || "0") || 0;
-    var c = parseFloat(document.getElementById("mgCost").value || "0") || 0;
-    var m = Math.max(1, parseFloat(document.getElementById("mgMin").value || "60") || 60);
-    var feePct = parseFloat(document.getElementById("mgFee").value || "0") || 0;
-    var fix = parseFloat(document.getElementById("mgFixed").value || "0") || 0;
-    var tgt = parseFloat(document.getElementById("mgTarget").value || "0") || 0;
-    var fee = Math.round(p * (feePct / 100));
-    var unit = Math.max(0, p - c - fee);
-    var rate = p > 0 ? Math.round((unit / p) * 100) : 0;
-    var perHr = Math.round((unit / m) * 60);
-    var bep = unit > 0 ? Math.ceil(fix / unit) : 0;
-    var goalCnt = unit > 0 ? Math.ceil((fix + tgt) / unit) : 0;
-    var bepDay = (bep / 22).toFixed(1);
-    var goalDay = (goalCnt / 22).toFixed(1);
-    document.getElementById("kMgUnit").textContent = unit.toLocaleString() + "원";
-    document.getElementById("kMgRate").textContent = "공헌이익률 " + rate + "% (수수료 " + fee.toLocaleString() + "원)";
-    document.getElementById("kMgHour").textContent = perHr.toLocaleString() + "원/h";
-    document.getElementById("kMgTime").textContent = m + "분 시술 기준";
-    document.getElementById("kMgBep").textContent = bep + "건";
-    document.getElementById("kMgBepDay").textContent = "주 5일 기준 일 " + bepDay + "건";
-    document.getElementById("kMgGoal").textContent = goalCnt + "건";
-    document.getElementById("kMgGoalDay").textContent = "주 5일 기준 일 " + goalDay + "건 (매출 " + Math.round((goalCnt * p) / 10000).toLocaleString() + "만원)";
-    var upPrice = p + 5000;
-    var upUnit = Math.max(0, upPrice - c - Math.round(upPrice * (feePct / 100)));
-    var upMonth = (upUnit * goalCnt) - fix;
-    var fastMin = Math.max(20, m - 10);
-    var fastHr = Math.round((unit / fastMin) * 60);
-    mgOut.textContent = "[" + nm + " 손익 정밀 요약]\n"
-      + "• 판매가 " + p.toLocaleString() + "원 - 재료비 " + c.toLocaleString() + "원 - 수수료 " + fee.toLocaleString() + "원 = 순마진 " + unit.toLocaleString() + "원\n"
-      + "• 시간당 순수익: " + perHr.toLocaleString() + "원/시간\n"
-      + "• 고정비 " + Math.round(fix/10000).toLocaleString() + "만원 회수(본전): 월 " + bep + "건 (일 " + bepDay + "건)\n"
-      + "• 목표 순수익 " + Math.round(tgt/10000).toLocaleString() + "만원 달성: 월 " + goalCnt + "건 (일 " + goalDay + "건)\n\n"
-      + "[수익성 레버리지 시뮬레이션]\n"
-      + "1) 객단가 +5,000원 인상 시(" + upPrice.toLocaleString() + "원): 동일 건수(" + goalCnt + "건)로 월 순수익 " + Math.round(upMonth/10000).toLocaleString() + "만원 (+" + Math.round((upMonth - tgt)/10000).toLocaleString() + "만원 증가)\n"
-      + "2) 시술 시간 10분 단축 시(" + fastMin + "분): 시간당 순수익 " + fastHr.toLocaleString() + "원/시간 (+" + (fastHr - perHr).toLocaleString() + "원/h 향상)";
-  }
-  ["mgName","mgPrice","mgCost","mgMin","mgFee","mgFixed","mgTarget"].forEach(function(id){
-    var el = document.getElementById(id);
-    if (el) el.addEventListener("input", calcMargin);
-  });
-  var btnMgAi = document.getElementById("btnMgAi");
-  if (btnMgAi) btnMgAi.addEventListener("click", function(){
-    logTool("margin", "margin_ai");
-    calcMargin();
-    var summary = mgOut.textContent;
-    mgOut.textContent = "AI가 현재 손익 구조를 분석해 객단가·업셀링 처방을 작성 중입니다...";
-    var pr = "뷰티샵 경영 컨설턴트로서 아래 시술 손익 데이터를 보고 시간당 순수익과 월 순수익을 끌어올릴 구체적인 업셀링(추가 메뉴)·객단가 인상·재방문 전략 3가지를 제안해줘.\n\n" + summary;
-    callAi(pr, function(txt){ mgOut.textContent = summary + "\n\n[AI 수익 개선 처방]\n" + txt; }, function(){ mgOut.textContent = summary; });
-  });
-  var btnCopyMg = document.getElementById("btnCopyMg");
-  if (btnCopyMg) btnCopyMg.addEventListener("click", function(){ cpTxt(mgOut.textContent); });
-  calcMargin();
 
   // 0. 다이아 워크스페이스 (통합 분석)
   (function(){
@@ -5363,134 +5176,6 @@
     });
     countIntro();
     diagnose();
-  })();
-
-  // ================= 17. 회원권·패키지 설계 계산기 (membership) =================
-  (function(){
-    var g = function(id){ return document.getElementById(id); };
-    var elP = g("memPrice");
-    if (!elP) return;
-    var elC = g("memCost"), d3 = g("memD3"), d5 = g("memD5"), d10 = g("memD10"),
-        p3 = g("memP3"), p5 = g("memP5"), p10 = g("memP10"),
-        elTbl = g("memTblBody"), elSum = g("memSummary"),
-        cardR = g("memCardRounds"), cardShop = g("memCardShop"), cardValid = g("memCardValid"), cardBen = g("memCardBenefit");
-    function num(el){ return Math.max(0, parseFloat(String(el ? el.value : "").replace(/,/g, "")) || 0); }
-    function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
-    function round1k(v){ return Math.max(0, Math.round(v / 1000) * 1000); }
-    var rounds = [ { r: 3, d: d3, p: p3 }, { r: 5, d: d5, p: p5 }, { r: 10, d: d10, p: p10 } ];
-    function pricesFromDisc(){
-      var base = num(elP);
-      rounds.forEach(function(x){ x.p.value = round1k(base * x.r * (1 - num(x.d) / 100)); });
-    }
-    function discFromPrice(x){
-      var base = num(elP) * x.r;
-      if (!base) return;
-      var d = (1 - num(x.p) / base) * 100;
-      x.d.value = Math.max(0, Math.round(d * 10) / 10);
-    }
-    function calc(){
-      var base = num(elP), cost = num(elC);
-      var maxDisc = base > 0 ? Math.max(0, (1 - cost / base) * 100) : 0;
-      var rows = "";
-      var out = [];
-      rounds.forEach(function(x){
-        var price = num(x.p), per = x.r ? price / x.r : 0;
-        var profit = per - cost;
-        var margin = per > 0 ? (profit / per) * 100 : 0;
-        out.push({ r: x.r, price: price, per: per, profit: profit, margin: margin });
-        var guard = maxDisc > 0 ? ("최대 할인 " + maxDisc.toFixed(1) + "% / 현재 " + num(x.d).toFixed(1) + "%") : "원가를 확인하세요";
-        rows += "<tr" + (profit <= 0 ? " class=\"is-loss\"" : "") + "><td>" + x.r + "회권</td><td class=\"num\">" + fmt(price) + "원</td><td class=\"num\">" + fmt(per) + "원</td><td class=\"num\">" + fmt(profit) + "원</td><td class=\"num\">" + margin.toFixed(1) + "%</td><td style=\"white-space:normal;font-size:11.5px;\">" + guard + "</td></tr>";
-      });
-      elTbl.innerHTML = rows;
-      var t10 = out[2];
-      g("kMem10").textContent = fmt(t10.profit) + "원";
-      g("kMem10Sub").textContent = "마진율 " + t10.margin.toFixed(1) + "%";
-      g("kMem10Price").textContent = fmt(t10.price) + "원";
-      g("kMem10Disc").textContent = "할인 " + num(d10).toFixed(1) + "%";
-      g("kMem10Profit").textContent = fmt(t10.profit * 10) + "원";
-      g("kMemMaxDisc").textContent = maxDisc.toFixed(1) + "%";
-      var lines = [];
-      out.forEach(function(o){
-        lines.push(o.r + "회권 · 총 " + fmt(o.price) + "원 (1회 " + fmt(o.per) + "원) → 1회 순수익 " + fmt(o.profit) + "원 · 마진 " + o.margin.toFixed(1) + "%");
-      });
-      lines.push("");
-      if (maxDisc > 0) {
-        var over = out.filter(function(o){ return o.profit <= 0; });
-        lines.push("손익분기 최대 할인선: " + maxDisc.toFixed(1) + "% — 이보다 큰 할인은 1회 시술이 손해입니다.");
-        lines.push(over.length ? ("⚠ " + over.map(function(o){ return o.r + "회권"; }).join(", ") + "이 손해 구간입니다. 할인율을 낮추세요.") : "현재 3·5·10회권 모두 순수익이 남는 안전 구간입니다.");
-      }
-      elSum.textContent = lines.join("\n");
-      return out;
-    }
-    function wrapText(ctx, text, x, y, maxW, lh, maxLines){
-      var words = String(text || "").split(/\s+/), line = "", n = 0;
-      for (var i = 0; i < words.length; i++) {
-        var t = line ? line + " " + words[i] : words[i];
-        if (ctx.measureText(t).width > maxW && line) {
-          ctx.fillText(line, x, y + n * lh); n++; line = words[i];
-          if (maxLines && n >= maxLines) return y + n * lh;
-        } else { line = t; }
-      }
-      if (line) { ctx.fillText(line, x, y + n * lh); n++; }
-      return y + n * lh;
-    }
-    function drawCard(){
-      var cv = g("memCanvas"); if (!cv) return;
-      var ctx = cv.getContext("2d");
-      var W = 1080, H = 1350;
-      var rows = calc();
-      var pick = cardR ? parseInt(cardR.value, 10) || 10 : 10;
-      var row = rows.filter(function(o){ return o.r === pick; })[0] || rows[2];
-      var shop = String(cardShop && cardShop.value ? cardShop.value : "").trim();
-      var valid = String(cardValid && cardValid.value ? cardValid.value : "6개월").trim();
-      var ben = String(cardBen && cardBen.value ? cardBen.value : "").trim();
-      var grd = ctx.createLinearGradient(0, 0, W, H);
-      grd.addColorStop(0, "#fff1f2"); grd.addColorStop(.55, "#ffffff"); grd.addColorStop(1, "#fdf2f8");
-      ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 5; ctx.strokeRect(30, 30, W - 60, H - 60);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#be123c"; ctx.font = "bold 46px 'Cabin', 'Apple SD Gothic Neo', sans-serif";
-      ctx.fillText(shop || "매장명을 입력하세요", W / 2, 168);
-      ctx.fillStyle = "#9ca3af"; ctx.font = "bold 26px 'Cabin', sans-serif";
-      ctx.fillText("M E M B E R S H I P", W / 2, 214);
-      ctx.fillStyle = "#111827"; ctx.font = "bold 88px 'Cabin', sans-serif";
-      ctx.fillText(row.r + "회 회원권", W / 2, 392);
-      ctx.fillStyle = "#e11d48"; ctx.font = "bold 96px 'Cabin', sans-serif";
-      ctx.fillText(fmt(row.price) + "원", W / 2, 560);
-      ctx.fillStyle = "#6b7280"; ctx.font = "bold 34px 'Cabin', sans-serif";
-      ctx.fillText("1회당 " + fmt(row.per) + "원 · 총 " + row.r + "회", W / 2, 626);
-      ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(150, 700); ctx.lineTo(W - 150, 700); ctx.stroke();
-      ctx.fillStyle = "#374151"; ctx.font = "30px 'Cabin', sans-serif";
-      var y = ben ? wrapText(ctx, ben, W / 2, 780, W - 320, 46, 3) : 780;
-      ctx.fillStyle = "#9ca3af"; ctx.font = "26px 'Cabin', sans-serif";
-      ctx.fillText("유효기간 · " + valid, W / 2, Math.max(y + 60, 960));
-      ctx.fillStyle = "#be123c"; ctx.font = "bold 28px 'Cabin', sans-serif";
-      ctx.fillText(shop ? ("예약 문의 · 네이버 플레이스 '" + shop + "'") : "예약 문의 · 매장명을 입력하세요", W / 2, 1210);
-      ctx.fillStyle = "#d1d5db"; ctx.font = "22px 'Cabin', sans-serif";
-      ctx.fillText("본 회원권은 매장 사정에 따라 안내가 달라질 수 있습니다.", W / 2, 1256);
-    }
-    rounds.forEach(function(x){
-      x.d.addEventListener("input", function(){ pricesFromDisc(); calc(); });
-      x.p.addEventListener("input", function(){ discFromPrice(x); calc(); });
-    });
-    [elP, elC].forEach(function(el){ el.addEventListener("input", function(){ pricesFromDisc(); calc(); }); });
-    g("btnMemCalc").addEventListener("click", function(){ calc(); drawCard(); logTool("membership", "mem_calc"); toast("계산을 새로고침했습니다"); });
-    g("btnMemCard").addEventListener("click", function(){ calc(); drawCard(); logTool("membership", "mem_card"); toast("회원권 카드를 만들었습니다"); });
-    g("btnMemDown").addEventListener("click", function(){
-      var cv = g("memCanvas"); if (!cv) return;
-      drawCard();
-      logTool("membership", "mem_png");
-      var a = document.createElement("a");
-      a.download = "membership-card-" + ((cardR && cardR.value) || "10") + "회.png";
-      a.href = cv.toDataURL("image/png");
-      a.click();
-      toast("PNG 다운로드");
-    });
-    [cardR, cardShop, cardValid, cardBen].forEach(function(el){ if (el) el.addEventListener("input", function(){ drawCard(); }); if (el) el.addEventListener("change", function(){ drawCard(); }); });
-    pricesFromDisc();
-    calc();
-    drawCard();
   })();
 
   // ================= 18. 네이버 스마트플레이스 순위 기록장 (place_rank) =================
@@ -7646,9 +7331,9 @@
      이미 손으로 넣은 값은 건드리지 않는다. */
   /* 자동 채움 대상 — 모든 탭에서 같은 기준(매장명·지역·주력 시술·강점·운영시간·전화)으로 빈 칸을 채운다. */
   var SHOP_FIELDS = {
-    shop: ["pkgShop", "geoShop", "plcMyName", "crmShop", "memCardShop", "pauShop", "pauShopName"],
+    shop: ["pkgShop", "geoShop", "plcMyName", "crmShop", "pauShop", "pauShopName"],
     loc: ["pkgLoc", "kwLoc", "igTagLoc", "trdLoc", "areaLoc", "pauLoc", "nvListLoc"],
-    svc: ["pkgSvc", "kwBiz", "igTagBiz", "geoSvc", "retSvc", "mgName",
+    svc: ["pkgSvc", "kwBiz", "igTagBiz", "geoSvc", "retSvc",
           "trdSvc", "pauSvc", "revMenu"],
     strong: ["pkgPoint"],
     hours: ["geoHours"],
@@ -9146,11 +8831,6 @@
       { t: "경쟁샵 레이더", b: "btnRdrRun", d: 4200, to: "tab-comp_rank" },
       { t: "1등 샵 격차 분석", b: "btnBncRun", d: 1500, to: "btnBncRun" }
     ],
-    v_margin: [
-      { t: "시술 손익·마진 진단", b: "btnMgAi", d: 2200 },
-      { t: "회원권 손익 계산", b: "btnMemCalc", d: 1000 },
-      { t: "프로모션 손익", b: "v2PrRun", d: 900 }
-    ],
     v_place_all: [
       { t: "플레이스 진단", b: "btnPoDiag", d: 1800 },
       { t: "대표 키워드 조합", b: "btnPoGen", d: 1400 },
@@ -9191,7 +8871,7 @@
   var LINK = [
     ["areaLoc", "kwLoc"], ["areaLoc", "trdLoc"], ["areaLoc", "rkwUrl"],
     ["areaBiz", "kwBiz"], ["areaBiz", "trdSvc"], ["areaBiz", "igTagBiz"],
-    ["kwLoc", "igTagLoc"], ["kwLoc", "adBlueSeed"], ["mgName", "v2StoryTopic"]
+    ["kwLoc", "igTagLoc"], ["kwLoc", "adBlueSeed"]
   ];
   function prefill(){
     LINK.forEach(function(p){
@@ -9200,8 +8880,6 @@
       if (p[1] === "adBlueSeed") { var biz = v("areaBiz"); fillIfEmpty(p[1], from + (biz ? " " + biz : "")); return; }
       fillIfEmpty(p[1], from);
     });
-    var name = v("mgName");
-    if (name) fillIfEmpty("memCardShop", "");
   }
   var busy = {};
   function txt(id){ var el = $(id); return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
@@ -9757,41 +9435,6 @@
   document.addEventListener("dia:ig", function(){ updateBoard(); });
   setTimeout(updateBoard, 1200);
 
-  /* ───────── ③ 프로모션·이벤트 손익 ───────── */
-  function promoRun(){
-    var price = num(v("mgPrice")) || 50000;
-    var cost = num(v("mgCost"));
-    var feePct = num(v("mgFee"));
-    var rate = num(v("v2PrRate"));
-    var gift = num(v("v2PrGift"));
-    var days = num(v("v2PrDays")) || 14;
-    var qty = num(v("v2PrQty")) || 0;
-    var after = price * (1 - rate / 100);
-    var fee = after * feePct / 100;
-    var margin = after - cost - gift - fee;
-    var marginRate = after > 0 ? margin / after * 100 : 0;
-    var maxDisc = price > 0 ? (1 - (cost + gift) / (price * (1 - feePct / 100))) * 100 : 0;
-    var total = margin * days * qty;
-    var lines = [];
-    lines.push("■ " + (v("mgName") || "주력 시술") + " 프로모션 손익");
-    lines.push("· 정상가 " + fmt(price) + "원 → " + rate + "% 할인가 " + fmt(after) + "원");
-    lines.push("· 원가 " + fmt(cost) + "원 + 증정 " + fmt(gift) + "원 + 수수료 " + fmt(fee) + "원");
-    lines.push("· 1건 순마진(재료비 기준) " + fmt(margin) + "원 (마진율 " + marginRate.toFixed(1) + "%)");
-    var fullCost = num(v("memCost"));
-    if (fullCost > 0) {
-      var margin2 = after - fullCost - gift - fee;
-      lines.push("· 회원권 원가(재료+인건비·고정비 " + fmt(fullCost) + "원) 기준 순마진 " + fmt(margin2) + "원 (" + (after > 0 ? (margin2 / after * 100).toFixed(1) : "0") + "%)");
-    }
-    lines.push("· 손익분기 최대 할인선 " + (maxDisc > 0 ? maxDisc.toFixed(1) : "0") + "% → " + (rate > maxDisc ? "지금 할인은 손해 구간입니다" : "지금 할인은 남는 구간입니다"));
-    if (qty > 0) lines.push("· " + days + "일 · 하루 " + qty + "건이면 이벤트 총 순수익 " + fmt(total) + "원");
-    lines.push("");
-    lines.push("· 10% 할인 시 순마진 " + fmt(price * 0.9 - cost - gift - price * 0.9 * feePct / 100) + "원");
-    lines.push("· 20% 할인 시 순마진 " + fmt(price * 0.8 - cost - gift - price * 0.8 * feePct / 100) + "원");
-    lines.push("· 30% 할인 시 순마진 " + fmt(price * 0.7 - cost - gift - price * 0.7 * feePct / 100) + "원");
-    var out = $("v2PrOut");
-    if (out) out.textContent = lines.join("\n");
-  }
-
   /* ───────── ⑤ 인스타 피드·릴스·하이라이트 연동 ───────── */
   var K_KEYS = "dia_ig_keys__", K_CACHE = "dia_ig_cache__", K_USER = "dia_ig_user__", TTL = 6 * 3600 * 1000;
   var KEYS_APIFY = "apify", KEYS_RAPID = "rapid";
@@ -10223,7 +9866,6 @@
   }, false);
 
   function bind(id, ev, fn){ var el = $(id); if (el) el.addEventListener(ev, fn); }
-  bind("v2PrRun", "click", promoRun);
   bind("v2IgUser", "change", function(){ if (parseUser($("v2IgUser") && $("v2IgUser").value)) igLoad(true); });
   bind("v2IgUser", "keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); igLoad(true); } });
   document.addEventListener("dia:v2open", function(ev){
@@ -12032,7 +11674,7 @@
 
 <script>
 /* 나머지 탭 — 연동 회원 진입 1회 자동 실행 · 연동 요약 바 · 중복 입력폼 접힘 (2026-12-22)
-   대상: v_diag · v_place_ads · v_blog · v_insta · v_crm · v_margin
+   대상: v_diag · v_place_ads · v_blog · v_insta · v_crm
    - 연동 회원: 비어 있는 입력칸을 연동 채널·매장 정보로 채우고, 탭을 열면 기존 원클릭 통합 분석을 1회 자동 실행
    - 연동 회원: 채널 주소·계정 직접 입력칸(.ao-dup)은 접고 한 줄 요약 바(#aoBar-*) + ‘정보 직접 수정’ 토글로 정리
    - 미연동 회원: 기존 차단 게이트(diaChGate) 그대로, 자동 실행 없음
@@ -12040,7 +11682,7 @@
 (function(){
   "use strict";
   var BAR_VIEWS = { v_place_ads: 1, v_blog: 1, v_insta: 1, v_crm: 1 };
-  var VIEWS = ["v_diag", "v_place_ads", "v_blog", "v_insta", "v_crm", "v_margin"];
+  var VIEWS = ["v_diag", "v_place_ads", "v_blog", "v_insta", "v_crm"];
   var DONE = {};
   var inited = false;
 
@@ -12086,7 +11728,7 @@
     var last = window.__diaPlaceLast || {};
     var name = val("poShop") || last.shop || sp.shop || val("plcMyName") || val("geoShop") || val("crmShop") || val("pkgShop") || "";
     var loc = val("poLoc") || last.loc || sp.loc || val("areaLoc") || val("kwLoc") || "";
-    var svc = firstSvc(val("poSvc") || last.svc || sp.svc || val("kwBiz") || val("mgName") || val("igTagBiz") || "");
+    var svc = firstSvc(val("poSvc") || last.svc || sp.svc || val("kwBiz") || val("igTagBiz") || "");
     return { name: name, loc: loc, svc: svc };
   }
 
@@ -12098,7 +11740,6 @@
     if (vid === "v_blog") return !!c.blogUrl;
     if (vid === "v_insta") return !!c.ig;
     if (vid === "v_crm") return !!(c.placeUrl || c.ig);
-    if (vid === "v_margin") return !!(c.placeUrl || c.blogUrl || c.ig);
     return false;
   }
 
@@ -12110,7 +11751,6 @@
     if (vid === "v_blog") return !!(val("kwLoc") && val("kwBiz"));
     if (vid === "v_insta") return !!(val("igTagLoc") && val("igTagBiz"));
     if (vid === "v_crm") return true;
-    if (vid === "v_margin") return !!(val("mgName") || s.svc);
     return false;
   }
 
@@ -12118,11 +11758,11 @@
   function prefill(){
     var s = shop(), c = ch();
     var topic = [s.loc, s.svc].filter(Boolean).join(" ");
-    if (s.svc) { setIfEmpty("kwLiveQuery", s.svc); setIfEmpty("mgName", s.svc); }
+    if (s.svc) setIfEmpty("kwLiveQuery", s.svc);
     if (s.loc) { setIfEmpty("kwLoc", s.loc); setIfEmpty("trdLoc", s.loc); setIfEmpty("areaLoc", s.loc); setIfEmpty("igTagLoc", s.loc); setIfEmpty("pkgLoc", s.loc); setIfEmpty("locIgArea", s.loc); setIfEmpty("nvListLoc", s.loc); }
     if (s.svc) { setIfEmpty("kwBiz", s.svc); setIfEmpty("trdSvc", s.svc); setIfEmpty("igTagBiz", s.svc); setIfEmpty("pkgSvc", s.svc); setIfEmpty("locIgBiz", s.svc); setIfEmpty("retSvc", s.svc); }
     if (topic) { setIfEmpty("pwKw", topic); setIfEmpty("adBlueSeed", topic); setIfEmpty("plcKw", topic); setIfEmpty("nvRankKw", topic); setIfEmpty("seoKw", topic); setIfEmpty("anaKw", topic); setIfEmpty("blsKw", topic); }
-    if (s.name) { setIfEmpty("pkgShop", s.name); setIfEmpty("memCardShop", s.name); setIfEmpty("crmShop", s.name); setIfEmpty("plcMyName", s.name); setIfEmpty("geoShop", s.name); }
+    if (s.name) { setIfEmpty("pkgShop", s.name); setIfEmpty("crmShop", s.name); setIfEmpty("plcMyName", s.name); setIfEmpty("geoShop", s.name); }
     if (c.placeUrl) setIfEmpty("qrUrl", c.placeUrl);
     else if (c.ig) setIfEmpty("qrUrl", "https://www.instagram.com/" + c.ig + "/");
     if (c.ig) setIfEmpty("v2IgUser", "@" + c.ig);
@@ -12436,7 +12076,7 @@
     var cands = [];
     function push(x){ x = String(x || "").trim(); if (x) cands.push(x); }
     var ab = $("areaBiz"); if (ab && ab.value) push(ab.value);
-    push(val("poSvc")); push(val("trdSvc")); push(val("kwBiz")); push(val("mgName")); push(val("igTagBiz"));
+    push(val("poSvc")); push(val("trdSvc")); push(val("kwBiz")); push(val("igTagBiz"));
     push(val("pwKw")); push(val("kwLiveQuery"));
     var sp = window.__diaShopProfile || {}; push(sp.svc);
     var last = window.__diaPlaceLast || {}; push(last.svc);
