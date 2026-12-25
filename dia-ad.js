@@ -635,8 +635,6 @@
         S.groupStats = row;
       }).catch(function () { S.groupStats = null; }));
       jobs.push(loadPcMbl(gid, cid).then(function (r) { S.pcMbl = r; }).catch(function () { S.pcMbl = null; }));
-      jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'dayw').then(function (r) { S.dayw = r; }).catch(function () { S.dayw = null; }));
-      jobs.push(statsBreak(gid, F_SMALL, 'last7days', 'hh24').then(function (r) { S.hh24 = r; }).catch(function () { S.hh24 = null; }));
       jobs.push(apiGet('/ncc/adgroups/' + encodeURIComponent(gid) + '/restricted-keywords', 'type=KEYWORD_PLUS_RESTRICT').then(function (r) { S.negs = r || []; }).catch(function () { S.negs = []; }));
       jobs.push(loadExts(gid, true).catch(function () { return []; }));
       return Promise.all(jobs);
@@ -901,8 +899,6 @@
     renderPlan();
     renderIntentTable();
     renderLeak();
-    renderTime();
-    renderDevices();
     renderAb();
     renderNegList();
   }
@@ -1033,93 +1029,6 @@
     }
   }
 
-  /* 요일·시간대 */
-  function renderTime() {
-    var dayRows = breakdownRows(S.dayw);
-    var dt = $('adDayBody');
-    if (dt) {
-      if (!dayRows.length) dt.innerHTML = '<tr><td colspan="5" class="ad-empty">요일 통계를 읽지 못했습니다(최근 7일 기준만 제공).</td></tr>';
-      else {
-        var totC = dayRows.reduce(function (a, r) { return a + r.clkCnt; }, 0) || 1;
-        dt.innerHTML = dayRows.map(function (r) {
-          return '<tr><td>' + esc(r.name) + '</td><td class="ad-num">' + num(r.clkCnt) + '</td><td class="ad-num">' + won(r.salesAmt) + '</td>' +
-            '<td class="ad-num">' + pct(r.ctr) + '</td><td><div class="ad-bar"><i style="width:' + Math.round(r.clkCnt / totC * 100) + '%"></i></div></td></tr>';
-        }).join('');
-      }
-    }
-    var hh = breakdownRows(S.hh24);
-    var box = $('adHourBars');
-    if (box) {
-      if (!hh.length) box.innerHTML = '<div class="ad-empty">시간대 통계를 읽지 못했습니다.</div>';
-      else {
-        var maxC = Math.max.apply(null, hh.map(function (r) { return r.clkCnt; }).concat([1]));
-        box.innerHTML = hh.map(function (r) {
-          var h = Math.round(r.clkCnt / maxC * 100);
-          var night = /^0[0-6]시/.test(r.name) || /^0[0-5]시/.test(r.name);
-          return '<div class="ad-hbar' + (night ? ' is-night' : '') + '"><span>' + esc(r.name.replace('시~', '~').replace('시', '')) + '</span><div><i style="height:' + Math.max(2, h) + '%"></i></div><em>' + (r.clkCnt || '') + '</em></div>';
-        }).join('');
-      }
-    }
-    /* 진단 */
-    var note = $('adTimeNote');
-    if (note) {
-      if (!hh.length) { note.innerHTML = ''; }
-      else {
-        var nightRows = hh.filter(function (r) { return /^(0[0-6])시/.test(r.name); });
-        var nightClk = nightRows.reduce(function (a, r) { return a + r.clkCnt; }, 0);
-        var nightCost = nightRows.reduce(function (a, r) { return a + r.salesAmt; }, 0);
-        var allClk = hh.reduce(function (a, r) { return a + r.clkCnt; }, 0) || 1;
-        var peak = hh.slice().sort(function (a, b) { return b.clkCnt - a.clkCnt; }).slice(0, 3).filter(function (r) { return r.clkCnt > 0; });
-        var html = '';
-        html += '<div class="ad-note ' + (nightClk >= 2 && nightCost >= 300 ? 'is-warn' : 'is-ok') + '">';
-        html += '<b>새벽(00~06시) ' + (nightClk >= 2 && nightCost >= 300 ? '헛클릭 의심' : '특이 없음') + '</b> — 클릭 ' + num(nightClk) + '건 · ' + won(nightCost) +
-          ' (전체 클릭의 ' + pct(nightClk / allClk * 100, 0) + ')';
-        html += nightClk >= 2 && nightCost >= 300 ? ' · 광고관리 > 광고그룹 > 요일·시간대 설정에서 00~06시 노출을 끄면 이만큼이 바로 아껴집니다.' : ' · 지금은 새벽 노출을 건드리지 않아도 됩니다.';
-        html += '</div>';
-        if (peak.length) {
-          html += '<div class="ad-note is-ok"><b>예약 문의 피크</b> — ' + peak.map(function (r) { return esc(r.name) + ' ' + num(r.clkCnt) + '클릭'; }).join(' · ') +
-            ' 에 클릭이 몰립니다. 이 시간대엔 입찰가를 낮추지 말고 유지하세요.</div>';
-        }
-        note.innerHTML = html;
-      }
-    }
-  }
-
-  function renderDevices() {
-    var t = $('adDevBody'), note = $('adDevNote');
-    if (!t) return;
-    var rows = breakdownRows(S.pcMbl);
-    var pre = (S.pcMbl && S.pcMbl.__preset) || 'last7days';
-    var preTxt = pre === 'last30days' ? '최근 30일' : '최근 7일';
-    if (note) note.textContent = '';
-    if (!rows.length) {
-      t.innerHTML = '<tr><td colspan="5" class="ad-empty">' + preTxt + ' 기기별 노출·클릭이 없습니다.</td></tr>';
-      return;
-    }
-    function norm(n) { return String(n == null ? '' : n).replace(/\s+/g, '').toLowerCase(); }
-    var pc = null, mo = null;
-    rows.forEach(function (r) {
-      var n = norm(r.name);
-      if (!pc && n === 'pc') pc = r;
-      else if (!mo && (n.indexOf('모바일') >= 0 || n.indexOf('mobile') >= 0 || n === 'mo')) mo = r;
-    });
-    if (!pc && !mo && rows.length >= 2) { renderDevRows(t, rows); return; }
-    var zero = function (n) { return { name: n, impCnt: 0, clkCnt: 0, salesAmt: 0, ctr: 0, cpc: 0 }; };
-    var list = [pc || zero('PC'), mo || zero('모바일')];
-    var tot = list[0].clkCnt + list[1].clkCnt;
-    t.innerHTML = list.map(function (r) {
-      return '<tr><td>' + esc(r.name) + '</td><td class="ad-num">' + num(r.clkCnt) + '</td><td class="ad-num">' + won(r.salesAmt) + '</td>' +
-        '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + (tot ? Math.round(r.clkCnt / tot * 100) : 0) + '%</td></tr>';
-    }).join('');
-    if (note && pre !== 'last7days') note.textContent = preTxt + ' 기준으로 표시합니다 (최근 7일 데이터 없음).';
-  }
-  function renderDevRows(t, rows) {
-    var totC = rows.reduce(function (a, r) { return a + r.clkCnt; }, 0) || 1;
-    t.innerHTML = rows.map(function (r) {
-      return '<tr><td>' + esc(r.name) + '</td><td class="ad-num">' + num(r.clkCnt) + '</td><td class="ad-num">' + won(r.salesAmt) + '</td>' +
-        '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + Math.round(r.clkCnt / totC * 100) + '%</td></tr>';
-    }).join('');
-  }
   /* 기기별 통계: 7일 그룹 → 30일 그룹 → 7일 캠페인 → 30일 캠페인 순으로 비어 있지 않은 것을 쓴다 */
   function loadPcMbl(gid, cid) {
     var tries = [[gid, 'last7days'], [gid, 'last30days'], [cid, 'last7days'], [cid, 'last30days']];
@@ -1511,75 +1420,99 @@
     h += '</div>';
     return h;
   }
+  function abJudge(r) {
+    if (r.lock) return ['OFF', 'gray'];
+    if (r.isDom) return r.status === 'fixed' ? ['유지 · 1등', 'green'] : ['유지 · 수집 중', 'amber'];
+    if (r.offReady) return ['교체 후보', 'red'];
+    if (r.rec) return ['교체 후보', 'amber'];
+    if (r.protect) return ['판정 보류', 'gray'];
+    return ['유지', 'gray'];
+  }
+  function abOneLine(r) {
+    if (r.lock) return '이미 OFF';
+    if (r.isDom) return r.status === 'fixed' ? '1등 소재 · 다음 세대에 계승' : '1등 소재 · 노출이 쌓이면 판정 확정';
+    if (r.offReady) return r.zero ? '교체 대상 · 클릭 0회' : '교체 대상 · CTR이 1등보다 낮음';
+    if (r.rec) return '교체 후보 · 1등보다 CTR 낮음';
+    if (r.protect) return '판정 보류 · 노출 ' + num(r.imp) + '회 (50회 미만 보호)';
+    return '유지 · 1등과 비슷한 성과';
+  }
   function dnaHtml(m) {
     if (!m || !m.rows || !m.rows.length) {
-      return '<div class="ad-note is-warn">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b> 또는 <b>[AI로 B안 문구 만들기]</b>를 누르면 이 광고그룹의 소재와 30일 통계를 자동으로 읽어 옵니다.</div>';
+      return '<div class="ad-dna-empty">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b>을 누르면 이 광고그룹의 소재와 30일 통계를 읽어 옵니다.</div>';
     }
-    if (!m.dom) {
-      return '<div class="ad-note is-ok">소재 <b>' + m.rows.length + '개</b>가 등록돼 있습니다 (현재 노출 0회 · 표본 수집 대기 중). 노출이 쌓이면 우성·열성이 자동 판정되며, 지금도 <b>[원클릭 진화 실행]</b>으로 다음 세대 변이 생성·등록이 바로 동작합니다.</div>' + simHtml(m) + casesBox();
-    }
+    var rows = m.rows.slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc) || ((x.lock ? 1 : 0) - (y.lock ? 1 : 0)); });
     var dom = m.dom, avg = m.avgCtr;
-    var vsAvg = avg > 0 ? (dom.ctr / avg - 1) * 100 : 0;
     var fixedN = m.rows.filter(function (r) { return r.status === 'fixed'; }).length;
     var collectN = m.rows.filter(function (r) { return r.status === 'collect'; }).length;
-    var lowN = m.rows.filter(function (r) { return r.status === 'low'; }).length;
-    var g = null;
-    var gid = $('adGroup') ? $('adGroup').value : '';
-    (S.groups || []).forEach(function (x) { if (x.nccAdgroupId === gid) g = x; });
     var h = '';
-    h += '<div class="ad-dna-top"><b>유전자 상세 분석</b><span>그룹 평균 CTR ' + pct(avg) + ' · 판정 확정 ' + fixedN + '개 · 수집 중 ' + collectN + '개' + (lowN ? ' · 표본 부족 ' + lowN + '개' : '') + (g ? ' · 그룹 ' + (g.userLock ? 'OFF' : 'ON') : '') + ' · 다중비교 α ' + fmtA(m.alphaAdj) + '</span></div>';
-    h += '<div class="ad-dna-grid">';
-    /* 우성 */
-    h += '<div class="ad-dna-card is-dom">';
-    h += '<div class="ad-dna-hd"><span class="ad-badge is-green">👑 우성 유전자</span><span class="ad-badge is-' + (dom.status === 'fixed' ? 'green' : 'amber') + '">' + (dom.status === 'fixed' ? '유전자 판정 확정' : '표본 수집 중 · 판정 보류') + '</span></div>';
-    h += '<div class="ad-dna-head">' + adThumbHtml(dom.imgs, 44) + esc(dom.head || ('새 소재 (검수 중) · ' + String(dom.id).slice(-6))) + '</div>';
-    if (dom.desc) h += '<div class="ad-dna-desc">' + esc(dom.desc) + '</div>';
-    h += '<div class="ad-dna-stats">' + stCells(dom, 'is-green') + '</div>';
-    h += '<div class="ad-dim" style="font-size:11.5px;margin-top:5px;">CTR 95% 신뢰구간(Wilson) <b>' + pct(dom.ci.lo * 100) + ' ~ ' + pct(dom.ci.hi * 100) + '</b></div>';
-    h += '<div class="ad-dna-more">평균 CTR 대비 <b class="' + (vsAvg >= 0 ? 'is-green' : 'is-red') + '">' + (vsAvg >= 0 ? '+' : '') + Math.round(vsAvg) + '%</b>' +
-      (dom.status === 'fixed' ? ' · 이 소재의 표현·구성을 다음 세대에 계승합니다' : ' · 노출이 쌓이면 판정이 확정됩니다') + (dom.lock ? ' · 현재 OFF' : '') + '</div>';
-    h += '<div class="ad-dna-genes"><span class="ad-dim">계승할 핵심 유전자</span><br>' + geneChips(dom.genes) + '</div>';
-    h += '</div>';
-    /* 열성 */
-    h += '<div class="ad-dna-card is-rec">';
-    h += '<div class="ad-dna-hd"><span class="ad-badge is-red">열성 유전자</span><span class="ad-dim">노출 50회 미만 보호 · 100회↑에서 p&lt;α · 패배확률 95%↑ · 기대손실 0.1%p↑ 이면 조기 OFF · 접전은 500회까지 보류</span></div>';
-    if (!m.recs.length) {
-      h += '<div class="ad-dna-empty">지금은 우성 대비 떨어지는 열성 소재가 없습니다. 노출이 쌓이면 자동으로 판정합니다.</div>';
+    if (!dom) {
+      h += '<div class="ad-ab-kpis">'
+        + '<div class="ad-ab-kpi"><span>소재</span><b>' + m.rows.length + '개</b></div>'
+        + '<div class="ad-ab-kpi"><span>1등 소재</span><b>대기</b></div>'
+        + '<div class="ad-ab-kpi"><span>노출</span><b>0회</b></div>'
+        + '<div class="ad-ab-kpi"><span>상태</span><b>수집 대기</b></div></div>'
+        + '<div class="ad-ab-sum">노출이 쌓이면 1등·교체 후보가 자동 판정됩니다.</div>';
     } else {
-      if (m.recs.length > 5) h += '<div class="ad-dna-empty" style="margin-bottom:8px;">열성 ' + m.recs.length + '개 중 5개만 표시합니다. 나머지는 아래 표에서 확인하세요.</div>';
-      m.recs.slice(0, 5).forEach(function (r) {
-        var gap = r.ctr - dom.ctr;
-        var mult = dom.ctr > 0 ? (r.ctr / dom.ctr) : 0;
-        var cpcMult = (dom.cpc > 0 && r.cpc > 0) ? (r.cpc / dom.cpc) : 0;
-        h += '<div class="ad-dna-rec">';
-        h += '<div class="ad-dna-head">' + adThumbHtml(r.imgs, 40) + esc(r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6))) + '</div>';
-        if (r.desc) h += '<div class="ad-dna-desc">' + esc(r.desc) + '</div>';
-        h += '<div class="ad-dna-stats">' + stCells(r, 'is-red') + '</div>';
-        h += '<div class="ad-dna-gap">우성 대비 CTR ' + (Math.round(gap * 100) / 100) + '%p (×' + (Math.round(mult * 100) / 100) + ')' +
-          (cpcMult ? ' · 클릭당 비용 ×' + (Math.round(cpcMult * 10) / 10) : '') +
-          ' · 같은 노출이면 클릭 ' + num(r.lostClk) + '건 손실</div>';
-        h += '<div class="ad-dna-stat2" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:11.5px;">' +
-          '<span class="ad-badge is-red">패배확률 ' + (Math.round(r.pLose * 1000) / 10) + '%</span>' +
-          '<span class="ad-badge is-gray">p ' + fmtP(r.pv) + ' / α ' + fmtA(m.alphaAdj) + '</span>' +
-          '<span class="ad-badge is-gray">95% CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100) + '</span>' +
-          '<span class="ad-badge is-gray">기대손실 ' + (Math.round(r.el * 10000) / 100) + '%p</span></div>';
-        h += '<div class="ad-dim" style="font-size:11px;margin-top:4px;">' + esc(r.why) + '</div>';
-        var weak = r.genes.filter(function (g) { return dom.genes.indexOf(g) < 0; });
-        var weakTxt = weak.length ? '우성에 없는 표현: ' + weak.join(', ') : (r.genes.length ? '우성과 같은 단어만 사용 · 다른 후킹 각도 없음' : '추출된 핵심 단어 없음');
-        h += '<div class="ad-bvar-hd" style="margin-top:7px;">' + '<span class="ad-dim">' + esc(weakTxt) + '</span>' +
-          '<button type="button" class="btn-ghost ad-mini ad-rec-off" data-id="' + esc(r.id) + '" data-head="' + esc(r.head || r.id) + '"' +
-          (r.offReady ? ' data-ad-needkey' : ' disabled title="' + esc(r.why || '통계적으로 확정되지 않아 잠깁니다') + '"') + '>' +
-          (r.offReady ? '이 소재 OFF' : '판정 보류') + '</button></div>';
-        h += '</div>';
-      });
+      var domName = dom.head || ('새 소재 · ' + String(dom.id).slice(-6));
+      h += '<div class="ad-ab-kpis">'
+        + '<div class="ad-ab-kpi"><span>소재</span><b>' + m.rows.length + '개</b></div>'
+        + '<div class="ad-ab-kpi"><span>1등 소재</span><b>' + esc(domName) + '</b></div>'
+        + '<div class="ad-ab-kpi"><span>그룹 평균 CTR</span><b>' + pct(avg) + '</b></div>'
+        + '<div class="ad-ab-kpi"><span>판정</span><b>' + fixedN + ' 확정 · ' + collectN + ' 수집</b></div></div>';
     }
-    h += '</div></div>';
-    if (m.recs.length) {
+    rows.forEach(function (r) {
+      var jb = abJudge(r);
+      var stB = adStateBadge(r);
+      var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
+      var cls = r.isDom ? ' is-dom' : ((r.offReady || r.rec) ? ' is-rec' : (r.lock ? ' is-lock' : ''));
+      var detail = '';
+      if (r.desc) detail += '<div style="margin-bottom:6px;">' + esc(r.desc) + '</div>';
+      var dl = [];
+      dl.push('<span>노출 <b>' + num(r.imp) + '</b></span>');
+      dl.push('<span>CPC <b>' + (r.cpc > 0 ? won(r.cpc) : '—') + '</b></span>');
+      dl.push('<span>표본 <b>' + (r.status === 'fixed' ? '확정' : (r.status === 'collect' ? '수집 중' : '부족')) + '</b></span>');
+      if (r.isDom) {
+        dl.push('<span>CTR 95% CI(Wilson) <b>' + pct(r.ci.lo * 100) + ' ~ ' + pct(r.ci.hi * 100) + '</b></span>');
+      } else if (r.imp > 0 && r.imp >= ST_PROTECT) {
+        dl.push('<span>패배확률 <b>' + (Math.round(r.pLose * 1000) / 10) + '%</b></span>');
+        dl.push('<span>p <b>' + fmtP(r.pv) + '</b> / α ' + fmtA(m.alphaAdj) + '</span>');
+        dl.push('<span>95% CI <b>' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100) + '</b></span>');
+        dl.push('<span>기대손실 <b>' + (Math.round(r.el * 10000) / 100) + '%p</b></span>');
+      }
+      detail += '<div class="ad-ab-detail-line">' + dl.join('') + '</div>';
+      if (r.why) detail += '<div style="margin-top:6px;">' + esc(r.why) + '</div>';
+      if (!r.isDom && dom && r.imp > 0) {
+        var gap = r.ctr - dom.ctr, mult = dom.ctr > 0 ? (r.ctr / dom.ctr) : 0;
+        detail += '<div style="margin-top:4px;">1등 대비 CTR ' + (Math.round(gap * 100) / 100) + '%p (×' + (Math.round(mult * 100) / 100) + ') · 같은 노출이면 클릭 ' + num(r.lostClk) + '건 손실</div>';
+      }
+      if (r.isDom && r.genes && r.genes.length) detail += '<div style="margin-top:4px;">계승할 핵심 유전자: ' + esc(r.genes.join(', ')) + '</div>';
+      if (!r.isDom && r.genes && r.genes.length) detail += '<div style="margin-top:4px;">핵심 단어: ' + esc(r.genes.join(', ')) + '</div>';
+      if (!r.isDom && dom) {
+        detail += '<div class="ad-bvar-hd" style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'
+          + '<span class="ad-dim">' + (r.offReady ? '통계적으로 확정된 교체 후보' : '아직 판정 전') + '</span>'
+          + '<button type="button" class="btn-ghost ad-mini ad-rec-off" data-id="' + esc(r.id) + '" data-head="' + esc(r.head || r.id) + '"'
+          + (r.offReady ? ' data-ad-needkey' : ' disabled title="' + esc(r.why || '통계적으로 확정되지 않아 잠깁니다') + '"') + '>'
+          + (r.offReady ? '이 소재 OFF' : '판정 보류') + '</button></div>';
+      }
+      h += '<div class="ad-ab-row' + cls + '">'
+        + '<div class="ad-ab-head">' + adThumbHtml(r.imgs, 36) + '<b>' + esc(nm) + '</b>'
+        + '<span class="ad-badge is-' + jb[1] + '">' + jb[0] + '</span>'
+        + '<span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span></div>'
+        + '<div class="ad-ab-nums">'
+        + '<div class="ad-ab-num"><span>CTR</span><b>' + pct(r.ctr) + '</b></div>'
+        + '<div class="ad-ab-num"><span>클릭</span><b>' + num(r.clk) + '</b></div>'
+        + '<div class="ad-ab-num"><span>비용</span><b>' + won(r.cost) + '</b></div></div>'
+        + '<div class="ad-ab-sum">' + esc(abOneLine(r)) + '</div>'
+        + '<details class="ad-ab-det"><summary>상세 보기</summary><div class="ad-ab-det-body">' + detail + '</div></details>'
+        + '</div>';
+    });
+    if (m.recs && m.recs.length) {
       var lost = 0, cost = 0;
       m.recs.forEach(function (r) { lost += r.lostClk; cost += r.cost; });
-      h += '<div class="ad-note is-warn" style="margin:10px 0 0;">열성 ' + m.recs.length + '개가 30일 동안 우성 CTR(' + pct(dom.ctr) + ') 기준보다 <b>클릭 ' + num(lost) + '건</b> 적게 받았습니다. 이 소재들에 쓴 비용은 ' + won(cost) + '입니다. [원클릭 진화 실행]을 누르면 통계적으로 확정된 열성만 자동으로 꺼집니다.</div>';
+      h += '<div class="ad-ab-sum" style="margin-top:10px;">교체 후보 ' + m.recs.length + '개 · 같은 노출이면 클릭 ' + num(lost) + '건 손실 · 비용 ' + won(cost) + '</div>';
     }
-    return h + simHtml(m) + casesBox();
+    h += '<details class="ad-ab-more"><summary>지표 · 시뮬레이션 자세히 보기</summary>' + simHtml(m) + casesBox() + '</details>';
+    return h;
   }
   /* ---------- 8-2) 파워링크 이미지 확장소재 (사진 등록·표시 · 2026-12-04) ----------
      GET /ncc/ad-extensions?ownerId={nccAdgroupId} 로 그룹의 확장소재를 읽고,
@@ -1811,41 +1744,11 @@
   }
 
   function renderAb() {
-    var t = $('adAbBody'), box = $('adDnaPanel');
+    var box = $('adDnaPanel');
     var m = abModel();
     if (box) box.innerHTML = dnaHtml(m);
     if (box) paintCases();
     paintImgExt();
-    if (!t) return;
-    if (!S.ads || !S.ads.length) {
-      t.innerHTML = '<tr><td colspan="6" class="ad-empty">이 광고그룹에 소재가 없습니다.</td></tr>';
-      return;
-    }
-    var sorted = m.rows.slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc) || ((x.lock ? 1 : 0) - (y.lock ? 1 : 0)); });
-    t.innerHTML = sorted.map(function (r) {
-      var judge;
-      if (r.isDom) judge = r.status === 'fixed' ? ['우성 · 확정', 'green'] : ['우성 · 수집 중', 'amber'];
-      else if (r.offReady) judge = ['열성 · 확정', 'red'];
-      else if (r.rec) judge = ['열성 · 보류', 'amber'];
-      else if (r.protect) judge = ['표본 부족', 'gray'];
-      else judge = ['비슷함', 'gray'];
-      var stB = adStateBadge(r);
-      var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
-      var thumb = adThumbHtml(r.imgs, 42);
-      var stat = '';
-      if (r.isDom) {
-        stat = '기준 · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
-      } else if (r.imp > 0 && r.imp >= ST_PROTECT) {
-        stat = '패배 ' + (Math.round(r.pLose * 1000) / 10) + '% · p ' + fmtP(r.pv) + ' · CI ' + pct(r.ci.lo * 100) + '~' + pct(r.ci.hi * 100);
-      } else if (r.imp > 0) {
-        stat = '신생 보호 · 노출 ' + num(r.imp) + '회';
-      }
-      return '<tr><td><div style="display:flex;align-items:flex-start;gap:2px;">' + thumb + '<div style="min-width:0;"><b>' + esc(nm) + '</b> <span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span><div class="ad-dim">' + esc(r.desc) + (r.statusReason ? ' · ' + esc(r.statusReason) : '') + '</div></div></div></td>' +
-        '<td class="ad-center"><span class="ad-badge is-' + judge[1] + '">' + judge[0] + '</span><div class="ad-dim">표본 ' + num(r.imp) + '회</div>' +
-        (stat ? '<div class="ad-dim" style="font-size:10.5px;line-height:1.35;">' + stat + '</div>' : '') + '</td>' +
-        '<td class="ad-num">' + num(r.imp) + '</td><td class="ad-num">' + num(r.clk) + '</td>' +
-        '<td class="ad-num">' + pct(r.ctr) + '</td><td class="ad-num">' + won(r.cpc) + '</td></tr>';
-    }).join('');
     if (box) {
       box.querySelectorAll('.ad-rec-off').forEach(function (btn) {
         btn.addEventListener('click', function () { offOne(btn.getAttribute('data-id'), btn.getAttribute('data-head')); });
@@ -2932,5 +2835,28 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 
-  window.DiaAd = { start: start, analyze: analyze };
+  /* 실계정 수치 — 평균 CPC(실측) · 캠페인 일 예산 · 광고그룹 입찰가 (읽지 못한 값은 0) */
+  function accountNums() {
+    var out = { cpc: 0, budget: 0, bid: 0 };
+    try {
+      var s30 = S.kwStats ? S.kwStats.__spend30 : null, clk30 = S.kwStats ? S.kwStats.__clk30 : null;
+      if (+clk30 > 0 && +s30 > 0) out.cpc = Math.round(+s30 / +clk30);
+      else if (S.groupStats && +S.groupStats.cpc > 0) out.cpc = Math.round(+S.groupStats.cpc);
+    } catch (e) {}
+    try {
+      var cid = S.campaignId || ($('adCamp') ? $('adCamp').value : '');
+      var camp = null;
+      (S.campaigns || []).forEach(function (c) { if (c.nccCampaignId === cid) camp = c; });
+      if (!camp && (S.campaigns || []).length === 1) camp = S.campaigns[0];
+      if (camp && +camp.dailyBudget > 0) out.budget = Math.round(+camp.dailyBudget);
+    } catch (e) {}
+    try {
+      var gid = S.adgroupId || ($('adGroup') ? $('adGroup').value : '');
+      var grp = null;
+      (S.groups || []).forEach(function (g) { if (g.nccAdgroupId === gid) grp = g; });
+      if (grp && +grp.bidAmt > 0) out.bid = Math.round(+grp.bidAmt);
+    } catch (e) {}
+    return out;
+  }
+  window.DiaAd = { start: start, analyze: analyze, apiSend: apiSend, call: call, ready: ready, hasOwnKeys: hasOwnKeys, accountNums: accountNums };
 })();

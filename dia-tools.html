@@ -576,7 +576,6 @@
   #view-v_place_all.po-linked.po-edit-open #poFormCard { display: block; }
   #view-v_place_all.po-linked:not(.po-edit-open) .po-set-bench { grid-template-columns: minmax(0, 1fr); }
   #view-v_place_all.po-unlinked > .v2-block { display: none !important; }
-  #view-v_place_all.po-unlinked .v2-hero-r { display: none; }
   @media (max-width: 560px) {
     #poLinkedBar .po-lb-main { flex: 1 1 100%; }
     #poLinkedBar .po-lb-btns { width: 100%; justify-content: space-between; }
@@ -587,6 +586,139 @@
   #view-v_place_all.po-gated > #poLinkedBar { display: none !important; }
   #view-v_place_all .po-gate-note { display: none; }
   #view-v_place_all.po-gated:not(.po-unlinked) > .po-gate-note { display: block; margin: 0 0 16px; padding: 14px 16px; background: #fff; border: 1px dashed #e5d6dd; border-radius: 14px; font-size: 13px; color: #6b7280; text-align: center; line-height: 1.6; }
+
+  /* [2026-12-26] 네이버 광고 · 블로그 올인원 · 인스타 올인원 — 원클릭 통합 분석 클릭 전 결과 숨김 */
+  #view-v_place_ads.pa-gated > .v2-block,
+  #view-v_place_ads.pa-gated > .ao-bar,
+  #view-v_place_ads.pa-gated > .v2-prog,
+  #view-v_blog.bl-gated > .v2-block,
+  #view-v_blog.bl-gated > .ao-bar,
+  #view-v_blog.bl-gated > .v2-prog,
+  #view-v_insta.ig-gated > .v2-block,
+  #view-v_insta.ig-gated > .ao-bar,
+  #view-v_insta.ig-gated > .v2-prog { display: none !important; }
+  #view-v_place_ads .pa-gate-note, #view-v_blog .bl-gate-note, #view-v_insta .ig-gate-note { display: none; }
+  #view-v_place_ads.pa-gated > .pa-gate-note, #view-v_blog.bl-gated > .bl-gate-note, #view-v_insta.ig-gated > .ig-gate-note { display: block; margin: 0 0 16px; padding: 18px 16px; background: #fff; border: 1px dashed #e5d6dd; border-radius: 14px; font-size: 14px; font-weight: 700; color: #374151; text-align: center; line-height: 1.6; }
+  #view-v_place_ads.pa-gated.pa-unlinked > .pa-gate-note { display: none; }
+  #view-v_place_all.po-gated > .po-gate-note { font-size: 14px; font-weight: 700; color: #374151; }
+  /* 실시간 키워드 입찰 단가 표 */
+  .kw-tbl.bid-tbl { min-width: 0; table-layout: fixed; }
+  .kw-tbl.bid-tbl th, .kw-tbl.bid-tbl td { padding: 10px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kw-tbl.bid-tbl th { font-size: 13px; }
+  .kw-tbl.bid-tbl th:nth-child(n+2), .kw-tbl.bid-tbl td:nth-child(n+2) { width: 64px; text-align: right; }
+  .kw-tbl.bid-tbl td { font-size: 14px; }
+  .kw-tbl.bid-tbl td:nth-child(1) { font-weight: 800; font-size: 14px; }
+  .kw-tbl.bid-tbl td:nth-child(n+2) { font-weight: 800; font-variant-numeric: tabular-nums; }
+  @media(max-width:560px){ .kw-tbl.bid-tbl th, .kw-tbl.bid-tbl td { padding: 9px 6px; } .kw-tbl.bid-tbl th:nth-child(n+2), .kw-tbl.bid-tbl td:nth-child(n+2) { width: 48px; } .kw-tbl.bid-tbl td, .kw-tbl.bid-tbl td:nth-child(1), .kw-tbl.bid-tbl th { font-size: 13px; } }
+  .bid-kw-edit { display: none; margin-top: 8px; }
+  .bid-kw-edit.is-on { display: block; }
+  .bid-kw-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  .bid-card-note { margin-top: 10px; font-size: 13px; color: #4b5563; line-height: 1.5; }
+  .bid-head { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .bid-head .ad-state { font-size: 12.5px; font-weight: 700; color: #6b7280; }
+  /* 02 실시간 검색량 표 — 열 머리글 정렬 */
+  #kwLiveTbl th[data-sort] { cursor: pointer; user-select: none; }
+  #kwLiveTbl th[data-sort]:hover { color: #111827; }
+  #kwLiveTbl th.is-sorted { color: #be123c; }
+  #kwLiveTbl th .kw-sort-ar { display: inline-block; width: 10px; margin-left: 2px; font-size: 10px; }
+  /* 03 급상승 키워드 · 05 파워링크 — PC 대시보드 정렬 (2026-12-26) */
+  #blk-kw-trend .bench { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  #blk-kw-trend .card-sub, #blk-kw-trend .mini-note { display: none; }
+  #blk-ad_kw-powerlink .card-sub, #blk-ad_kw-powerlink .mini-note { display: none; }
+  #blk-ad_kw-powerlink .kpi-row { align-items: stretch; gap: 12px; }
+  #blk-ad_kw-powerlink .kpi { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
+  #blk-ad_kw-powerlink .kpi-v { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #blk-ad_kw-powerlink .bench { align-items: stretch; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); }
+  #blk-ad_kw-powerlink .bench > .card { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; margin: 0; }
+  #blk-ad_kw-powerlink .bench > .card > .card-hd { flex: 0 0 auto; }
+  #blk-ad_kw-powerlink .bench > .card:first-child > .btn-row { margin-top: auto; }
+  #blk-ad_kw-powerlink #pwAds { display: flex; flex-direction: column; gap: 8px; }
+  #blk-ad_kw-powerlink .bench > .card:last-child .btn-row { flex-wrap: nowrap; }
+  #blk-ad_kw-powerlink .bench > .card:last-child .btn-row > button { flex: 1 1 0; min-width: 0; width: auto; }
+  @media(max-width:860px){
+    #blk-ad_kw-powerlink .bench { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #blk-ad_kw-powerlink .bench > .card { height: auto; }
+  }
+  @media(max-width:560px){
+    #blk-ad_kw-powerlink .bench > .card:last-child .btn-row { flex-wrap: wrap; }
+  }
+  /* 네이버 플레이스 통합 리포트 — 프랜차이즈 앱 느낌 대시보드 (2026-12-26) */
+  #view-v_place_all .v2-hero { position: sticky; top: 66px; z-index: 30; border-radius: 20px; border-color: #eceef2; padding: 16px 20px; box-shadow: 0 8px 22px rgba(17,24,39,.07); }
+  #view-v_place_all .v2-title { font-size: 25px; font-weight: 900; letter-spacing: -.03em; }
+  #view-v_place_all .v2-desc { font-size: 13.5px; color: #6b7280; }
+  #view-v_place_all .v2-flow { gap: 6px; margin-top: 8px; }
+  #view-v_place_all .v2-flow-i { font-size: 12px; }
+  #view-v_place_all .card-sub { display: none; }
+  #view-v_place_all .card { border-radius: 18px; border-color: #eceef2; box-shadow: 0 2px 10px rgba(17,24,39,.04); padding: 18px; }
+  #view-v_place_all .kpi-row { gap: 12px; }
+  #view-v_place_all .kpi { border-radius: 16px; border-color: #eceef2; box-shadow: 0 2px 10px rgba(17,24,39,.04); padding: 14px 16px; }
+  #view-v_place_all .kpi-v { font-size: 24px; font-weight: 900; letter-spacing: -.03em; }
+  #view-v_place_all .kpi-l { font-size: 12.5px; color: #6b7280; }
+  #view-v_place_all .kpi-d { font-size: 12px; }
+  #view-v_place_all .v2-step-hd { padding: 4px 2px 10px; border-bottom: 1px solid #f1f2f4; margin-bottom: 14px; }
+  #view-v_place_all .v2-step-t { font-size: 17px; font-weight: 900; }
+  #view-v_place_all .v2-step-s { font-size: 13px; color: #6b7280; }
+  #view-v_place_all .v2-step-n { background: #111827; color: #fff; }
+  #view-v_place_all .po-gate-t { font-size: 18px; font-weight: 900; }
+  #view-v_place_all .po-gate-s { font-size: 13.5px; }
+  #view-v_place_all .po-gate-btn { font-size: 14px; padding: 12px 20px; border-radius: 12px; }
+  @media(max-width:700px){
+    #view-v_place_all .v2-hero { position: static; padding: 14px; border-radius: 16px; }
+    #view-v_place_all .v2-title { font-size: 21px; }
+    #view-v_place_all .kpi-v { font-size: 20px; }
+    #view-v_place_all .card { padding: 14px; border-radius: 16px; }
+  }
+  /* 08 소재 A/B 대시보드 — 한눈에 보는 카드 (2026-12-26) */
+  .ad-ab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media(max-width:700px){ .ad-ab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ad-ab-kpi { background: #fafafa; border: 1px solid #eceef2; border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .ad-ab-kpi span { display: block; font-size: 12.5px; font-weight: 700; color: #6b7280; }
+  .ad-ab-kpi b { display: block; font-size: 19px; font-weight: 900; letter-spacing: -.02em; color: #111827; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ad-ab-row { border: 1px solid #eceef2; border-radius: 14px; padding: 12px 14px; margin-top: 10px; background: #fff; }
+  .ad-ab-row.is-dom { border-color: #a7f3d0; background: #f7fefb; }
+  .ad-ab-row.is-rec { border-color: #fecdd3; background: #fffafa; }
+  .ad-ab-row.is-lock { opacity: .6; }
+  .ad-ab-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .ad-ab-head b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: #111827; word-break: break-all; }
+  .ad-ab-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .ad-ab-num { background: #f8fafc; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .ad-ab-num span { display: block; font-size: 12.5px; font-weight: 700; color: #6b7280; }
+  .ad-ab-num b { display: block; font-size: 17px; font-weight: 900; color: #111827; margin-top: 1px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ad-ab-sum { font-size: 13.5px; font-weight: 700; color: #374151; margin-top: 8px; line-height: 1.45; }
+  .ad-ab-det { margin-top: 6px; }
+  .ad-ab-det > summary, .ad-ab-more > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #6b7280; padding: 6px 0; list-style: none; }
+  .ad-ab-det > summary::-webkit-details-marker, .ad-ab-more > summary::-webkit-details-marker { display: none; }
+  .ad-ab-det > summary::before, .ad-ab-more > summary::before { content: "▸ "; }
+  .ad-ab-det[open] > summary::before, .ad-ab-more[open] > summary::before { content: "▾ "; }
+  .ad-ab-more { margin-top: 12px; }
+  .ad-ab-det-body { border-top: 1px dashed #e5e7eb; margin-top: 2px; padding-top: 8px; font-size: 13px; color: #4b5563; line-height: 1.55; }
+  .ad-ab-detail-line { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .ad-ab-detail-line b { color: #111827; }
+  .ad-ab-detail-line span { white-space: nowrap; }
+  /* 광고(네이버 광고) 공통 배지·상태·버튼 — 예전 #tab-place_ads 범위 스타일이 빠져 있던 것 보완 */
+  #view-v_place_ads .ad-badge, .ad-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; color: #374151; font-size: 12px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+  .ad-badge.is-red { background: #fee2e2; color: #b91c1c; }
+  .ad-badge.is-amber { background: #fef3c7; color: #92400e; }
+  .ad-badge.is-green { background: #dcfce7; color: #166534; }
+  .ad-badge.is-blue { background: #dbeafe; color: #1d4ed8; }
+  .ad-badge.is-violet { background: #ede9fe; color: #5b21b6; }
+  .ad-badge.is-gray { background: #f3f4f6; color: #4b5563; }
+  .ad-state { font-size: 12.5px; font-weight: 700; color: #6b7280; }
+  .ad-state.is-ok { color: #047857; }
+  .ad-state.is-bad { color: #be123c; }
+  .ad-chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #f3f4f6; color: #4b5563; font-size: 12px; font-weight: 800; }
+  .ad-chip.is-own { background: #dcfce7; color: #166534; }
+  .ad-mini { padding: 8px 12px; font-size: 12.5px; min-width: 0; flex: 0 0 auto; }
+  .ad-evo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
+  .ad-evo-l { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ad-evo-r { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .ad-evo-r label { font-size: 13px; font-weight: 800; color: #374151; white-space: nowrap; }
+  .ad-evo-r .inp { width: 92px; padding: 8px 10px; }
+  .ad-abmsg { font-size: 13px; color: #6b7280; line-height: 1.5; margin-top: 4px; }
+  .ad-empty { color: #6b7280; text-align: center; padding: 16px; }
+  .ad-dna-empty { font-size: 13px; color: #6b7280; line-height: 1.5; padding: 8px 0; }
+  .ad-help { font-size: 13px; color: #6b7280; line-height: 1.5; margin-top: 8px; }
+  .ad-dim { font-size: 12.5px; color: #6b7280; line-height: 1.5; }
 
   /* 나머지 탭 — 연동 회원 요약 바 · 중복 입력폼 접힘 (2026-12-22) */
   .ao-bar { display: none; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; background: #fff; border: 1px solid #f0d7e0; border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; box-shadow: var(--shadow); }
@@ -664,8 +796,8 @@
     <div class="side-folder is-closed" data-folder="f_place">
       <button type="button" class="sf-head" aria-expanded="false"><span>네이버 플레이스</span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-view="v_place_all" data-tab="place_opt"><span>플레이스 올인원</span></button>
-        <button type="button" class="s-btn" data-view="v_place_ads" data-tab="place_ads"><span>플레이스 광고·소재</span></button>
+        <button type="button" class="s-btn" data-view="v_place_all" data-tab="place_opt"><span>네이버 플레이스 통합 리포트</span></button>
+        <button type="button" class="s-btn" data-view="v_place_ads" data-tab="place_ads"><span>네이버 광고</span></button>
         <button type="button" class="s-btn is-locked" data-view="v_place_macro" data-tab="place_fullauto"><span>🔒 플레이스 순위 매크로</span></button>
       </nav>
     </div>
@@ -694,7 +826,7 @@
   <main>
     <section class="v2-view is-on" id="view-v_diag" data-view="v_diag">
       <div style="margin-bottom:10px;">
-        <button type="button" class="v2-run" data-v2run="v_diag" style="width:100%;justify-content:center;"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
+        <button type="button" class="v2-run" data-v2run="v_diag" style="width:100%;justify-content:center;"><b>⚡ 분석 시작</b><em>4단계 자동 실행</em></button>
       </div>
       <div class="v2-block" id="blk-x-board" data-k="x-board" style="margin-bottom:10px;padding:8px;border-radius:12px;background:#fff;border:1px solid #f0e4e8;">
         <div class="v2-board" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;width:100%;">
@@ -947,7 +1079,7 @@
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>시술 손익</span><span class="v2-flow-i"><i>02</i>회원권</span><span class="v2-flow-i"><i>03</i>프로모션</span></div>
         </div>
         <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_margin"><b>⚡ 원클릭 통합 분석</b><em>3단계 자동 실행</em></button>
+          <button type="button" class="v2-run" data-v2run="v_margin"><b>⚡ 분석 시작</b><em>3단계 자동 실행</em></button>
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_margin" hidden></div>
@@ -1070,16 +1202,16 @@
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
-          <h1 class="v2-title">플레이스 올인원</h1>
+          <h1 class="v2-title">네이버 플레이스 통합 리포트</h1>
           <p class="v2-desc">세팅 진단 → 키워드 → 리뷰 키워드 · 답글 → 가짜 리뷰 → 순위 기록을 한 번에 분석합니다.</p>
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>세팅 진단</span><span class="v2-flow-i"><i>02</i>AI 검색</span><span class="v2-flow-i"><i>03</i>저품질</span><span class="v2-flow-i"><i>04</i>리뷰 키워드</span><span class="v2-flow-i"><i>05</i>답글</span><span class="v2-flow-i"><i>06</i>가짜 리뷰</span><span class="v2-flow-i"><i>07</i>순위 기록</span></div>
         </div>
         <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_place_all"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
+          <button type="button" class="v2-run" data-v2run="v_place_all"><b>⚡ 분석 시작</b><em>4단계 자동 실행</em></button>
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_place_all" hidden></div>
-      <div class="po-gate-note" id="poGateNote">⚡ 위 ‘원클릭 통합 분석’ 버튼을 누르면 플레이스 통합 분석 결과가 표시됩니다.</div>
+      <div class="po-gate-note" id="poGateNote">⚡ 위 ‘분석 시작’ 버튼을 누르면 플레이스 통합 분석 결과가 표시됩니다.</div>
       <div class="v2-block" id="blk-place_opt-rankmap" data-k="place_opt-rankmap">
         <div class="bench" style="grid-template-columns:minmax(0,1fr);">
           <section class="card" id="rmCard">
@@ -1087,7 +1219,7 @@
             <label class="lbl" for="rmKwInput">키워드 5개 (쉼표로 구분 · 지역+시술로 바꿔 다시 조회할 수 있습니다)</label>
             <div class="rm-row">
               <input id="rmKwInput" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌, 강서 속눈썹펌, 발산 속눈썹펌, 목동 속눈썹펌">
-              <button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button>
+              
             </div>
             <div class="rm-mode">
               <label class="rm-md-l" for="rmRegionSel">지역 범위</label>
@@ -1126,6 +1258,9 @@
           <button type="button" class="po-lb-edit" id="btnPoEditToggle" aria-expanded="false">정보 직접 수정</button>
         </div>
       </div>
+
+      <!-- 실행 버튼은 UI에서 제거 — 분석 시작(runFlow)이 아래 숨은 버튼을 자동으로 누른다 -->
+      <div id="diaRunShims" hidden style="display:none !important;"><button type="button" class="btn-primary" id="btnRmRun" style="flex:0 0 auto;min-width:116px;padding:10px 14px;">순위 지도 보기</button><button type="button" class="btn-primary" id="btnPoDiag" style="flex:0 0 auto;min-width:0;padding:10px 14px;">플레이스 최적화 점수 진단</button><button type="button" class="btn-primary" id="btnPoGen">대표키워드·소개글·길안내 생성</button><button type="button" class="btn-primary" id="btnPoFix">100% 맞추기용 문구 자동 생성</button><button type="button" class="btn-primary" id="btnGeoRun">SEO 세팅 생성</button><button type="button" class="btn-primary" id="btnQlpRun" style="flex:0 0 auto;min-width:0;padding:10px 14px;">플레이스 자동 점검</button><button type="button" class="btn-ghost" id="btnRkwAuto">내 플레이스 리뷰 불러오기</button><button type="button" class="btn-primary" id="btnRkwRun">분석 실행</button><button type="button" class="btn-ghost" id="btnRkwSample">샘플 리뷰 불러오기</button><button type="button" class="btn-primary" id="btnGenRev">AI 맞춤 답글 3종 새로 생성</button><button type="button" class="btn-ghost" id="btnFkrAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">리뷰 자동 불러오기</button><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button><button type="button" class="btn-primary" id="btnRkAdd">순위 기록 추가</button></div>
       <div id="poLinkGate">
         <div class="po-gate-t">📍 네이버 플레이스 연동이 필요합니다</div>
         <p class="po-gate-s">플레이스 올인원은 내 매장 네이버 플레이스 주소를 연동해야 이용할 수 있습니다. 마이페이지의 ‘내 채널 연동’에서 플레이스 주소를 저장해 주세요.</p>
@@ -1145,7 +1280,7 @@
           <label class="lbl">내 네이버 플레이스 주소(URL) 또는 매장명</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input id="poUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="예: https://m.place.naver.com/place/1234567/home 또는 세이린뷰티 까치산">
-            <button type="button" class="btn-primary" id="btnPoDiag" style="flex:0 0 auto;min-width:0;padding:10px 14px;">플레이스 최적화 점수 진단</button>
+            
           </div>
           <div id="poUrlInfo" class="mini-note">아직 진단 전입니다. 주소나 매장명을 넣고 진단 버튼을 눌러 주세요.</div>
           <div class="g2">
@@ -1167,7 +1302,6 @@
             </div>
             <div><label class="lbl">운영시간</label><input id="poHours" class="inp" placeholder="예: 평일 10:00~20:00 · 일요일 휴무"></div>
           </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnPoGen">대표키워드·소개글·길안내 생성</button></div>
           <div class="mini-note">진단 체크리스트 (10개 항목 · 각 10점) — 대표키워드·소개글·찾아오는 길·기본정보는 입력값으로 자동 채점되고, 아래 6개 항목은 플레이스 관리자에서 설정했는지 직접 체크해 주세요.</div>
           <div class="chk-list" id="poChkList">
             <label class="chk-it"><input type="checkbox" data-po="chk_reserve"><span><b>예약·톡톡 상담 연동</b> — 네이버 예약 또는 톡톡으로 예약 받기</span></label>
@@ -1200,8 +1334,7 @@
           </div>
           <div id="poFlags"></div>
           <div class="ok-pill" id="poTip">진단을 실행하면 100% 달성을 위한 처방전이 여기에 표시됩니다.</div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnPoFix">100% 맞추기용 문구 자동 생성</button></div>
-        </section>
+          </section>
       </div>
 
       <div class="bench" style="margin-top:16px;">
@@ -1243,8 +1376,7 @@
             </div>
             <label class="lbl">주력 시술 (쉼표 구분)</label>
             <input id="geoSvc" class="inp" placeholder="예: 속눈썹펌, 속눈썹연장">
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnGeoRun">SEO 세팅 생성</button></div>
-          </section>
+            </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">플레이스 복사용 AI 추천 세팅</h2><p class="card-sub">어려운 코드 없이 네이버 플레이스 ‘상세설명’과 ‘자주 묻는 질문(Q&A)’에 그대로 붙여넣으세요.</p></div></div>
             <div id="geoCode" class="out-box" style="min-height:190px;font-size:12px;"></div>
@@ -1263,7 +1395,7 @@
             <label class="lbl">내 네이버 플레이스 링크</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="qlpUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
-              <button type="button" class="btn-primary" id="btnQlpRun" style="flex:0 0 auto;min-width:0;padding:10px 14px;">플레이스 자동 점검</button>
+              
             </div>
             <div id="qlpState" class="mini-note">링크를 넣으면 상호명·소개 키워드·사진 수·새소식·쿠폰·영업시간·예약 연동·리뷰 수를 점검합니다.</div>
             <div id="qlpOut" class="out-box" style="min-height:90px;"></div>
@@ -1294,15 +1426,11 @@
           <label class="lbl">내 매장 플레이스 링크 (마이페이지 연동 시 자동)</label>
           <div class="rkw-url-row">
             <input id="rkwUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
-            <button type="button" class="btn-ghost" id="btnRkwAuto">내 플레이스 리뷰 불러오기</button>
+            
           </div>
           <div id="rkwAutoState" class="mini-note">마이페이지에 플레이스가 연동되어 있으면 이 화면을 열 때 최근 방문자 리뷰를 자동으로 읽어 분석합니다. 막히면 직접 붙여넣으면 됩니다.</div>
           <label class="lbl">리뷰 텍스트 (여러 개 · 줄바꿈으로 구분)</label>
           <textarea id="rkwBody" class="ta" style="min-height:230px;" placeholder="예: 유지력 좋고 자연스러워요&#10;원장님이 친절하시고 꼼꼼하게 해주세요"></textarea>
-          <div class="btn-row">
-            <button type="button" class="btn-primary" id="btnRkwRun">분석 실행</button>
-            <button type="button" class="btn-ghost" id="btnRkwSample">샘플 리뷰 불러오기</button>
-          </div>
           <div class="mini-note">입력한 리뷰는 브라우저 안에서만 분석되며 서버에 저장하지 않습니다.</div>
         </section>
         <section class="card">
@@ -1339,8 +1467,7 @@
               <input id="revMenu" class="inp" placeholder="예: 듀얼펌, 젤네일">
             </div>
           </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnGenRev">AI 맞춤 답글 3종 새로 생성</button></div>
-        </section>
+          </section>
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">생성된 맞춤 답글</h2><p class="card-sub">누를 때마다 리뷰 내용에 맞춰 새롭게 작성됩니다.</p></div></div>
           <div id="revOut" class="out-box"></div>
@@ -1357,7 +1484,7 @@
             <label class="lbl">경쟁샵 플레이스 링크 (리뷰 자동 불러오기)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="fkrUrl" class="inp" style="flex:1 1 200px;min-width:0;" placeholder="https://m.place.naver.com/place/1234567890/home">
-              <button type="button" class="btn-ghost" id="btnFkrAuto" style="flex:0 0 auto;min-width:0;padding:10px 14px;">리뷰 자동 불러오기</button>
+              
             </div>
             <div id="fkrAutoState" class="mini-note">경쟁샵 플레이스 링크를 넣으면 최근 리뷰의 작성일·내용을 읽어 아래 칸에 채웁니다.</div>
             <label class="lbl">리뷰 (작성일시 | 내용, 한 줄에 하나)</label>
@@ -1366,8 +1493,7 @@
 2026-11-20 14:26|친절하고 깔끔해요
 2026-11-21 19:40|유지력 좋아요
 2026-11-23 11:02|자연스럽게 잘 나왔어요</textarea>
-            <div class="btn-row"><button type="button" class="btn-primary" id="btnFkrRun">의심도 분석</button></div>
-          </section>
+            </section>
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">의심 지표</h2><p class="card-sub">점수가 높을수록 실제 손님 리뷰 패턴과 다릅니다.</p></div></div>
             <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>지표</th><th>측정값</th><th>상태</th></tr></thead><tbody id="fkrTbl"><tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">분석 버튼을 눌러 주세요.</td></tr></tbody></table></div>
@@ -1391,7 +1517,6 @@
           <input id="rkUrl" class="inp" placeholder="https://m.place.naver.com/place/1234567890/home">
           <label class="lbl">키워드 목록 (쉼표로 구분 · 최대 8개)</label>
           <input id="rkKwList" class="inp" placeholder="예: 까치산 속눈썹펌, 화곡동 속눈썹펌">
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAuto">자동 순위 조회 · 오늘 기록</button></div>
           <div id="rkAutoState" class="mini-note">순위를 확정할 수 없으면 ‘확인 필요’, 네이버가 막으면 ‘차단됨’으로 남기고 숫자를 지어내지 않습니다. 아래 수동 입력칸은 그대로 쓸 수 있습니다.</div>
         </section>
         <section class="card">
@@ -1403,7 +1528,6 @@
             <div><label class="lbl">내 매장 순위</label><input id="rkRank" type="number" min="1" class="inp" placeholder="숫자"></div>
             <div><label class="lbl">메모</label><input id="rkMemo" class="inp" placeholder="예: 리뷰 3건 작업"></div>
           </div>
-          <div class="btn-row"><button type="button" class="btn-primary" id="btnRkAdd">순위 기록 추가</button></div>
           <div class="btn-row">
             <button type="button" class="btn-ghost" id="btnRkDemo">예시 데이터 불러오기</button>
             <button type="button" class="btn-ghost" id="btnRkDemoDel">예시 지우기</button>
@@ -1427,20 +1551,21 @@
       
       </div>
     </section>
-    <section class="v2-view" id="view-v_place_ads" data-view="v_place_ads">
+    <section class="v2-view pa-gated" id="view-v_place_ads" data-view="v_place_ads">
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
-          <h1 class="v2-title">플레이스 광고·소재</h1>
+          <h1 class="v2-title">네이버 광고</h1>
           <p class="v2-desc">검색량 → 누수 키워드 → 문구 → 황금 키워드 → 소재 A/B · 사진 확장소재까지 이어서 봅니다.</p>
-          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>광고 계정</span><span class="v2-flow-i"><i>02</i>검색량</span><span class="v2-flow-i"><i>03</i>급상승</span><span class="v2-flow-i"><i>04</i>허수 누수</span><span class="v2-flow-i"><i>05</i>문구</span><span class="v2-flow-i"><i>06</i>헛클릭 방어</span><span class="v2-flow-i"><i>07</i>황금 키워드</span><span class="v2-flow-i"><i>08</i>시간대</span><span class="v2-flow-i"><i>09</i>소재 A/B</span></div>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>광고 계정</span><span class="v2-flow-i"><i>02</i>검색량</span><span class="v2-flow-i"><i>03</i>급상승</span><span class="v2-flow-i"><i>04</i>허수 누수</span><span class="v2-flow-i"><i>05</i>문구</span><span class="v2-flow-i"><i>06</i>헛클릭 방어</span><span class="v2-flow-i"><i>07</i>황금 키워드</span><span class="v2-flow-i"><i>08</i>소재 A/B</span><span class="v2-flow-i"><i>09</i>입찰 단가</span></div>
         </div>
         <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_place_ads"><b>⚡ 원클릭 통합 분석</b><em>5단계 자동 실행</em></button>
+          <button type="button" class="v2-run" data-v2run="v_place_ads"><b>⚡ 분석 시작</b><em>5단계 자동 실행</em></button>
         </div>
       </div>
       <div class="v2-flow-note">광고 계정에 실제로 반영되는 버튼(제외 키워드 등록·소재 OFF·입찰가 적용)은 원클릭에 넣지 않았습니다. 분석까지만 자동으로 돌리고, 반영은 해당 카드에서 직접 누르세요.</div>
       <div class="v2-prog" id="v2prog-v_place_ads" hidden></div>
+      <div class="pa-gate-note" id="paGateNote">⚡ 위 ‘분석 시작’ 버튼을 누르면 네이버 광고 분석 결과가 표시됩니다.</div>
       <div class="v2-block" id="tab-place_ads" data-k="place_ads-home">
         <div class="v2-step-hd"><span class="v2-step-n">01</span><div class="v2-step-tt"><h2 class="v2-step-t">광고 계정 · 캠페인</h2><p class="v2-step-s">내 검색광고 계정의 캠페인·광고그룹·비즈머니를 읽어옵니다.</p></div><span class="v2-step-chip">분석</span></div>
       <div class="ad-hero">
@@ -1500,8 +1625,8 @@
           </div>
           <div id="kwLiveStatus" style="font-size:12px;color:#6b7280;margin-top:8px;">검색 버튼을 누르면 네이버 검색광고 실시간 데이터가 불러와집니다.</div>
           <div class="kw-tbl-wrap" id="kwLiveWrap" style="display:none;">
-            <table class="kw-tbl">
-              <thead><tr><th>연관 키워드</th><th>PC 검색</th><th>모바일 검색</th><th>총합</th><th>경쟁</th></tr></thead>
+            <table class="kw-tbl" id="kwLiveTbl">
+              <thead><tr><th data-sort="k">연관 키워드<span class="kw-sort-ar"></span></th><th data-sort="pc">PC 검색<span class="kw-sort-ar"></span></th><th data-sort="mo">모바일 검색<span class="kw-sort-ar"></span></th><th data-sort="tot">총합<span class="kw-sort-ar"></span></th><th data-sort="comp">경쟁<span class="kw-sort-ar"></span></th></tr></thead>
               <tbody id="kwLiveBody"></tbody>
             </table>
           </div>
@@ -1566,21 +1691,21 @@
           <label class="lbl">지역 + 시술 키워드</label>
           <input id="pwKw" class="inp" placeholder="예: 화곡동 속눈썹펌">
           <div class="g2">
-            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" value="900"></div>
-            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" value="30000"></div>
+            <div><label class="lbl">클릭당 입찰가 CPC (원)</label><input id="pwCpc" type="number" class="inp" placeholder="예: 900"></div>
+            <div><label class="lbl">일 예산 (원)</label><input id="pwBudget" type="number" class="inp" placeholder="예: 30000"></div>
           </div>
           <div class="g2">
-            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" value="50000"></div>
-            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" value="60"></div>
+            <div><label class="lbl">목표 시술 객단가 (원)</label><input id="pwPrice" type="number" class="inp" placeholder="예: 50000"></div>
+            <div><label class="lbl">1회 시술 마진율 (%)</label><input id="pwMargin" type="number" step="0.1" class="inp" placeholder="예: 60"></div>
           </div>
-          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" value="8"></div>
+          <div><label class="lbl">예상 예약 전환율 (%)</label><input id="pwCvr" type="number" step="0.1" class="inp" placeholder="예: 8"></div>
           <div class="btn-row"><button type="button" class="btn-primary" id="btnPwCalc">광고 문구·입찰 계산</button></div>
           <div class="mini-note">파워링크 규격 — 제목 15자 이내, 설명문 45자 이내. 생성된 문구는 글자수를 함께 표시하며 바로 복사할 수 있습니다.</div>
         </section>
         <section class="card">
           <div class="card-hd"><div><h2 class="card-t">광고 문구 3안 · 손익 지표</h2><p class="card-sub">제목(15자)·설명문(45자) 규격을 지킨 3가지 안과 예상 성과 표입니다.</p></div></div>
           <div id="pwAds"></div>
-          <div class="btn-row"><button type="button" class="btn-ghost" id="btnPwCopyAll" style="width:100%;">광고 문구 3안 전체 복사</button></div>
+          <div class="btn-row"><button type="button" class="btn-primary" id="btnPwGacha">🎲 문구 3안 다시 뽑기</button><button type="button" class="btn-ghost" id="btnPwCopyAll">광고 문구 3안 전체 복사</button></div>
           <div class="kw-tbl-wrap" style="margin-top:12px;">
             <table class="kw-tbl">
               <thead><tr><th>지표</th><th>값</th><th>판정</th></tr></thead>
@@ -1625,34 +1750,11 @@
         </section>
       
       </div>
-      <div class="v2-block" id="blk-place_ads-time" data-k="place_ads-time">
-        <div class="v2-step-hd"><span class="v2-step-n">08</span><div class="v2-step-tt"><h2 class="v2-step-t">요일 · 시간대 효율</h2><p class="v2-step-s">돈 새는 시간대와 예약 몰리는 시간을 함께 봅니다.</p></div><span class="v2-step-chip">분석</span></div>
-        <div class="bench">
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">요일별 효율</h2><p class="card-sub">최근 7일 · 요일별 클릭·비용·CTR</p></div></div>
-            <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>요일</th><th>클릭</th><th>비용</th><th>CTR</th><th>비중</th></tr></thead><tbody id="adDayBody"><tr><td colspan="5" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
-          </section>
-          <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">시간대별 클릭</h2><p class="card-sub">최근 7일 · 빨간 막대가 새벽(00~06시)</p></div></div>
-            <div class="ad-bars" id="adHourBars"><div class="ad-empty">분석 후 표시됩니다.</div></div>
-          </section>
-        </div>
-        <section class="card" style="margin-top:14px;">
-          <div class="card-hd"><div><h2 class="card-t">돈 새는 시간 찾기 · 피크타임 집중</h2><p class="card-sub">새벽 헛클릭 여부와 예약 문의가 몰리는 시간대를 함께 봅니다.</p></div></div>
-          <div id="adTimeNote"></div>
-        </section>
-        <section class="card" style="margin-top:14px;">
-          <div class="card-hd"><div><h2 class="card-t">PC vs 모바일 효율</h2><p class="card-sub">최근 7일 · 뷰티샵은 모바일 비중이 절대적입니다. 차이가 크면 [원클릭 최적화]가 기기 가중치 조정을 함께 제안합니다.</p></div></div>
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>기기</th><th>클릭</th><th>비용</th><th>CTR</th><th>클릭 비중</th></tr></thead><tbody id="adDevBody"><tr><td colspan="5" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
-          <div class="ad-dim" id="adDevNote" style="margin-top:6px;"></div>
-        </section>
-      
-      </div>
       <div class="v2-block" id="blk-place_ads-ab" data-k="place_ads-ab">
-        <div class="v2-step-hd"><span class="v2-step-n">09</span><div class="v2-step-tt"><h2 class="v2-step-t">소재 A/B 대시보드</h2><p class="v2-step-s">소재별 성과 비교와 자동 진화 상태를 한눈에 봅니다.</p></div><span class="v2-step-chip">대시보드</span></div>
+        <div class="v2-step-hd"><span class="v2-step-n">08</span><div class="v2-step-tt"><h2 class="v2-step-t">소재 A/B 대시보드</h2><p class="v2-step-s">소재별 성과 비교와 자동 진화 상태를 한눈에 봅니다.</p></div><span class="v2-step-chip">대시보드</span></div>
         <section class="card">
           <div class="card-hd">
-            <div><h2 class="card-t">소재 A/B 진화 현황</h2><p class="card-sub">클릭률(CTR) 1등 소재는 유지하고 열성 소재만 자동 교체합니다.</p></div>
+            <div><h2 class="card-t">소재 A/B 진화 현황</h2></div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="ad-state" id="adAbState"></span><span class="ad-badge is-gray" id="adAutoBadge" title="원클릭 진화 실행을 누르면 6시간마다 자동 진화가 켜집니다">자동 진화 대기</span></div>
           </div>
 
@@ -1670,8 +1772,6 @@
           <div class="ad-abmsg" id="adAbMsg">그룹을 불러오면 소재별 노출·클릭·CTR 현황이 표시됩니다.</div>
 
           <div id="adDnaPanel"></div>
-
-          <div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>소재</th><th>판정</th><th>노출</th><th>클릭</th><th>CTR</th><th>CPC</th></tr></thead><tbody id="adAbBody"><tr><td colspan="6" class="ad-empty">분석 후 표시됩니다.</td></tr></tbody></table></div>
 
           <details style="margin-top:12px;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;background:#fafafa;">
             <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#374151;">수동 소재 · 사진 확장소재 관리 열기</summary>
@@ -1704,6 +1804,33 @@
           </details>
         </section>
       
+      </div>
+      <div class="v2-block" id="blk-place_ads-bid" data-k="place_ads-bid">
+        <div class="v2-step-hd"><span class="v2-step-n">09</span><div class="v2-step-tt"><h2 class="v2-step-t">실시간 키워드 입찰 단가</h2><p class="v2-step-s">추천 키워드 5개가 1·2·3위에 노출되는 평균 입찰 단가입니다.</p></div><span class="v2-step-chip">실시간</span></div>
+        <section class="card">
+          <div class="card-hd">
+            <div><h2 class="card-t">추천 키워드 5개 · 1~3위 입찰 단가</h2><p class="card-sub" id="adBidBasis">연동 매장의 지역·카테고리로 추천 키워드를 만듭니다.</p></div>
+            <div class="bid-head"><span class="ad-state" id="adBidState"></span><button type="button" class="btn-ghost ad-mini" id="adBidRefresh" style="display:none;">다시 조회</button></div>
+          </div>
+          <div class="bid-kw-edit" id="adBidEdit">
+            <label class="lbl" for="adBidKw1">조회할 키워드 5개</label>
+            <div class="bid-kw-grid">
+              <input id="adBidKw1" class="inp" placeholder="키워드 1">
+              <input id="adBidKw2" class="inp" placeholder="키워드 2">
+              <input id="adBidKw3" class="inp" placeholder="키워드 3">
+              <input id="adBidKw4" class="inp" placeholder="키워드 4">
+              <input id="adBidKw5" class="inp" placeholder="키워드 5">
+            </div>
+            <div class="btn-row"><button type="button" class="btn-primary" id="adBidRun">단가 조회</button></div>
+          </div>
+          <div class="kw-tbl-wrap">
+            <table class="kw-tbl bid-tbl" id="adBidTbl">
+              <thead><tr><th>추천 키워드</th><th>1위</th><th>2위</th><th>3위</th></tr></thead>
+              <tbody id="adBidBody"><tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">분석 시작을 누르면 단가를 조회합니다.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="bid-card-note" id="adBidNote">네이버 검색광고 API 실시간 평균 순위 입찰가(모바일) · 단위 원</div>
+        </section>
       </div>
     </section>
     <section class="v2-view v2-locked" id="view-v_place_macro" data-view="v_place_macro">
@@ -1757,7 +1884,7 @@
       </div>
       </div>
     </section>
-    <section class="v2-view" id="view-v_blog" data-view="v_blog">
+    <section class="v2-view bl-gated" id="view-v_blog" data-view="v_blog">
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
@@ -1766,10 +1893,11 @@
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>키워드·해시태그</span><span class="v2-flow-i"><i>02</i>원고 SEO</span><span class="v2-flow-i"><i>03</i>상위노출</span><span class="v2-flow-i"><i>04</i>저품질</span><span class="v2-flow-i"><i>05</i>5종 패키지</span></div>
         </div>
         <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_blog"><b>⚡ 원클릭 통합 분석</b><em>5단계 자동 실행</em></button>
+          <button type="button" class="v2-run" data-v2run="v_blog"><b>⚡ 분석 시작</b><em>5단계 자동 실행</em></button>
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_blog" hidden></div>
+      <div class="bl-gate-note" id="blGateNote">⚡ 위 ‘분석 시작’ 버튼을 누르면 블로그 통합 분석 결과가 표시됩니다.</div>
       <div class="v2-block" id="blk-x-blogkw" data-k="x-blogkw">
         <div class="v2-step-hd"><span class="v2-step-n">01</span><div class="v2-step-tt"><h2 class="v2-step-t">블로그 제목 · 해시태그 조합</h2><p class="v2-step-s">지역 × 업종으로 블로그 제목 키워드 18선과 해시태그 20선을 만듭니다.</p></div><span class="v2-step-chip">연동</span></div>
 <section class="card">
@@ -1983,9 +2111,21 @@
       
       </div>
     </section>
-    <section class="v2-view" id="view-v_insta" data-view="v_insta">
+    <section class="v2-view ig-gated" id="view-v_insta" data-view="v_insta">
+      <div class="v2-hero">
+        <div class="v2-hero-l">
+          <span class="v2-eyebrow">DIA MARKETING PRO · 원클릭 연계</span>
+          <h1 class="v2-title">인스타 올인원</h1>
+          <p class="v2-desc">내 피드·릴스 → 주변 경쟁 인스타 → 해시태그까지 한 화면에서.</p>
+          <div class="v2-flow"><span class="v2-flow-i"><i>01</i>내 피드</span><span class="v2-flow-i"><i>02</i>주변 경쟁</span><span class="v2-flow-i"><i>03</i>해시태그</span></div>
+        </div>
+        <div class="v2-hero-r">
+          <button type="button" class="v2-run" data-v2run="v_insta"><b>⚡ 분석 시작</b><em>3단계 자동 실행</em></button>
+        </div>
+      </div>
       <div class="v2-flow-note">불러온 피드는 읽기만 합니다. 좋아요·댓글·팔로우를 자동으로 실행하지 않습니다.</div>
       <div class="v2-prog" id="v2prog-v_insta" hidden></div>
+      <div class="ig-gate-note" id="igGateNote">⚡ 위 ‘분석 시작’ 버튼을 누르면 인스타 통합 분석 결과가 표시됩니다.</div>
       <div class="v2-block" id="blk-x-ig" data-k="x-ig">
         <div class="v2-step-hd"><span class="v2-step-n">01</span><div class="v2-step-tt"><h2 class="v2-step-t">내 인스타 피드 · 릴스 · 하이라이트</h2><p class="v2-step-s">계정을 연동하면 최근 콘텐츠와 하이라이트 구성이 진단에 들어갑니다.</p></div><span class="v2-step-chip">연동</span></div>
       <div class="bench">
@@ -2139,7 +2279,7 @@
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>재방문 문자</span><span class="v2-flow-i"><i>02</i>리터치 D-Day</span><span class="v2-flow-i"><i>03</i>예약 QR</span><span class="v2-flow-i"><i>04</i>처방 리포트</span></div>
         </div>
         <div class="v2-hero-r">
-          <button type="button" class="v2-run" data-v2run="v_crm"><b>⚡ 원클릭 통합 분석</b><em>4단계 자동 실행</em></button>
+          <button type="button" class="v2-run" data-v2run="v_crm"><b>⚡ 분석 시작</b><em>4단계 자동 실행</em></button>
         </div>
       </div>
       <div class="v2-prog" id="v2prog-v_crm" hidden></div>
@@ -2477,7 +2617,7 @@
     v_diag:        { group: "f_diag",  locked: false, stat: "diag", blocks: ["x-board", "diag-area", "comp_rank-radar", "diag-funnel"] },
     v_margin:      { group: "f_diag",  locked: false, stat: "margin", blocks: ["margin-margin", "margin-membership", "x-promo"] },
     v_place_all:   { group: "f_place", locked: false, stat: "place_opt", blocks: ["place_opt-rankmap", "place_opt-set", "place_opt-geo", "place_opt-quality", "rev-review_kw", "rev-rev", "comp_rank-fkr", "comp_rank-rank"] },
-    v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-time", "place_ads-ab"] },
+    v_place_ads:   { group: "f_place", locked: false, stat: "place_ads", blocks: ["place_ads-home", "kw-kw", "kw-trend", "ad_kw-leak", "ad_kw-powerlink", "place_ads-leak", "place_ads-blue", "place_ads-ab", "place_ads-bid"] },
     v_place_macro: { group: "f_place", locked: true, stat: "place_fullauto",  blocks: ["place_fullauto-weekly"] },
     v_blog:        { group: "f_blog",  locked: false, stat: "seo", blocks: ["x-blogkw", "seo-seo", "seo-ana", "seo-quality", "seo-pkg"] },
     v_blog_macro:  { group: "f_blog",  locked: true, stat: "blog_macro",  blocks: ["blog_macro-blog"] },
@@ -2739,6 +2879,58 @@
   runSeo();
 
   // 2. 황금키워드 · 실시간 네이버 검색량 API
+  var KW_LIVE_ROWS = [];
+  var KW_LIVE_SORT = { key: "", dir: -1 };   /* key: k·pc·mo·tot·comp / dir: 1 오름차순, -1 내림차순 (2026-12-26 정렬 추가) */
+  function kwLiveNum(v){
+    var t = String(v == null ? "" : v).replace(/,/g, "").trim();
+    if (/^</.test(t)) { var n0 = Number(t.replace(/[^0-9]/g, "")); return isNaN(n0) ? -1 : Math.max(0, n0 - 1); }
+    var n = Number(t);
+    return (t === "" || isNaN(n)) ? -1 : n;
+  }
+  function kwLiveComp(v){ return v === "높음" ? 2 : (v === "중간" ? 1 : (v === "낮음" ? 0 : -1)); }
+  function renderKwLive(){
+    var tbody = document.getElementById("kwLiveBody");
+    if (!tbody) return;
+    var rows = KW_LIVE_ROWS.slice();
+    var so = KW_LIVE_SORT;
+    if (so.key) {
+      rows.sort(function(a, b){
+        var d = 0;
+        if (so.key === "k") d = String(a.k || "").localeCompare(String(b.k || ""), "ko");
+        else if (so.key === "pc") d = kwLiveNum(a.pc) - kwLiveNum(b.pc);
+        else if (so.key === "mo") d = kwLiveNum(a.mo) - kwLiveNum(b.mo);
+        else if (so.key === "tot") d = kwLiveNum(a.tot) - kwLiveNum(b.tot);
+        else if (so.key === "comp") d = kwLiveComp(a.comp) - kwLiveComp(b.comp);
+        return d * so.dir;
+      });
+    }
+    tbody.innerHTML = "";
+    rows.forEach(function(row){
+      var cls = row.comp === "높음" ? "hi" : (row.comp === "중간" ? "md" : "lo");
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td><b>" + row.k + "</b></td><td>" + row.pcStr + "</td><td>" + row.moStr + "</td><td><b>" + row.totStr + "</b></td><td><span class=\"kw-comp " + cls + "\">" + (row.comp || "-") + "</span></td>";
+      tbody.appendChild(tr);
+    });
+    var ths = document.querySelectorAll("#kwLiveTbl th[data-sort]");
+    Array.prototype.forEach.call(ths, function(th){
+      var on = th.getAttribute("data-sort") === so.key;
+      th.classList.toggle("is-sorted", on);
+      var ar = th.querySelector(".kw-sort-ar");
+      if (ar) ar.textContent = on ? (so.dir > 0 ? "▲" : "▼") : "";
+    });
+  }
+  function kwLiveSortBy(key){
+    if (KW_LIVE_SORT.key === key) KW_LIVE_SORT.dir = -KW_LIVE_SORT.dir;
+    else { KW_LIVE_SORT.key = key; KW_LIVE_SORT.dir = (key === "k" || key === "comp") ? 1 : -1; }
+    renderKwLive();
+  }
+  (function(){
+    var tbl = document.getElementById("kwLiveTbl");
+    if (!tbl) return;
+    Array.prototype.forEach.call(tbl.querySelectorAll("th[data-sort]"), function(th){
+      th.addEventListener("click", function(){ kwLiveSortBy(th.getAttribute("data-sort")); });
+    });
+  })();
   function loadLiveKw(){
     var q = (document.getElementById("kwLiveQuery").value || "").replace(/\s+/g, "").trim();
     if (!q) { toast("검색할 키워드를 입력해 주세요"); return; }
@@ -2746,7 +2938,6 @@
     var btn = document.getElementById("btnLiveKw");
     var st = document.getElementById("kwLiveStatus");
     var wrap = document.getElementById("kwLiveWrap");
-    var tbody = document.getElementById("kwLiveBody");
     btn.disabled = true; btn.textContent = "조회 중...";
     st.textContent = "'" + q + "' 실시간 네이버 검색량 불러오는 중...";
     fetch(GAS + "?mode=kw&q=" + encodeURIComponent(q))
@@ -2758,18 +2949,14 @@
           wrap.style.display = "none"; return;
         }
         st.textContent = "조회 완료 · 총 " + d.list.length + "개 연관 키워드 (월간 검색수 기준)";
-        tbody.innerHTML = "";
-        d.list.forEach(function(row){
-          var pcRaw = row.pc, moRaw = row.mo;
-          var pcNum = Number(pcRaw), moNum = Number(moRaw);
-          var pcStr = isNaN(pcNum) ? (pcRaw || "<10") : pcNum.toLocaleString();
-          var moStr = isNaN(moNum) ? (moRaw || "<10") : moNum.toLocaleString();
-          var totStr = (isNaN(pcNum) && isNaN(moNum)) ? "<20" : ((isNaN(pcNum) ? 0 : pcNum) + (isNaN(moNum) ? 0 : moNum)).toLocaleString();
-          var cls = row.comp === "높음" ? "hi" : (row.comp === "중간" ? "md" : "lo");
-          var tr = document.createElement("tr");
-          tr.innerHTML = "<td><b>" + row.k + "</b></td><td>" + pcStr + "</td><td>" + moStr + "</td><td><b>" + totStr + "</b></td><td><span class=\"kw-comp " + cls + "\">" + (row.comp || "-") + "</span></td>";
-          tbody.appendChild(tr);
+        KW_LIVE_ROWS = d.list.map(function(row){
+          var pcNum = Number(row.pc), moNum = Number(row.mo);
+          var pcStr = isNaN(pcNum) ? (row.pc || "<10") : pcNum.toLocaleString();
+          var moStr = isNaN(moNum) ? (row.mo || "<10") : moNum.toLocaleString();
+          var totVal = (isNaN(pcNum) && isNaN(moNum)) ? "<20" : ((isNaN(pcNum) ? 0 : pcNum) + (isNaN(moNum) ? 0 : moNum)).toLocaleString();
+          return { k: row.k, pc: row.pc, mo: row.mo, tot: totVal, comp: row.comp, pcStr: pcStr, moStr: moStr, totStr: totVal };
         });
+        renderKwLive();
         wrap.style.display = "block";
       })
       .catch(function(){
@@ -5548,34 +5735,77 @@
     if (!elKw) return;
     var elCpc = g("pwCpc"), elBud = g("pwBudget"), elPrice = g("pwPrice"), elMargin = g("pwMargin"), elCvr = g("pwCvr"),
         elAds = g("pwAds"), elTbl = g("pwTblBody");
-    function num(el){ return Math.max(0, parseFloat(String(el ? el.value : "").replace(/,/g, "")) || 0); }
+    function raw(el){ return String(el ? el.value : "").trim(); }
+    function hasNum(el){ var s = raw(el).replace(/,/g, ""); return s !== "" && isFinite(Number(s)) && Number(s) > 0; }
+    function num(el){ return Math.max(0, parseFloat(raw(el).replace(/,/g, "")) || 0); }
     function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
     function fmt2(n){ return (Math.round(n * 10) / 10).toLocaleString("ko-KR"); }
     function fit(s, n){ s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n).replace(/[\s,·]+$/, "") : s; }
     function splitKw(){
-      var raw = String(elKw.value || "").trim();
-      var parts = raw.split(/\s+/).filter(Boolean);
-      var loc = parts[0] || "";
-      var svc = parts.slice(1).join(" ") || "";
-      return { raw: raw, loc: loc, svc: svc, empty: !raw };
+      var r = raw(elKw), parts = r.split(/\s+/).filter(Boolean);
+      return { raw: r, loc: parts[0] || "", svc: parts.slice(1).join(" ") || "", empty: !r };
     }
-    function ideas(){
+    /* 문구 3안 가챠 — 제목 틀 12개 · 설명 틀 12개 (규격 15자·45자, 과장·단정 문구 없음) */
+    var T_TITLE = [
+      function(k){ return k.loc + " " + k.svc + " 전문"; },
+      function(k){ return k.svc + " 잘하는 " + k.loc; },
+      function(k){ return k.loc + " " + k.svc + " 예약"; },
+      function(k){ return k.loc + " " + k.svc + " 샵"; },
+      function(k){ return k.svc + " 전문 " + k.loc; },
+      function(k){ return k.loc + " " + k.svc + " 1:1"; },
+      function(k){ return k.loc + " " + k.svc + " 상담"; },
+      function(k){ return k.svc + " " + k.loc + " 매장"; },
+      function(k){ return k.loc + " " + k.svc + " 후기"; },
+      function(k){ return k.svc + " 잘하는곳 " + k.loc; },
+      function(k){ return k.loc + " " + k.svc + " 안내"; },
+      function(k){ return k.svc + " 예약 " + k.loc; }
+    ];
+    var T_DESC = [
+      function(k){ return k.loc + " " + k.svc + " 1:1 맞춤 시술. 눈매별 롯드로 자연스럽게, 상담 후 진행합니다."; },
+      function(k){ return "첫 방문 상담 가능. " + k.svc + " 유지력·자연스러움 상담 후 진행. " + k.loc + " 매장."; },
+      function(k){ return "상담 후 눈매에 맞춰 진행합니다. " + k.svc + " 궁금한 점은 톡톡으로 문의 주세요."; },
+      function(k){ return k.loc + " " + k.svc + " 상담부터 차분하게 안내드립니다. 예약은 톡톡으로 문의 주세요."; },
+      function(k){ return "시술 전 상담으로 원하는 스타일을 함께 정합니다. " + k.loc + " " + k.svc + " 예약제 운영."; },
+      function(k){ return k.svc + " 처음이어도 괜찮습니다. " + k.loc + " 매장에서 상담 후 진행합니다."; },
+      function(k){ return k.loc + " " + k.svc + " 궁금한 점은 톡톡으로 문의해 주세요. 상담 후 진행합니다."; },
+      function(k){ return "원하는 스타일을 함께 정하고 진행합니다. " + k.loc + " " + k.svc + " 예약 문의 환영합니다."; },
+      function(k){ return k.svc + " 진행 전 충분히 상담해 드립니다. " + k.loc + " 매장, 예약은 톡톡으로."; },
+      function(k){ return k.loc + "에서 " + k.svc + " 상담 접수 중입니다. 방문 전 톡톡으로 문의해 주세요."; },
+      function(k){ return k.svc + " 시술 전 상담으로 디테일을 맞춥니다. " + k.loc + " 매장에서 기다리겠습니다."; },
+      function(k){ return k.loc + " " + k.svc + " 예약 전 궁금한 점을 톡톡으로 남겨 주시면 안내드립니다."; }
+    ];
+    function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var pick = { kw: "", arr: [] }, pickLast = "";
+    function buildIdeas(k){
+      var ts = shuffle(T_TITLE), ds = shuffle(T_DESC);
+      var out = [], ti = 0, di = 0, usedT = {}, usedD = {};
+      while (out.length < 3 && (ti < ts.length || di < ds.length)) {
+        var title = "", desc = "";
+        while (ti < ts.length) { title = fit(ts[ti++](k), 15); if (title && !usedT[title]) break; title = ""; }
+        while (di < ds.length) { desc = fit(ds[di++](k), 45); if (desc && !usedD[desc]) break; desc = ""; }
+        if (!title && !desc) break;
+        if (title) usedT[title] = 1;
+        if (desc) usedD[desc] = 1;
+        out.push({ title: title || k.svc.slice(0, 15), desc: desc });
+      }
+      return out;
+    }
+    function currentIdeas(redraw){
       var k = splitKw();
-      if (k.empty) return [];
-      var t = [
-        fit(k.loc + " " + k.svc + " 전문", 15),
-        fit(k.svc + " 잘하는 " + k.loc, 15),
-        fit(k.loc + " " + k.svc + " 예약", 15)
-      ];
-      var d = [
-        fit(k.loc + " " + k.svc + " 1:1 맞춤 시술. 눈매별 롯드로 자연스럽게, 상담 후 진행합니다.", 45),
-        fit("첫 방문 상담 가능. " + k.svc + " 유지력·자연스러움 상담 후 진행. " + k.loc + " 매장.", 45),
-        fit("상담 후 눈매에 맞춰 진행합니다. " + k.svc + " 궁금한 점은 톡톡으로 문의 주세요.", 45)
-      ];
-      return t.map(function(title, i){ return { title: title, desc: d[i] }; });
+      if (k.empty) { pick.kw = ""; pick.arr = []; return []; }
+      if (redraw || pick.kw !== k.raw || pick.arr.length < 3) {
+        var out = [], sig = "";
+        for (var n = 0; n < 12; n++) {
+          out = buildIdeas(k);
+          sig = out.map(function(a){ return a.title + "|" + a.desc; }).join("||");
+          if (sig !== pickLast) break;   /* 같은 조합이 연달아 나오지 않게 */
+        }
+        pickLast = sig; pick.kw = k.raw; pick.arr = out;
+      }
+      return pick.arr;
     }
-    function renderAds(){
-      var arr = ideas();
+    function renderAds(redraw){
+      var arr = currentIdeas(redraw);
       if (!arr.length || !String(elKw.value || "").trim()) {
         elAds.innerHTML = '<div class="rank-empty">키워드를 입력하면 광고 제목·설명문 3안이 만들어집니다.</div>';
         return [];
@@ -5594,6 +5824,16 @@
       });
       elAds.innerHTML = html;
       return arr;
+    }
+    var EMPTY_ADS = '<div class="rank-empty">클릭당 입찰가·일 예산·객단가·마진율·전환율을 입력하면 광고 문구 3안과 손익 지표가 계산됩니다.</div>';
+    var EMPTY_TBL = '<tr><td colspan="3" style="color:#6b7280;text-align:center;padding:16px;">클릭당 입찰가·일 예산·객단가·마진율·전환율을 모두 입력하면 손익 지표가 계산됩니다.</td></tr>';
+    function readyCalc(){ return hasNum(elCpc) && hasNum(elBud) && hasNum(elPrice) && hasNum(elMargin) && hasNum(elCvr); }
+    function clearCalc(){
+      ["kPwClicks", "kPwBook", "kPwRev", "kPwRoas"].forEach(function(id){ var e = g(id); if (e) { e.textContent = "—"; e.style.color = ""; } });
+      var subs = { kPwClicksSub: "CPC 기준", kPwBookSub: "전환율 기준", kPwRevSub: "객단가 기준", kPwRoasSub: "매출 ÷ 광고비" };
+      Object.keys(subs).forEach(function(id){ var e = g(id); if (e) e.textContent = subs[id]; });
+      if (elTbl) elTbl.innerHTML = EMPTY_TBL;
+      if (elAds) elAds.innerHTML = EMPTY_ADS;
     }
     function calc(){
       var cpc = num(elCpc), bud = num(elBud), price = num(elPrice), margin = num(elMargin), cvr = num(elCvr);
@@ -5628,24 +5868,37 @@
       });
       elTbl.innerHTML = html;
     }
-    g("btnPwCalc").addEventListener("click", function(){ renderAds(); calc(); logTool("powerlink", "pw_calc"); toast("계산 결과를 갱신했습니다"); });
-    [elKw, elCpc, elBud, elPrice, elMargin, elCvr].forEach(function(el){ if (el) el.addEventListener("input", function(){ renderAds(); calc(); }); });
+    function update(redraw){
+      if (!readyCalc()) { clearCalc(); return; }
+      renderAds(redraw);
+      calc();
+    }
+    g("btnPwCalc").addEventListener("click", function(){
+      if (readyCalc()) { update(true); toast("계산 결과를 갱신했습니다"); } else { update(false); }
+      logTool("powerlink", "pw_calc");
+    });
+    [elKw, elCpc, elBud, elPrice, elMargin, elCvr].forEach(function(el){ if (el) el.addEventListener("input", function(){ update(false); }); });
+    if (g("btnPwGacha")) g("btnPwGacha").addEventListener("click", function(){
+      if (splitKw().empty) { toast("키워드를 입력해 주세요"); return; }
+      if (readyCalc()) { renderAds(true); calc(); } else { renderAds(true); }
+      logTool("powerlink", "pw_gacha");
+    });
     elAds.addEventListener("click", function(e){
       var b = e.target.closest("[data-ad]"); if (!b) return;
       var i = parseInt(b.getAttribute("data-ad"), 10);
-      var arr = ideas();
+      var arr = currentIdeas(false);
       if (!arr[i]) return;
       cpTxt(arr[i].title + "\n" + arr[i].desc);
       logTool("powerlink", "pw_copy_one");
     });
     g("btnPwCopyAll").addEventListener("click", function(){
-      var arr = ideas();
+      var arr = currentIdeas(false);
+      if (!arr.length) { toast("복사할 문구가 없습니다"); return; }
       var t = arr.map(function(a, i){ return "[" + (i + 1) + "안] " + a.title + "\n" + a.desc; }).join("\n\n");
       cpTxt(t);
       logTool("powerlink", "pw_copy_all");
     });
-    renderAds();
-    calc();
+    update(false);
   })();
 
   // ================= 20. 고객 리뷰 키워드 추출기 (review_kw) =================
@@ -8283,10 +8536,10 @@
   }
   var curCh = { placeUrl: "", blogUrl: "", ig: "" };
   var REQ_BY_VIEW = {
-    v_place_all: { key: "placeUrl", title: "📍 네이버 플레이스 연동이 필요합니다", desc: "플레이스 올인원 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
-    v_place_ads: { key: "placeUrl", title: "📍 네이버 플레이스 연동이 필요합니다", desc: "플레이스 광고·소재 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
-    v_blog:      { key: "blogUrl",  title: "📝 네이버 블로그 연동이 필요합니다",   desc: "블로그 올인원 도구를 이용하려면 내 네이버 블로그 주소를 먼저 연동해 주세요.",        label: "네이버 블로그 주소",   ph: "https://blog.naver.com/...",           type: "url" },
-    v_insta:     { key: "ig",       title: "📸 인스타그램 연동이 필요합니다",      desc: "인스타 올인원 도구를 이용하려면 내 인스타그램 아이디를 먼저 연동해 주세요.",          label: "인스타그램 아이디",    ph: "예: seilin_beauty",                    type: "text" }
+    v_place_all: { key: "placeUrl", title: "네이버 플레이스 주소를 입력해 주세요.", desc: "플레이스 올인원 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
+    v_place_ads: { key: "placeUrl", title: "네이버 플레이스 주소를 입력해 주세요.", desc: "네이버 광고 도구를 이용하려면 내 매장 네이버 플레이스 주소를 먼저 연동해 주세요.", label: "네이버 플레이스 주소", ph: "https://m.place.naver.com/place/...", type: "url" },
+    v_blog:      { key: "blogUrl",  title: "네이버 블로그 주소를 입력해 주세요.",   desc: "블로그 올인원 도구를 이용하려면 내 네이버 블로그 주소를 먼저 연동해 주세요.",        label: "네이버 블로그 주소",   ph: "https://blog.naver.com/...",           type: "url" },
+    v_insta:     { key: "ig",       title: "인스타그램 주소를 입력해 주세요.",      desc: "인스타 올인원 도구를 이용하려면 내 인스타그램 아이디를 먼저 연동해 주세요.",          label: "인스타그램 아이디",    ph: "예: seilin_beauty",                    type: "text" }
   };
   function activeViewId(){
     var onBtn = document.querySelector(".s-btn.is-on[data-view]");
@@ -8317,8 +8570,8 @@
     var req = REQ_BY_VIEW[vid];
     if (!req) { hideGate(); return; }
     if (curCh && curCh[req.key]) { hideGate(); return; }
-    /* 플레이스 올인원은 화면 안 연동 차단 카드·요약 바로 안내한다 (2026-12-22) */
-    if (vid === "v_place_all") { hideGate(); return; }
+    /* 플레이스 올인원·네이버 광고·블로그·인스타 올인원은 화면 안 게이트로 안내한다 (2026-12-22 / 2026-12-26) */
+    if (vid === "v_place_all" || vid === "v_place_ads" || vid === "v_blog" || vid === "v_insta") { hideGate(); return; }
     var targetEl = document.getElementById("view-" + vid) || document.getElementById(vid);
     if (targetEl) {
       targetEl.style.filter = "blur(6px)";
@@ -8445,6 +8698,12 @@
     var kind = card.getAttribute("data-ch-edit");
     if (REQ_BY_CARD[kind]) showGate(w, REQ_BY_CARD[kind], true);
   });
+  window.__diaChGateOpen = function(vid){
+    var w = who();
+    if (!w || w === "STAFF" || w === "guest" || !REQ_BY_VIEW[vid]) return false;
+    showGate(w, REQ_BY_VIEW[vid], true);
+    return true;
+  };
   function hideGate(){
     clearViewBlur();
     var g = document.getElementById("diaChGate");
@@ -8488,7 +8747,7 @@
     try { a = String(localStorage.getItem("dia_login_member") || "").trim(); } catch(e){}
     return a.replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32);
   }
-  function panelOn(){ var p = $("tab-rev"); return !!(p && p.classList.contains("is-on")); }
+  function panelOn(){ var vv = $("view-v_place_all"); return !!(vv && vv.classList.contains("is-on")); }
   function guide(msg){ var s = $("rkwAutoState"); if (s && msg) s.textContent = msg; }
   /* 자동으로 채운 값이거나 빈 칸일 때만 건드린다. 사용자가 직접 쓴 리뷰는 그대로 둔다. */
   function bodyFree(){
@@ -8535,6 +8794,7 @@
   }
 
   function run(){
+    if (!window.__diaPoGateOpen) return;   /* 2026-12-26: 분석 시작을 누르기 전에는 자동 실행하지 않는다 */
     if (!panelOn()) return;
     if (!bodyFree()) return;   /* 사용자가 직접 붙여넣은 리뷰는 덮치지 않는다 */
     var typed = val($("rkwUrl"));
@@ -8572,7 +8832,7 @@
 <script src="dia-members.js?v=10"></script>
 <script src="dia-pin.js?v=4"></script>
 <script src="nv-local.js?v=1"></script>
-<script src="dia-ad.js?v=32"></script>
+<script src="dia-ad.js?v=33"></script>
 <script>
 /* 네이버 지역(플레이스) 실제 상위 5곳 — 실기능 3종 (2026-12-01 · 커비)
    ① 경쟁샵: 네이버 실제 1~5위 매장 + 내 매장 순위
@@ -9344,8 +9604,16 @@
     /* 플레이스 올인원은 이 버튼을 누를 때에만 결과 영역을 연다 (2026-12-26) */
     if (viewId === "v_place_all") {
       var pgv = $("view-v_place_all");
+      if (pgv && pgv.classList.contains("po-unlinked")) return;   /* 미연동이면 실행하지 않는다 */
       if (pgv) pgv.classList.remove("po-gated");
       window.__diaPoGateOpen = true;
+    }
+    /* 네이버 광고 · 블로그 올인원 · 인스타 올인원도 이 버튼을 누를 때에만 결과 영역을 연다 (2026-12-26) */
+    if (viewId === "v_place_ads" || viewId === "v_blog" || viewId === "v_insta") {
+      var gcls = viewId === "v_place_ads" ? "pa-gated" : (viewId === "v_blog" ? "bl-gated" : "ig-gated");
+      var gv = $("view-" + viewId);
+      if (gv) gv.classList.remove(gcls);
+      window[viewId === "v_place_ads" ? "__diaPaGateOpen" : (viewId === "v_blog" ? "__diaBlGateOpen" : "__diaIgGateOpen")] = true;
     }
     busy[viewId] = true;
     var btn = document.querySelector('[data-v2run="' + viewId + '"]');
@@ -9367,6 +9635,7 @@
       var hd = box ? box.querySelector(".v2-prog-hd b") : null;
       if (hd) hd.textContent = "원클릭 통합 분석 대시보드";
       buildDash(viewId, needList);
+      try { if (viewId === "v_place_ads" && typeof window.__diaPaAfterFlow === "function") window.__diaPaAfterFlow(); } catch (e) {}
       toast("원클릭 통합 분석 대시보드가 준비되었습니다");
     }
     function step(){
@@ -9391,7 +9660,13 @@
       }
       var target = $(s.b);
       var ok = false;
-      if (!missingReq && target && !target.disabled) { try { target.click(); ok = true; } catch (e) { ok = false; } }
+      if (viewId === "v_place_all" && s.b === "btnRkwRun") {
+        /* 리뷰 키워드 추출 — 연동 플레이스 리뷰를 자동으로 불러와 분석한다 (2026-12-26) */
+        try { if (typeof window.__rkwAutoLoad === "function") { window.__rkwAutoLoad(); ok = true; } } catch (e) { ok = false; }
+      } else if (viewId === "v_place_all" && s.b === "btnFkrRun") {
+        try { if (typeof window.__diaAutoFkr === "function" && $("fkrUrl") && String($("fkrUrl").value || "").trim()) { window.__diaAutoFkr(); ok = true; } } catch (e) { ok = false; }
+        if (!ok && target && !target.disabled) { try { target.click(); ok = true; } catch (e) { ok = false; } }
+      } else if (!missingReq && target && !target.disabled) { try { target.click(); ok = true; } catch (e) { ok = false; } }
       setTimeout(function(){
         if (missingReq) {
           needList.push(s.t);
@@ -11888,9 +12163,7 @@
       markEl(tm);
       if (tm.nextElementSibling && tm.nextElementSibling.classList.contains("btn-row")) markEl(tm.nextElementSibling);
     }
-    /* 05 파워링크 문구 — 입찰·예산 조건 카드 (결과 카드는 그대로 둔다) */
-    var pw = $("pwKw");
-    if (pw && pw.closest) { var card = pw.closest("section.card"); if (card) markEl(card); }
+    /* 05 파워링크 문구 — 입찰·예산 조건 카드는 기본값이 없어져 직접 입력해야 하므로 접지 않는다 (2026-12-26) */
     /* 07 황금 키워드 — 씨앗 키워드와 발굴 버튼 (광고그룹 추가 버튼은 그대로 둔다) */
     var bs = $("adBlueSeed");
     if (bs) {
@@ -12002,6 +12275,8 @@
   function tryAll(){
     for (var i = 0; i < VIEWS.length; i++) {
       var vid = VIEWS[i];
+      /* 2026-12-26: 네이버 광고·블로그 올인원·인스타 올인원은 원클릭 통합 분석을 누르기 전까지 자동 실행하지 않는다 */
+      if (vid === "v_place_ads" || vid === "v_blog" || vid === "v_insta") continue;
       if (DONE[vid]) continue;              /* 화면에 다시 들어와도 1회만 */
       if (!isOn(vid)) continue;
       if (!linkedFor(vid)) continue;
@@ -12048,6 +12323,288 @@
     var out = { done: Object.keys(DONE), linked: {} };
     VIEWS.forEach(function(v){ out.linked[v] = linkedFor(v); });
     return out;
+  };
+})();
+</script>
+<script>
+/* [2026-12-26] 네이버 광고 · 블로그 올인원 · 인스타 올인원 — 원클릭 전 결과 숨김 + 미연동 주소 입력 알림
+   + 실시간 키워드 입찰 단가 (추천 키워드 5개 × 1·2·3위) + 파워링크 실계정 값 자동 채움 */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+  function loginName(){ try { return String(localStorage.getItem("dia_login_member") || "").trim(); } catch (e) { return ""; } }
+  function who(){ return loginName().replace(/^@+/, "").replace(/[^a-zA-Z0-9가-힣_.-]/g, "_").slice(0, 32); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function chObj(){
+    var o = {}, a = window.__diaChannels || {}, k;
+    for (k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) o[k] = a[k]; }
+    var w = who();
+    if (w && (!o.placeUrl || !o.blogUrl || !o.ig)) {
+      try {
+        var lv = JSON.parse(localStorage.getItem("dia_channels_v1__" + w) || "null") || {};
+        for (var kk in lv) { if (lv[kk] && !o[kk]) o[kk] = lv[kk]; }
+      } catch (e) {}
+    }
+    if (o.ig) o.ig = String(o.ig).replace(/^@+/, "");
+    return o;
+  }
+
+  /* ── 1) 게이트 (플레이스 올인원 제외 — 그쪽은 기존 스크립트가 관리) ── */
+  var GV = {
+    v_place_ads: { g: "pa-gated", u: "pa-unlinked", f: "__diaPaGateOpen" },
+    v_blog:      { g: "bl-gated", u: "bl-unlinked", f: "__diaBlGateOpen" },
+    v_insta:     { g: "ig-gated", u: "ig-unlinked", f: "__diaIgGateOpen" }
+  };
+  Object.keys(GV).forEach(function(vid){ if (!window[GV[vid].f]) window[GV[vid].f] = false; });
+  function isLinked(vid){
+    var c = chObj();
+    if (vid === "v_place_ads") return !!c.placeUrl;
+    if (vid === "v_blog") return !!c.blogUrl;
+    if (vid === "v_insta") return !!(c.ig || c.instaUrl);
+    return true;
+  }
+  function gateApply(){
+    var staff = loginName() === "STAFF";
+    Object.keys(GV).forEach(function(vid){
+      var view = $("view-" + vid), o = GV[vid];
+      if (!view) return;
+      if (staff) { view.classList.remove(o.g, o.u); return; }
+      var linked = isLinked(vid);
+      view.classList.toggle(o.u, !linked);
+      if (linked && window[o.f]) view.classList.remove(o.g);
+      else view.classList.add(o.g);
+    });
+  }
+  var PENDING = "";
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-v2run]") : null;
+    if (!b) return;
+    var vid = b.getAttribute("data-v2run");
+    if (loginName() === "STAFF") return;
+    var unlinked = false;
+    if (GV[vid]) unlinked = !isLinked(vid);
+    else if (vid === "v_place_all") { var pv = $("view-v_place_all"); unlinked = !!(pv && pv.classList.contains("po-unlinked")); }
+    else return;
+    if (!unlinked) return;
+    e.preventDefault(); e.stopPropagation();
+    PENDING = vid;
+    if (typeof window.__diaChGateOpen === "function") window.__diaChGateOpen(vid);
+  }, true);
+  function pendingContinue(){
+    if (!PENDING) return;
+    var vid = PENDING;
+    var ok = (vid === "v_place_all") ? !$("view-v_place_all").classList.contains("po-unlinked") : isLinked(vid);
+    if (!ok) return;
+    PENDING = "";
+    var b = document.querySelector('[data-v2run="' + vid + '"]');
+    if (b) { try { b.click(); } catch (e) {} }
+  }
+  document.addEventListener("dia:channels", function(){
+    setTimeout(function(){ gateApply(); pendingContinue(); }, 40);
+    setTimeout(function(){ gateApply(); pendingContinue(); }, 900);
+  });
+  document.addEventListener("dia:v2open", function(){ setTimeout(gateApply, 0); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gateApply); else gateApply();
+  setTimeout(gateApply, 700); setTimeout(gateApply, 2600);
+
+  /* ── 2) 실시간 키워드 입찰 단가 ── */
+  function setBidState(t, kind){
+    var el = $("adBidState");
+    if (!el) return;
+    el.textContent = t || "";
+    el.className = "ad-state" + (kind ? " is-" + kind : "");
+  }
+  function bidStamp(){
+    var d = new Date(Date.now() + 9 * 3600000);
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) + " KST";
+  }
+  function categoryOf(raw){
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    if (/네일/.test(s)) return "네일아트";
+    if (/속눈썹/.test(s)) return /펌/.test(s) ? "속눈썹펌" : (/연장/.test(s) ? "속눈썹연장" : "속눈썹펌");
+    if (/반영구|문신|미세창/.test(s)) return "반영구";
+    if (/왁싱/.test(s)) return "왁싱";
+    if (/피부|에스테틱/.test(s)) return "피부관리";
+    if (/마사지/.test(s)) return "마사지";
+    var t = s.split(/[,\/·]/)[0].trim().replace(/^(서울|경기|인천|부산|대구|대전|광주|울산|세종)\s*/, "");
+    return (t.length >= 2 && t.length <= 12) ? t : "";
+  }
+  function chooseCategory(){
+    var cands = [];
+    function push(x){ x = String(x || "").trim(); if (x) cands.push(x); }
+    var ab = $("areaBiz"); if (ab && ab.value) push(ab.value);
+    push(val("poSvc")); push(val("trdSvc")); push(val("kwBiz")); push(val("mgName")); push(val("igTagBiz"));
+    push(val("pwKw")); push(val("kwLiveQuery"));
+    var sp = window.__diaShopProfile || {}; push(sp.svc);
+    var last = window.__diaPlaceLast || {}; push(last.svc);
+    var w = who();
+    if (w) { try { var lv = JSON.parse(localStorage.getItem("dia_place_opt_v1__" + w) || "null"); if (lv && lv.svc) push(lv.svc); } catch (e) {} }
+    try { var su = JSON.parse(localStorage.getItem("dia_sns_user") || "null"); if (su && su.svc) push(su.svc); } catch (e) {}
+    for (var i = 0; i < cands.length; i++) { var c = categoryOf(cands[i]); if (c) return c; }
+    return "";
+  }
+  function collectRegions(){
+    var dong = "", station = "", gu = "";
+    function takeArea(txt){
+      var x = String(txt || "").trim(); if (!x) return;
+      var m = x.match(/([가-힣]{2,8}동)(?=\s|$|,)/); if (m && !dong) dong = m[1];
+      m = x.match(/([가-힣]{2,8}구)(?=\s|$|,)/); if (m && !gu) gu = m[1];
+    }
+    function takeLoc(txt){
+      var x = String(txt || "").replace(/\s+/g, " ").trim(); if (!x) return;
+      var m1 = x.match(/([가-힣]{2,8}동)(?=\s|$|,)/), m2 = x.match(/([가-힣]{2,8}구)(?=\s|$|,)/);
+      if (m1 && !dong) dong = m1[1];
+      if (m2 && !gu) gu = m2[1];
+      if (!m1 && !m2) {
+        var t = x.split(/[\s,\/]+/)[0].replace(/역$/, "");
+        if (t && t.length >= 2 && t.length <= 6 && !station) station = t;
+      }
+    }
+    var last = window.__diaPlaceLast || {};
+    takeArea(last.area); takeLoc(last.loc);
+    var sp = window.__diaShopProfile || {};
+    takeArea(sp.area); takeLoc(sp.loc);
+    var w = who();
+    if (w) {
+      try {
+        var lv = JSON.parse(localStorage.getItem("dia_place_opt_v1__" + w) || "null") || {};
+        if (lv.loc) takeLoc(lv.loc); if (lv.area) takeArea(lv.area);
+      } catch (e) {}
+      try { var cached = JSON.parse(localStorage.getItem("dia_place_auto_v2") || "{}"); for (var id in cached) { var inf = cached[id] && cached[id].info; if (inf) { takeArea(inf.area); takeLoc(inf.loc); } } } catch (e) {}
+    }
+    try { var su = JSON.parse(localStorage.getItem("dia_sns_user") || "null"); if (su && su.loc) takeLoc(su.loc); } catch (e) {}
+    ["poLoc", "trdLoc", "kwLoc", "areaLoc"].forEach(function(id){ var x = val(id); if (x) takeLoc(x); });
+    return { dong: dong, station: station, gu: gu };
+  }
+  function genBidKeywords(){
+    var cat = chooseCategory();
+    var r = collectRegions();
+    var base = r.dong || r.station || r.gu;
+    if (!cat || !base) return null;
+    var out = [];
+    function add(k){ k = String(k || "").replace(/\s+/g, ""); if (k && out.indexOf(k) < 0) out.push(k); }
+    if (r.dong) add(r.dong + cat);
+    if (r.station) add(r.station + cat);
+    if (r.gu) add(r.gu + cat);
+    add(base + cat + "추천");
+    add(cat + "잘하는곳");
+    var extra = [];
+    if (r.dong) extra.push(r.dong + cat + "잘하는곳", r.dong + cat + "후기", r.dong + cat + "가격");
+    if (r.station) extra.push(r.station + cat + "추천", r.station + cat + "후기");
+    if (r.gu) extra.push(r.gu + cat + "추천", r.gu + cat + "잘하는곳");
+    extra.push(cat + "추천", cat + "가격", base + cat + "후기");
+    for (var i = 0; i < extra.length && out.length < 5; i++) add(extra[i]);
+    return out.slice(0, 5);
+  }
+  var BID_POS = [1, 2, 3];
+  var bidRunning = false;
+  function bidInputs(){
+    var arr = [];
+    for (var i = 1; i <= 5; i++) { var t = val("adBidKw" + i).replace(/\s+/g, ""); if (t) arr.push(t); }
+    return arr;
+  }
+  function renderBidRows(kws, map, stamp){
+    var body = $("adBidBody");
+    if (!body) return;
+    var html = "";
+    kws.forEach(function(k){
+      var m = map[k] || {};
+      html += "<tr><td>" + esc(k) + "</td>" + BID_POS.map(function(p){
+        var b = m[p];
+        return "<td>" + (b != null ? Number(b).toLocaleString("ko-KR") : "—") + "</td>";
+      }).join("") + "</tr>";
+    });
+    body.innerHTML = html;
+    var note = $("adBidNote");
+    if (note) note.textContent = "네이버 검색광고 API 실시간 평균 순위 입찰가(모바일) · 조회 시각 " + stamp + " · 단위 원";
+  }
+  function bidFetch(kws){
+    if (bidRunning || !kws || !kws.length) return;
+    var api = window.DiaAd && (window.DiaAd.apiSend || window.DiaAd.call);
+    if (!api) { setBidState("단가 조회 도우미를 불러오지 못했습니다", "bad"); return; }
+    if (window.DiaAd.ready && !window.DiaAd.ready()) {
+      setBidState("API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)");
+      var nb = $("adBidNote");
+      if (nb) nb.textContent = "마이페이지 > 네이버 검색광고 API 연동에서 본인 키를 입력하면 실시간 단가가 표시됩니다.";
+      return;
+    }
+    bidRunning = true;
+    setBidState("실시간 단가 조회 중…");
+    var items = [];
+    kws.forEach(function(k){ BID_POS.forEach(function(p){ items.push({ key: k, position: p }); }); });
+    api("/estimate/average-position-bid/keyword", "POST", "", { device: "MOBILE", items: items }).then(function(res){
+      bidRunning = false;
+      var list = (res && res.estimate) || [];
+      var map = {};
+      list.forEach(function(e){
+        var k = String(e.keyword || e.key || "").replace(/\s+/g, "");
+        if (!k) return;
+        map[k] = map[k] || {};
+        map[k][Number(e.position)] = e.bid;
+      });
+      var stamp = bidStamp();
+      renderBidRows(kws, map, stamp);
+      setBidState("실시간 · " + stamp, "ok");
+    }).catch(function(e){
+      bidRunning = false;
+      var msg = String((e && e.message) || "");
+      if (msg === "NEED_KEY") setBidState("API 연동이 필요합니다 (고객 ID · Access License · Secret Key 입력)");
+      else setBidState("단가 조회 실패 · " + msg, "bad");
+    });
+  }
+  function bidStartAuto(){
+    var kws = genBidKeywords();
+    var edit = $("adBidEdit");
+    var rf = $("adBidRefresh");
+    var basis = $("adBidBasis");
+    if (!kws) {
+      if (edit) edit.classList.add("is-on");
+      if (rf) rf.style.display = "";
+      if (basis) basis.textContent = "지역·카테고리를 읽지 못했습니다. 5개 키워드를 직접 넣고 [단가 조회]를 눌러 주세요.";
+      var body = $("adBidBody");
+      if (body) body.innerHTML = '<tr><td colspan="4" style="color:#6b7280;text-align:center;padding:16px;">입력칸에 키워드 5개를 넣고 [단가 조회]를 눌러 주세요.</td></tr>';
+      return;
+    }
+    if (edit) edit.classList.remove("is-on");
+    for (var i = 0; i < 5; i++) { var e = $("adBidKw" + (i + 1)); if (e) e.value = kws[i] || ""; }
+    if (rf) rf.style.display = "";
+    var r = collectRegions(), cat = chooseCategory();
+    var parts = [];
+    if (r.dong) parts.push(r.dong); if (r.station) parts.push(r.station + "역"); if (r.gu) parts.push(r.gu);
+    if (basis) basis.textContent = "연동 매장 기준 · 지역 " + (parts.join(" · ") || "-") + " · 카테고리 " + cat;
+    bidFetch(kws);
+  }
+  function bidManual(){
+    var kws = bidInputs();
+    if (!kws.length) { try { toast("키워드를 입력해 주세요"); } catch (e) {} return; }
+    bidFetch(kws);
+  }
+  if ($("adBidRefresh")) $("adBidRefresh").addEventListener("click", bidManual);
+  if ($("adBidRun")) $("adBidRun").addEventListener("click", bidManual);
+
+  /* ── 3) 파워링크 — 계정 실수치 자동 채움 (평균 CPC·일 예산·입찰가만, 객단가·마진율·전환율은 비움) ── */
+  function paFillPw(){
+    var A = (window.DiaAd && typeof window.DiaAd.accountNums === "function") ? window.DiaAd.accountNums() : null;
+    if (!A) return;
+    var cpcEl = $("pwCpc"), budEl = $("pwBudget");
+    var cpcVal = Number(A.cpc || 0) || Number(A.bid || 0) || 0;
+    if (cpcVal > 0 && cpcEl && !String(cpcEl.value || "").trim()) {
+      cpcEl.value = String(Math.round(cpcVal));
+      try { cpcEl.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    }
+    if (Number(A.budget || 0) > 0 && budEl && !String(budEl.value || "").trim()) {
+      budEl.value = String(Math.round(A.budget));
+      try { budEl.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    }
+  }
+  window.__diaPaAfterFlow = function(){
+    try { paFillPw(); } catch (e) {}
+    setTimeout(function(){ try { paFillPw(); } catch (e) {} }, 2500);
+    setTimeout(function(){ try { paFillPw(); } catch (e) {} }, 6000);
+    try { bidStartAuto(); } catch (e) {}
   };
 })();
 </script>
