@@ -10127,7 +10127,7 @@
       else feed.innerHTML = ig.feed.map(function(x){
         var stats = (x.likes > 0 ? '<b>♥ ' + fmt(x.likes) + '</b>' : '') + '<b>💬 ' + fmt(x.comments) + '</b>';
         return '<a class="v2-ig-card" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="인스타 피드" loading="lazy" referrerpolicy="no-referrer">' : '<span class="v2-dim" style="position:static;background:none;color:#9aa1ab;padding:8px;">사진 없음</span>') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="인스타 피드" referrerpolicy="no-referrer">' : '<span class="v2-dim" style="position:static;background:none;color:#9aa1ab;padding:8px;">사진 없음</span>') +
           '<span>' + stats + '</span></a>';
       }).join("");
     }
@@ -10138,7 +10138,7 @@
         var rStats = (x.plays > 0 ? '<b>▶ ' + fmt(x.plays) + '</b>' : '') + (x.likes > 0 ? '<b>♥ ' + fmt(x.likes) + '</b>' : '');
         if (!rStats && x.comments > 0) rStats = '<b>💬 ' + fmt(x.comments) + '</b>';
         return '<a class="v2-ig-card" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="릴스" loading="lazy" referrerpolicy="no-referrer">' : '') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="릴스" referrerpolicy="no-referrer">' : '') +
           (rStats ? '<span>' + rStats + '</span>' : '') + '</a>';
       }).join("");
     }
@@ -10147,7 +10147,7 @@
       if (!ig.highlights.length) hl.innerHTML = '<span class="v2-dim">하이라이트는 공개 수집에 제공되지 않는 경우가 있습니다.</span>';
       else hl.innerHTML = ig.highlights.map(function(x){
         return '<a class="v2-ig-hl-i" href="' + esc(x.url || "#") + '" target="_blank" rel="noopener">' +
-          (x.img ? '<img src="' + esc(x.img) + '" alt="하이라이트" loading="lazy" referrerpolicy="no-referrer">' : '<img alt="하이라이트">') +
+          (x.img ? '<img src="' + esc(x.img) + '" alt="하이라이트" referrerpolicy="no-referrer">' : '<img alt="하이라이트">') +
           esc(x.title) + '</a>';
       }).join("");
     }
@@ -13448,7 +13448,7 @@
       var k = String(code || "").toUpperCase(); if (!k) return "";
       var slug = CN_CURL_SLUG[k];
       var box = slug
-        ? '<img src="' + CN_ASSET.curl + slug + '.png" alt="' + cnEsc(cnCurlLabel(code)) + ' 예상 미리보기 (참고용)" loading="lazy" data-curl="' + cnEsc(k) + '" onerror="window.__cnCurlImgFail(this)">'
+        ? '<img src="' + CN_ASSET.curl + slug + '.png" alt="' + cnEsc(cnCurlLabel(code)) + ' 예상 미리보기 (참고용)" data-curl="' + cnEsc(k) + '" onerror="window.__cnCurlImgFail(this)">'
         : cnSingleCurlSvg(k);
       return '<figure class="cn-im' + (second ? ' is-second' : '') + '">' +
         '<div class="cn-im-box">' + box + '</div>' +
@@ -13618,8 +13618,8 @@
     var shapeSlug = CN_BROW_SLUG[last.shapeKey] || "softarch";
     var techSlug = CN_TECH_SLUG[tech] || "combo";
     return '<div class="cn-bimgs">' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png" alt="추천 눈썹 모양 예상 미리보기 (참고용)" loading="lazy" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.tech + techSlug + '.png" alt="시술 기법 결 예상 미리보기 (참고용)" loading="lazy" data-tech="' + cnEsc(tech) + '" onerror="window.__cnBrowImgFail(this, \'tech\')"></div><figcaption class="cn-bim-cap">결 표현 · <b>' + cnEsc(cnTechName(tech)) + '</b></figcaption></figure>' +
+        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png" alt="추천 눈썹 모양 예상 미리보기 (참고용)" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
+        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.tech + techSlug + '.png" alt="시술 기법 결 예상 미리보기 (참고용)" data-tech="' + cnEsc(tech) + '" onerror="window.__cnBrowImgFail(this, \'tech\')"></div><figcaption class="cn-bim-cap">결 표현 · <b>' + cnEsc(cnTechName(tech)) + '</b></figcaption></figure>' +
       '</div>' +
       '<div class="cn-sub-t" style="margin-bottom:4px;">실루엣 도식 · 추천 색상 반영</div>' +
       cnBrowSvg(last.shapeKey, col.hex, tech, "pv") +
