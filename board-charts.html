@@ -2116,6 +2116,19 @@
     .chart-tab:hover { border-color: var(--pink-main); color: var(--pink-deep); }
     .chart-tab.is-on { background: var(--pink-deep); border-color: var(--pink-deep); color: #fff; }
     .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .brand-box {
+      margin: 0 0 16px; padding: 12px 14px; border-radius: 14px;
+      background: var(--pink-subtle); border: 1px solid var(--border-color);
+      display: grid; gap: 6px;
+    }
+    .brand-label { font-size: 12px; font-weight: 800; color: var(--pink-deep); letter-spacing: .01em; }
+    .brand-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--pink-border);
+      background: #fff; color: var(--text-main); font-size: 13.5px; font-family: inherit; line-height: 1.4;
+    }
+    .brand-input::placeholder { color: var(--text-dim); }
+    .brand-input:focus { outline: none; border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(232, 130, 149, .16); }
+    .brand-note { font-size: 11.5px; color: var(--text-dim); line-height: 1.55; }
     @media (max-width: 860px) { .chart-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .chart-grid { grid-template-columns: 1fr; } }
     .chart-card {
@@ -2228,6 +2241,12 @@
           <button type="button" class="chart-tab" data-cat="skin">피부관리</button>
         </div>
 
+        <div class="brand-box" id="brandBox">
+          <label class="brand-label" for="shopBrand">내 샵 브랜드 입력</label>
+          <input type="text" id="shopBrand" class="brand-input" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: A Beauty (입력하면 왼쪽 상단 이름이 바뀌어요)">
+          <div class="brand-note">입력한 이름이 상담지 왼쪽 위 로고 자리에 들어가고, 파일 이름도 ‘브랜드명_시술상담지_종목.pdf’로 저장됩니다. 비워두면 기본 양식으로 받아집니다.</div>
+        </div>
+
         <div class="chart-grid" id="chartGrid">
           <article class="chart-card" data-cat="lash">
             <div class="chart-thumb-wrap" data-sample="assets/charts/sample-lash.png" data-title="속눈썹펌 · 연장 시술 상담지 (샘플)">
@@ -2239,7 +2258,7 @@
             <div class="chart-desc">눈매 유형·모질·손상도·롯드/컬·연화시간·안과 질환 문진·주의사항 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-lash.png" data-title="속눈썹펌 · 연장 시술 상담지 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_속눈썹.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_속눈썹.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
 
@@ -2253,7 +2272,7 @@
             <div class="chart-desc">모량·결 방향·피부타입·희망 이미지·연화시간·디자인 메모·주의사항 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-brow.png" data-title="브로우 · 눈썹펌 시술 상담지 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_브로우.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_브로우.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
 
@@ -2267,7 +2286,7 @@
             <div class="chart-desc">켈로이드·복용약 문진·시술 부위/기법·색소 배합·니들·리터치 안내 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-pmu.png" data-title="반영구 시술 상담지 · 동의서 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_반영구.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_반영구.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
 
@@ -2281,7 +2300,7 @@
             <div class="chart-desc">손/발톱 상태·무좀/박리 체크·희망 쉐입·컬러/파츠·금액 안내·주의사항 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-nail.png" data-title="네일 · 젤아트 시술 상담지 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_네일.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_네일.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
 
@@ -2295,7 +2314,7 @@
             <div class="chart-desc">필링/레티놀 문진·시술 부위·피부 민감도·온도/노더블딥 체크·사후진정 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-waxing.png" data-title="왁싱 시술 상담지 · 동의서 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_왁싱.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_왁싱.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
 
@@ -2309,7 +2328,7 @@
             <div class="chart-desc">피부타입·생활습관·화장품/시술 이력·프로그램/기기 강도·홈케어 처방 및 동의서 포함.</div>
             <div class="chart-actions">
               <button type="button" class="chart-btn-preview" data-sample="assets/charts/sample-skin.png" data-title="피부관리 · 에스테틱 상담지 (샘플)">샘플 보기</button>
-              <a href="assets/charts/세이린_시술상담지_피부관리.pdf" download class="chart-btn-dl">PDF 받기</a>
+              <a href="assets/charts/세이린_시술상담지_피부관리.pdf" download class="chart-btn-dl dl-lock">PDF 받기</a>
             </div>
           </article>
         </div>
@@ -2331,27 +2350,173 @@
     </div>
   </section>
 
+<script src="assets/charts/vendor/pdf-lib.min.js" defer></script>
 <script>
 (function(){
   var KEY = atob('MDAwMA==');
+
+  /* ── 내 샵 브랜드가 들어간 상담지 PDF ──
+     원본 A4(595×842pt) 상담지의 왼쪽 위 ‘SEILIN BEAUTY · ...’ 줄을 흰색으로 덮고,
+     입력한 브랜드명을 고해상도 PNG로 그려 같은 자리·같은 색(#be465e)으로 얹습니다. */
+  var BR = {
+    x: 51.0,
+    baselineY: 842 - 54.6875,
+    size: 7.5,
+    spacing: 1.2,
+    color: '#be465e',
+    cover: { x: 44, y: 842 - 64, w: 508, h: 24 },
+    maxW: 478,
+    pxPerPt: 8
+  };
+  var EN_SUB = {
+    '속눈썹': 'EYELASH PERM & EXTENSION CHART',
+    '브로우': 'BROW LIFT & DESIGN CHART',
+    '반영구': 'SEMI-PERMANENT MAKEUP CHART',
+    '네일': 'NAIL CARE & GEL ART CHART',
+    '왁싱': 'WAXING CARE & CONSENT CHART',
+    '피부관리': 'ESTHETIC SKIN CARE CHART'
+  };
+  var FONT_STACK = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", "DejaVu Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+  var brandInput = document.getElementById('shopBrand');
+  var busy = false, pdfLibWait = null;
+
+  function cleanBrand(v){
+    return String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+  function safeName(v){
+    return String(v || '').replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function categoryOf(href){
+    var m = /시술상담지_([^.]*)\.pdf/i.exec(decodeURIComponent(href || ''));
+    return m ? m[1] : '';
+  }
+  function loadScript(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function(){ res(true); };
+      s.onerror = function(){ rej(new Error('script load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensurePdfLib(){
+    if(window.PDFLib) return Promise.resolve(window.PDFLib);
+    if(pdfLibWait) return pdfLibWait;
+    pdfLibWait = loadScript('assets/charts/vendor/pdf-lib.min.js')
+      .catch(function(){ return loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'); })
+      .then(function(){ if(!window.PDFLib) throw new Error('PDFLib missing'); return window.PDFLib; });
+    return pdfLibWait;
+  }
+  function measureChars(g, text, spacing){
+    var i, ws = [], total = 0, cw;
+    for(i = 0; i < text.length; i++){
+      cw = g.measureText(text.charAt(i)).width;
+      ws.push(cw);
+      total += cw + (i < text.length - 1 ? spacing : 0);
+    }
+    return { ws: ws, total: total };
+  }
+  function renderBrandPng(text){
+    var k = BR.pxPerPt, baseFs = BR.size * k, fs = baseFs, sp = BR.spacing * k;
+    var mc = document.createElement('canvas').getContext('2d');
+    var font = '', m, i, maxPx = BR.maxW * k, guard = 0;
+    function setFont(){ font = '700 ' + fs.toFixed(2) + 'px ' + FONT_STACK; mc.font = font; }
+    setFont(); m = measureChars(mc, text, sp);
+    while(m.total > maxPx && fs > baseFs * 0.62 && guard < 30){
+      fs *= 0.95; sp *= 0.95; guard++;
+      setFont(); m = measureChars(mc, text, sp);
+    }
+    while(m.total > maxPx && text.length > 4){
+      text = text.slice(0, -2).replace(/\s+$/, '') + '…';
+      m = measureChars(mc, text, sp);
+    }
+    var padX = 1 * k, baseTop = 10 * k, hPx = Math.round(14 * k);
+    var cv = document.createElement('canvas');
+    cv.width = Math.ceil(m.total + padX * 2) + 4;
+    cv.height = hPx;
+    var g = cv.getContext('2d');
+    g.font = font; g.textBaseline = 'alphabetic'; g.fillStyle = BR.color;
+    var x = padX;
+    for(i = 0; i < text.length; i++){
+      g.fillText(text.charAt(i), x, baseTop);
+      x += m.ws[i] + sp;
+    }
+    return { canvas: cv, widthPt: cv.width / k, heightPt: cv.height / k, baseFromTopPt: baseTop / k, leftPadPt: padX / k };
+  }
+  function buildPdf(PDFLib, srcBytes, text){
+    return PDFLib.PDFDocument.load(srcBytes).then(function(doc){
+      var page = doc.getPages()[0];
+      page.drawRectangle({
+        x: BR.cover.x, y: BR.cover.y, width: BR.cover.w, height: BR.cover.h,
+        color: PDFLib.rgb(1, 1, 1)
+      });
+      var png = renderBrandPng(text);
+      return doc.embedPng(png.canvas.toDataURL('image/png')).then(function(img){
+        page.drawImage(img, {
+          x: BR.x - png.leftPadPt,
+          y: BR.baselineY + png.baseFromTopPt - png.heightPt,
+          width: png.widthPt,
+          height: png.heightPt
+        });
+        return doc.save();
+      });
+    });
+  }
+  function plainDownload(href){
+    var a = document.createElement('a');
+    a.href = href; a.download = '';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
   document.addEventListener('click', function(e){
     var el = e.target.closest('.dl-lock');
     if(!el) return;
     e.preventDefault();
+    if(busy) return;
     var v = window.prompt('내려받기 비밀번호를 입력해 주세요.');
     if(v === null) return;
-    if(v.trim() === KEY){
-      var href = el.getAttribute('href');
-      if(el.getAttribute('data-mode') === 'view'){
-        window.open(href, '_blank');
-      } else {
-        var a = document.createElement('a');
-        a.href = href; a.download = '';
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-    } else {
-      alert('비밀번호가 맞지 않습니다.');
+    if(v.trim() !== KEY){ alert('비밀번호가 맞지 않습니다.'); return; }
+    var href = el.getAttribute('href');
+    var mode = el.getAttribute('data-mode');
+    var brand = cleanBrand(brandInput ? brandInput.value : '');
+    if(!brand){
+      if(mode === 'view') window.open(href, '_blank');
+      else plainDownload(href);
+      return;
     }
+    var cat = categoryOf(href);
+    var en = EN_SUB[cat] || '';
+    var title = brand + (en ? ' · ' + en : '');
+    var fileName = (safeName(brand) || '내샵') + '_시술상담지_' + (cat || '상담지') + '.pdf';
+    var label = el.textContent;
+    var viewWin = (mode === 'view') ? window.open('about:blank', '_blank') : null;
+    busy = true; el.textContent = '만드는 중…'; el.style.opacity = '0.7';
+    ensurePdfLib()
+      .then(function(PDFLib){
+        return fetch(href).then(function(r){
+          if(!r.ok) throw new Error('HTTP ' + r.status);
+          return r.arrayBuffer();
+        }).then(function(buf){ return buildPdf(PDFLib, buf, title); });
+      })
+      .then(function(out){
+        var blob = new Blob([out], { type: 'application/pdf' });
+        var url = URL.createObjectURL(blob);
+        if(viewWin){ try { viewWin.location.href = url; } catch(err) { window.open(url, '_blank'); } }
+        else {
+          var a2 = document.createElement('a');
+          a2.href = url; a2.download = fileName;
+          document.body.appendChild(a2); a2.click(); a2.remove();
+        }
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+      })
+      .catch(function(){
+        if(viewWin){ try { viewWin.close(); } catch(e2){} }
+        alert('브랜드가 들어간 PDF를 만들지 못해 기본 양식으로 내려받습니다.');
+        plainDownload(href);
+      })
+      .then(function(){
+        busy = false; el.textContent = label; el.style.opacity = '';
+      });
   });
 })();
 
