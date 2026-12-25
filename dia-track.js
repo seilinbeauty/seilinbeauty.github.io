@@ -37,7 +37,7 @@
   }
   function slugOf(file){
     if (Object.prototype.hasOwnProperty.call(MAP, file)) return MAP[file];
-    return String(file).replace(/\.html$/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return String(file).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
   function kstDay(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
   function trackOff(){
