@@ -12846,10 +12846,10 @@
       cb(c.toDataURL("image/jpeg", 0.86));
     } catch (e) { cb(null); }
   }
-  /* ── 사진 상담 분석 요청 — AbortController 25초 타임아웃 (2026-12-27) ──
-     · 응답이 25초 안에 끝나지 않으면 요청을 끊고 'timeout' 으로 돌려준다(92% 게이지 무한 대기 방지).
+  /* ── 사진 상담 분석 요청 — AbortController 45초 타임아웃 (2026-12-27) ──
+     · 실측상 속눈썹펌 정상 응답이 20.7~35.8초까지 걸려 45초로 상향. 45초를 넘겨도 끝나지 않으면 요청을 끊고 'timeout' 으로 돌려준다(92% 게이지 무한 대기 방지).
      · HTTP 비-200 · ok:false · JSON 파싱 실패 · 네트워크 예외를 모두 구분된 코드로 돌려준다. */
-  var ASK_TIMEOUT_MS = 25000;
+  var ASK_TIMEOUT_MS = 45000;
   function cnAskErrMsg(code){
     code = String(code || "");
     if (code === "timeout") return "서버 응답이 지연되고 있습니다. 잠시 후 다시 눌러 주세요.";
