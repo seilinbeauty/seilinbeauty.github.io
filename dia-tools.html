@@ -14246,7 +14246,7 @@
     body += cnRcptBox("추천 영양제", essHtml);
     body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution) : "");
     if (!body) body = '<div class="cn-rcpt-empty">상담 내용을 불러오지 못했습니다. 다시 분석해 주세요.</div>';
-    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 상담 카드") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
+    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 진단서") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
   };
 
   /* 반영구 고객용 상담 카드 — 추천 눈썹 모양 · 추천 색상 · 예상 유지 기간 · 눈썹 진단 · 주의사항 */
@@ -14278,7 +14278,7 @@
     body += cnRcptBox("눈썹 진단", diag);
     body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution) : "");
     if (!body) body = '<div class="cn-rcpt-empty">상담 내용을 불러오지 못했습니다. 다시 분석해 주세요.</div>';
-    return '<div class="cn-rcpt">' + cnRcptHead("반영구 상담 카드") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
+    return '<div class="cn-rcpt">' + cnRcptHead("반영구 진단서") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
   };
 
   /* ── 가이드 조건 칩 (2026-12-27): 숨은 select(clPref·clHairType·clDamage) 값을 칩 버튼으로 고른다 ── */
