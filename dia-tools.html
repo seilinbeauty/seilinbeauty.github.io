@@ -13191,7 +13191,8 @@
   function cnRodSvg(key, uid){
     var k = CN_RODS[key] ? key : "romansaB";
     var rd = CN_RODS[k];
-    return '<img class="cn-rod-img" src="' + CN_ASSET.rod + k + '.png?v=1" alt="' + cnEsc(rd.name) + ' 실사 제품 사진" loading="lazy">';
+    if (k === "songpyeon") return '<div class="cn-rod-img" style="display:flex;align-items:center;justify-content:center;padding:10px;font-size:12px;font-weight:700;line-height:1.4;color:#6b7280;text-align:center;">' + cnEsc(rd.name) + ' 실물 사진 준비 중</div>';
+    return '<img class="cn-rod-img" src="' + CN_ASSET.rod + k + '.png?v=2" alt="' + cnEsc(rd.name) + ' 실사 제품 사진" loading="lazy">';
   }
 
   /* ── 반영구 눈썹 모양 ── */
