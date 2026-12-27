@@ -877,6 +877,7 @@
   .cn-dcard.is-tint .cn-dcard-l::before{background:#f59e0b;}
   .cn-dcard.is-tint .cn-dcard-v{color:#78350f;}
   .cn-dcard.is-row{display:flex;align-items:center;gap:12px;}
+  .cn-dcard.is-row .cn-dcard-l{white-space:nowrap;flex-shrink:0;}
   .cn-dcard.is-row .cn-dcard-v{margin-top:0;}
   .cn-rc{margin-left:auto;text-align:right;min-width:0;}
   .cn-rc b{display:block;font-size:19px;font-weight:900;color:#111827;letter-spacing:-.03em;line-height:1.15;}
@@ -7049,8 +7050,8 @@
       b.addEventListener("click", function(){
         var eye = val("facEye"), hair = val("facHair"), pref = val("facPref"), memo = val("facMemo");
         var design = {
-          "처진눈": "눈꼬리 방향으로 컬을 세워 눈이 떠 보이게 (C컬~J컬)",
-          "쌍꺼풀": "쌍꺼풀 라인을 살린 자연스러운 J컬",
+          "처진눈": "눈꼬리 방향으로 컬을 세워 눈이 떠 보이게 (C컬~JC컬)",
+          "쌍꺼풀": "쌍꺼풀 라인을 살린 자연스러운 JC컬",
           "무쌍": "속눈썹 뿌리를 세워 눈매를 또렷하게 (C컬)",
           "짝눈": "좌우 강도를 다르게 조정해 라인을 맞추는 맞춤 컬"
         }[eye] || "눈매에 맞춘 맞춤 컬";
@@ -13054,16 +13055,28 @@
   }
 
   /* ── 컬 파싱 ── */
+  /* 속눈썹펌 컬 표기 보정(2026-12-27): 속눈썹펌에 구 J 단독 컬은 없다. 백엔드가 구 J 표기·J 코드를 보내도 JC·JC컬로 바꾼다. */
+  function cnNormCurlCode(code){
+    var c = String(code == null ? "" : code).toUpperCase().replace(/\s+/g, "");
+    if (c === "J" || c === "J+") return "JC";
+    return c;
+  }
+  function cnNormCurlText(s){
+    return String(s == null ? "" : s)
+      .replace(/\bJ\s*\+?\s*컬/gi, "JC컬")
+      .replace(/(^|[\s(\[:：·,\/])J(?=$|[\s)\],·\/:：])/g, "$1JC");
+  }
   function cnParseCurls(v){
-    var s = String(v || "");
+    var s = cnNormCurlText(v);
     var r = { first: "", second: "", r1: "", r2: "" };
-    var m1 = s.match(/(?:1\s*순위|1\s*위|첫\s*번째)\s*[:：]?\s*([A-Za-z]{1,2}\+?)\s*컬\s*(?:\(([^)]*)\))?/i);
-    var m2 = s.match(/(?:2\s*순위|2\s*위|두\s*번째)\s*[:：]?\s*([A-Za-z]{1,2}\+?)\s*컬\s*(?:\(([^)]*)\))?/i);
-    if (m1){ r.first = m1[1].toUpperCase(); r.r1 = (m1[2] || "").trim(); }
-    if (m2){ r.second = m2[1].toUpperCase(); r.r2 = (m2[2] || "").trim(); }
+    var CODE = "(?:JC|CUL|CU|CC|LC|LU|L\\+|J\\+|L|C|U|M|D)";
+    var m1 = s.match(new RegExp("(?:1\\s*순위|1\\s*위|첫\\s*번째)\\s*[:：]?\\s*(" + CODE + ")\\s*컬?\\s*(?:\\(([^)]*)\\))?", "i"));
+    var m2 = s.match(new RegExp("(?:2\\s*순위|2\\s*위|두\\s*번째)\\s*[:：]?\\s*(" + CODE + ")\\s*컬?\\s*(?:\\(([^)]*)\\))?", "i"));
+    if (m1){ r.first = cnNormCurlCode(m1[1]); r.r1 = (m1[2] || "").trim(); }
+    if (m2){ r.second = cnNormCurlCode(m2[1]); r.r2 = (m2[2] || "").trim(); }
     if (!r.first || !r.second){
       var all = [], re = /([A-Za-z]{1,2}\+?)\s*컬/g, mm;
-      while ((mm = re.exec(s))){ var c = mm[1].toUpperCase(); if (all.indexOf(c) < 0) all.push(c); }
+      while ((mm = re.exec(s))){ var c = cnNormCurlCode(mm[1]); if (all.indexOf(c) < 0) all.push(c); }
       if (!r.first) r.first = all[0] || "";
       if (!r.second){ for (var i = 0; i < all.length; i++){ if (all[i] !== r.first){ r.second = all[i]; break; } } }
     }
@@ -13073,7 +13086,7 @@
     }
     return r;
   }
-  function cnCurlLabel(code){ return code ? (String(code).toUpperCase() + "컬") : "—"; }
+  function cnCurlLabel(code){ var c = cnNormCurlCode(code); return c ? (c + "컬") : "—"; }
 
   /* ── 롯드 굵기·시간·리터치 파싱 ── */
   function cnParseRod(v){
@@ -13105,7 +13118,6 @@
 
   /* ── 컬 곡률 엔진 ── */
   var CN_CURLS = {
-    "J":  { bend: 55,  tilt: 10, prof: [[0.55, 0.10], [1, 1]] },
     "JC": { bend: 105, tilt: 8,  prof: [[0.45, 0.16], [1, 1]] },
     "C":  { bend: 155, tilt: 5,  prof: [[0.28, 0.22], [1, 1]] },
     "CC": { bend: 195, tilt: 2,  prof: [[0.22, 0.30], [1, 1]] },
@@ -13117,7 +13129,7 @@
     "D":  { bend: 240, tilt: -2, prof: [[0.26, 0.26], [1, 1]] }
   };
   function cnCurlDef(code){
-    var k = String(code || "").toUpperCase();
+    var k = cnNormCurlCode(code);
     if (CN_CURLS[k]) return CN_CURLS[k];
     if (k === "CU" || k === "CUL") return CN_CURLS.U;
     return CN_CURLS.C;
@@ -13169,8 +13181,8 @@
     romansaB: { name: "로만사 CUL롯드",  curl: "C/U/L",     curlCode: "C",  shape: "arch",     c1: "#a6e6d4", c2: "#f4a3bd", why: "C·U·L 세 가지 곡률을 한 세트로 쓰는 기본 표준 롯드", defSize: "M" },
     snail:    { name: "달팽이롯드",      curl: "CU컬",      curlCode: "U",  shape: "curl",     c1: "#b3dcf6", c2: "#c6b3f0", why: "돌출 눈매를 감아 올리는 CU컬 나선 롯드", defSize: "M" },
     songpyeon:{ name: "송편롯드",        curl: "L~LU컬",    curlCode: "L",  shape: "halfmoon", c1: "#d3ecb2", c2: "#a3cf77", why: "긴 속눈썹을 안정적으로 대칭 잡아 주는 반달 롯드", defSize: "L" },
-    crown:    { name: "왕관롯드",        curl: "S",         curlCode: "J",  shape: "crown",    c1: "#f9c9da", c2: "#ef98b6", why: "짧은 속눈썹을 눈꺼풀에 밀착시켜 주는 파스텔 핑크 롯드", defSize: "S" },
-    yeonhwa:  { name: "연화 롯드",       curl: "초슬림 I컬", curlCode: "J",  shape: "slim",     c1: "#f4e5d6", c2: "#d9c0a6", why: "1제 연화 보조용 초슬림 누드베이지 롯드", defSize: "S" }
+    crown:    { name: "왕관롯드",        curl: "S",         curlCode: "JC", shape: "crown",    c1: "#f9c9da", c2: "#ef98b6", why: "짧은 속눈썹을 눈꺼풀에 밀착시켜 주는 파스텔 핑크 롯드", defSize: "S" },
+    yeonhwa:  { name: "연화 롯드",       curl: "초슬림 I컬", curlCode: "JC", shape: "slim",     c1: "#f4e5d6", c2: "#d9c0a6", why: "1제 연화 보조용 초슬림 누드베이지 롯드", defSize: "S" }
   };
   var CN_HO = { "SS": [1, 1], "XS": [1, 1], "S": [1, 2], "M1": [2, 3], "M2": [3, 3], "M3": [3, 4], "M": [3, 3], "L1": [4, 4], "L2": [4, 4], "L": [4, 5], "LL": [5, 5], "XL": [5, 6] };
   function cnHoText(t0, t1){
@@ -13188,7 +13200,7 @@
   }
   function cnRecommendRod(curls, rodText, stateText, timeText){
     var all = [curls.first, curls.second, rodText, stateText, timeText].join(" ");
-    var c1 = String(curls.first || "").toUpperCase();
+    var c1 = cnNormCurlCode(curls.first || "");
     var rec = { primary: "romansaB", alt: "kiss", why: "기본 표준 구성으로 어떤 눈매에도 무난하게 맞는 조합", yeonhwa: false };
     var isU = /(^|\b)(U|CU|CUL)컬|돌출|튀는|튀어|볼록|두꺼운 눈꺼풀|눈두덩이 두꺼|부은 듯|부어/.test(all) || /돌출/.test(stateText || "");
     var isShort = /짧은\s*(?:속)?눈썹|짧은\s*모|짧아|밀착/.test(all);
@@ -13202,7 +13214,7 @@
       rec = { primary: "kiss", alt: "mango", why: "선명한 뷰러·뿌리 리프트가 필요해 L컬 롯드가 첫 순위, LC컬 롯드가 대안", yeonhwa: false };
     } else if (isLong){
       rec = { primary: "songpyeon", alt: "bread", why: "긴 속눈썹을 안정적으로 대칭 잡기 좋은 L~LU컬 반달 롯드가 첫 순위, 물방울 C컬 롯드가 대안", yeonhwa: false };
-    } else if (c1 === "C" || c1 === "CC" || c1 === "J" || c1 === "JC" || c1 === ""){
+    } else if (c1 === "C" || c1 === "CC" || c1 === "JC" || c1 === ""){
       rec = { primary: "bread", alt: "pearl", why: "자연스러운 C컬과 볼륨을 살리는 물방울 C컬 롯드가 첫 순위, 진주 C컬 롯드가 대안", yeonhwa: false };
     }
     if (/연화|1제\s*(?:연화|보조)|연화제/.test(all)) rec.yeonhwa = true;
@@ -13857,7 +13869,7 @@
     lashup_dual:    { name: "래쉬업 듀얼픽", trait: "블랙과 코팅을 한 번에 잡는 듀얼 픽서", when: "아침 · 데일리", tags: ["bold", "thick", "healthy"] },
     lashaddict:     { name: "래쉬애딕트", trait: "모근에 힘을 주는 프리미엄 성장·영양 세럼", when: "저녁 · 집중 케어", tags: ["thin", "damage", "droop"] },
     ochare:         { name: "오샤레 그로우업", trait: "모근 영양과 탄력을 돕는 그로우업 세럼", when: "아침 · 저녁", tags: ["thin", "droop", "damage"] },
-    bagelsp:        { name: "베이글에스 퍼펙트세럼", trait: "손상된 모근을 집중 케어하는 세럼", when: "저녁 · 집중 케어", tags: ["damage", "thin"] },
+    bagelsp:        { name: "베이글에스 퍼펙트세럼", trait: "손상된 모근을 집중 케어하는 세럼", when: "저녁 · 집중 케어", tags: ["damage", "thin"], noImg: true, ph: "실물 사진 준비 중 (실버)" },
     myonly:         { name: "마이온리세럼", trait: "가볍게 흡수되는 데일리 모근 영양 세럼", when: "데일리", tags: ["thin", "healthy", "natural"] },
     sevendays:      { name: "세븐데이즈 세럼", trait: "7일 집중 케어형 탄력 세럼", when: "저녁 · 집중 케어", tags: ["damage", "droop", "thin"] },
     lashtree_tonic: { name: "래쉬트리 토닉&에센스", trait: "토닉과 에센스로 쓰는 데일리 보습 케어", when: "아침 · 데일리", tags: ["healthy", "natural", "thin"] },
@@ -13912,8 +13924,9 @@
   }
   function cnEssCard(slug, hair, damage, pref, measure){
     var e = CN_ESSENCE[slug]; if (!e) return "";
+    var phText = e.ph || "실물 사진 준비 중";
     return '<div class="cn-ess" data-essence="' + slug + '">' +
-      '<div class="cn-ess-box"><img class="cn-ess-img" src="assets/essence/' + slug + '.jpg?v=1" alt="' + cnEsc(e.name) + ' 실물 사진" onload="window.__cnEssImgLoad(this)" onerror="window.__cnEssImgFail(this)"><div class="cn-ess-ph">실물 사진 준비 중</div></div>' +
+      '<div class="cn-ess-box">' + (e.noImg ? '' : '<img class="cn-ess-img" src="assets/essence/' + slug + '.jpg?v=1" alt="' + cnEsc(e.name) + ' 실물 사진" onload="window.__cnEssImgLoad(this)" onerror="window.__cnEssImgFail(this)">') + '<div class="cn-ess-ph">' + cnEsc(phText) + '</div></div>' +
       '<div class="cn-ess-body">' +
         '<div class="cn-ess-when">' + cnEsc(e.when) + '</div>' +
         '<div class="cn-ess-name">' + cnEsc(e.name) + '</div>' +
@@ -13963,6 +13976,7 @@
   window.__cnEssPick = cnEssPick;
   window.__cnEssOwned = cnEssOwned;
   window.__cnRenderLash = function(txt, pref, measure){
+    txt = cnNormCurlText(txt);
     var rep = cnParseReport(txt);
     var vState = cnPick(rep, /눈\s*상태|눈매|사진에서 본/);
     var vCurl = cnPick(rep, /추천\s*컬|^컬$|컬/);
@@ -14783,13 +14797,14 @@
         else {
           cnProgDone("lash", function(){
             if (mySeq !== upSeq) return;
+            txt = cnNormCurlText(txt);
             lastRaw = txt;
             var rep = window.__cnRenderLash(txt, $("clPref").value, measure());
             if (rep){
               out.className = "cn-out is-report"; out.innerHTML = rep.html;
               try {
-                var map = { J: "J", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
-                st.curl = map[String(rep.curl1 || "").toUpperCase()] || "C";
+                var map = { J: "C", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
+                st.curl = map[cnNormCurlCode(rep.curl1)] || "C";
                 syncCurlChips(); draw(); pushHistory();
               } catch (e) {}
             } else {
@@ -14842,8 +14857,8 @@
     };
     window.__clSetZoom = function(z){ zoomAt(parseFloat(z) || 1, CW / 2, CH / 2); };
     window.__clSetCurl = function(code){
-      var map = { J: "J", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
-      st.curl = map[String(code || "").toUpperCase()] || "C";
+      var map = { J: "C", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
+      st.curl = map[cnNormCurlCode(code)] || "C";
       syncCurlChips(); draw();
     };
     syncZoomUI();
