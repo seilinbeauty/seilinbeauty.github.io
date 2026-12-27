@@ -13915,7 +13915,7 @@
       var k = String(code || "").toUpperCase(); if (!k) return "";
       var slug = CN_CURL_SLUG[k];
       var box = slug
-        ? '<img src="' + CN_ASSET.curl + slug + '.png" alt="' + cnEsc(cnCurlLabel(code)) + ' 예상 미리보기 (참고용)" data-curl="' + cnEsc(k) + '" onerror="window.__cnCurlImgFail(this)">'
+        ? '<img src="' + CN_ASSET.curl + slug + '.png?v=2" alt="' + cnEsc(cnCurlLabel(code)) + ' 예상 미리보기 (참고용)" data-curl="' + cnEsc(k) + '" onerror="window.__cnCurlImgFail(this)">'
         : cnSingleCurlSvg(k);
       return '<figure class="cn-im' + (second ? ' is-second' : '') + '">' +
         '<div class="cn-im-box">' + box + '</div>' +
@@ -14085,8 +14085,8 @@
     var shapeSlug = CN_BROW_SLUG[last.shapeKey] || "softarch";
     var techSlug = CN_TECH_SLUG[tech] || "combo";
     return '<div class="cn-bimgs">' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png" alt="추천 눈썹 모양 예상 미리보기 (참고용)" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.tech + techSlug + '.png" alt="시술 기법 결 예상 미리보기 (참고용)" data-tech="' + cnEsc(tech) + '" onerror="window.__cnBrowImgFail(this, \'tech\')"></div><figcaption class="cn-bim-cap">결 표현 · <b>' + cnEsc(cnTechName(tech)) + '</b></figcaption></figure>' +
+        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png?v=2" alt="추천 눈썹 모양 예상 미리보기 (참고용)" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
+        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.tech + techSlug + '.png?v=2" alt="시술 기법 결 예상 미리보기 (참고용)" data-tech="' + cnEsc(tech) + '" onerror="window.__cnBrowImgFail(this, \'tech\')"></div><figcaption class="cn-bim-cap">결 표현 · <b>' + cnEsc(cnTechName(tech)) + '</b></figcaption></figure>' +
       '</div>' +
       '<div class="cn-sub-t" style="margin-bottom:4px;">실루엣 도식 · 추천 색상 반영</div>' +
       cnBrowSvg(last.shapeKey, col.hex, tech, "pv") +
@@ -14360,41 +14360,142 @@
       };
     }
 
-    /* ── 추천 컬 미리보기: 상안검 라인에서 뻗는 속눈썹 리프트 가닥(뿌리→끝 가는 선 · 선택 컬 곡률) ── */
-    function drawCurlPreview(I, U, O, w, ga, kE){
-      var code = st.curl || "C";
+    /* ── 실사 속눈썹 렌더링: 상안검 라인(I→U→O)을 따라 모근 굵고 끝 가는 가닥 56개 (seed 고정 · 컬별 젖힘/곡률/길이) ── */
+    var CN_CURL_LASH = {
+      "J":  { bend: 10, fan: 16, len: 0.74 },
+      "JC": { bend: 26, fan:  9, len: 0.85 },
+      "C":  { bend: 46, fan:  0, len: 1.00 },
+      "CC": { bend: 52, fan: -2, len: 1.04 },
+      "LC": { bend: 66, fan: -3, len: 1.09 },
+      "L":  { bend: 20, fan: -9, len: 1.18 },
+      "L+": { bend: 24, fan: -9, len: 1.20 },
+      "U":  { bend: 84, fan: -6, len: 1.08 },
+      "M":  { bend: 70, fan: -2, len: 1.06 },
+      "CU": { bend: 84, fan: -6, len: 1.08 },
+      "D":  { bend: 104, fan: -9, len: 1.02 }
+    };
+    function cnCurlLashDef(code){
+      var k = String(code || "").toUpperCase();
+      if (CN_CURL_LASH[k]) return CN_CURL_LASH[k];
+      if (k === "CUL") return CN_CURL_LASH.U;
+      return CN_CURL_LASH.C;
+    }
+    window.__cnCurlLashDef = cnCurlLashDef;
+    function drawCurlPreview(I, U, O, w, ga, kE, sd){
+      var def = cnCurlLashDef(st.curl || "C");
       var sizeMul = (st.curlSize || 100) / 100;
-      var arc = sampleCR([I, U, O], 14);
+      var alphaMul = 0.42 + 0.58 * Math.max(0, Math.min(1, ga));   // 가이드선 투명도 → 속눈썹 농도
+      if (alphaMul <= 0.02) return;
+      var arc = sampleCR([I, U, O], 28);
+      var M = arc.length - 1;
       function at(t){
-        var fi = Math.max(0, Math.min(1, t)) * (arc.length - 1), i0 = Math.floor(fi), i1 = Math.min(arc.length - 1, i0 + 1), f = fi - i0;
+        var fi = Math.max(0, Math.min(1, t)) * M, i0 = Math.floor(fi), i1 = Math.min(M, i0 + 1), f = fi - i0;
         return { x: arc[i0].x + (arc[i1].x - arc[i0].x) * f, y: arc[i0].y + (arc[i1].y - arc[i0].y) * f };
       }
       var od = (O.x >= I.x) ? 1 : -1;               // 바깥쪽(눈꼬리) 방향
-      var L0 = Math.max(10, w * 0.60) * sizeMul;
-      var n = 8;
-      var wRoot = Math.max(0.9, Math.min(3.2, w / 26));
+      function nrm(t){
+        var a = at(Math.max(0, t - 0.025)), b = at(Math.min(1, t + 0.025));
+        var tx = b.x - a.x, ty = b.y - a.y, L = Math.sqrt(tx * tx + ty * ty) || 1; tx /= L; ty /= L;
+        return { x: od * ty, y: -od * tx };         // 상안검 위쪽 법선 (y<0)
+      }
+      var Lmax = Math.max(11, w * 0.42) * sizeMul * def.len;
+      var wBase = Math.max(0.62, 0.92 * kE);        // 모근 굵기(px)
+      var rndState = (sd === "l") ? 202612271 : 202612272;   // 좌·우 눈 고정 seed — 드래그·재렌더에도 동일
+      function rnd(){ rndState = (rndState * 9301 + 49297) % 233280; return rndState / 233280; }
+      var N = 56, strands = [];
+      for (var i = 0; i < N; i++){
+        var u = (i + 0.15 + rnd() * 0.7) / N;
+        var t = 0.025 + 0.95 * u;                   // 눈머리 → 눈꼬리 순서
+        var layer = rnd();
+        var ly = layer < 0.34 ? 0 : (layer < 0.76 ? 1 : 2);   // 뒤(0) · 중간(1) · 앞(2)
+        var v = nrm(t);
+        var nAng = Math.atan2(v.y, v.x);
+        var fan = def.fan + (-15 + 44 * t) + (rnd() * 2 - 1) * 5.5;      // 앞머리 안쪽 → 꼬리 바깥쪽으로 벌어짐
+        var ang0 = nAng + od * fan * Math.PI / 180;                      // 뿌리 방향(라디안)
+        var bnd = def.bend * (0.78 + 0.44 * rnd()) * Math.PI / 180;      // 가닥별 곡률 편차
+        var prof = 0.50 + 0.50 * Math.pow(Math.sin(Math.PI * (0.05 + 0.90 * t)), 0.9);  // 중앙 가장 길고 앞·뒤 짧게
+        var len = Lmax * prof * (0.80 + 0.42 * rnd()) * (ly === 0 ? 0.88 : (ly === 2 ? 1.04 : 0.97));
+        strands.push({ t: t, ly: ly, ang0: ang0, bnd: bnd, len: len,
+          w: wBase * (ly === 0 ? 0.78 : (ly === 2 ? 1.08 : 0.96)) * (0.82 + 0.36 * rnd()),
+          a: (ly === 0 ? 0.44 : (ly === 1 ? 0.68 : 0.90)) * (0.78 + 0.30 * rnd()),
+          hl: (ly === 2 && rnd() < 0.20) });
+      }
+      strands.sort(function(a, b){ return a.ly - b.ly; });
+
+      /* 1) 모근 라인 — 아주 얇은 아이라인·속눈썹 그림자 블러 (피부 밀착) */
       ctx.save();
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      for (var i = 0; i < n; i++){
-        var u = i / (n - 1);
-        var t = 0.10 + 0.84 * u;                   // 눈머리 → 눈꼬리 순서로 뿌리를 놓는다
-        var rp = at(t);
-        var tilt = od * (-4 + 15 * u);             // 바깥 가닥일수록 바깥으로 살짝 벌어짐
-        var len = L0 * (0.80 + 0.20 * Math.sin(Math.PI * (0.15 + 0.8 * u)));
-        var pts = window.__cnCurlPoints(code, len, { dir: od, tilt: tilt, N: 24 });
-        var N = pts.length - 1;
-        function part(upto, lw, alpha, col){
-          var e = Math.max(1, Math.round(N * upto));
-          ctx.beginPath();
-          ctx.moveTo(rp.x + pts[0][0], rp.y + pts[0][1]);
-          for (var j = 1; j <= e; j++) ctx.lineTo(rp.x + pts[j][0], rp.y + pts[j][1]);
-          ctx.strokeStyle = rgba(col, Math.min(1, alpha)); ctx.lineWidth = lw; ctx.stroke();
-        }
-        part(1, Math.max(0.6, wRoot * 0.40), ga * 0.55, "#fb7185");   // 끝까지 가는 선
-        part(0.62, Math.max(0.8, wRoot * 0.70), ga * 0.72, "#fb7185");
-        part(0.32, wRoot, ga * 0.9, "#fda4af");                        // 뿌리 굵게
-      }
+      var lg = ctx.createLinearGradient(arc[0].x, arc[0].y, arc[M].x, arc[M].y);
+      lg.addColorStop(0, rgba("#1a110c", 0.10 * alphaMul));
+      lg.addColorStop(0.22, rgba("#1a110c", 0.32 * alphaMul));
+      lg.addColorStop(0.72, rgba("#1a110c", 0.38 * alphaMul));
+      lg.addColorStop(1, rgba("#1a110c", 0.14 * alphaMul));
+      ctx.strokeStyle = lg; ctx.lineWidth = Math.max(1.8, 2.0 * kE);
+      ctx.shadowColor = "rgba(24,15,10," + (0.42 * alphaMul) + ")"; ctx.shadowBlur = Math.max(2, 3.0 * kE);
+      ctx.beginPath();
+      for (var k0 = 0; k0 <= M; k0++){ var p0 = arc[k0]; if (k0 === 0) ctx.moveTo(p0.x, p0.y); else ctx.lineTo(p0.x, p0.y); }
+      ctx.stroke();
+      ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+      var lg2 = ctx.createLinearGradient(arc[0].x, arc[0].y, arc[M].x, arc[M].y);
+      lg2.addColorStop(0, rgba("#0e0906", 0.14 * alphaMul));
+      lg2.addColorStop(0.25, rgba("#0e0906", 0.46 * alphaMul));
+      lg2.addColorStop(0.8, rgba("#0e0906", 0.52 * alphaMul));
+      lg2.addColorStop(1, rgba("#0e0906", 0.22 * alphaMul));
+      ctx.strokeStyle = lg2; ctx.lineWidth = Math.max(0.9, 1.02 * kE);
+      ctx.beginPath();
+      for (var k2 = 3; k2 <= M - 3; k2++){ var q0 = arc[k2]; if (k2 === 3) ctx.moveTo(q0.x, q0.y); else ctx.lineTo(q0.x, q0.y); }
+      ctx.stroke();
       ctx.restore();
+
+      /* 2) 가닥 — 뒤→앞 레이어, 모근 굵고 끝 뾰족한 테이퍼 다각형 + 3) 미세 광택 하이라이트 */
+      var LAYER = [[92, 66, 48], [52, 34, 24], [22, 15, 11]];   // 뒤(밝은 갈색) → 앞(다크브라운/블랙)
+      var SN = 9;
+      for (var si = 0; si < strands.length; si++){
+        var s = strands[si];
+        var rp = at(s.t);
+        var col = LAYER[s.ly];
+        var ang = s.ang0, x = rp.x, y = rp.y;
+        var px = [x], py = [y], aa = [ang];
+        var step = s.len / SN;
+        for (var j = 1; j <= SN; j++){
+          var f2 = j / SN;
+          ang = s.ang0 + od * s.bnd * Math.pow(f2, 1.4);
+          x += Math.cos(ang) * step; y += Math.sin(ang) * step;
+          px.push(x); py.push(y); aa.push(ang);
+        }
+        var tipA = Math.min(1, s.a * alphaMul);
+        var g2 = ctx.createLinearGradient(px[0], py[0], px[SN], py[SN]);
+        g2.addColorStop(0, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (tipA * 0.98).toFixed(3) + ")");
+        g2.addColorStop(0.6, "rgba(" + Math.min(255, col[0] + 22) + "," + Math.min(255, col[1] + 16) + "," + Math.min(255, col[2] + 12) + "," + (tipA * 0.92).toFixed(3) + ")");
+        g2.addColorStop(1, "rgba(" + Math.min(255, col[0] + 54) + "," + Math.min(255, col[1] + 42) + "," + Math.min(255, col[2] + 32) + "," + (tipA * 0.60).toFixed(3) + ")");
+        ctx.beginPath();
+        for (var jl = 0; jl <= SN; jl++){
+          var hl = (s.w * Math.pow(1 - jl / SN, 1.25) + 0.06) / 2;
+          var nx = -Math.sin(aa[jl]) * hl * od, ny = Math.cos(aa[jl]) * hl * od;
+          if (jl === 0) ctx.moveTo(px[0] + nx, py[0] + ny); else ctx.lineTo(px[jl] + nx, py[jl] + ny);
+        }
+        for (var jr = SN; jr >= 0; jr--){
+          var hr = (s.w * Math.pow(1 - jr / SN, 1.25) + 0.06) / 2;
+          var mx = Math.sin(aa[jr]) * hr * od, my = -Math.cos(aa[jr]) * hr * od;
+          ctx.lineTo(px[jr] + mx, py[jr] + my);
+        }
+        ctx.closePath();
+        ctx.fillStyle = g2; ctx.fill();
+        if (s.hl){
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,238,222," + (0.30 * alphaMul).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(0.35, 0.34 * kE); ctx.lineCap = "round";
+          ctx.beginPath();
+          var h0 = Math.round(SN * 0.28), h1 = Math.round(SN * 0.82);
+          for (var jh = h0; jh <= h1; jh++){
+            var off = (s.w * Math.pow(1 - jh / SN, 1.25) + 0.06) * 0.26;
+            var ox = -Math.sin(aa[jh]) * off * od, oy = Math.cos(aa[jh]) * off * od;
+            if (jh === h0) ctx.moveTo(px[jh] + ox, py[jh] + oy); else ctx.lineTo(px[jh] + ox, py[jh] + oy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     }
     function draw(){
       if (!img) return;
@@ -14410,7 +14511,7 @@
       /* 얼굴 폭 비례 스케일: 양 눈 가로폭(눈머리–눈꼬리) CSS px 기준. 3:4 모바일(약 41px)=1, 작은 얼굴일수록 축소 */
       var eyeW = has ? (dist(A.lO, A.lI) + dist(A.rO, A.rI)) / 2 : 41;
       var kE = Math.max(0.4, Math.min(1.9, eyeW / 41));
-      var rDot = Math.max(1.6, 3.0 * kE), rBr = Math.max(1.5, 2.7 * kE);
+      var rDot = Math.max(1.4, 2.3 * kE), rBr = Math.max(1.3, 2.1 * kE);
       st._k = Math.round(kE * 100) / 100; st._eyeW = Math.round(eyeW * 10) / 10;
       var gw = Math.max(0.65, kE);
       if (has){
@@ -14419,15 +14520,15 @@
           var w = dist(O, I);
           var dir = sd === "l" ? -1 : 1; // 왼쪽 눈은 바깥이 -x
           // 수평 기준선(눈머리에서) + 눈꼬리 대각선 — 얼굴을 가리지 않게 얇고 옅게
-          seg(I, { x: I.x + dir * w * 1.12, y: I.y }, "#93c5fd", ga * 0.5, 0.9 * gw, [5, 4]);
-          seg(I, O, "#93c5fd", ga * 0.55, 1.0 * gw);
+          seg(I, { x: I.x + dir * w * 1.12, y: I.y }, "#93c5fd", ga * 0.42, 0.75 * gw, [5, 4]);
+          seg(I, O, "#93c5fd", ga * 0.46, 0.8 * gw);
           // 상·하안검 아치
-          strokeCurve([I, U, O], "#34d399", ga * 0.55, 1.15 * gw);
-          strokeCurve([I, Lo, O], "#34d399", ga * 0.45, 0.95 * gw, [4, 3]);
+          strokeCurve([I, U, O], "#34d399", ga * 0.42, 0.9 * gw);
+          strokeCurve([I, Lo, O], "#34d399", ga * 0.36, 0.8 * gw, [4, 3]);
           // 동공 표시
           if (P){ ctx.save(); ctx.beginPath(); ctx.arc(P.x, P.y, Math.max(1.4, 2.4 * kE), 0, Math.PI * 2); ctx.fillStyle = rgba("#ffffff", ga * 0.8); ctx.fill(); ctx.strokeStyle = rgba("#111827", ga * 0.85); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
           // 추천 컬 미리보기(속눈썹 리프트 가닥)
-          drawCurlPreview(I, U, O, w, ga, kE);
+          drawCurlPreview(I, U, O, w, ga, kE, sd);
         });
         // SPINE 중심축 (양 눈머리 사이 중앙)
         var spx = (A.lI.x + A.rI.x) / 2;
@@ -14443,7 +14544,7 @@
         ctx.save();
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = isBrow ? "#fbbf24" : "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.9, 1.3 * kE); ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE); ctx.stroke();
         ctx.restore();
       });
       if (exporting) return;
@@ -14902,93 +15003,181 @@
       out.push(pts[n - 1]);
       return out;
     }
+    /* ── 실사 눈썹: 엠보 털 결 스트로크 + 피부 블렌딩 파우더 셰이딩 (기법 5종 · 색상 5종 · 모양선 투명도 연동 · seed 고정) ── */
     function browBand(keys, colorHex, alpha){
       var pts = keys.map(function(k){ return toCss(st.pts[k]); });
-      if (pts.length < 5) return;
-      var sm = sampleCR(pts, 7);
-      var th = Math.max(4, st.thick * S);
-      var taper = [0.42, 0.85, 1.0, 0.82, 0.35];
-      // taper 를 샘플 구간에 맞춰 보간
-      function tf(i){
-        var pos = i / (sm.length - 1) * 4, a = Math.floor(pos), b = Math.min(4, a + 1), f = pos - a;
+      if (pts.length < 5 || alpha <= 0.005) return;
+      var sm = sampleCR(pts, 8);                        // 33점 중심선
+      var th = Math.max(5.2, st.thick * S) * 1.36;      // 실사 눈썹 밴드 두께(가이드보다 살짝 자연 볼륨)
+      var taper = [0.60, 0.92, 1.0, 0.86, 0.40];
+      var M = sm.length - 1;
+      function tf(t){
+        var pos = Math.max(0, Math.min(1, t)) * 4, a = Math.floor(pos), b = Math.min(4, a + 1), f = pos - a;
         return taper[a] * (1 - f) + taper[b] * f;
       }
-      var top = [], bot = [];
-      for (var i = 0; i < sm.length; i++) {
-        var h = th * tf(i) / 2;
-        top.push({ x: sm[i].x, y: sm[i].y - h });
-        bot.push({ x: sm[i].x, y: sm[i].y + h });
+      function frame(t){
+        t = Math.max(0, Math.min(1, t));
+        var fi = t * M, i0 = Math.floor(fi), i1 = Math.min(M, i0 + 1), f = fi - i0;
+        var px = sm[i0].x + (sm[i1].x - sm[i0].x) * f, py = sm[i0].y + (sm[i1].y - sm[i0].y) * f;
+        var a0 = sm[Math.max(0, i0 - 1)], b0 = sm[Math.min(M, i0 + 2)];
+        var tx = b0.x - a0.x, ty = b0.y - a0.y, L = Math.sqrt(tx * tx + ty * ty) || 1;
+        tx /= L; ty /= L;
+        var sgn = tx >= 0 ? 1 : -1;
+        return { x: px, y: py, tx: tx, ty: ty, nx: sgn * ty, ny: -sgn * tx, h: Math.max(1.1, th * tf(t) / 2) };
       }
+      function bandPath(scale){
+        ctx.beginPath();
+        var i, f0, hh;
+        for (i = 0; i <= M; i++){ f0 = frame(i / M); hh = f0.h * scale; if (i === 0) ctx.moveTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); else ctx.lineTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); }
+        for (i = M; i >= 0; i--){ f0 = frame(i / M); hh = f0.h * scale; ctx.lineTo(f0.x - f0.nx * hh, f0.y - f0.ny * hh); }
+        ctx.closePath();
+      }
+      var geom = { M: M, frame: frame, bandPath: bandPath, sm: sm, th: th };
+
+      /* A~E 모양 기준 얇은 점선 (조정 중에만 · 눈썹을 가리지 않게 가늘게) */
+      if (st.adjust && !exporting){
+        ctx.save();
+        ctx.strokeStyle = rgba(colorHex, Math.min(0.5, 0.42 * alpha)); ctx.lineWidth = Math.max(0.8, 0.62 * (st._k || 1)); ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (var pi = 1; pi < pts.length; pi++) ctx.lineTo(pts[pi].x, pts[pi].y);
+        ctx.stroke(); ctx.restore();
+      }
+
+      /* 아웃라인 클리핑 안에서 실사 질감 렌더 (저장 PNG 합성에도 그대로 포함) */
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(top[0].x, top[0].y);
-      for (var a = 1; a < top.length; a++) ctx.lineTo(top[a].x, top[a].y);
-      for (var b = bot.length - 1; b >= 0; b--) ctx.lineTo(bot[b].x, bot[b].y);
-      ctx.closePath();
-      ctx.fillStyle = rgba(colorHex, 0.14 * alpha); ctx.fill();
-      /* 시술 기법 결·음영 — 아웃라인 안쪽에만 (저장 PNG 합성에도 그대로 포함) */
-      ctx.save();
+      bandPath(1);
       ctx.clip();
-      drawBrowTexture(sm, th, taper, alpha);
-      ctx.restore();
-      ctx.strokeStyle = rgba(colorHex, alpha); ctx.lineWidth = Math.max(1, 1.5 * (st._k || 1)); ctx.stroke();
-      // 가운데 결선
-      ctx.beginPath(); ctx.moveTo(sm[0].x, sm[0].y);
-      for (var c = 1; c < sm.length; c++) ctx.lineTo(sm[c].x, sm[c].y);
-      ctx.strokeStyle = rgba(colorHex, alpha * 0.45); ctx.lineWidth = Math.max(0.7, (st._k || 1)); ctx.setLineDash([3, 3]); ctx.stroke();
+      drawBrowTexture(sm, geom, alpha);
       ctx.restore();
     }
-    function browTaperAt(taper, t){
-      var pos = Math.max(0, Math.min(1, t)) * 4, a = Math.floor(pos), b = Math.min(4, a + 1), f = pos - a;
-      return taper[a] * (1 - f) + taper[b] * f;
-    }
-    function drawBrowTexture(sm, th, taper, alpha){
-      var ks = Math.max(0.6, Math.min(1.9, st._k || 1));
+    function drawBrowTexture(sm, geom, alpha){
+      var ks = Math.max(0.55, Math.min(1.9, st._k || 1));
       var tech = st.tech || "combo";
-      var col = st.browColor || "#3a2518";
-      var M = sm.length - 1;
-      var outward = (sm[M].x < sm[0].x) ? -1 : 1;   // 앞머리(안쪽) → 꼬리(바깥쪽) 방향
-      var seed = 7;
+      var hex = st.browColor || "#3a2518";
+      var M = geom.M;
+      var outward = (sm[M].x < sm[0].x) ? -1 : 1;       // 앞머리(안쪽) → 꼬리(바깥쪽) 방향
+      var seed = 14159;                                 // 고정 seed — 드래그·재렌더에도 결이 깜빡이지 않게
       function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      function at(t){ var fi = t * M, i0 = Math.floor(fi), i1 = Math.min(M, i0 + 1), f = fi - i0; return { x: sm[i0].x * (1 - f) + sm[i1].x * f, y: sm[i0].y * (1 - f) + sm[i1].y * f }; }
-      function hh(t){ return Math.max(1.2, th * browTaperAt(taper, t) / 2); }
-      function stroke(t, op, w, slant){
-        var p = at(t), h = hh(t) * 0.92;
-        var x1 = p.x - outward * 0.16 * h, y1 = p.y + h;
-        var x2 = p.x + outward * (0.26 + slant) * h, y2 = p.y - h;
-        ctx.save();
-        ctx.strokeStyle = rgba(col, Math.min(1, op * alpha)); ctx.lineWidth = Math.max(0.6, w * ks); ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x1, y1);
-        ctx.quadraticCurveTo((x1 + x2) / 2 - outward * h * 0.1, (y1 + y2) / 2, x2, y2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      function dot(t, op){
-        var p = at(t), h = hh(t);
-        var yy = p.y + (rnd() * 2 - 1) * h * 0.9, xx = p.x + (rnd() - 0.5) * Math.max(2, h * 0.34);
-        ctx.save();
-        ctx.fillStyle = rgba(col, Math.min(1, op * alpha)); ctx.beginPath(); ctx.arc(xx, yy, (0.6 + rnd() * 0.7) * Math.max(0.7, ks), 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-      var k, t;
-      if (tech === "embo"){
-        for (k = 0; k < 46; k++){ t = (k + rnd() * 0.6) / 46; stroke(t, 0.74, 1.1, 0.2 + rnd() * 0.18); }
-      } else if (tech === "combo"){
-        for (k = 0; k < 26; k++){ t = (k + rnd() * 0.5) / 26 * 0.5; stroke(t, 0.72, 1.1, 0.2 + rnd() * 0.16); }
-        for (k = 0; k < 150; k++){ t = 0.32 + rnd() * 0.68; if (rnd() < 0.28 + t * 0.72) dot(t, 0.42 + t * 0.36); }
-      } else if (tech === "powder"){
-        ctx.save(); ctx.fillStyle = rgba(col, 0.14 * alpha); ctx.fillRect(0, 0, CW, CH); ctx.restore();
-        for (k = 0; k < 240; k++){ t = rnd(); dot(t, 0.36 + t * 0.28); }
-      } else if (tech === "ombre"){
-        ctx.save();
+      var h0 = String(hex).replace("#", "");
+      if (h0.length === 3) h0 = h0.charAt(0)+h0.charAt(0)+h0.charAt(1)+h0.charAt(1)+h0.charAt(2)+h0.charAt(2);
+      var n0 = parseInt(h0, 16);
+      var RGB = [(n0 >> 16) & 255, (n0 >> 8) & 255, n0 & 255];
+      function rgbs(rgb, a){ return "rgba(" + Math.round(rgb[0]) + "," + Math.round(rgb[1]) + "," + Math.round(rgb[2]) + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")"; }
+      function shade(rgb, f, add){ return [rgb[0] * f + (add || 0), rgb[1] * f + (add || 0), rgb[2] * f + (add || 0)]; }
+
+      /* 1) 부드러운 페더 파우더 음영 — 겹겹이 안쪽으로 좁혀 채워 가장자리를 자연스럽게 페더링 */
+      function softFill(profile, strength){
+        if (strength <= 0.002) return;
         var g = ctx.createLinearGradient(sm[0].x, sm[0].y, sm[M].x, sm[M].y);
-        g.addColorStop(0, rgba(col, 0.03 * alpha)); g.addColorStop(1, rgba(col, 0.62 * alpha));
-        ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+        var stp = [0, 0.28, 0.62, 0.86, 1];
+        for (var si = 0; si < stp.length; si++){
+          var q = stp[si] * 4, a = Math.min(3, Math.floor(q)), b = Math.min(3, a + 1), f = q - a;
+          g.addColorStop(stp[si], rgbs(RGB, profile[a] * (1 - f) + profile[b] * f));
+        }
+        var K = 9;
+        ctx.save();
+        ctx.fillStyle = g;
+        for (var k = 1; k <= K; k++){
+          geom.bandPath(Math.pow(k / K, 0.72));
+          ctx.globalAlpha = Math.min(1, strength / K);
+          ctx.fill();
+        }
         ctx.restore();
-        for (k = 0; k < 110; k++){ t = 0.26 + rnd() * 0.74; if (rnd() < 0.12 + (t - 0.26) * 1.35) dot(t, 0.26 + (t - 0.26) * 0.85); }
+      }
+
+      /* 2) 미세 스티플(에어브러시) 점묘 — 가장자리로 갈수록 성기게 */
+      function stipple(attempts, weightFn, alphaFn, sizeMul){
+        ctx.save();
+        for (var k = 0; k < attempts; k++){
+          var t = rnd();
+          var w = weightFn(t);
+          if (w <= 0 || rnd() > w) continue;
+          var v = rnd() * 2 - 1;
+          if (rnd() < Math.abs(v) * Math.abs(v) * 0.85) continue;
+          var f0 = geom.frame(t);
+          var px = f0.x + f0.nx * (v * f0.h * 0.94), py = f0.y + f0.ny * (v * f0.h * 0.94);
+          var rad = (0.38 + rnd() * 0.72) * ks * (sizeMul || 1);
+          ctx.fillStyle = rgbs(RGB, alphaFn(t) * (0.5 + 0.5 * rnd()) * alpha);
+          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* 3) 실사 털 결 스트로크 — 앞머리 세로 → 중간 사선 → 꼬리 누운 결 · 모근 굵고 끝 뾰족 */
+      function hairAng(t){
+        if (t < 0.24) return -90 + (t / 0.24) * 22;
+        if (t < 0.58) return -68 + ((t - 0.24) / 0.34) * 26;
+        return -42 + ((t - 0.58) / 0.42) * 36;
+      }
+      function hair(opts){
+        var t = opts.t;
+        var f0 = geom.frame(t);
+        var hh = f0.h;
+        var v0 = opts.v0 != null ? opts.v0 : (-0.92 + rnd() * 1.0);
+        var rx = f0.x + f0.nx * (v0 * hh), ry = f0.y + f0.ny * (v0 * hh);
+        var th0 = (hairAng(t) + (rnd() * 2 - 1) * 5.5) * Math.PI / 180;
+        var sinUp = Math.max(0.24, -Math.sin(th0));
+        var targetV = 0.52 + rnd() * 0.44;
+        var len = Math.min(hh * 3.6, Math.max(hh * 0.8, (targetV - v0) * hh / sinUp)) * (opts.len || 1);
+        var bend = (opts.bend != null ? opts.bend : (7 + rnd() * 15)) * Math.PI / 180;
+        var wRoot = Math.max(0.5, (opts.w || 0.62 * ks)) * (0.82 + rnd() * 0.36);
+        var baseA = (opts.a != null ? opts.a : (0.46 + rnd() * 0.44)) * alpha;
+        var col = opts.col || shade(RGB, 0.78 + rnd() * 0.3, 0);
+        var SN = 6, px = [rx], py = [ry], aa = [th0];
+        var ang = th0, x = rx, y = ry, step = len / SN;
+        for (var j = 1; j <= SN; j++){
+          var fr = j / SN;
+          ang = th0 + bend * Math.pow(fr, 1.2);
+          x += outward * Math.cos(ang) * step; y += Math.sin(ang) * step;
+          px.push(x); py.push(y); aa.push(ang);
+        }
+        ctx.beginPath();
+        var jl, ox, oy, hl, tx, ty;
+        for (jl = 0; jl <= SN; jl++){
+          hl = (wRoot * Math.pow(1 - jl / SN, 1.15) + 0.05) / 2;
+          tx = outward * Math.cos(aa[jl]); ty = Math.sin(aa[jl]);
+          ox = -ty * hl; oy = tx * hl;
+          if (jl === 0) ctx.moveTo(px[0] + ox, py[0] + oy); else ctx.lineTo(px[jl] + ox, py[jl] + oy);
+        }
+        for (jl = SN; jl >= 0; jl--){
+          hl = (wRoot * Math.pow(1 - jl / SN, 1.15) + 0.05) / 2;
+          tx = outward * Math.cos(aa[jl]); ty = Math.sin(aa[jl]);
+          ox = -ty * hl; oy = tx * hl;
+          ctx.lineTo(px[jl] - ox, py[jl] - oy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = rgbs(col, baseA);
+        ctx.fill();
+      }
+
+      var i;
+      if (tech === "embo"){
+        /* 자연눈썹(엠보): 가늘고 날렵한 털 스트로크 90가닥(뒤 32 + 앞 58), 음영 거의 없음 */
+        softFill([0.35, 0.55, 0.55, 0.22], 0.10);
+        for (i = 0; i < 36; i++) hair({ t: 0.03 + rnd() * 0.92, w: 0.82 * ks, a: 0.30 + rnd() * 0.20, col: shade(RGB, 0.92, 16) });
+        for (i = 0; i < 66; i++) hair({ t: 0.02 + rnd() * 0.95, w: 0.62 * ks, a: 0.56 + rnd() * 0.40, col: shade(RGB, 0.70 + rnd() * 0.2, 0) });
+        stipple(130, function(t){ return 0.6; }, function(t){ return 0.44; }, 0.8);
+      } else if (tech === "combo"){
+        /* 콤보: 엠보 털 결(앞~중간) + 중간~꼬리 파우더 그라데이션 음영 */
+        softFill([0.10, 0.36, 0.85, 0.95], 0.58);
+        stipple(360, function(t){ return 0.25 + 0.9 * t; }, function(t){ return 0.16 + 0.34 * t; }, 1.0);
+        for (i = 0; i < 46; i++) hair({ t: 0.03 + rnd() * 0.60, w: 0.62 * ks, a: 0.55 + rnd() * 0.38, col: shade(RGB, 0.74 + rnd() * 0.18, 0) });
+        for (i = 0; i < 18; i++) hair({ t: 0.58 + rnd() * 0.38, w: 0.55 * ks, a: 0.30 + rnd() * 0.24, len: 0.86, col: shade(RGB, 0.86, 8) });
+      } else if (tech === "powder"){
+        /* 수지(파우더): 미세 점묘·에어브러시 질감 — 경계 하드엣지 없는 파우더 블렌딩 */
+        softFill([0.45, 0.88, 1.0, 0.72], 0.74);
+        stipple(620, function(t){ return 0.96; }, function(t){ return 0.14 + 0.26 * Math.min(1, t * 1.4); }, 1.15);
+        stipple(180, function(t){ return 0.9; }, function(t){ return 0.58; }, 0.62);
+      } else if (tech === "ombre"){
+        /* 옴브레: 앞머리 흐릿 → 산·꼬리로 갈수록 진해지는 그라데이션 파우더 */
+        softFill([0.0, 0.16, 0.72, 0.95], 0.90);
+        stipple(560, function(t){ return 0.05 + 1.0 * t; }, function(t){ return 0.06 + 0.42 * t; }, 1.15);
+        stipple(160, function(t){ return Math.max(0, t - 0.35) * 1.6; }, function(t){ return 0.55; }, 0.6);
       } else {
-        for (k = 0; k < 34; k++){ t = (k + rnd() * 0.8) / 34; stroke(t, 0.38 + rnd() * 0.18, 0.9, 0.42 + rnd() * 0.34); }
-        for (k = 0; k < 22; k++){ dot(rnd(), 0.34); }
+        /* 페더링: 결 사이가 살짝 비치는 가볍고 자연스러운 시스루 결 */
+        softFill([0.5, 0.72, 0.68, 0.4], 0.34);
+        stipple(240, function(t){ return 0.85; }, function(t){ return 0.46; }, 1.0);
+        for (i = 0; i < 58; i++) hair({ t: 0.03 + rnd() * 0.93, w: 0.55 * ks, a: 0.34 + rnd() * 0.30, len: 0.92 + rnd() * 0.16, col: shade(RGB, 0.88, 12) });
       }
     }
     var FONT_STACK = "Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
@@ -15066,29 +15255,29 @@
       if (st.showGuide) {
         var topY = hasP ? Math.max(0, Math.min(P.lA.y, P.lC.y, P.lE.y) - 28 * kE) : Math.round(CH * 0.12);
         if (A.el && A.er) {
-          seg({ x: Math.min(A.el.x, A.er.x) - 14 * gw, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14 * gw, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.85, 1.1 * gw);
+          seg({ x: Math.min(A.el.x, A.er.x) - 14 * gw, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14 * gw, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.6, 0.8 * gw);
         }
         if (A.nl && A.nr) {
-          seg(A.nl, A.nr, "#93c5fd", ga * 0.85, 1.1 * gw);
+          seg(A.nl, A.nr, "#93c5fd", ga * 0.6, 0.8 * gw);
           // 콧볼 → 위로 수직선 (앞머리 기준)
-          seg({ x: A.nl.x, y: A.nl.y }, { x: A.nl.x, y: topY }, "#93c5fd", ga * 0.9, 1.1 * gw);
-          seg({ x: A.nr.x, y: A.nr.y }, { x: A.nr.x, y: topY }, "#93c5fd", ga * 0.9, 1.1 * gw);
+          seg({ x: A.nl.x, y: A.nl.y }, { x: A.nl.x, y: topY }, "#93c5fd", ga * 0.62, 0.8 * gw);
+          seg({ x: A.nr.x, y: A.nr.y }, { x: A.nr.x, y: topY }, "#93c5fd", ga * 0.62, 0.8 * gw);
           // 콧볼 → 눈꼬리 연장 대각선 (꼬리 기준)
-          if (A.el) seg(A.nl, extend(A.nl, A.el, topY), "#93c5fd", ga * 0.9, 1.1 * gw, [5, 4]);
-          if (A.er) seg(A.nr, extend(A.nr, A.er, topY), "#93c5fd", ga * 0.9, 1.1 * gw, [5, 4]);
+          if (A.el) seg(A.nl, extend(A.nl, A.el, topY), "#93c5fd", ga * 0.62, 0.8 * gw, [5, 4]);
+          if (A.er) seg(A.nr, extend(A.nr, A.er, topY), "#93c5fd", ga * 0.62, 0.8 * gw, [5, 4]);
         }
         if (hasP) {
           var fx = Math.min(P.lA.x, P.rA.x) - 30 * kE, ftx = Math.max(P.lA.x, P.rA.x) + 30 * kE;
           var fy = (P.lA.y + P.rA.y) / 2;
-          seg({ x: fx, y: fy }, { x: ftx, y: fy }, "#93c5fd", ga * 0.8, 1 * gw);
+          seg({ x: fx, y: fy }, { x: ftx, y: fy }, "#93c5fd", ga * 0.58, 0.75 * gw);
           var py = (P.lC.y + P.rC.y) / 2;
-          seg({ x: Math.min(P.lC.x, P.rC.x) - 30 * kE, y: py }, { x: Math.max(P.lC.x, P.rC.x) + 30 * kE, y: py }, "#93c5fd", ga * 0.8, 1 * gw);
+          seg({ x: Math.min(P.lC.x, P.rC.x) - 30 * kE, y: py }, { x: Math.max(P.lC.x, P.rC.x) + 30 * kE, y: py }, "#93c5fd", ga * 0.58, 0.75 * gw);
           var ty = (P.lE.y + P.rE.y) / 2;
-          seg({ x: Math.min(P.lE.x, P.rE.x) - 20 * kE, y: ty }, { x: Math.max(P.lE.x, P.rE.x) + 20 * kE, y: ty }, "#93c5fd", ga * 0.8, 1 * gw);
+          seg({ x: Math.min(P.lE.x, P.rE.x) - 20 * kE, y: ty }, { x: Math.max(P.lE.x, P.rE.x) + 20 * kE, y: ty }, "#93c5fd", ga * 0.58, 0.75 * gw);
           // 좌우 대칭 연결 점선
-          seg(P.lA, P.rA, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
-          seg(P.lC, P.rC, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
-          seg(P.lE, P.rE, "#93c5fd", ga * 0.9, 1 * gw, [3, 3]);
+          seg(P.lA, P.rA, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
+          seg(P.lC, P.rC, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
+          seg(P.lE, P.rE, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
         }
       }
       /* SPINE */
@@ -15110,7 +15299,7 @@
           var o1 = sampleCR([OP.lA, OP.lB, OP.lC, OP.lD, OP.lE], 6);
           var o2 = sampleCR([OP.rA, OP.rB, OP.rC, OP.rD, OP.rE], 6);
           ctx.save();
-          ctx.lineWidth = 1.5 * gw; ctx.setLineDash([4, 3]); ctx.strokeStyle = rgba("#67e8f9", Math.min(1, ha + 0.25));
+          ctx.lineWidth = 0.9 * gw; ctx.setLineDash([4, 3]); ctx.strokeStyle = rgba("#67e8f9", Math.min(0.6, 0.55 * ha));
           ctx.beginPath(); ctx.moveTo(o1[0].x, o1[0].y);
           for (var oi = 1; oi < o1.length; oi++) ctx.lineTo(o1[oi].x, o1[oi].y);
           ctx.stroke();
@@ -15126,13 +15315,13 @@
         browBand(["rA","rB","rC","rD","rE"], st.color, ha);
       }
       /* 기준점 (콧볼·눈꼬리·눈머리) — 얼굴 크기에 비례 */
-      var rAnc = Math.max(1.7, 3.6 * kE), rPt = Math.max(2.0, 4.2 * kE);
+      var rAnc = Math.max(1.4, 2.2 * kE), rPt = Math.max(1.6, 2.2 * kE);
       ANC.forEach(function(k){
         if (!A[k]) return;
         ctx.save();
         ctx.beginPath(); ctx.arc(A[k].x, A[k].y, rAnc, 0, Math.PI * 2);
         ctx.fillStyle = "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(1, 1.5 * kE); ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE); ctx.stroke();
         ctx.restore();
       });
       /* 눈썹 포인트 A~E */
@@ -15142,8 +15331,8 @@
           if (!exporting && st.adjust) {
             ctx.save();
             ctx.beginPath(); ctx.arc(p.x, p.y, rPt, 0, Math.PI * 2);
-            ctx.fillStyle = "#111827"; ctx.fill();
-            ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(1.2, 2 * kE); ctx.stroke();
+            ctx.fillStyle = "rgba(17,24,39,.86)"; ctx.fill();
+            ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(0.9, 1.1 * kE); ctx.stroke();
             ctx.restore();
           }
         });
