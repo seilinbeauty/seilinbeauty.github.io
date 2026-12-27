@@ -883,9 +883,24 @@
   .cn-rc b{display:block;font-size:19px;font-weight:900;color:#111827;letter-spacing:-.03em;line-height:1.15;}
   .cn-rc span{display:block;font-size:10.5px;color:#6b7280;line-height:1.45;margin-top:3px;font-weight:500;}
   @media(max-width:560px){.cn-grid{gap:7px;}.cn-dcard{padding:9px 10px;}.cn-dcard-v{font-size:12px;}.cn-rc b{font-size:17px;}}
-  .cn-foot{display:flex;gap:8px;margin-top:12px;}
+  .cn-foot{display:flex;gap:8px;margin-top:12px;position:relative;}
   .cn-foot[hidden]{display:none;}
-  .cn-foot .cn-btn{flex:1 1 100%;width:100%;}
+  .cn-foot .cn-btn-main{flex:1 1 auto;width:auto;min-width:0;}
+  .cn-foot .cn-gear{flex:0 0 44px;width:44px;min-width:44px;padding:10px 0;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;}
+  /* 인쇄 용지 폭 설정 팝오버 (58mm 기본 / 80mm) */
+  .cn-paper-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:60;width:214px;max-width:100%;padding:10px;background:#fff;border:1px solid #d5d9df;border-radius:12px;box-shadow:0 12px 28px rgba(17,24,39,.16);text-align:left;}
+  .cn-paper-pop[hidden]{display:none;}
+  .cn-paper-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .cn-paper-t{font-size:12.5px;font-weight:800;color:#111827;letter-spacing:-.01em;line-height:1.2;}
+  .cn-paper-x{flex:0 0 auto;width:24px;height:24px;padding:0;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:800;color:#6b7280;cursor:pointer;line-height:1;}
+  .cn-paper-x:hover{background:#f3f4f6;color:#111827;}
+  .cn-paper-opts{display:flex;gap:6px;}
+  .cn-paper-opt{position:relative;flex:1 1 0;min-width:0;display:block;cursor:pointer;}
+  .cn-paper-opt input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .cn-paper-opt span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:8px 6px;border:1.5px solid #d5d9df;border-radius:10px;background:#fff;font-size:13px;font-weight:900;color:#374151;letter-spacing:-.01em;line-height:1.2;}
+  .cn-paper-opt input:checked + span{border-color:#111827;background:#111827;color:#fff;}
+  .cn-paper-opt input:focus-visible + span{outline:2px solid #2563eb;outline-offset:2px;}
+  .cn-paper-opt:hover input:not(:checked) + span{background:#f7f8fa;}
   .cn-btn{flex:1 1 auto;padding:10px 12px;border:1px solid #d5d9df;border-radius:10px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:800;color:#374151;cursor:pointer;line-height:1.2;}
   .cn-btn:hover{background:#f7f8fa;}
   .cn-btn-main{border-color:#111827;background:#111827;color:#fff;}
@@ -893,10 +908,9 @@
   /* 고객용 영수증 인쇄 — 평소에는 숨김, 인쇄(@media print)에서만 #cnPrintArea 만 출력 (58mm 감열지 · 흑백 고대비) */
   #cnPrintArea{display:none;}
   @media print{
-    @page{size:58mm auto;margin:2mm;}
     html,body{margin:0!important;padding:0!important;width:auto!important;height:auto!important;min-height:0!important;background:#fff!important;overflow:visible!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     body > *:not(#cnPrintArea){display:none!important;}
-    #cnPrintArea{display:block!important;box-sizing:border-box;width:54mm;max-width:100%;margin:0 auto;padding:0;background:#fff!important;color:#000!important;font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;font-size:9.5pt;line-height:1.42;font-weight:800;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;}
+    #cnPrintArea{display:block!important;box-sizing:border-box;max-width:100%;margin:0 auto;padding:0;background:#fff!important;color:#000!important;font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;font-size:9.5pt;line-height:1.42;font-weight:800;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;}
     #cnPrintArea *{box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:#000;box-shadow:none;text-shadow:none;font-family:inherit;font-weight:inherit;}
     #cnPrintArea .cn-rcpt-hd{border:1.6pt solid #000;border-radius:1.2mm;padding:1.6mm 1.4mm 1.4mm;text-align:center;}
     #cnPrintArea .cn-rcpt-store{font-size:8.5pt;font-weight:900;letter-spacing:.06em;line-height:1.25;}
@@ -917,7 +931,6 @@
     #cnPrintArea .cn-rcpt-ess-w{font-size:8.5pt;font-weight:800;line-height:1.35;margin-top:.3mm;}
     #cnPrintArea .cn-rcpt-ess-t{font-size:8.5pt;font-weight:700;line-height:1.4;margin-top:.3mm;}
     #cnPrintArea .cn-rcpt-empty{font-size:9pt;font-weight:800;text-align:center;padding:2mm 0;}
-    #cnPrintArea .cn-rcpt-foot{font-size:8pt;font-weight:800;text-align:center;line-height:1.4;padding-bottom:1mm;}
   }
   /* 추천 롯드 */
   .cn-rod{display:grid;grid-template-columns:156px minmax(0,1fr);gap:12px;align-items:center;}
@@ -1070,6 +1083,12 @@
   #blk-comp_rank-rank .rk-chart-card .rank-chart{max-height:360px;}
   @media(max-width:860px){
     #blk-comp_rank-rank .bench{grid-template-columns:minmax(0,1fr);}
+  }
+</style>
+<style id="cnPrintPageStyle">
+  @media print{
+    @page{size:58mm auto;margin:2mm;}
+    #cnPrintArea{width:54mm;}
   }
 </style>
 </head>
@@ -2598,7 +2617,6 @@
             <div class="cb-bar-i"><div class="cb-bar-l">눈꼬리 각도</div><div class="cb-bar-v is-long" id="clMTilt">—</div><div class="cb-bar-s" id="clMTiltS">좌 · 우</div></div>
             <div class="cb-bar-i"><div class="cb-bar-l">눈꺼풀–눈썹 간격</div><div class="cb-bar-v" id="clMGap">—</div><div class="cb-bar-s" id="clMGapS">—</div></div>
           </div>
-          <div class="cn-note">사진은 분석과 가이드에만 쓰이고 저장되지 않습니다. 가이드는 상담용 디자인 참고선입니다.</div>
         </div>
       </div>
       <div class="v2-block" id="blk-cl-report" data-k="cl-report">
@@ -2645,14 +2663,21 @@
                   <option value="심하게 손상">심하게 손상</option>
               </select>
             </div>
-            <input id="clMemo" class="inp lap-memo" placeholder="메모 (선택) · 예: 렌즈 착용, 눈 시림 민감" aria-label="메모 (선택)">
+            <input id="clMemo" class="inp lap-memo" placeholder="메모 (선택)" aria-label="메모 (선택)">
           </div>
           <button type="button" class="lap-run" id="clRun">다시 분석</button>
           <div id="clOut" class="cn-out is-empty">사진을 올리면 자동으로 상담 리포트를 분석합니다.</div>
           <div class="cn-foot" id="clFoot" hidden>
             <button type="button" class="cn-btn cn-btn-main" id="clPrint">인쇄</button>
+            <button type="button" class="cn-btn cn-gear" id="clPrintSet" aria-label="인쇄 용지 설정" aria-haspopup="true" aria-expanded="false" aria-controls="clPaperPop">⚙</button>
+            <div class="cn-paper-pop" id="clPaperPop" hidden role="group" aria-label="인쇄 용지 설정">
+              <div class="cn-paper-hd"><b class="cn-paper-t">인쇄 용지</b><button type="button" class="cn-paper-x" id="clPaperX" aria-label="닫기">✕</button></div>
+              <div class="cn-paper-opts" role="radiogroup" aria-label="인쇄 용지 폭">
+                <label class="cn-paper-opt"><input type="radio" name="clPaperW" value="58" data-cn-paper checked><span>58mm</span></label>
+                <label class="cn-paper-opt"><input type="radio" name="clPaperW" value="80" data-cn-paper><span>80mm</span></label>
+              </div>
+            </div>
           </div>
-            <div class="cn-note">미용 상담용 제안이며 의료 진단이 아닙니다. 사진은 분석에만 쓰이고 저장되지 않습니다.</div>
         </div>
       </div>
     </section>
@@ -2721,7 +2746,6 @@
               <button type="button" class="cb-btn" id="cbResetOff">사진 위치 초기화</button>
               <button type="button" class="cb-btn" id="cbResetAll">가이드 전체 초기화</button>
             </div>
-            <div class="cn-note">사진 잠금을 켜면 사진은 움직이지 않고 가이드·포인트만 이동합니다. 사진은 브라우저 메모리에서만 쓰이고 저장되지 않습니다.</div>
           </div>
           <div class="cb-techbar">
             <div class="cb-techrow"><span class="cb-tl">가이드선</span>
@@ -2767,7 +2791,6 @@
             <span><i style="background:#34d399;"></i>수평 높이선(A·C·E 높이 차)</span>
             <span><i style="background:#34d399;"></i>기준점(콧볼·눈꼬리·눈머리)</span>
           </div>
-          <div class="cn-note">사진은 분석과 가이드에만 쓰이고 저장되지 않습니다. 가이드는 상담용 디자인 참고선입니다.</div>
         </section>
       </div>
       <div class="v2-block" id="blk-cb-report" data-k="cb-report">
@@ -2784,18 +2807,24 @@
                   <option value="고객 요청대로">고객 요청대로</option>
                 </select>
               </div>
-              <div><label class="lbl" for="cbMemo">메모 (선택)</label><input id="cbMemo" class="inp" placeholder="예: 기존 눈썹 문신 흔적, 민감성 피부"></div>
+              <div><label class="lbl" for="cbMemo">메모 (선택)</label><input id="cbMemo" class="inp"></div>
             </div>
             <div class="btn-row"><button type="button" class="btn-primary" id="cbRun">다시 분석</button></div>
-            <div class="cn-note">사진은 분석에만 쓰이고 저장되지 않습니다.</div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2><p class="card-sub">추천 눈썹 모양·색상·두께·예상 유지 기간·주의사항을 상담용으로 정리합니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2></div></div>
             <div id="cbOut" class="cn-out is-empty">사진을 올리면 자동으로 상담 리포트를 분석합니다.</div>
             <div class="cn-foot" id="cbFoot" hidden>
               <button type="button" class="cn-btn cn-btn-main" id="cbPrint">인쇄</button>
+              <button type="button" class="cn-btn cn-gear" id="cbPrintSet" aria-label="인쇄 용지 설정" aria-haspopup="true" aria-expanded="false" aria-controls="cbPaperPop">⚙</button>
+              <div class="cn-paper-pop" id="cbPaperPop" hidden role="group" aria-label="인쇄 용지 설정">
+                <div class="cn-paper-hd"><b class="cn-paper-t">인쇄 용지</b><button type="button" class="cn-paper-x" id="cbPaperX" aria-label="닫기">✕</button></div>
+                <div class="cn-paper-opts" role="radiogroup" aria-label="인쇄 용지 폭">
+                  <label class="cn-paper-opt"><input type="radio" name="cbPaperW" value="58" data-cn-paper checked><span>58mm</span></label>
+                  <label class="cn-paper-opt"><input type="radio" name="cbPaperW" value="80" data-cn-paper><span>80mm</span></label>
+                </div>
+              </div>
             </div>
-            <div class="cn-note">미용 상담용 제안이며 의료 진단이 아닙니다. 사진은 분석에만 쓰이고 저장되지 않습니다.</div>
           </section>
         </div>
       </div>
@@ -13348,7 +13377,7 @@
       '<path d="' + dR + '" fill="url(#cnBg-' + uid + 'R)" stroke="' + dark + '" stroke-width="1"/>' +
       '<path d="' + topStr(sh.top) + '" fill="none" stroke="' + lite + '" stroke-width="1.4" opacity=".65" stroke-linecap="round"/>' +
       '<path d="' + topStr(mir(sh.top)) + '" fill="none" stroke="' + lite + '" stroke-width="1.4" opacity=".65" stroke-linecap="round"/>';
-    return '<svg class="cn-svg" viewBox="0 0 400 152" role="img" aria-label="추천 눈썹 모양 예상 미리보기 (참고용)">' + defs + body + '</svg>';
+    return '<svg class="cn-svg" viewBox="0 0 400 152" role="img" aria-label="추천 눈썹 모양 예상 미리보기">' + defs + body + '</svg>';
   }
 
   /* ── 캔버스 좌표 단일 변환 (속눈썹펌·반영구 공용) ──
@@ -13973,8 +14002,7 @@
   function cnEssPanelHtml(){
     var own = cnEssOwned();
     var h = '<div class="cn-ess-panel" hidden>' +
-      '<div class="cn-ess-panel-hd"><b>보유 제품 설정</b><button type="button" class="cn-btn" data-ess-close>닫기</button></div>' +
-      '<div class="cn-ess-panel-s">취급 중인 영양제를 체크하세요. 체크한 제품 중에서만 추천합니다. 선택은 이 브라우저에 저장됩니다.</div>';
+      '<div class="cn-ess-panel-hd"><b>보유 제품 설정</b><button type="button" class="cn-btn" data-ess-close>닫기</button></div>';
     CN_ESS_CATS.forEach(function(cat){
       h += '<div class="cn-ess-cat"><div class="cn-ess-cat-n">' + cnEsc(cat.name) + '</div>';
       cat.items.forEach(function(slug){
@@ -13992,11 +14020,10 @@
     window.__cnEssCtx = { hair: hair, damage: damage, pref: pref, measure: measure };
     var own = cnEssOwned();
     return '<div class="cn-sec cn-ess-sec" id="cnEssSec">' +
-      '<div class="cn-ess-hd"><div class="cn-sec-t" style="margin-bottom:0;">추천 영양제<small>보유 제품 중 모질·손상도·눈매 기준 (참고용)</small></div>' +
+      '<div class="cn-ess-hd"><div class="cn-sec-t" style="margin-bottom:0;">추천 영양제</div>' +
       '<button type="button" class="cn-ess-setb" data-ess-set aria-expanded="false">⚙ 보유 제품 설정</button></div>' +
       '<div id="cnEssList">' + cnEssListInner(own, hair, damage, pref, measure) + '</div>' +
       cnEssPanelHtml() +
-      '<div class="cn-rod-note">설정에서 체크한 보유 영양제 중 고객 상태에 맞는 1~2종만 안내합니다. 사용 시점과 효과는 매장 기준으로 조정해 안내해 주세요.</div>' +
       '</div>';
   }
   window.__cnEssImgLoad = function(img){ img.classList.add("is-ok"); if (img.naturalWidth && img.naturalWidth < 320) img.classList.add("is-small"); var ph = img.parentNode && img.parentNode.querySelector(".cn-ess-ph"); if (ph) ph.style.display = "none"; };
@@ -14049,7 +14076,7 @@
         cnKpi("연화 · 방치", time || "—", vTime) +
       '</div>' +
       '<div class="cn-sec">' +
-        '<div class="cn-sec-t">추천 시중 롯드<small>실사 제품 사진 · 참고용</small></div>' +
+        '<div class="cn-sec-t">추천 시중 롯드</div>' +
         '<div class="cn-rod">' +
           '<div class="cn-rod-svgwrap">' + cnRodSvg(rec.primary, "p") + '</div>' +
           '<div class="cn-rod-info">' +
@@ -14064,7 +14091,6 @@
         '</div>' +
         '<div class="cn-rod-alt" style="margin-top:6px;"><span class="cn-alt-b" style="background:#fff;"><b>롯드 굵기 리포트</b> · ' + cnEsc(cnClip(vRod || "—", 46)) + '</span></div>' +
         (rec.yeonhwa ? '<div class="cn-rod-sub">1제 연화 보조 언급 — 연화 롯드 (초슬림 I컬) · ' + cnEsc(cnSizeLabel([], "S")) + ' 함께 준비</div>' : '') +
-        '<div class="cn-rod-note">실제 판매 중인 롯드 기준 추천이며, 고객 속눈썹 길이·상태에 따라 사이즈는 조정합니다.</div>' +
       '</div>' +
       cnEssSectionHtml(essHair, essDmg, pref, measure) +
       '<div class="cn-grid">' +
@@ -14095,15 +14121,14 @@
     window.__cnBrowLastPrev = { shapeKey: last.shapeKey, shapeName: last.shapeName, hex: col.hex };
     var shapeSlug = CN_BROW_SLUG[last.shapeKey] || "softarch";
     return '<div class="cn-bimgs is-one">' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png?v=2" alt="추천 눈썹 모양 예상 미리보기 (참고용)" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
+        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png?v=2" alt="추천 눈썹 모양 예상 미리보기" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
       '</div>' +
-      '<div class="cn-sub-t" style="margin-bottom:4px;">실루엣 도식 · 추천 색상 반영</div>' +
       cnBrowSvg(last.shapeKey, col.hex, "pv") +
       '<div class="cn-brow-meta">' +
         '<span class="cn-chip-shape">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></span>' +
         '<span class="cn-swrow">' + sw + '</span>' +
       '</div>' +
-      '<div class="cn-rod-note" style="margin-top:6px;">추천 색상 ' + cnEsc(col.name || "—") + ' (예상 스타일 미리보기 · 참고용)</div>';
+      '<div class="cn-rod-note" style="margin-top:6px;">추천 색상 ' + cnEsc(col.name || "—") + '</div>';
   }
   window.__cnRefreshBrowPreview = function(){
     var el = document.getElementById("cnBrowPrev");
@@ -14144,7 +14169,7 @@
         cnKpi("예상 유지", keep || "—", "") +
       '</div>' +
       '<div class="cn-sec">' +
-        '<div class="cn-sec-t">추천 눈썹 모양 미리보기<small>예상 스타일 미리보기 (참고용)</small></div>' +
+        '<div class="cn-sec-t">추천 눈썹 모양 미리보기</div>' +
         '<div id="cnBrowPrev">' + cnBrowPrevInner() + '</div>' +
       '</div>' +
       '<div class="cn-grid">' +
@@ -14185,10 +14210,57 @@
       '<div class="cn-rcpt-title">' + cnEsc(title) + '</div>' +
       '<div class="cn-rcpt-date">' + cnRcptNow() + '</div></div>';
   }
-  function cnRcptFoot(){
-    return '<div class="cn-rcpt-hr"></div><div class="cn-rcpt-foot">미용 상담용 제안이며 의료 진단이 아닙니다.</div>';
-  }
   function cnRcptClear(){ var pa = document.getElementById("cnPrintArea"); if (pa) pa.innerHTML = ""; }
+
+  /* ── 인쇄 용지 폭 설정 (58mm 기본 / 80mm) — localStorage cn_print_width_v1 공유 · <style id="cnPrintPageStyle"> 갱신 ── */
+  var CN_PAPER_KEY = "cn_print_width_v1";
+  function cnPaperNorm(w){ return String(w) === "80" ? "80" : "58"; }
+  function cnPaperGet(){
+    var v = "";
+    try { v = localStorage.getItem(CN_PAPER_KEY) || ""; } catch (e) {}
+    return cnPaperNorm(v);
+  }
+  function cnPaperCss(w){
+    if (cnPaperNorm(w) === "80"){
+      return "@media print{@page{size:80mm auto;margin:3mm;}"
+        + "#cnPrintArea{width:74mm;font-size:11.5pt;line-height:1.45;}"
+        + "#cnPrintArea .cn-rcpt-hd{border-width:1.8pt;border-radius:1.5mm;padding:2.4mm 2mm 2mm;}"
+        + "#cnPrintArea .cn-rcpt-store{font-size:10pt;}"
+        + "#cnPrintArea .cn-rcpt-title{font-size:19pt;margin-top:1.3mm;}"
+        + "#cnPrintArea .cn-rcpt-date{font-size:9.5pt;margin-top:1.3mm;}"
+        + "#cnPrintArea .cn-rcpt-hr{margin:3mm 0;}"
+        + "#cnPrintArea .cn-rcpt-box{border-width:1.2pt;border-radius:1.5mm;padding:2mm 2.2mm 2.2mm;margin-top:2.2mm;}"
+        + "#cnPrintArea .cn-rcpt-lb{font-size:9.5pt;padding-bottom:.8mm;margin-bottom:1.3mm;}"
+        + "#cnPrintArea .cn-rcpt-v{font-size:11.5pt;line-height:1.5;}"
+        + "#cnPrintArea .cn-rcpt-tag{font-size:10pt;border-radius:1.4mm;padding:.5mm 1.6mm;margin-bottom:1.2mm;}"
+        + "#cnPrintArea .cn-rcpt-row{gap:2mm;}"
+        + "#cnPrintArea .cn-rcpt-k{font-size:9.5pt;border-radius:1.1mm;padding:.3mm 1.3mm;}"
+        + "#cnPrintArea .cn-rcpt-big{font-size:18pt;}"
+        + "#cnPrintArea .cn-rcpt-big2{font-size:14.5pt;}"
+        + "#cnPrintArea .cn-rcpt-sub{font-size:10pt;margin-top:.8mm;}"
+        + "#cnPrintArea .cn-rcpt-ess + .cn-rcpt-ess{margin-top:1.8mm;padding-top:1.8mm;}"
+        + "#cnPrintArea .cn-rcpt-ess-n{font-size:12pt;}"
+        + "#cnPrintArea .cn-rcpt-ess-w{font-size:10pt;margin-top:.5mm;}"
+        + "#cnPrintArea .cn-rcpt-ess-t{font-size:10pt;margin-top:.5mm;}"
+        + "#cnPrintArea .cn-rcpt-empty{font-size:11pt;padding:3mm 0;}}";
+    }
+    return "@media print{@page{size:58mm auto;margin:2mm;}#cnPrintArea{width:54mm;}}";
+  }
+  function cnPaperApply(w){
+    w = cnPaperNorm(w);
+    var st = document.getElementById("cnPrintPageStyle");
+    if (st) st.textContent = cnPaperCss(w);
+    Array.prototype.forEach.call(document.querySelectorAll("input[data-cn-paper]"), function(r){ r.checked = (r.value === w); });
+    return w;
+  }
+  function cnPaperSet(w){
+    w = cnPaperNorm(w);
+    try { localStorage.setItem(CN_PAPER_KEY, w); } catch (e) {}
+    return cnPaperApply(w);
+  }
+  window.__cnPrintWidth = function(){ return cnPaperGet(); };
+  window.__cnPrintWidthSet = function(w){ return cnPaperSet(w); };
+  cnPaperApply(cnPaperGet());
 
   /* 속눈썹펌 고객용 상담 카드 — 추천 컬 · 눈매 진단 · 목표 디자인 · 시술 후 관리 · 리터치 시기 · 추천 영양제 · 주의사항 */
   window.__cnLashReceiptHtml = function(txt, pref, measure){
@@ -14246,7 +14318,7 @@
     body += cnRcptBox("추천 영양제", essHtml);
     body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution) : "");
     if (!body) body = '<div class="cn-rcpt-empty">상담 내용을 불러오지 못했습니다. 다시 분석해 주세요.</div>';
-    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 진단서") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
+    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 진단서") + '<div class="cn-rcpt-hr"></div>' + body + '</div>';
   };
 
   /* 반영구 고객용 상담 카드 — 추천 눈썹 모양 · 추천 색상 · 예상 유지 기간 · 눈썹 진단 · 주의사항 */
@@ -14278,7 +14350,7 @@
     body += cnRcptBox("눈썹 진단", diag);
     body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution) : "");
     if (!body) body = '<div class="cn-rcpt-empty">상담 내용을 불러오지 못했습니다. 다시 분석해 주세요.</div>';
-    return '<div class="cn-rcpt">' + cnRcptHead("반영구 진단서") + '<div class="cn-rcpt-hr"></div>' + body + cnRcptFoot() + '</div>';
+    return '<div class="cn-rcpt">' + cnRcptHead("반영구 진단서") + '<div class="cn-rcpt-hr"></div>' + body + '</div>';
   };
 
   /* ── 가이드 조건 칩 (2026-12-27): 숨은 select(clPref·clHairType·clDamage) 값을 칩 버튼으로 고른다 ── */
@@ -14996,6 +15068,7 @@
     });
     /* 인쇄 — 고객용 상담 카드를 #cnPrintArea 에 채우고 인쇄 미리보기를 연다 */
     if (printBtn) printBtn.addEventListener("click", function(){
+      cnPaperApply(cnPaperGet());
       var pa = document.getElementById("cnPrintArea");
       if (pa) pa.innerHTML = window.__cnLashReceiptHtml(lastRaw, lastPref || $("clPref").value, lastMeasure || measure());
       window.print();
@@ -16063,6 +16136,7 @@
     run.addEventListener("click", function(){ runAnalysis(); });
     /* 인쇄 — 고객용 상담 카드를 #cnPrintArea 에 채우고 인쇄 미리보기를 연다 */
     if (printBtn) printBtn.addEventListener("click", function(){
+      cnPaperApply(cnPaperGet());
       var pa = document.getElementById("cnPrintArea");
       if (pa) pa.innerHTML = window.__cnBrowReceiptHtml(lastRaw, lastPref || $("cbPref").value, lastMeasure || symMetrics());
       window.print();
@@ -16080,6 +16154,43 @@
     syncZoomUI();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
+  })();
+
+  /* ── 인쇄 용지 설정(⚙) 팝오버 — 속눈썹펌·반영구 공통 ── */
+  (function(){
+    var pairs = [["clPrintSet", "clPaperPop", "clPaperX"], ["cbPrintSet", "cbPaperPop", "cbPaperX"]];
+    function closeAll(except){
+      pairs.forEach(function(p){
+        var pop = $(p[1]), btn = $(p[0]);
+        if (!pop || pop === except) return;
+        pop.hidden = true; if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+    }
+    pairs.forEach(function(p){
+      var btn = $(p[0]), pop = $(p[1]), x = $(p[2]);
+      if (!btn || !pop) return;
+      function toggle(open){
+        var willOpen = (open == null) ? pop.hidden : !!open;
+        closeAll(pop);
+        pop.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      }
+      btn.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
+      if (x) x.addEventListener("click", function(){ toggle(false); try { btn.focus(); } catch (err) {} });
+      pop.addEventListener("click", function(e){ e.stopPropagation(); });
+      Array.prototype.forEach.call(pop.querySelectorAll("input[data-cn-paper]"), function(r){
+        r.addEventListener("change", function(){
+          if (!r.checked) return;
+          cnPaperSet(r.value);
+          toggle(false);
+        });
+      });
+    });
+    document.addEventListener("click", function(){ closeAll(null); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeAll(null); });
+    window.addEventListener("storage", function(e){
+      if (e && e.key === CN_PAPER_KEY) cnPaperApply(cnPaperNorm(e.newValue));
+    });
   })();
 
   /* ── 가이드 대분류 잠금 게이트 (세션 유지, 평문 비밀번호 미노출) ── */
