@@ -738,7 +738,7 @@
     .ao-bar .ao-rerun { flex: 1 1 auto; }
   }
 
-  /* ── 컨설팅: 속눈썹펌·반영구 사진 상담 (2026-12-26) ───────────────────── */
+  /* ── 가이드: 속눈썹펌·반영구 사진 상담 (2026-12-26) ───────────────────── */
   .cn-upload{border:1.5px dashed #d5d9df;border-radius:14px;background:#fafbfc;padding:26px 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
   .cn-upload:hover,.cn-upload.is-over{border-color:#e11d48;background:#fff5f7;}
   .cn-upload b{display:block;font-size:14px;font-weight:800;color:#111827;}
@@ -757,6 +757,15 @@
   .cb-btn.is-on{background:#111827;border-color:#111827;color:#fff;}
   .cb-btn.cb-primary{background:#111827;border-color:#111827;color:#fff;}
   .cb-btn.cb-lock.is-on{background:#be123c;border-color:#be123c;color:#fff;}
+  /* 캔버스 확대·축소 컨트롤 (− / 배율 / +) — 기존 툴바 안쪽의 작은 묶음 */
+  .cb-zoom{display:inline-flex;align-items:stretch;border:1px solid #d5d9df;border-radius:9px;background:#fff;overflow:hidden;flex:0 0 auto;margin-left:auto;}
+  .cb-zoom-b{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:32px;padding:0 8px;border:0;border-left:1px solid #e5e7eb;background:#fff;color:#374151;font-size:13px;font-weight:800;font-family:inherit;line-height:1;cursor:pointer;}
+  .cb-zoom-b:first-child{border-left:0;font-size:15px;}
+  .cb-zoom-b:hover{background:#f7f8fa;}
+  .cb-zoom-b:active{background:#eef1f5;}
+  .cb-zoom-b:disabled{opacity:.4;cursor:not-allowed;}
+  .cb-zoom-b.cb-zoom-pct{min-width:50px;font-size:11.5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .cb-symbtns{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
   .cb-help{margin-top:9px;padding:10px 12px;border-radius:10px;background:#fbfcfd;border:1px solid #eef1f5;font-size:11.5px;line-height:1.65;color:#4b5563;}
   .cb-help b{color:#111827;}
   .cb-tabs{display:flex;gap:4px;margin-top:12px;border-bottom:1px solid var(--line);}
@@ -793,7 +802,7 @@
     .cb-hint{display:none;}
     .cb-btn{padding:8px 10px;font-size:11.5px;}
   }
-  /* ── 컨설팅 상담 리포트 — 프로그램형 결과 카드 + 가이드 분석 (2026-12-26) ── */
+  /* ── 가이드 상담 리포트 — 프로그램형 결과 카드 + 가이드 분석 (2026-12-26) ── */
   #blk-cl-report .bench, #blk-cb-report .bench{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);}
   @media(max-width:860px){#blk-cl-report .bench, #blk-cb-report .bench{grid-template-columns:minmax(0,1fr);}}
   .cn-out.is-report{white-space:normal;padding:0;background:transparent;border:0;min-height:0;font-size:13px;line-height:1.5;color:#111827;word-break:keep-all;}
@@ -920,12 +929,15 @@
   .cb-bar-v{font-size:20px;font-weight:900;color:#111827;letter-spacing:-.03em;line-height:1.15;margin-top:5px;word-break:keep-all;}
   .cb-bar-v.is-rose{color:#be123c;}
   .cb-bar-v.is-ok{color:#047857;}
+  .cb-bar-v.is-warn{color:#b45309;}
   .cb-bar-v.is-long{font-size:15px;}
   .cb-bar-s{margin-top:4px;font-size:10px;color:#6b7280;line-height:1.4;word-break:keep-all;}
   .cb-bar.cl-bar4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .cb-bar.cb-bar6{grid-template-columns:repeat(3,minmax(0,1fr));}
   @media(max-width:560px){
     .cb-bar{gap:6px;}
     .cb-bar.cl-bar4{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .cb-bar.cb-bar6{grid-template-columns:repeat(2,minmax(0,1fr));}
     .cb-bar-i{padding:8px 8px 7px;border-radius:10px;}
     .cb-bar-l{font-size:9.5px;}
     .cb-bar-v{font-size:16px;}
@@ -947,7 +959,41 @@
   .cn-im-tag{font-size:9.5px;font-weight:800;color:#fff;background:#e11d48;border-radius:6px;padding:2px 5px;line-height:1.1;}
   .cn-im.is-second .cn-im-tag{background:#9ca3af;}
   .cn-im-cap small{margin-left:auto;font-size:9.5px;font-weight:600;color:#9ca3af;}
+  .cn-kpi.is-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  @media(max-width:560px){.cn-kpi.is-3{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  /* 속눈썹펌 가이드 — 추천 영양제 카드 (4:3 실물 사진 자리 + 사용 시점 + 1줄 장점) */
+  .cn-ess-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
+  .cn-ess{margin:0;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;min-width:0;display:flex;flex-direction:column;}
+  .cn-ess-box{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;}
+  .cn-ess-img{display:none;width:100%;height:100%;object-fit:contain;background:#fff;}
+  .cn-ess-img.is-ok{display:block;}
+  .cn-ess-img.is-ok.is-small{width:auto;height:auto;max-width:72%;max-height:72%;}   /* 원본이 작은 제품(미장풍·베이글에스)은 늘리지 않고 여백 두고 표시 */
+  .cn-ess-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:11px;font-weight:700;color:#6b7280;background:#f3f4f6;letter-spacing:-.01em;}
+  .cn-ess-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .cn-ess-when{align-self:flex-start;font-size:9.5px;font-weight:800;color:#be123c;background:#fff1f2;border:1px solid #fecdd3;border-radius:999px;padding:2px 7px;line-height:1.25;white-space:nowrap;}
+  .cn-ess-name{font-size:12.5px;font-weight:900;color:#111827;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;}
+  .cn-ess-benefit{font-size:11px;font-weight:600;color:#4b5563;line-height:1.45;word-break:keep-all;}
+  .cn-ess-why{font-size:10px;font-weight:700;color:#047857;line-height:1.4;word-break:keep-all;}
+  .cn-ess-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}
+  .cn-ess-setb{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border:1px solid #d5d9df;border-radius:8px;background:#fff;color:#374151;font-family:inherit;font-size:10.5px;font-weight:800;line-height:1.2;cursor:pointer;white-space:nowrap;}
+  .cn-ess-setb:hover{background:#f7f8fa;}
+  .cn-ess-setb.is-main{padding:8px 12px;font-size:12px;background:#111827;border-color:#111827;color:#fff;}
+  .cn-ess-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border:1px dashed #d5d9df;border-radius:12px;background:#fbfcfd;font-size:12px;font-weight:700;color:#4b5563;text-align:center;line-height:1.5;}
+  .cn-ess-panel{margin-top:8px;padding:10px 11px;border:1px solid #e5e7eb;border-radius:12px;background:#fbfcfd;}
+  .cn-ess-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .cn-ess-panel-hd b{font-size:12.5px;font-weight:900;color:#111827;}
+  .cn-ess-panel-s{margin-top:5px;font-size:10.5px;color:#6b7280;line-height:1.45;word-break:keep-all;}
+  .cn-ess-cat{margin-top:9px;}
+  .cn-ess-cat-n{font-size:11px;font-weight:900;color:#be123c;letter-spacing:-.01em;margin-bottom:4px;}
+  .cn-ess-opt{display:flex;align-items:flex-start;gap:7px;padding:6px 4px;border-top:1px solid #eef1f5;cursor:pointer;}
+  .cn-ess-opt input{margin-top:2px;width:16px;height:16px;accent-color:#111827;flex:0 0 auto;}
+  .cn-ess-opt-b{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0;}
+  .cn-ess-opt-b b{font-size:11.5px;font-weight:800;color:#111827;word-break:keep-all;}
+  .cn-ess-opt-b em{font-style:normal;font-size:9.5px;font-weight:800;color:#be123c;background:#fff1f2;border:1px solid #fecdd3;border-radius:999px;padding:1px 6px;white-space:nowrap;}
+  .cn-ess-opt-b small{flex:1 0 100%;font-size:10.5px;color:#4b5563;line-height:1.4;word-break:keep-all;}
+  .cn-ess-opt-b i{flex:1 0 100%;font-style:normal;font-size:9.5px;color:#6b7280;line-height:1.35;}
   .cn-bimgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .cn-bimgs.is-one{grid-template-columns:minmax(0,1fr);}
   .cn-bim{margin:0;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fbfcfd;min-width:0;}
   .cn-bim-box{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fbfcfd;}
   .cn-bim-box img{display:block;width:100%;height:100%;object-fit:cover;}
@@ -955,7 +1001,7 @@
   .cn-bim-cap{padding:6px 9px;font-size:10.5px;font-weight:800;color:#374151;background:#fff;border-top:1px solid #eef1f5;line-height:1.25;word-break:keep-all;}
   .cn-bim-cap b{color:#be123c;}
   .cb-techrow .cb-mini{padding:5px 9px;font-size:10.5px;}
-  /* 컨설팅 대분류 잠금 게이트 (비밀번호, 같은 탭 세션 유지) */
+  /* 가이드 대분류 잠금 게이트 (비밀번호, 같은 탭 세션 유지) */
   #view-v_consult_lash, #view-v_consult_brow{position:relative;}
   .cn-gate{position:absolute;inset:0;z-index:30;background:#f7f8fa;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 40px;border-radius:16px;}
   .cn-gate[hidden]{display:none;}
@@ -1034,7 +1080,7 @@
       <button type="button" class="ct-tab" data-group="f_blog" role="tab" aria-selected="false" aria-expanded="false">블로그</button>
       <button type="button" class="ct-tab" data-group="f_sns" role="tab" aria-selected="false" aria-expanded="false">인스타</button>
       <button type="button" class="ct-tab" data-group="f_crm" role="tab" aria-selected="false" aria-expanded="false">CRM</button>
-      <button type="button" class="ct-tab" data-group="f_consult" role="tab" aria-selected="false" aria-expanded="false">컨설팅<span class="sf-lock" aria-label="잠금">🔒</span></button>
+      <button type="button" class="ct-tab" data-group="f_consult" role="tab" aria-selected="false" aria-expanded="false">가이드<span class="sf-lock" aria-label="잠금">🔒</span></button>
     </div>
     <div class="side-folder is-mo-on" data-folder="f_diag">
       <button type="button" class="sf-head" aria-expanded="true"><span>매장·진단</span><span class="sf-arrow">▾</span></button>
@@ -1071,10 +1117,10 @@
       </nav>
     </div>
     <div class="side-folder is-closed" data-folder="f_consult">
-      <button type="button" class="sf-head" aria-expanded="false"><span>컨설팅<span class="sf-lock" aria-label="잠금">🔒</span></span><span class="sf-arrow">▾</span></button>
+      <button type="button" class="sf-head" aria-expanded="false"><span>가이드<span class="sf-lock" aria-label="잠금">🔒</span></span><span class="sf-arrow">▾</span></button>
       <nav class="side-nav sf-body">
-        <button type="button" class="s-btn" data-view="v_consult_lash" data-tab="consult_lash"><span>속눈썹펌 컨설팅</span></button>
-        <button type="button" class="s-btn" data-view="v_consult_brow" data-tab="consult_brow"><span>반영구 컨설팅</span></button>
+        <button type="button" class="s-btn" data-view="v_consult_lash" data-tab="consult_lash"><span>속눈썹펌 가이드</span></button>
+        <button type="button" class="s-btn" data-view="v_consult_brow" data-tab="consult_brow"><span>반영구 가이드</span></button>
       </nav>
     </div>
   </aside>
@@ -2522,9 +2568,9 @@
       <div class="cn-gate" id="clGate" role="dialog" aria-modal="true" aria-labelledby="clGateT">
         <div class="cn-gate-in">
           <div class="cn-gate-ico">🔒</div>
-          <b id="clGateT">컨설팅 잠금</b>
-          <p>비밀번호를 입력하면 속눈썹펌 컨설팅 화면이 열립니다.</p>
-          <input type="password" id="clGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="컨설팅 비밀번호">
+          <b id="clGateT">가이드 잠금</b>
+          <p>비밀번호를 입력하면 속눈썹펌 가이드 화면이 열립니다.</p>
+          <input type="password" id="clGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="가이드 비밀번호">
           <div class="cn-gate-err" id="clGateErr" aria-live="polite"></div>
           <button type="button" class="btn-primary cn-gate-btn" id="clGateBtn">열기</button>
         </div>
@@ -2532,8 +2578,8 @@
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 사진 상담</span>
-          <h1 class="v2-title">속눈썹펌 컨설팅</h1>
-          <p class="v2-desc">고객 눈 사진을 올리면 눈매를 자동으로 인식해 가이드를 놓고, 추천 컬·롯드·약제 강도와 목표 디자인을 상담 리포트로 정리합니다.</p>
+          <h1 class="v2-title">속눈썹펌 가이드</h1>
+          <p class="v2-desc">고객 눈 사진을 올리면 눈매를 자동으로 인식해 가이드를 놓고, 추천 컬·롯드·추천 영양제·약제 강도와 목표 디자인을 상담 리포트로 정리합니다.</p>
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>사진·눈매 가이드</span><span class="v2-flow-i"><i>02</i>상세 분석</span><span class="v2-flow-i"><i>03</i>상담 리포트</span></div>
         </div>
       </div>
@@ -2557,10 +2603,17 @@
             ① <b>+ 사진 추가</b>로 고객 눈 사진을 올리면 눈매를 자동으로 인식해 가이드를 배치합니다.<br>
             ② 자동 인식이 안 되면 <b>점 직접 배치</b>로 기준점을 만든 뒤 눈머리·눈꼬리·상·하안검·동공·눈썹 기준점을 끌어 맞추면 아래 분석 수치가 바로 바뀝니다.<br>
             ③ <b>라벨</b>을 켜면 기준점 이름이 겹치지 않게 표시되고, 점을 끌면 그 점의 이름만 크게 보입니다. <b>사진 잠금</b>을 켜면 사진은 그대로 두고 가이드·기준점만 움직입니다.<br>
-            ④ <b>저장</b>을 누르면 가이드선을 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
+            ④ 캔버스는 <b>− / 배율 / +</b> 버튼, 두 손가락 핀치, PC 휠로 1×~4× 확대·축소합니다. 확대 상태에서 빈 곳을 끌면 화면이 이동하고, 점을 잡으면 점이 움직입니다. 배율을 누르면 1×로 돌아갑니다.<br>
+            ⑤ <b>저장</b>을 누르면 가이드선을 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
           </div>
           <div class="cb-techbar">
-            <div class="cb-techrow"><span class="cb-tl">가이드선 투명도</span><input type="range" id="clGuideOp" min="10" max="100" value="60" aria-label="가이드선 투명도"><em class="cb-tv" id="clGuideOpV">60%</em></div>
+            <div class="cb-techrow"><span class="cb-tl">가이드선 투명도</span><input type="range" id="clGuideOp" min="10" max="100" value="60" aria-label="가이드선 투명도"><em class="cb-tv" id="clGuideOpV">60%</em>
+            <span class="cb-zoom" role="group" aria-label="사진 확대·축소">
+              <button type="button" class="cb-zoom-b" id="clZoomOut" aria-label="축소" title="축소">−</button>
+              <button type="button" class="cb-zoom-b cb-zoom-pct" id="clZoomPct" aria-label="배율 100%로 초기화" title="눌러서 100%로 되돌리기">100%</button>
+              <button type="button" class="cb-zoom-b" id="clZoomIn" aria-label="확대" title="확대">+</button>
+            </span>
+            </div>
           </div>
           <div class="cb-stage" id="clStage">
             <canvas id="clCanvas" aria-label="눈매 가이드 편집 화면"></canvas>
@@ -2597,13 +2650,29 @@
                   <option value="고객 요청대로">고객 요청대로</option>
                 </select>
               </div>
+              <div>
+                <label class="lbl" for="clHairType">모질</label>
+                <select id="clHairType" class="sel">
+                  <option value="가늘고 약함">가늘고 약함</option>
+                  <option value="보통" selected>보통</option>
+                  <option value="굵고 숱 많음">굵고 숱 많음</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="clDamage">손상도</label>
+                <select id="clDamage" class="sel">
+                  <option value="건강함" selected>건강함</option>
+                  <option value="약간 손상">약간 손상</option>
+                  <option value="심하게 손상">심하게 손상</option>
+                </select>
+              </div>
               <div><label class="lbl" for="clMemo">메모 (선택)</label><input id="clMemo" class="inp" placeholder="예: 렌즈 착용, 눈 시림 민감"></div>
             </div>
             <div class="btn-row"><button type="button" class="btn-primary" id="clRun">사진 분석</button></div>
             <div class="cn-note">사진은 분석에만 쓰이고 저장되지 않습니다.</div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2><p class="card-sub">추천 컬·추천 롯드·약제 강도·연화 방치 시간·목표 디자인·주의사항을 상담용으로 정리합니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2><p class="card-sub">추천 컬·추천 롯드·추천 영양제·약제 강도·연화 방치 시간·목표 디자인·주의사항을 상담용으로 정리합니다.</p></div></div>
             <div id="clOut" class="cn-out is-empty">1번 영역에 사진을 올리고 ‘사진 분석’을 눌러 주세요.</div>
             <div class="cn-foot" id="clFoot" hidden>
               <button type="button" class="cn-btn cn-btn-main" id="clCopy">전체 리포트 복사</button>
@@ -2619,9 +2688,9 @@
       <div class="cn-gate" id="cbGate" role="dialog" aria-modal="true" aria-labelledby="cbGateT">
         <div class="cn-gate-in">
           <div class="cn-gate-ico">🔒</div>
-          <b id="cbGateT">컨설팅 잠금</b>
-          <p>비밀번호를 입력하면 반영구 컨설팅 화면이 열립니다.</p>
-          <input type="password" id="cbGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="컨설팅 비밀번호">
+          <b id="cbGateT">가이드 잠금</b>
+          <p>비밀번호를 입력하면 반영구 가이드 화면이 열립니다.</p>
+          <input type="password" id="cbGatePw" class="cn-gate-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="가이드 비밀번호">
           <div class="cn-gate-err" id="cbGateErr" aria-live="polite"></div>
           <button type="button" class="btn-primary cn-gate-btn" id="cbGateBtn">열기</button>
         </div>
@@ -2629,8 +2698,8 @@
       <div class="v2-hero">
         <div class="v2-hero-l">
           <span class="v2-eyebrow">DIA MARKETING PRO · 사진 상담</span>
-          <h1 class="v2-title">반영구 컨설팅</h1>
-          <p class="v2-desc">고객 얼굴 사진으로 눈썹 비율·대칭 가이드를 맞추고, 눈썹 모양·시술 조합·색상 상담 리포트를 만듭니다.</p>
+          <h1 class="v2-title">반영구 가이드</h1>
+          <p class="v2-desc">고객 얼굴 사진으로 눈썹 좌우 대칭을 분석·교정하고, 눈썹 모양·색상 상담 리포트를 만듭니다.</p>
           <div class="v2-flow"><span class="v2-flow-i"><i>01</i>사진 배치</span><span class="v2-flow-i"><i>02</i>가이드 조정</span><span class="v2-flow-i"><i>03</i>상담 리포트</span></div>
         </div>
       </div>
@@ -2640,7 +2709,6 @@
           <div class="cb-top">
             <button type="button" class="cb-btn cb-primary" id="cbAdd">+ 사진 추가</button>
             <button type="button" class="cb-btn" id="cbAuto">얼굴 기준 자동 인식·배치</button>
-            <button type="button" class="cb-btn" id="cbSymBtn">대칭 맞추기</button>
             <button type="button" class="cb-btn" id="cbSave">저장</button>
             <button type="button" class="cb-btn cb-lock" id="cbLock" aria-pressed="false">사진 잠금</button>
             <button type="button" class="cb-btn" id="cbUndo" aria-label="실행 취소" title="실행 취소">↶</button>
@@ -2651,10 +2719,10 @@
           <div id="cbHelp" class="cb-help" hidden>
             <b>사용법</b><br>
             ① <b>+ 사진 추가</b>로 고객 얼굴 사진을 올리면 얼굴·눈썹을 자동으로 인식해 눈썹 포인트(A~E)를 배치하고 좌우 대칭까지 맞춥니다.<br>
-            ② 다시 인식하려면 <b>얼굴 기준 자동 인식·배치</b>, 손으로 보정한 뒤 대칭을 다시 잡으려면 <b>대칭 맞추기</b>를 누릅니다.<br>
+            ② 다시 인식하려면 <b>얼굴 기준 자동 인식·배치</b>를 누릅니다. 캔버스 위 <b>대칭 맞추기</b>의 <b>좌 → 우 복사 · 우 → 좌 복사 · 평균 대칭</b>으로 좌우 눈썹을 바로 맞추고, 실수하면 <b>↶</b>로 되돌립니다.<br>
             ③ 둥근 점을 끌어 위치를 조정합니다. <b>사진 잠금</b>을 켜면 사진은 그대로 두고 가이드·포인트만 움직입니다.<br>
-            ④ <b>시술 기법</b>과 <b>눈썹 색상</b>을 고르면 아웃라인 안쪽 결·음영이 바로 바뀝니다. 비율 프리셋과 패턴 숫자로 기준점을 중심으로 가이드를 다시 그립니다.<br>
-            ⑤ <b>저장</b>을 누르면 가이드선·기법 오버레이를 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
+            ④ 비율 프리셋과 패턴 숫자로 기준점을 중심으로 가이드를 다시 그립니다. 캔버스는 <b>− / 배율 / +</b> 버튼, 두 손가락 핀치, PC 휠로 1×~4× 확대·축소하고, 확대 상태에서 빈 곳을 끌면 화면이 이동합니다.<br>
+            ⑤ <b>저장</b>을 누르면 가이드선·모양선을 합성한 PNG 이미지로 내려받습니다. 사진은 서버에 저장되지 않습니다.
           </div>
           <div class="cb-tabs" role="tablist">
             <button type="button" class="cb-tab is-on" data-cbtab="design" role="tab" aria-selected="true">디자인</button>
@@ -2706,49 +2774,47 @@
             <div class="cn-note">사진 잠금을 켜면 사진은 움직이지 않고 가이드·포인트만 이동합니다. 사진은 브라우저 메모리에서만 쓰이고 저장되지 않습니다.</div>
           </div>
           <div class="cb-techbar">
-            <div class="cb-techrow"><span class="cb-tl">시술 기법</span>
-              <div class="cb-chips" id="cbTechChips">
-                <button type="button" class="cb-chip" data-tech="embo">자연눈썹(엠보)</button>
-                <button type="button" class="cb-chip is-on" data-tech="combo">콤보</button>
-                <button type="button" class="cb-chip" data-tech="powder">수지(파우더)</button>
-                <button type="button" class="cb-chip" data-tech="ombre">옴브레</button>
-                <button type="button" class="cb-chip" data-tech="feather">페더링</button>
+            <div class="cb-techrow"><span class="cb-tl">대칭 맞추기</span>
+              <div class="cb-symbtns">
+                <button type="button" class="cb-btn cb-mini" id="cbSymL2R" title="왼쪽 눈썹 A~E를 SPINE 기준으로 오른쪽에 대칭 복사">좌 → 우 복사</button>
+                <button type="button" class="cb-btn cb-mini" id="cbSymR2L" title="오른쪽 눈썹 A~E를 SPINE 기준으로 왼쪽에 대칭 복사">우 → 좌 복사</button>
+                <button type="button" class="cb-btn cb-mini" id="cbSymBtn" title="양쪽 A~E 좌표를 SPINE 기준 평균값으로 정렬">평균 대칭</button>
               </div>
             </div>
-            <div class="cb-techrow"><span class="cb-tl">눈썹 색상</span>
-              <span class="cb-swatches" id="cbBrowColors">
-                <button type="button" class="cb-bsw is-on" data-name="다크브라운" data-color="#3a2518" style="background:#3a2518;" aria-label="다크브라운"></button>
-                <button type="button" class="cb-bsw" data-name="내추럴브라운" data-color="#6e4a2e" style="background:#6e4a2e;" aria-label="내추럴브라운"></button>
-                <button type="button" class="cb-bsw" data-name="애쉬브라운" data-color="#6c6058" style="background:#6c6058;" aria-label="애쉬브라운"></button>
-                <button type="button" class="cb-bsw" data-name="초코브라운" data-color="#4a2c1a" style="background:#4a2c1a;" aria-label="초코브라운"></button>
-                <button type="button" class="cb-bsw" data-name="그레이브라운" data-color="#7d746d" style="background:#7d746d;" aria-label="그레이브라운"></button>
-              </span>
-              <span class="cb-bswlab" id="cbBrowColorName">다크브라운</span>
+            <div class="cb-techrow"><span class="cb-tl">눈썹 크기</span><input type="range" id="cbScale" min="50" max="180" value="100" aria-label="눈썹 가이드 크기"><em class="cb-tv" id="cbScaleV">100%</em><button type="button" class="cb-btn cb-mini" id="cbScaleReset">원래 크기</button>
+            <span class="cb-zoom" role="group" aria-label="사진 확대·축소">
+              <button type="button" class="cb-zoom-b" id="cbZoomOut" aria-label="축소" title="축소">−</button>
+              <button type="button" class="cb-zoom-b cb-zoom-pct" id="cbZoomPct" aria-label="배율 100%로 초기화" title="눌러서 100%로 되돌리기">100%</button>
+              <button type="button" class="cb-zoom-b" id="cbZoomIn" aria-label="확대" title="확대">+</button>
+            </span>
             </div>
-            <div class="cb-techrow"><span class="cb-tl">눈썹 크기</span><input type="range" id="cbScale" min="50" max="180" value="100" aria-label="눈썹 가이드 크기"><em class="cb-tv" id="cbScaleV">100%</em><button type="button" class="cb-btn cb-mini" id="cbScaleReset">원래 크기</button></div>
           </div>
           <div class="cb-stage" id="cbStage">
             <canvas id="cbCanvas" aria-label="눈썹 대칭 가이드 편집 화면"></canvas>
             <div class="cb-empty" id="cbEmpty">+ 사진 추가를 눌러 고객 얼굴 사진을 올려 주세요.<br>사진을 올리면 얼굴·눈썹을 자동으로 인식해 대칭 가이드를 배치합니다. 사진은 저장되지 않습니다.</div>
           </div>
           <div class="cn-fmwarn" id="cbFmWarn" role="status" hidden></div>
+          <div class="cb-bar cb-bar6" id="cbBar">
+            <div class="cb-bar-i"><div class="cb-bar-l">종합 대칭도</div><div class="cb-bar-v" id="cbMSym">—</div><div class="cb-bar-s" id="cbMSymS">사진을 올리면 자동 계산</div></div>
+            <div class="cb-bar-i"><div class="cb-bar-l">앞머리 높이 차</div><div class="cb-bar-v is-long" id="cbMHead">—</div><div class="cb-bar-s" id="cbMHeadS">A 지점</div></div>
+            <div class="cb-bar-i"><div class="cb-bar-l">산 높이 차</div><div class="cb-bar-v is-long" id="cbMArch">—</div><div class="cb-bar-s" id="cbMArchS">C 지점</div></div>
+            <div class="cb-bar-i"><div class="cb-bar-l">꼬리 높이 차</div><div class="cb-bar-v is-long" id="cbMTail">—</div><div class="cb-bar-s" id="cbMTailS">E 지점</div></div>
+            <div class="cb-bar-i"><div class="cb-bar-l">길이 차</div><div class="cb-bar-v is-long" id="cbMLen">—</div><div class="cb-bar-s" id="cbMLenS">꼬리 길이</div></div>
+            <div class="cb-bar-i"><div class="cb-bar-l">두께 차</div><div class="cb-bar-v is-long" id="cbMThick">—</div><div class="cb-bar-s" id="cbMThickS">좌우 평균 두께</div></div>
+          </div>
           <div class="cb-legend">
             <span><i style="background:#f4c56a;"></i>A~E 모양선(눈썹 아웃라인)</span>
             <span><i style="background:#67e8f9;"></i>원본 인식(대칭 보정 전)</span>
             <span><i style="background:#f9a8d4;"></i>SPINE(얼굴 중심축)</span>
             <span><i style="background:#93c5fd;"></i>가이드선(수직·수평·대각 대칭)</span>
+            <span><i style="background:#34d399;"></i>수평 대칭 보조선(A·B·C 쌍)</span>
             <span><i style="background:#34d399;"></i>기준점(콧볼·눈꼬리·눈머리)</span>
-          </div>
-          <div class="cb-bar" id="cbBar">
-            <div class="cb-bar-i"><div class="cb-bar-l">좌우 대칭도</div><div class="cb-bar-v" id="cbMSym">—</div><div class="cb-bar-s" id="cbMSymS">사진을 올리면 자동 계산</div></div>
-            <div class="cb-bar-i"><div class="cb-bar-l">높이 차 (앞머리·산)</div><div class="cb-bar-v is-long" id="cbMHeight">—</div><div class="cb-bar-s" id="cbMHeightS">—</div></div>
-            <div class="cb-bar-i"><div class="cb-bar-l">길이 균형</div><div class="cb-bar-v is-long" id="cbMLen">—</div><div class="cb-bar-s" id="cbMLenS">—</div></div>
           </div>
           <div class="cn-note">사진은 분석과 가이드에만 쓰이고 저장되지 않습니다. 가이드는 상담용 디자인 참고선입니다.</div>
         </section>
       </div>
       <div class="v2-block" id="blk-cb-report" data-k="cb-report">
-        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">사진으로 상담 리포트</h2><p class="v2-step-s">같은 사진으로 추천 눈썹 모양·시술 조합·색상·유지 기간을 상담용 리포트로 정리합니다.</p></div><span class="v2-step-chip">분석</span></div>
+        <div class="v2-step-hd"><span class="v2-step-n">02</span><div class="v2-step-tt"><h2 class="v2-step-t">사진으로 상담 리포트</h2><p class="v2-step-s">같은 사진으로 추천 눈썹 모양·색상·유지 기간을 상담용 리포트로 정리합니다.</p></div><span class="v2-step-chip">분석</span></div>
         <div class="bench">
           <section class="card">
             <div class="card-hd"><div><h2 class="card-t">상담 조건</h2><p class="card-sub">1번 영역에 올린 사진을 그대로 사용합니다.</p></div></div>
@@ -2768,7 +2834,7 @@
             <div class="cn-note">사진은 분석에만 쓰이고 저장되지 않습니다.</div>
           </section>
           <section class="card">
-            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2><p class="card-sub">추천 눈썹 모양·시술 조합·색상·두께·예상 유지 기간·주의사항을 상담용으로 정리합니다.</p></div></div>
+            <div class="card-hd"><div><h2 class="card-t">상담 리포트</h2><p class="card-sub">추천 눈썹 모양·색상·두께·예상 유지 기간·주의사항을 상담용으로 정리합니다.</p></div></div>
             <div id="cbOut" class="cn-out is-empty">1번 영역에 사진을 올리고 ‘사진 분석’을 눌러 주세요.</div>
             <div class="cn-foot" id="cbFoot" hidden>
               <button type="button" class="cn-btn cn-btn-main" id="cbCopy">전체 리포트 복사</button>
@@ -12775,7 +12841,7 @@
 })();
 </script>
 <script>
-/* 컨설팅 — 속눈썹펌·반영구 사진 상담 (2026-12-26)
+/* 가이드 — 속눈썹펌·반영구 사진 상담 (2026-12-26)
    · 사진은 브라우저 메모리에서만 쓰고 서버(Firestore·시트)에 저장하지 않는다.
    · 분석 요청은 GAS POST mode=ai_img (kind=lash|brow) — 응답 {ok, text}.
    · 반영구: 얼굴 기준 눈썹 대칭 가이드(캔버스 오버레이) + 포인트 드래그 + 자동 인식(MediaPipe, CDN 실패 시 수동 폴백). */
@@ -13039,106 +13105,6 @@
     return d;
   }
 
-  /* ── 추천 컬 곡선 비교 SVG ── */
-  function cnCurlSvg(code1, code2){
-    var LID = [[8, 140], [200, 98], [392, 140]];
-    function qpt(t){ var u = 1 - t; return { x: u*u*LID[0][0] + 2*u*t*LID[1][0] + t*t*LID[2][0], y: u*u*LID[0][1] + 2*u*t*LID[1][1] + t*t*LID[2][1] }; }
-    var roots = [0.42, 0.5, 0.58], lens = [66, 78, 68];
-    var sec = "", pri = "", tip1 = null, tip2 = null, root1 = null;
-    if (code2){
-      for (var i = 0; i < roots.length; i++){
-        var p = qpt(roots[i]);
-        var pts = cnCurlPoints(code2, lens[i] * 0.94);
-        sec += '<path d="' + cnPtsD(pts, p.x, p.y + 1) + '" fill="none" stroke="#f4a9b6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
-        if (i === 1) tip2 = { x: pts[pts.length - 1][0] + p.x, y: pts[pts.length - 1][1] + p.y + 1 };
-      }
-    }
-    for (var j = 0; j < roots.length; j++){
-      var p2 = qpt(roots[j]);
-      var pts2 = cnCurlPoints(code1, lens[j]);
-      pri += '<path d="' + cnPtsD(pts2, p2.x, p2.y + 1) + '" fill="none" stroke="#e11d48" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>';
-      if (j === 1){ tip1 = { x: pts2[pts2.length - 1][0] + p2.x, y: pts2[pts2.length - 1][1] + p2.y + 1 }; root1 = { x: p2.x, y: p2.y + 1 }; }
-    }
-    var c = cnCurlDef(code1);
-    var baseDeg = -90 + c.tilt, endDeg = baseDeg + c.bend;
-    var rad = 26, large = c.bend > 180 ? 1 : 0;
-    var sx = root1.x + rad * Math.cos(baseDeg * Math.PI / 180), sy = root1.y + rad * Math.sin(baseDeg * Math.PI / 180);
-    var ex = root1.x + rad * Math.cos(endDeg * Math.PI / 180), ey = root1.y + rad * Math.sin(endDeg * Math.PI / 180);
-    var arc = '<path d="M' + cnR1(sx) + ' ' + cnR1(sy) + ' A' + rad + ' ' + rad + ' 0 ' + large + ' 1 ' + cnR1(ex) + ' ' + cnR1(ey) + '" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="3 3" opacity=".85"/>';
-    var angTxt = '';
-    function pill(tip, text, fill, stroke, color){
-      var w = Math.round(cnUnits(text) * 11.6 + 20), h = 24;
-      var lx = tip.x + 12; if (lx + w > 394) lx = tip.x - w - 12; if (lx < 6) lx = 6;
-      var ly = tip.y - 30; if (ly < 18) ly = tip.y + 12; if (ly + h > 156) ly = 156 - h; if (ly < 18) ly = 18;
-      return { w: w, h: h, lx: lx, ly: ly,
-        s: '<g><rect x="' + lx + '" y="' + ly + '" width="' + w + '" height="' + h + '" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.2"/><text x="' + (lx + w / 2) + '" y="' + (ly + 16.4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + color + '">' + cnEsc(text) + '</text></g>' };
-    }
-    var p1 = pill(tip1, "1순위 " + cnCurlLabel(code1) + " · " + Math.round(c.bend) + "°", "#e11d48", "#e11d48", "#fff");
-    var p2s = "";
-    if (code2 && tip2){
-      var p2 = pill(tip2, "2순위 " + cnCurlLabel(code2), "#ffffff", "#f4a9b6", "#be123c");
-      if (Math.abs(p2.lx - p1.lx) < 100 && Math.abs(p2.ly - p1.ly) < 28){
-        p2.ly = p2.ly >= p1.ly ? Math.min(156 - p2.h, p1.ly + p2.h + 6) : Math.max(18, p1.ly - p2.h - 6);
-        p2.s = '<g><rect x="' + p2.lx + '" y="' + p2.ly + '" width="' + p2.w + '" height="' + p2.h + '" rx="12" fill="#ffffff" stroke="#f4a9b6" stroke-width="1.2"/><text x="' + (p2.lx + p2.w / 2) + '" y="' + (p2.ly + 16.4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#be123c">' + cnEsc("2순위 " + cnCurlLabel(code2)) + '</text></g>';
-      }
-      p2s = p2.s;
-    }
-    var svg = '<svg class="cn-svg" viewBox="0 14 400 146" role="img" aria-label="추천 컬 예상 곡선 비교">' +
-      '<path d="M8 140 Q200 98 392 140 L392 160 L8 160 Z" fill="#fdf1f3"/>' +
-      '<path d="M8 140 Q200 98 392 140" fill="none" stroke="#e9aab4" stroke-width="1.8"/>' +
-      arc + angTxt +
-      sec + pri +
-      '<circle cx="' + cnR1(tip1.x) + '" cy="' + cnR1(tip1.y) + '" r="3.6" fill="#e11d48"/>' +
-      (code2 && tip2 ? '<circle cx="' + cnR1(tip2.x) + '" cy="' + cnR1(tip2.y) + '" r="2.8" fill="#f4a9b6"/>' : '') +
-      p2s + p1.s + '</svg>';
-    return svg;
-  }
-
-  /* ── 시술 전 → 후 눈매 비교 SVG ── */
-  function cnEyeSvg(code1){
-    function qpt(P0, P1, P2, t){ var u = 1 - t; return { x: u*u*P0[0] + 2*u*t*P1[0] + t*t*P2[0], y: u*u*P0[1] + 2*u*t*P1[1] + t*t*P2[1] }; }
-    function panel(cx, cy, after){
-      var lift = after ? 46 : 26, hw = 56;
-      var P0 = [cx - hw, cy], P1 = [cx, cy - lift], P2 = [cx + hw, cy];
-      var up = "M" + P0[0] + " " + cy + " Q" + P1[0] + " " + P1[1] + " " + P2[0] + " " + cy;
-      var shape = up + " Q" + cx + " " + (cy + 17) + " " + P0[0] + " " + cy + " Z";
-      var uid = (after ? "a" : "b") + Math.round(cx);
-      var out = '<clipPath id="cnEC-' + uid + '"><path d="' + shape + '"/></clipPath>';
-      out += '<path d="' + shape + '" fill="#ffffff" stroke="#1f2937" stroke-width="1.7"/>';
-      var ir = after ? 15 : 13, iy = cy - (after ? 3 : 1);
-      out += '<g clip-path="url(#cnEC-' + uid + ')"><circle cx="' + cx + '" cy="' + iy + '" r="' + ir + '" fill="#8a6047"/><circle cx="' + cx + '" cy="' + iy + '" r="' + cnR1(ir * 0.44) + '" fill="#1c120c"/><circle cx="' + cnR1(cx - ir * 0.32) + '" cy="' + cnR1(iy - ir * 0.34) + '" r="' + cnR1(ir * 0.2) + '" fill="#fff" fill-opacity=".85"/></g>';
-      out += '<path d="M' + (cx - hw + 5) + ' ' + (cy - lift * 0.42) + ' Q' + cx + ' ' + (cy - lift * 1.32) + ' ' + (cx + hw - 5) + ' ' + (cy - lift * 0.42) + '" fill="none" stroke="#c3cad3" stroke-width="1.3" stroke-linecap="round"/>';
-      var n = 7;
-      for (var i = 0; i < n; i++){
-        var t = 0.13 + i * (0.74 / (n - 1));
-        var q = qpt(P0, P1, P2, t);
-        var tx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]);
-        var ty = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]);
-        var nl = Math.sqrt(tx * tx + ty * ty) || 1;
-        var baseDeg = Math.atan2(-tx, ty) * 180 / Math.PI;
-        var side = t < 0.5 ? -1 : 1;
-        if (!after){
-          var pts0 = cnCurlPtsGen(baseDeg + side * 22, 55 * side, [[0.45, 0.3], [1, 1]], 12, 10);
-          out += '<path d="' + cnPtsD(pts0, q.x, q.y) + '" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>';
-        } else {
-          var c = cnCurlDef(code1);
-          var L1 = 18 + 6 * Math.sin(Math.PI * t);
-          var pts1 = cnCurlPtsGen(baseDeg + side * 6, c.bend * 0.56 * side, c.prof, L1, 14);
-          out += '<path d="' + cnPtsD(pts1, q.x, q.y) + '" fill="none" stroke="#be123c" stroke-width="2.1" stroke-linecap="round"/>';
-        }
-      }
-      return out;
-    }
-    return '<svg class="cn-svg" viewBox="0 0 400 106" role="img" aria-label="시술 전 처짐과 시술 후 컬 예상 비교">' +
-      '<rect x="0.5" y="0.5" width="176" height="105" rx="12" fill="#f8fafc" stroke="#e5e7eb"/>' +
-      '<text x="12" y="19" font-size="12" font-weight="800" fill="#6b7280">시술 전 · 처짐</text>' +
-      panel(88, 66, false) +
-      '<path d="M184 55 H210" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/><path d="M204 48 L212 55 L204 62" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<rect x="223.5" y="0.5" width="176" height="105" rx="12" fill="#fff1f2" stroke="#fecdd3"/>' +
-      '<text x="235" y="19" font-size="12" font-weight="800" fill="#be123c">시술 후 · ' + cnEsc(cnCurlLabel(code1)) + '</text>' +
-      panel(311, 66, true) + '</svg>';
-  }
-
   /* ── 추천 시중 롯드 ── */
   var CN_RODS = {
     kiss:     { name: "키스롯드",        curl: "L컬",       curlCode: "L",  shape: "arch",     c1: "#f6eedf", c2: "#dcc59d", why: "선명한 뷰러 라인과 뿌리 리프트를 잡아 주는 L컬 아치 롯드", defSize: "M" },
@@ -13191,8 +13157,7 @@
   function cnRodSvg(key, uid){
     var k = CN_RODS[key] ? key : "romansaB";
     var rd = CN_RODS[k];
-    if (k === "songpyeon") return '<div class="cn-rod-img" style="display:flex;align-items:center;justify-content:center;padding:10px;font-size:12px;font-weight:700;line-height:1.4;color:#6b7280;text-align:center;">' + cnEsc(rd.name) + ' 실물 사진 준비 중</div>';
-    return '<img class="cn-rod-img" src="' + CN_ASSET.rod + k + '.png?v=2" alt="' + cnEsc(rd.name) + ' 실사 제품 사진" loading="lazy">';
+    return '<img class="cn-rod-img" src="' + CN_ASSET.rod + k + '.png?v=3" alt="' + cnEsc(rd.name) + ' 실사 제품 사진" loading="lazy">';
   }
 
   /* ── 반영구 눈썹 모양 ── */
@@ -13225,29 +13190,7 @@
     if (!/(형|스타일|모양)$/.test(last)) last += "형";
     return last;
   }
-  /* 문장 속에서 시술 기법만 추출: "자연스럽고 결을 살려주는 마이크로블레이딩" → 기법 + 짧은 설명 */
-  function cnBrowTech(v){
-    var s = String(v || "").replace(/\s+/g, " ").trim();
-    var pm = s.match(/\(([^)]+)\)/);
-    var micro = /마이크로\s*블레이딩|마이크로블레이딩|엠보/.test(s), pow = /파우더|수지|섀도우|음영/.test(s), combo = /콤보/.test(s);
-    var main = combo || (micro && pow) ? "콤보" : (micro ? "마이크로블레이딩" : (pow ? "파우더" : ""));
-    var sub = "";
-    if (pm) sub = pm[1].trim();
-    else {
-      var rest = s.replace(/콤보|마이크로\s*블레이딩|마이크로블레이딩|엠보|파우더|수지|섀도우|음영/g, " ").replace(/[·,\/]+/g, " ").replace(/\s+/g, " ").trim();
-      sub = cnClip(rest, 22);
-    }
-    if (!main){ main = cnClip(s, 14); sub = ""; }
-    return { main: main, sub: sub };
-  }
   /* 유지 기간 문장에서 기간만: "… 약 1년 ~ 1년 6개월 정도 유지됩니다." → "1년 ~ 1년 6개월" */
-  function cnTechFromCombo(v){
-    var s = String(v || "");
-    if (/콤보|combo/i.test(s)) return "combo";
-    if (/엠보|마이크로\s*블레이딩|마이크로블레이딩|자연눈썹/.test(s)) return "embo";
-    if (/파우더|수지|섀도우|음영/.test(s)) return "powder";
-    return "combo";
-  }
   function cnKeepMain(v){
     var s = String(v || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
     var re = /(\d+(?:\.\d+)?\s*(?:년|개월|주|회|일)(?:\s*(?:반|\d+\s*개월))?)/g, m, arr = [];
@@ -13278,11 +13221,11 @@
     if (m) return { key: "other", name: m[1] + " 브라운", short: m[1] + "브라운", hex: "#5a3d2b" };
     return null;
   }
-  function cnBrowSvg(shapeKey, colorHex, tech, uid){
+  function cnBrowSvg(shapeKey, colorHex, uid){
+    /* 추천 눈썹 모양 실루엣 도식 — 시술 기법 질감 없이 모양·색상만 반영 */
     var sh = CN_BROWS[shapeKey] || CN_BROWS.soft;
     if (!CN_BROWS[shapeKey]) shapeKey = "soft";
     uid = "b" + (uid || "0");
-    tech = tech || "combo";
     var dark = cnShade(colorHex, -0.32), lite = cnShade(colorHex, 0.22);
     function mir(pts){ return pts.map(function(p){ return [400 - p[0], p[1]]; }); }
     function topStr(pts){
@@ -13296,62 +13239,10 @@
     }
     function browD(p){ return topStr(p.top) + tailStr(p.bot) + " Z"; }
     var dL = browD(sh), dR = browD({ top: mir(sh.top), bot: mir(sh.bot) });
-    function tex(pts, side){
-      var mids = [];
-      for (var i = 0; i < pts.top.length; i++) mids.push([(pts.top[i][0] + pts.bot[i][0]) / 2, (pts.top[i][1] + pts.bot[i][1]) / 2]);
-      var sm = cnCrSample(mids, 10), M = sm.length - 1;
-      var seed = side === "L" ? 11 : 29;
-      function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      var outward = side === "L" ? -1 : 1;
-      function band(t){
-        var fi = t * (pts.top.length - 1), i0 = Math.floor(fi), i1 = Math.min(pts.top.length - 1, i0 + 1), f = fi - i0;
-        var ty = pts.top[i0][1] * (1 - f) + pts.top[i1][1] * f;
-        var by = pts.bot[i0][1] * (1 - f) + pts.bot[i1][1] * f;
-        return { ty: ty, by: by };
-      }
-      function ptAt(t){ var fi = t * M, i0 = Math.floor(fi), i1 = Math.min(M, i0 + 1), f = fi - i0; return [sm[i0][0] * (1 - f) + sm[i1][0] * f, sm[i0][1] * (1 - f) + sm[i1][1] * f]; }
-      var s = "";
-      function stroke(t, op, w, slant){
-        var p = ptAt(t), bd = band(t), c = p[1];
-        var hUp = Math.max(1, c - bd.ty), hDn = Math.max(1, bd.by - c);
-        var x1 = p[0] + outward * 0.18 * hDn, y1 = c + hDn * 0.92;
-        var x2 = p[0] - outward * (0.35 + slant) * hUp, y2 = c - hUp * 0.96;
-        s += '<path d="M' + cnR1(x1) + ' ' + cnR1(y1) + ' Q' + cnR1((x1 + x2) / 2 + outward * 1.6) + ' ' + cnR1((y1 + y2) / 2) + ' ' + cnR1(x2) + ' ' + cnR1(y2) + '" fill="none" stroke="' + dark + '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + op + '"/>';
-      }
-      function dot(t, op){
-        var p = ptAt(t), bd = band(t), c = p[1];
-        var hUp = Math.max(1, c - bd.ty), hDn = Math.max(1, bd.by - c);
-        var yy = c + (rnd() * 2 - 1) * Math.max(hUp, hDn) * 0.86;
-        var xx = p[0] + (rnd() - 0.5) * 4.2;
-        var rr = 0.5 + rnd() * 0.65;
-        s += '<circle cx="' + cnR1(xx) + '" cy="' + cnR1(yy) + '" r="' + cnR1(rr) + '" fill="' + dark + '" opacity="' + op + '"/>';
-      }
-      var k, t;
-      if (tech === "embo"){
-        for (k = 0; k < 42; k++){ t = (k + rnd() * 0.6) / 42; stroke(t, 0.62, 1.05, 0.22 + rnd() * 0.18); }
-      } else if (tech === "combo"){
-        for (k = 0; k < 24; k++){ t = (k + rnd() * 0.5) / 24 * 0.52; stroke(t, 0.6, 1.05, 0.2 + rnd() * 0.16); }
-        for (k = 0; k < 96; k++){ t = 0.34 + rnd() * 0.66; if (rnd() < 0.3 + t * 0.7) dot(t, 0.5 + t * 0.28); }
-      } else if (tech === "powder"){
-        for (k = 0; k < 170; k++){ t = rnd(); dot(t, 0.34 + t * 0.22); }
-      } else if (tech === "ombre"){
-        for (k = 0; k < 64; k++){ t = 0.3 + rnd() * 0.7; if (rnd() < 0.15 + (t - 0.3) * 1.3) dot(t, 0.3 + (t - 0.3) * 0.8); }
-      } else {
-        for (k = 0; k < 30; k++){ t = (k + rnd() * 0.8) / 30; stroke(t, 0.34 + rnd() * 0.16, 0.85, 0.42 + rnd() * 0.35); }
-        for (k = 0; k < 14; k++){ dot(rnd(), 0.35); }
-      }
-      return s;
-    }
     var xa = 46, xb = 172, xaR = 354, xbR = 228;
     var defs = '<defs>' +
       '<linearGradient id="cnBg-' + uid + 'L" gradientUnits="userSpaceOnUse" x1="' + xa + '" y1="60" x2="' + xb + '" y2="70"><stop offset="0" stop-color="' + cnShade(colorHex, 0.28) + '"/><stop offset=".55" stop-color="' + colorHex + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient>' +
       '<linearGradient id="cnBg-' + uid + 'R" gradientUnits="userSpaceOnUse" x1="' + xaR + '" y1="60" x2="' + xbR + '" y2="70"><stop offset="0" stop-color="' + cnShade(colorHex, 0.28) + '"/><stop offset=".55" stop-color="' + colorHex + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient>' +
-      (tech === "ombre" ? (
-        '<linearGradient id="cnOm-' + uid + 'L" gradientUnits="userSpaceOnUse" x1="' + xa + '" y1="66" x2="' + xb + '" y2="74"><stop offset="0" stop-color="' + dark + '" stop-opacity=".05"/><stop offset="1" stop-color="' + dark + '" stop-opacity=".62"/></linearGradient>' +
-        '<linearGradient id="cnOm-' + uid + 'R" gradientUnits="userSpaceOnUse" x1="' + xaR + '" y1="66" x2="' + xbR + '" y2="74"><stop offset="0" stop-color="' + dark + '" stop-opacity=".05"/><stop offset="1" stop-color="' + dark + '" stop-opacity=".62"/></linearGradient>'
-      ) : '') +
-      '<clipPath id="cnBc-' + uid + 'L"><path d="' + dL + '"/></clipPath>' +
-      '<clipPath id="cnBc-' + uid + 'R"><path d="' + dR + '"/></clipPath>' +
       '</defs>';
     var body = '<rect x="0.5" y="0.5" width="399" height="151" rx="14" fill="#fbfcfd" stroke="#eef1f5"/>' +
       '<path d="M200 62 V140" stroke="#e2e6ec" stroke-width="1.4" stroke-dasharray="3 5"/>' +
@@ -13361,9 +13252,6 @@
       '<path d="M256 137 Q294 146 332 137" fill="none" stroke="#e3e8ee" stroke-width="1.6" stroke-linecap="round"/>' +
       '<path d="' + dL + '" fill="url(#cnBg-' + uid + 'L)" stroke="' + dark + '" stroke-width="1"/>' +
       '<path d="' + dR + '" fill="url(#cnBg-' + uid + 'R)" stroke="' + dark + '" stroke-width="1"/>' +
-      (tech === "ombre" ? ('<path d="' + dL + '" fill="url(#cnOm-' + uid + 'L)"/><path d="' + dR + '" fill="url(#cnOm-' + uid + 'R)"/>') : '') +
-      '<g clip-path="url(#cnBc-' + uid + 'L)">' + tex(sh, "L") + '</g>' +
-      '<g clip-path="url(#cnBc-' + uid + 'R)">' + tex({ top: mir(sh.top), bot: mir(sh.bot) }, "R") + '</g>' +
       '<path d="' + topStr(sh.top) + '" fill="none" stroke="' + lite + '" stroke-width="1.4" opacity=".65" stroke-linecap="round"/>' +
       '<path d="' + topStr(mir(sh.top)) + '" fill="none" stroke="' + lite + '" stroke-width="1.4" opacity=".65" stroke-linecap="round"/>';
     return '<svg class="cn-svg" viewBox="0 0 400 152" role="img" aria-label="추천 눈썹 모양 예상 미리보기 (참고용)">' + defs + body + '</svg>';
@@ -13373,10 +13261,26 @@
      FaceMesh 정규화 좌표(0~1, 원본 사진 기준) ↔ 캔버스 CSS 픽셀.
      사진은 캔버스 폭을 꽉 채우고 높이는 사진 비율(CH = CW × imgH/imgW)로 맞춰 그리므로
      정규화 좌표 (nx, ny) 는 항상 (nx × CW, ny × CH) 에 대응한다. */
-  function cnNormToCanvas(nx, ny, cw, ch){ return { x: nx * cw, y: ny * ch }; }
-  function cnCanvasToNorm(x, y, cw, ch){ return { x: x / cw, y: y / ch }; }
+  function cnNormToCanvas(nx, ny, cw, ch, view){
+    var x = nx * cw, y = ny * ch;
+    if (view){ x = x * view.zoom + view.panX; y = y * view.zoom + view.panY; }
+    return { x: x, y: y };
+  }
+  function cnCanvasToNorm(x, y, cw, ch, view){
+    if (view){ x = (x - view.panX) / view.zoom; y = (y - view.panY) / view.zoom; }
+    return { x: x / cw, y: y / ch };
+  }
+  /* 확대·이동(view = {zoom, panX, panY}) 범위 정리 — 1×면 원위치, 확대 중에는 사진이 화면을 벗어나지 않게 pan 클램핑 */
+  function cnViewClamp(v, cw, ch){
+    if (!(v.zoom > 1)){ v.zoom = 1; v.panX = 0; v.panY = 0; return; }
+    v.zoom = Math.min(4, v.zoom);
+    var minX = cw - cw * v.zoom, minY = ch - ch * v.zoom;
+    v.panX = Math.max(minX, Math.min(0, v.panX));
+    v.panY = Math.max(minY, Math.min(0, v.panY));
+  }
   window.__cnNormToCanvas = cnNormToCanvas;
   window.__cnCanvasToNorm = cnCanvasToNorm;
+  window.__cnViewClamp = cnViewClamp;
 
   /* ── 얼굴 인식 공용 엔진 (2026-12-26): 인식 전용 오프스크린 전처리 + 2차 크롭 재인식 + 진단 로그 ──
      · 화면에 표시하는 사진(img)과 그리기 캔버스는 건드리지 않는다 — 인식(FaceMesh.send)에 넘기는 캔버스에서만 보정한다.
@@ -13832,49 +13736,12 @@
   window.__cnFmWarm = cnFmWarm;
 
   /* ── 정적 이미지 미리보기 (assets/curl · assets/brow, 없으면 인라인 SVG 폴백) ── */
-  var CN_ASSET = { curl: "assets/curl/curl-", brow: "assets/brow/brow-", tech: "assets/brow/tech-", rod: "assets/rod/" };
-  var CN_CURL_SLUG = { J: "j", JC: "jc", C: "c", CC: "c", LC: "lc", L: "l", "L+": "l", U: "u", M: "u", CU: "u", CUL: "u", D: "d" };
+  var CN_ASSET = { brow: "assets/brow/brow-", rod: "assets/rod/" };
   var CN_BROW_SLUG = { flat: "straight", semi: "semiarch", soft: "softarch", arch: "arch", angular: "angular", round: "natural", natural: "natural" };
-  var CN_TECH_SLUG = { embo: "embo", combo: "combo", powder: "powder", ombre: "ombre", feather: "feathering" };
-  function cnSingleCurlSvg(code){
-    var LID = [[10, 150], [120, 112], [230, 150]];
-    function qpt(t){ var u = 1 - t; return { x: u*u*LID[0][0] + 2*u*t*LID[1][0] + t*t*LID[2][0], y: u*u*LID[0][1] + 2*u*t*LID[1][1] + t*t*LID[2][1] }; }
-    var out = '<path d="M10 150 Q120 112 230 150 L230 180 L10 180 Z" fill="#fdf1f3"/><path d="M10 150 Q120 112 230 150" fill="none" stroke="#e9aab4" stroke-width="1.8"/>';
-    var roots = [0.4, 0.5, 0.6], lens = [72, 86, 74];
-    for (var i = 0; i < roots.length; i++){
-      var p = qpt(roots[i]); var pts = cnCurlPoints(code, lens[i]);
-      out += '<path d="' + cnPtsD(pts, p.x, p.y + 1) + '" fill="none" stroke="#e11d48" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>';
-    }
-    return '<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + cnEsc(cnCurlLabel(code)) + ' 예상 곡선 도식"><rect width="240" height="180" fill="#fdf3f5"/>' + out + '</svg>';
-  }
-  function cnCurlImgFail(img){
+  function cnBrowImgFail(img){
     var el = img && img.parentNode; if (!el) return;
-    el.innerHTML = cnSingleCurlSvg(img.getAttribute("data-curl") || "C");
-  }
-  window.__cnCurlImgFail = cnCurlImgFail;
-  function cnCurlImgs(code1, code2){
-    function card(code, second){
-      var k = String(code || "").toUpperCase(); if (!k) return "";
-      var slug = CN_CURL_SLUG[k];
-      var box = slug
-        ? '<img src="' + CN_ASSET.curl + slug + '.png?v=2" alt="' + cnEsc(cnCurlLabel(code)) + ' 예상 미리보기 (참고용)" data-curl="' + cnEsc(k) + '" onerror="window.__cnCurlImgFail(this)">'
-        : cnSingleCurlSvg(k);
-      return '<figure class="cn-im' + (second ? ' is-second' : '') + '">' +
-        '<div class="cn-im-box">' + box + '</div>' +
-        '<figcaption class="cn-im-cap"><span class="cn-im-tag">' + (second ? '2순위' : '1순위') + '</span><b>' + cnEsc(cnCurlLabel(code)) + '</b><small>예상 미리보기 · 참고용</small></figcaption></figure>';
-    }
-    var a = card(code1, false); if (!a) return "";
-    var b = code2 ? card(code2, true) : "";
-    return '<div class="cn-imgs' + (b ? '' : ' is-one') + '">' + a + b + '</div>';
-  }
-  function cnBrowImgFail(img, kind){
-    var el = img && img.parentNode; if (!el) return;
-    if (kind === "tech"){
-      el.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:10px;text-align:center;font-size:11px;font-weight:800;color:#6b7280;line-height:1.4;">기법 결 도식 ·<br>' + cnEsc(cnTechName(img.getAttribute("data-tech") || "combo")) + '</div>';
-    } else {
-      var lp = window.__cnBrowLastPrev;
-      el.innerHTML = lp ? cnBrowSvg(lp.shapeKey, lp.hex, lp.tech, "fb") : "";
-    }
+    var lp = window.__cnBrowLastPrev;
+    el.innerHTML = lp ? cnBrowSvg(lp.shapeKey, lp.hex, "fb") : "";
   }
   window.__cnBrowImgFail = cnBrowImgFail;
 
@@ -13922,6 +13789,131 @@
   function cnMB(label, val){ return '<span>' + cnEsc(label) + ' <b>' + cnEsc(val) + '</b></span>'; }
 
   /* ── 속눈썹펌 리포트 렌더 ── */
+  /* ── 속눈썹펌 가이드 — 추천 영양제 (2026-12-27) ──
+     원장님이 '보유 제품 설정'에서 체크해 둔 제품 중에서만 고객 상태(모질·손상도·선호·눈매 분석)에 맞는 1~2종을 추천한다.
+     실물 사진은 assets/essence/{slug}.png 파일만 넣으면 바로 표시되고, 없으면 4:3 '실물 사진 준비 중' 박스를 보여 준다. */
+  var CN_ESS_KEY = "cn_essence_owned_v1";
+  var CN_ESS_TAG = { thin: "가늘고 약한 모질", thick: "굵고 숱 많은 모질", damage: "손상·영양 필요", healthy: "건강한 모질", droop: "처진 눈매", bold: "또렷·화려", natural: "자연스러움" };
+  var CN_ESS_CATS = [
+    { key: "dual", name: "듀얼 · 블랙 · 꾸덕이", items: ["maren", "longtime_fixer", "snowbutter", "funkyblack", "lashtree_black", "amberjuice", "lashup_dual"] },
+    { key: "root", name: "프리미엄 모근 · 성장", items: ["lashaddict", "ochare", "bagelsp", "myonly", "sevendays"] },
+    { key: "tonic", name: "토닉 · 코팅 · 픽서", items: ["lashtree_tonic", "bellre", "kkaebi", "cosserum", "mijangpoong"] }
+  ];
+  var CN_ESSENCE = {
+    maren:          { name: "마렌(투명/블랙/듀얼)", trait: "투명·블랙·듀얼 3타입의 꾸덕한 코팅 에센스", when: "아침 · 데일리", tags: ["bold", "thick", "natural"] },
+    longtime_fixer: { name: "롱타임래쉬 코팅픽서", trait: "오래가는 코팅막으로 컬과 결을 고정하는 픽서", when: "아침 · 데일리", tags: ["bold", "healthy", "natural"] },
+    snowbutter:     { name: "스노우 래쉬버터", trait: "버터처럼 꾸덕하게 밀착되는 영양 코팅", when: "저녁 · 집중 케어", tags: ["thin", "damage", "droop"] },
+    funkyblack:     { name: "펑키블랙 듀얼", trait: "블랙 발색과 코팅을 함께 주는 듀얼 타입", when: "아침 · 데일리", tags: ["bold", "thick"] },
+    lashtree_black: { name: "래쉬트리 블랙", trait: "진한 블랙 발색으로 또렷하게 정돈", when: "아침 · 데일리", tags: ["bold", "thick"] },
+    amberjuice:     { name: "AMBER 래쉬 쥬스", trait: "가벼운 쥬스 제형의 수분 코팅", when: "데일리", tags: ["natural", "healthy", "thin"] },
+    lashup_dual:    { name: "래쉬업 듀얼픽", trait: "블랙과 코팅을 한 번에 잡는 듀얼 픽서", when: "아침 · 데일리", tags: ["bold", "thick", "healthy"] },
+    lashaddict:     { name: "래쉬애딕트", trait: "모근에 힘을 주는 프리미엄 성장·영양 세럼", when: "저녁 · 집중 케어", tags: ["thin", "damage", "droop"] },
+    ochare:         { name: "오샤레 그로우업", trait: "모근 영양과 탄력을 돕는 그로우업 세럼", when: "아침 · 저녁", tags: ["thin", "droop", "damage"] },
+    bagelsp:        { name: "베이글에스 퍼펙트세럼", trait: "손상된 모근을 집중 케어하는 세럼", when: "저녁 · 집중 케어", tags: ["damage", "thin"] },
+    myonly:         { name: "마이온리세럼", trait: "가볍게 흡수되는 데일리 모근 영양 세럼", when: "데일리", tags: ["thin", "healthy", "natural"] },
+    sevendays:      { name: "세븐데이즈 세럼", trait: "7일 집중 케어형 탄력 세럼", when: "저녁 · 집중 케어", tags: ["damage", "droop", "thin"] },
+    lashtree_tonic: { name: "래쉬트리 토닉&에센스", trait: "토닉과 에센스로 쓰는 데일리 보습 케어", when: "아침 · 데일리", tags: ["healthy", "natural", "thin"] },
+    bellre:         { name: "벨르(뷰떼루아) 코팅/픽서", trait: "코팅과 픽서를 겸하는 결 정돈 케어", when: "아침 · 데일리", tags: ["natural", "bold", "healthy"] },
+    kkaebi:         { name: "깨비세럼픽서", trait: "가볍게 굳혀 주는 세럼 타입 픽서", when: "데일리", tags: ["natural", "healthy"] },
+    cosserum:       { name: "코스 아이래쉬세럼", trait: "아이래쉬 전용 보습·영양 세럼", when: "저녁 · 데일리", tags: ["damage", "thin", "healthy"] },
+    mijangpoong:    { name: "미장풍 화이트", trait: "화이트 코팅으로 결을 밝고 또렷하게", when: "아침 · 데일리", tags: ["bold", "natural"] }
+  };
+  function cnEssOwned(){
+    try { var a = JSON.parse(localStorage.getItem(CN_ESS_KEY) || "[]"); return Array.isArray(a) ? a.filter(function(x){ return !!CN_ESSENCE[x]; }) : []; } catch (e) { return []; }
+  }
+  function cnEssSaveOwned(arr){ try { localStorage.setItem(CN_ESS_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function cnEssScore(p, hair, damage, pref, measure){
+    var t = (p && p.tags) || [], sc = 1;
+    function has(k){ return t.indexOf(k) >= 0; }
+    if (/가늘|약함/.test(hair)){ if (has("thin")) sc += 3; }
+    else if (/굵고|숱/.test(hair)){ if (has("thick")) sc += 3; }
+    else if (has("healthy")) sc += 1;
+    if (/심한|심하게/.test(damage)){ if (has("damage")) sc += 4; }
+    else if (/약간|조금/.test(damage)){ if (has("damage")) sc += 2; }
+    else if (has("healthy")) sc += 2;
+    if (/또렷/.test(pref)){ if (has("bold")) sc += 2; }
+    else if (/화려/.test(pref)){ if (has("bold")) sc += 3; }
+    else if (/자연/.test(pref)){ if (has("natural")) sc += 2; }
+    var mt = (measure && measure.typeMain) || "";
+    if (/처진/.test(mt)){ if (has("droop")) sc += 3; }
+    else if (/올라간/.test(mt)){ if (has("bold")) sc += 1; }
+    else if (/수평/.test(mt)){ if (has("natural")) sc += 1; }
+    var sh = (measure && measure.shapeTxt) || "";
+    if (/긴 눈매/.test(sh)){ if (has("bold")) sc += 1; }
+    else if (/둥근 눈매/.test(sh)){ if (has("droop")) sc += 1; }
+    return sc;
+  }
+  function cnEssPick(owned, hair, damage, pref, measure){
+    var arr = (owned || []).map(function(slug, i){ return { slug: slug, i: i, sc: cnEssScore(CN_ESSENCE[slug], hair, damage, pref, measure) }; });
+    arr.sort(function(a, b){ return b.sc - a.sc || a.i - b.i; });
+    var out = arr.slice(0, 2);
+    if (out.length > 1 && out[1].sc < 3) out = out.slice(0, 1);
+    return out.map(function(o){ return o.slug; });
+  }
+  function cnEssWhy(e, hair, damage, pref, measure){
+    var t = (e && e.tags) || [], why = [];
+    if (/가늘|약함/.test(hair) && t.indexOf("thin") >= 0) why.push("가늘고 약한 모질");
+    if (/굵고|숱/.test(hair) && t.indexOf("thick") >= 0) why.push("굵고 숱 많은 모질");
+    if (/손상/.test(damage) && t.indexOf("damage") >= 0) why.push("손상된 속눈썹");
+    if (/또렷|화려/.test(pref) && t.indexOf("bold") >= 0) why.push(pref + " 선호");
+    if (/자연/.test(pref) && t.indexOf("natural") >= 0) why.push("자연스러운 선호");
+    var mt = (measure && measure.typeMain) || "";
+    if (/처진/.test(mt) && t.indexOf("droop") >= 0) why.push("처진 눈매");
+    if (!why.length) why.push("데일리 기본 케어");
+    return "추천 이유 · " + why.join(" · ");
+  }
+  function cnEssCard(slug, hair, damage, pref, measure){
+    var e = CN_ESSENCE[slug]; if (!e) return "";
+    return '<div class="cn-ess" data-essence="' + slug + '">' +
+      '<div class="cn-ess-box"><img class="cn-ess-img" src="assets/essence/' + slug + '.jpg?v=1" alt="' + cnEsc(e.name) + ' 실물 사진" onload="window.__cnEssImgLoad(this)" onerror="window.__cnEssImgFail(this)"><div class="cn-ess-ph">실물 사진 준비 중</div></div>' +
+      '<div class="cn-ess-body">' +
+        '<div class="cn-ess-when">' + cnEsc(e.when) + '</div>' +
+        '<div class="cn-ess-name">' + cnEsc(e.name) + '</div>' +
+        '<div class="cn-ess-benefit">' + cnEsc(e.trait) + '</div>' +
+        '<div class="cn-ess-why">' + cnEsc(cnEssWhy(e, hair, damage, pref, measure)) + '</div>' +
+      '</div></div>';
+  }
+  function cnEssListInner(owned, hair, damage, pref, measure){
+    if (!owned || !owned.length){
+      return '<div class="cn-ess-empty"><div>보유 제품 설정에서 취급 중인 영양제를 선택해 주세요.</div>' +
+        '<button type="button" class="cn-ess-setb is-main" data-ess-set>⚙ 보유 제품 설정</button></div>';
+    }
+    var picks = cnEssPick(owned, hair, damage, pref, measure);
+    return '<div class="cn-ess-grid">' + picks.map(function(slug){ return cnEssCard(slug, hair, damage, pref, measure); }).join("") + '</div>';
+  }
+  function cnEssPanelHtml(){
+    var own = cnEssOwned();
+    var h = '<div class="cn-ess-panel" hidden>' +
+      '<div class="cn-ess-panel-hd"><b>보유 제품 설정</b><button type="button" class="cn-btn" data-ess-close>닫기</button></div>' +
+      '<div class="cn-ess-panel-s">취급 중인 영양제를 체크하세요. 체크한 제품 중에서만 추천합니다. 선택은 이 브라우저에 저장됩니다.</div>';
+    CN_ESS_CATS.forEach(function(cat){
+      h += '<div class="cn-ess-cat"><div class="cn-ess-cat-n">' + cnEsc(cat.name) + '</div>';
+      cat.items.forEach(function(slug){
+        var e = CN_ESSENCE[slug]; if (!e) return;
+        var tags = (e.tags || []).map(function(t){ return CN_ESS_TAG[t] || t; }).join(" · ");
+        h += '<label class="cn-ess-opt"><input type="checkbox" data-ess-own="' + slug + '"' + (own.indexOf(slug) >= 0 ? " checked" : "") + '>' +
+          '<span class="cn-ess-opt-b"><b>' + cnEsc(e.name) + '</b><em>' + cnEsc(e.when) + '</em><small>' + cnEsc(e.trait) + '</small><i>' + cnEsc(tags) + '</i></span></label>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  function cnEssSectionHtml(hair, damage, pref, measure){
+    window.__cnEssCtx = { hair: hair, damage: damage, pref: pref, measure: measure };
+    var own = cnEssOwned();
+    return '<div class="cn-sec cn-ess-sec" id="cnEssSec">' +
+      '<div class="cn-ess-hd"><div class="cn-sec-t" style="margin-bottom:0;">추천 영양제<small>보유 제품 중 모질·손상도·눈매 기준 (참고용)</small></div>' +
+      '<button type="button" class="cn-ess-setb" data-ess-set aria-expanded="false">⚙ 보유 제품 설정</button></div>' +
+      '<div id="cnEssList">' + cnEssListInner(own, hair, damage, pref, measure) + '</div>' +
+      cnEssPanelHtml() +
+      '<div class="cn-rod-note">설정에서 체크한 보유 영양제 중 고객 상태에 맞는 1~2종만 안내합니다. 사용 시점과 효과는 매장 기준으로 조정해 안내해 주세요.</div>' +
+      '</div>';
+  }
+  window.__cnEssImgLoad = function(img){ img.classList.add("is-ok"); if (img.naturalWidth && img.naturalWidth < 320) img.classList.add("is-small"); var ph = img.parentNode && img.parentNode.querySelector(".cn-ess-ph"); if (ph) ph.style.display = "none"; };
+  window.__cnEssImgFail = function(img){ img.style.display = "none"; };
+  window.__cnEssPick = cnEssPick;
+  window.__cnEssOwned = cnEssOwned;
   window.__cnRenderLash = function(txt, pref, measure){
     var rep = cnParseReport(txt);
     var vState = cnPick(rep, /눈\s*상태|눈매|사진에서 본/);
@@ -13958,6 +13950,8 @@
       measure.gapTxt ? cnMB("눈꺼풀–눈썹", measure.gapTxt) : ""
     ]) : "";
 
+    var essHair = "", essDmg = "";
+    try { essHair = ($("clHairType") || {}).value || ""; essDmg = ($("clDamage") || {}).value || ""; } catch (e) {}
     var html = '<div class="cn-rep">' +
       cnHeader("속눈썹펌 상담", pref) + mb +
       '<div class="cn-kpi">' +
@@ -13965,16 +13959,6 @@
         cnKpi("2순위 컬", cnCurlLabel(curls.second), curls.r2) +
         cnKpi("추천 롯드", pri.name, pri.curl + " · " + priSize) +
         cnKpi("연화 · 방치", time || "—", vTime) +
-      '</div>' +
-      '<div class="cn-sec">' +
-        '<div class="cn-sec-t">추천 컬 예상 미리보기<small>예상 스타일 미리보기 (참고용)</small></div>' +
-        cnCurlImgs(curls.first, curls.second) +
-        '<div class="cn-sub-t">추천 컬 곡선 도식 · 1순위 vs 2순위</div>' +
-        cnCurlSvg(curls.first, curls.second) +
-        '<div class="cn-lg"><span><i style="background:#e11d48"></i>1순위 ' + cnEsc(cnCurlLabel(curls.first)) + ' (굵은 선)</span>' +
-          (curls.second ? '<span><i style="background:#f4a9b6"></i>2순위 ' + cnEsc(cnCurlLabel(curls.second)) + ' (연한 비교선)</span>' : '') + '</div>' +
-        '<div class="cn-sub-t">시술 전 · 처짐 → 시술 후 · ' + cnEsc(cnCurlLabel(curls.first)) + '</div>' +
-        cnEyeSvg(curls.first) +
       '</div>' +
       '<div class="cn-sec">' +
         '<div class="cn-sec-t">추천 시중 롯드<small>실사 제품 사진 · 참고용</small></div>' +
@@ -13994,6 +13978,7 @@
         (rec.yeonhwa ? '<div class="cn-rod-sub">1제 연화 보조 언급 — 연화 롯드 (초슬림 I컬) · ' + cnEsc(cnSizeLabel([], "S")) + ' 함께 준비</div>' : '') +
         '<div class="cn-rod-note">실제 판매 중인 롯드 기준 추천이며, 고객 속눈썹 길이·상태에 따라 사이즈는 조정합니다.</div>' +
       '</div>' +
+      cnEssSectionHtml(essHair, essDmg, pref, measure) +
       '<div class="cn-grid">' +
         cnDetail("눈매 진단", vState, { wide: true }) +
         cnDetail("목표 디자인", vDesign) +
@@ -14011,10 +13996,7 @@
   function cnBrowPrevInner(){
     var last = window.__cnBrowLast;
     if (!last) return "";
-    var bs = (typeof window.__cnBrowState === "function") ? window.__cnBrowState() : null;
-    var tech = (bs && bs.tech) || "combo";
-    var usePicked = !!(bs && bs.colorPicked);
-    var col = usePicked ? { key: "pick", name: bs.colorName, short: bs.colorName, hex: bs.color } : (last.apiColor || { key: "natural", name: "내추럴 브라운", short: "내추럴브라운", hex: "#6e4a2e" });
+    var col = last.apiColor || { key: "natural", name: "내추럴 브라운", short: "내추럴브라운", hex: "#6e4a2e" };
     var sw = "";
     var hit = false;
     for (var i = 0; i < CN_STD_SW.length; i++){
@@ -14023,24 +14005,18 @@
       sw += '<span class="cn-swc' + (on ? ' is-on' : '') + '"><i style="background:' + CN_STD_SW[i].hex + '"></i>' + CN_STD_SW[i].short + '</span>';
     }
     if (!hit && col.name) sw += '<span class="cn-swc is-on"><i style="background:' + cnEsc(col.hex) + '"></i>' + cnEsc(col.short || col.name) + '</span>';
-    window.__cnBrowLastPrev = { shapeKey: last.shapeKey, shapeName: last.shapeName, hex: col.hex, tech: tech };
+    window.__cnBrowLastPrev = { shapeKey: last.shapeKey, shapeName: last.shapeName, hex: col.hex };
     var shapeSlug = CN_BROW_SLUG[last.shapeKey] || "softarch";
-    var techSlug = CN_TECH_SLUG[tech] || "combo";
-    return '<div class="cn-bimgs">' +
+    return '<div class="cn-bimgs is-one">' +
         '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.brow + shapeSlug + '.png?v=2" alt="추천 눈썹 모양 예상 미리보기 (참고용)" data-shape="' + shapeSlug + '" onerror="window.__cnBrowImgFail(this)"></div><figcaption class="cn-bim-cap">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></figcaption></figure>' +
-        '<figure class="cn-bim"><div class="cn-bim-box"><img src="' + CN_ASSET.tech + techSlug + '.png?v=2" alt="시술 기법 결 예상 미리보기 (참고용)" data-tech="' + cnEsc(tech) + '" onerror="window.__cnBrowImgFail(this, \'tech\')"></div><figcaption class="cn-bim-cap">결 표현 · <b>' + cnEsc(cnTechName(tech)) + '</b></figcaption></figure>' +
       '</div>' +
       '<div class="cn-sub-t" style="margin-bottom:4px;">실루엣 도식 · 추천 색상 반영</div>' +
-      cnBrowSvg(last.shapeKey, col.hex, tech, "pv") +
+      cnBrowSvg(last.shapeKey, col.hex, "pv") +
       '<div class="cn-brow-meta">' +
         '<span class="cn-chip-shape">추천 모양 · <b>' + cnEsc(last.shapeName) + '</b></span>' +
         '<span class="cn-swrow">' + sw + '</span>' +
       '</div>' +
       '<div class="cn-rod-note" style="margin-top:6px;">추천 색상 ' + cnEsc(col.name || "—") + ' (예상 스타일 미리보기 · 참고용)</div>';
-  }
-  function cnTechName(k){
-    var M = { embo: "자연눈썹(엠보)", combo: "콤보", powder: "수지(파우더)", ombre: "옴브레", feather: "페더링" };
-    return M[k] || k;
   }
   window.__cnRefreshBrowPreview = function(){
     var el = document.getElementById("cnBrowPrev");
@@ -14063,7 +14039,6 @@
     var shapeKey = shapeName ? cnBrowShapeOf(shapeName) : cnBrowShapeOf(vShape);
     if (!shapeName) shapeName = cnClip(String(vShape).replace(/\([^)]*\)/g, "").trim(), 14) || "추천 눈썹";
     var apiColor = cnDetectBrowColor(vColor);
-    var combo = cnBrowTech(vCombo);
     var keep = cnKeepMain(vKeep);
     var ment = cnStripQuotes(vMent);
     window.__cnBrowLast = { shapeKey: shapeKey, shapeName: shapeName, apiColor: apiColor };
@@ -14078,9 +14053,8 @@
     var colName = apiColor ? apiColor.name : cnClip(vColor, 14);
     var html = '<div class="cn-rep">' +
       cnHeader("반영구 상담", pref) + mb +
-      '<div class="cn-kpi">' +
+      '<div class="cn-kpi is-3">' +
         cnKpi("추천 눈썹 모양", shapeName, "", { hero: true }) +
-        cnKpi("추천 시술", combo.main, combo.sub) +
         cnKpi("추천 색상", colName || "—", vColor && apiColor && String(vColor).trim() !== apiColor.name ? vColor : "", { pre: apiColor ? '<span class="cn-swatch" style="background:' + apiColor.hex + '"></span>' : '' }) +
         cnKpi("예상 유지", keep || "—", "") +
       '</div>' +
@@ -14096,10 +14070,10 @@
       '</div>' +
       cnMentCard(ment) +
     '</div>';
-    return { html: html, apiColor: apiColor, tech: cnTechFromCombo(vCombo) };
+    return { html: html, apiColor: apiColor };
   };
 
-  /* ================= 속눈썹펌 컨설팅 — 눈매 가이드 캔버스 + 상세 분석 + 상담 리포트 ================= */
+  /* ================= 속눈썹펌 가이드 — 눈매 가이드 캔버스 + 상세 분석 + 상담 리포트 ================= */
   (function(){
     var add = $("clAdd"); if (!add) return;
     var cv = $("clCanvas"), stage = $("clStage"), ctx = cv.getContext("2d"), empty = $("clEmpty");
@@ -14112,7 +14086,31 @@
     var hist = [], hidx = -1, HM = 40;
 
     function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
-    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }
+    /* view: 캔버스 확대·이동(1×~4×). 화면 좌표는 공용 변환 함수 한 곳에서만 view 를 적용한다 */
+    var view = { zoom: 1, panX: 0, panY: 0 }, dInv = 1;
+    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }          /* 그리기용(확대 변환 안 캔버스 좌표) */
+    function toScr(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH, view); }   /* 화면 CSS 좌표(view 적용) */
+    /* ── 확대·축소·이동 (줌/팬) ── */
+    function clampView(){ window.__cnViewClamp(view, CW, CH); }
+    function syncZoomUI(){
+      var p = $("clZoomPct"), o = $("clZoomOut"), i = $("clZoomIn");
+      if (p) p.textContent = Math.round(view.zoom * 100) + "%";
+      if (o) o.disabled = view.zoom <= 1.0001;
+      if (i) i.disabled = view.zoom >= 3.9999;
+    }
+    function resetView(){ view.zoom = 1; view.panX = 0; view.panY = 0; syncZoomUI(); }
+    function zoomAt(nz, px, py){
+      nz = Math.max(1, Math.min(4, nz));
+      if (!isFinite(nz)) return;
+      var bx = (px - view.panX) / view.zoom, by = (py - view.panY) / view.zoom;
+      view.zoom = nz;
+      view.panX = px - bx * nz; view.panY = py - by * nz;
+      clampView(); draw(); syncZoomUI();
+    }
+    function zoomStep(dir){
+      var nz = dir > 0 ? Math.floor(view.zoom + 1e-4) + 1 : Math.ceil(view.zoom - 1e-4) - 1;
+      zoomAt(nz, CW / 2, CH / 2);
+    }
     function defaultLashAnchors(){
       var W = imgW, H = imgH;
       var cy = H * 0.47, ew = W * 0.15, eh = H * 0.055;
@@ -14221,8 +14219,8 @@
     function seg(p1, p2, color, alpha, lw, dash){
       if (!p1 || !p2 || alpha <= 0) return;
       ctx.save();
-      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = lw || 1.1;
-      ctx.setLineDash(dash || []);
+      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = (lw || 1.1) * dInv;
+      ctx.setLineDash(dash ? dash.map(function(v){ return v * dInv; }) : []);
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       ctx.restore();
     }
@@ -14245,7 +14243,7 @@
       if (alpha <= 0 || pts.length < 2) return;
       var sm = sampleCR(pts, 8);
       ctx.save();
-      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = lw || 1.4; ctx.lineCap = "round"; ctx.setLineDash(dash || []);
+      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = (lw || 1.4) * dInv; ctx.lineCap = "round"; ctx.setLineDash(dash ? dash.map(function(v){ return v * dInv; }) : []);
       ctx.beginPath(); ctx.moveTo(sm[0].x, sm[0].y);
       for (var i = 1; i < sm.length; i++) ctx.lineTo(sm[i].x, sm[i].y);
       ctx.stroke();
@@ -14257,7 +14255,7 @@
       ctx.save();
       ctx.font = labelFont(fs);
       ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
-      ctx.lineWidth = Math.max(2, Math.round(fs * 0.3)); ctx.strokeStyle = "rgba(0,0,0,.62)";
+      ctx.lineWidth = Math.max(2 * dInv, fs * 0.3); ctx.strokeStyle = "rgba(0,0,0,.62)";
       ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
@@ -14274,13 +14272,14 @@
       ctx.save();
       ctx.font = labelFont(fs);
       var w = ctx.measureText(txt).width + fs * 1.0, h = fs + Math.round(fs * 0.6);
-      var x = Math.max(4, Math.min(CW - w - 4, px - w / 2)), y = py - h - 7;
-      if (y < 4) y = py + 9;
+      var pad = 4 * dInv;
+      var x = Math.max(pad, Math.min(CW - w - pad, px - w / 2)), y = py - h - 7 * dInv;
+      if (y < pad) y = py + 9 * dInv;
       ctx.fillStyle = "rgba(15,23,42,.92)";
       roundPath(x, y, w, h, h / 2); ctx.fill();
-      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2; roundPath(x, y, w, h, h / 2); ctx.stroke();
+      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2 * dInv; roundPath(x, y, w, h, h / 2); ctx.stroke();
       ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5 * dInv);
       ctx.restore();
     }
     function makeLabelPlacer(){
@@ -14305,9 +14304,15 @@
     function draw(){
       if (!img) return;
       if (!syncCanvasSize()) return;
+      if (!exporting) clampView();
+      var vz = exporting ? 1 : view.zoom, vx = exporting ? 0 : view.panX, vy = exporting ? 0 : view.panY;
+      dInv = 1 / vz;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, CW, CH);
       ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, CW, CH);
+      ctx.save();
+      ctx.translate(vx, vy);
+      ctx.scale(vz, vz);
       ctx.drawImage(img, st.off.x * S, st.off.y * S, imgW * S, imgH * S);
       var A = {};
       ANC.forEach(function(k){ if (st.anchors[k]) A[k] = toCss(st.anchors[k]); });
@@ -14316,7 +14321,7 @@
       /* 얼굴 폭 비례 스케일: 양 눈 가로폭(눈머리–눈꼬리) CSS px 기준. 3:4 모바일(약 41px)=1, 작은 얼굴일수록 축소 */
       var eyeW = has ? (dist(A.lO, A.lI) + dist(A.rO, A.rI)) / 2 : 41;
       var kE = Math.max(0.4, Math.min(1.9, eyeW / 41));
-      var rDot = Math.max(1.4, 2.3 * kE), rBr = Math.max(1.3, 2.1 * kE);
+      var rDot = Math.max(1.4, 2.3 * kE) * dInv, rBr = Math.max(1.3, 2.1 * kE) * dInv;   /* 화면 두께 일정 — 확대해도 뚱뚱해지지 않게 1/zoom */
       st._k = Math.round(kE * 100) / 100; st._eyeW = Math.round(eyeW * 10) / 10;
       var gw = Math.max(0.65, kE);
       if (has){
@@ -14331,13 +14336,13 @@
           strokeCurve([I, U, O], "#34d399", ga * 0.42, 0.9 * gw);
           strokeCurve([I, Lo, O], "#34d399", ga * 0.36, 0.8 * gw, [4, 3]);
           // 동공 표시
-          if (P){ ctx.save(); ctx.beginPath(); ctx.arc(P.x, P.y, Math.max(1.4, 2.4 * kE), 0, Math.PI * 2); ctx.fillStyle = rgba("#ffffff", ga * 0.8); ctx.fill(); ctx.strokeStyle = rgba("#111827", ga * 0.85); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+          if (P){ ctx.save(); ctx.beginPath(); ctx.arc(P.x, P.y, Math.max(1.4, 2.4 * kE) * dInv, 0, Math.PI * 2); ctx.fillStyle = rgba("#ffffff", ga * 0.8); ctx.fill(); ctx.strokeStyle = rgba("#111827", ga * 0.85); ctx.lineWidth = 1 * dInv; ctx.stroke(); ctx.restore(); }
         });
         // SPINE 중심축 (양 눈머리 사이 중앙)
         var spx = (A.lI.x + A.rI.x) / 2;
         seg({ x: spx, y: 0 }, { x: spx, y: CH }, "#f9a8d4", ga * 0.7, 1.0 * gw, [7, 5]);
         seg({ x: spx - 10 * kE, y: CH * 0.5 }, { x: spx + 10 * kE, y: CH * 0.5 }, "#f9a8d4", ga * 0.8, 1.0 * gw);
-        if (!exporting) drawText("SPINE", Math.min(CW - 4, spx + 22), Math.max(15, 10.5 * kE), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)));
+        if (!exporting) drawText("SPINE", Math.min(CW - 4 * dInv, spx + 22 * dInv), Math.max(15 * dInv, 10.5 * kE * dInv), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)) * dInv);
       }
       /* 기준점 — 얼굴 크기에 비례해 작고 또렷하게 */
       ANC.forEach(function(k){
@@ -14347,12 +14352,12 @@
         ctx.save();
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = isBrow ? "#fbbf24" : "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE); ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE) * dInv; ctx.stroke();
         ctx.restore();
       });
-      if (exporting) return;
+      if (exporting){ ctx.restore(); return; }
       /* 라벨: 기본은 점만 표시(라벨 버튼으로 켜고 끔) · 켜면 겹침 자동 회피 · 터치·드래그 중인 점만 크게 강조 */
-      var fs = Math.max(8, Math.min(20, 10.5 * kE));
+      var fs = Math.max(8, Math.min(20, 10.5 * kE)) * dInv;
       var activeKey = (drag && drag.kind === "anc") ? drag.key : (st._hover || null);
       var shown = [];
       if (st.showLabels){
@@ -14366,11 +14371,12 @@
           var isB = k.charAt(1) === "B";
           var col = isB ? "#fde68a" : "#a7f3d0";
           var r = isB ? rBr : rDot;
+          var g5 = 5 * dInv;
           var cand = [
-            { x: p.x, y: p.y - r - 5, a: "center" },
-            { x: p.x, y: p.y + r + 5 + fs, a: "center" },
-            { x: p.x + r + 5, y: p.y + fs * 0.35, a: "left" },
-            { x: p.x - r - 5, y: p.y + fs * 0.35, a: "right" }
+            { x: p.x, y: p.y - r - g5, a: "center" },
+            { x: p.x, y: p.y + r + g5 + fs, a: "center" },
+            { x: p.x + r + g5, y: p.y + fs * 0.35, a: "left" },
+            { x: p.x - r - g5, y: p.y + fs * 0.35, a: "right" }
           ];
           for (var ci = 0; ci < cand.length; ci++){
             var rc = placer.rect(AN_LABEL[k], cand[ci].x, cand[ci].y, cand[ci].a, fs);
@@ -14387,8 +14393,9 @@
       st._shown = shown;
       if (activeKey && A[activeKey]){
         var pa = A[activeKey];
-        drawPill(AN_LABEL[activeKey], pa.x, pa.y - Math.max(3, (activeKey.charAt(1) === "B" ? rBr : rDot) + 2), (activeKey.charAt(1) === "B") ? "#fbbf24" : "#34d399", Math.max(12.5, Math.min(20, 12.5 * kE)));
+        drawPill(AN_LABEL[activeKey], pa.x, pa.y - Math.max(3 * dInv, (activeKey.charAt(1) === "B" ? rBr : rDot) + 2 * dInv), (activeKey.charAt(1) === "B") ? "#fbbf24" : "#34d399", Math.max(12.5, Math.min(20, 12.5 * kE)) * dInv);
       }
+      ctx.restore();
     }
     function syncCanvasSize(){
       if (!img) return false;
@@ -14406,17 +14413,41 @@
     }
     function fit(){
       if (!syncCanvasSize()) return;
+      clampView();
       draw();
     }
 
-    /* ── 포인터 (드래그) ── */
-    var drag = null;
+    /* ── 확대·축소 버튼 · 휠 ── */
+    if ($("clZoomOut")) $("clZoomOut").addEventListener("click", function(){ zoomStep(-1); });
+    if ($("clZoomPct")) $("clZoomPct").addEventListener("click", function(){ if (view.zoom !== 1) zoomAt(1, CW / 2, CH / 2); });
+    if ($("clZoomIn")) $("clZoomIn").addEventListener("click", function(){ zoomStep(1); });
+    cv.addEventListener("wheel", function(e){
+      if (!img) return;
+      /* Ctrl+휠은 1×에서도 확대·축소, 일반 휠은 확대 상태(zoom>1)에서만 — 1×에서는 페이지 스크롤을 막지 않는다 */
+      if (!e.ctrlKey && view.zoom <= 1) return;
+      e.preventDefault();
+      var p = evtXY(e);
+      var dy = e.deltaY * (e.deltaMode === 1 ? 32 : (e.deltaMode === 2 ? 400 : 1));
+      var f = Math.max(0.6, Math.min(1.6, Math.exp(-dy * (e.ctrlKey ? 0.004 : 0.0018))));
+      zoomAt(view.zoom * f, p.x, p.y);
+    }, { passive: false });
+
+    /* ── 포인터 (드래그 · 두 손가락 핀치 · 팬) ── */
+    var drag = null, ptrs = {}, ptrN = 0, pinch = null, suppressDrag = false;
     function evtXY(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function ptrList(){ var a = []; for (var id in ptrs) if (ptrs.hasOwnProperty(id)) a.push(ptrs[id]); return a; }
+    function pinchStart(){
+      var a = ptrList(); if (a.length < 2) return;
+      var p1 = a[0], p2 = a[1];
+      var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      var d = Math.sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y)) || 1;
+      pinch = { d0: d, z0: view.zoom, bx: (mx - view.panX) / view.zoom, by: (my - view.panY) / view.zoom };
+    }
     function hitTest(p){
       var best = null, bd = 18;
       ANC.forEach(function(k){
         var q = st.anchors[k]; if (!q) return;
-        var c = toCss(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
+        var c = toScr(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
         if (d < bd){ bd = d; best = { kind: "anc", key: k }; }
       });
       return best;
@@ -14424,17 +14455,43 @@
     cv.addEventListener("pointerdown", function(e){
       if (!img) return;
       var p = evtXY(e);
+      if (!ptrs[e.pointerId]) ptrN++;
+      ptrs[e.pointerId] = p;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      if (ptrN >= 2){
+        /* 두 손가락: 핀치 확대·축소 (캔버스 위에서만) */
+        if (drag && drag.moved) pushHistory();
+        drag = null; suppressDrag = true; cv.classList.remove("is-drag");
+        pinchStart();
+        e.preventDefault();
+        return;
+      }
+      if (suppressDrag) return;
       var hit = hitTest(p);
       if (hit){
         drag = { kind: "anc", key: hit.key, sx: e.clientX, sy: e.clientY, moved: false, orig: { x: st.anchors[hit.key].x, y: st.anchors[hit.key].y } };
+      } else if (view.zoom > 1){
+        /* 확대 상태: 빈 곳을 끌면 화면 이동(팬) */
+        drag = { kind: "pan", sx: e.clientX, sy: e.clientY, moved: false, origPan: { x: view.panX, y: view.panY } };
       } else if (!st.locked){
         drag = { kind: "photo", sx: e.clientX, sy: e.clientY, moved: false, orig: { x: st.off.x, y: st.off.y } };
       } else return;
-      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       cv.classList.add("is-drag");
       e.preventDefault();
     });
     cv.addEventListener("pointermove", function(e){
+      if (ptrs[e.pointerId]) ptrs[e.pointerId] = evtXY(e);
+      if (pinch && ptrN >= 2){
+        var a = ptrList(), p1 = a[0], p2 = a[1];
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        var dNow = Math.sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y)) || 1;
+        var nz = Math.max(1, Math.min(4, pinch.z0 * dNow / pinch.d0));
+        view.zoom = nz;
+        view.panX = mx - pinch.bx * nz; view.panY = my - pinch.by * nz;
+        clampView(); draw(); syncZoomUI();
+        e.preventDefault();
+        return;
+      }
       if (!drag){
         if (e.pointerType === "mouse" && img){
           var hp = evtXY(e), hh = hitTest(hp), hk = hh ? hh.key : null;
@@ -14444,23 +14501,36 @@
       }
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
-      var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
-      var dx = dn.x * imgW, dy = dn.y * imgH;
-      if (drag.kind === "photo"){
-        st.off.x = drag.orig.x + dx; st.off.y = drag.orig.y + dy;
-      } else if (drag.kind === "anc"){
-        st.anchors[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
+      if (drag.kind === "pan"){
+        view.panX = drag.origPan.x + dxCss; view.panY = drag.origPan.y + dyCss;
+        clampView();
+      } else {
+        /* 화면 이동량을 확대 배율로 나눠 이미지 좌표 이동량으로 — 어떤 배율에서도 손가락·커서 위치와 1px 일치 */
+        var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH, { zoom: view.zoom, panX: 0, panY: 0 });   /* 이동량(delta)이라 pan 은 빼고 배율만 적용 */
+        var dx = dn.x * imgW, dy = dn.y * imgH;
+        if (drag.kind === "photo"){
+          st.off.x = drag.orig.x + dx; st.off.y = drag.orig.y + dy;
+        } else if (drag.kind === "anc"){
+          st.anchors[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
+        }
       }
       draw(); updateBar();
       e.preventDefault();
     });
     cv.addEventListener("pointerleave", function(){ if (st._hover){ st._hover = null; draw(); } });
     function endDrag(e){
-      if (!drag) return;
-      var d = drag; drag = null; cv.classList.remove("is-drag");
+      if (ptrs[e.pointerId]){ delete ptrs[e.pointerId]; ptrN = Math.max(0, ptrN - 1); }
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (pinch){
+        if (ptrN < 2) pinch = null;
+        if (ptrN === 0) suppressDrag = false;
+        return;
+      }
+      if (!drag){ if (ptrN === 0) suppressDrag = false; return; }
+      var d = drag; drag = null; cv.classList.remove("is-drag");
       if (d.moved) pushHistory();
       draw();
+      if (ptrN === 0) suppressDrag = false;
     }
     cv.addEventListener("pointerup", endDrag);
     cv.addEventListener("pointercancel", endDrag);
@@ -14519,6 +14589,7 @@
       readImage(f, function(im){
         img = im; imgW = im.naturalWidth || im.width; imgH = im.naturalHeight || im.height;
         st.off = { x: 0, y: 0 }; st.auto = false;
+        resetView();
         /* 인식 성공 전에는 기본(가짜) 기준점을 깔지 않는다 — 실패한 사진 위에 엉뚱한 점이 남지 않게 */
         st.anchors = {};
         hist = []; hidx = -1;
@@ -14602,7 +14673,9 @@
       out.className = "cn-out"; out.textContent = "사진을 보고 분석하고 있습니다… (보통 5~15초)";
       foot.hidden = true; raw.hidden = true;
       var m = measure();
+      var hairV = ($("clHairType") || {}).value || "", dmgV = ($("clDamage") || {}).value || "";
       var memo = String($("clMemo").value || "").trim();
+      if (hairV || dmgV) memo = "모질: " + hairV + " | 손상도: " + dmgV + (memo ? " | " + memo : "");
       if (m){
         var addM = "[측정] " + m.summary;
         memo = memo ? (memo + " | " + addM) : addM;
@@ -14630,9 +14703,34 @@
       });
     });
     out.addEventListener("click", function(e){
-      var b = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+      var t = e.target;
+      if (t && t.closest && t.closest("[data-ess-set]")){
+        var pn = out.querySelector(".cn-ess-panel"); if (!pn) return;
+        var open = pn.hidden; pn.hidden = !open;
+        Array.prototype.forEach.call(out.querySelectorAll("[data-ess-set]"), function(x){ x.setAttribute("aria-expanded", open ? "true" : "false"); });
+        if (open){ try { pn.scrollIntoView({ block: "nearest" }); } catch (err) {} }
+        return;
+      }
+      if (t && t.closest && t.closest("[data-ess-close]")){
+        var pn2 = out.querySelector(".cn-ess-panel"); if (pn2) pn2.hidden = true;
+        Array.prototype.forEach.call(out.querySelectorAll("[data-ess-set]"), function(x){ x.setAttribute("aria-expanded", "false"); });
+        return;
+      }
+      var b = t && t.closest ? t.closest("[data-copy]") : null;
       if (!b) return;
       if (b.getAttribute("data-copy") === "ment") copyText(b.getAttribute("data-ment") || "", "상담 멘트를 복사했습니다.");
+    });
+    out.addEventListener("change", function(e){
+      var cb = e.target;
+      if (!cb || !cb.matches || !cb.matches("input[data-ess-own]")) return;
+      var slug = cb.getAttribute("data-ess-own");
+      var own = cnEssOwned();
+      if (cb.checked){ if (own.indexOf(slug) < 0) own.push(slug); }
+      else own = own.filter(function(x){ return x !== slug; });
+      cnEssSaveOwned(own);
+      var list = document.getElementById("cnEssList");
+      var cx = window.__cnEssCtx || {};
+      if (list) list.innerHTML = cnEssListInner(own, cx.hair, cx.damage, cx.pref, cx.measure);
     });
     copy.addEventListener("click", function(){ copyText(lastRaw); });
     rawTog.addEventListener("click", function(){
@@ -14643,18 +14741,20 @@
     });
 
     window.__clState = function(){
-      return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, anchors: JSON.parse(JSON.stringify(st.anchors)), curl: st.curl, guideOp: st.guideOp, curlSize: st.curlSize, locked: st.locked, auto: st.auto, hist: hist.length, hidx: hidx, off: st.off, measure: measure(), labels: !!st.showLabels, k: st._k || 1, eyeW: st._eyeW || 0, shown: (st._shown || []).slice(), hover: st._hover || null };
+      return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, anchors: JSON.parse(JSON.stringify(st.anchors)), curl: st.curl, guideOp: st.guideOp, curlSize: st.curlSize, locked: st.locked, auto: st.auto, hist: hist.length, hidx: hidx, off: st.off, measure: measure(), labels: !!st.showLabels, zoom: view.zoom, panX: view.panX, panY: view.panY, k: st._k || 1, eyeW: st._eyeW || 0, shown: (st._shown || []).slice(), hover: st._hover || null };
     };
+    window.__clSetZoom = function(z){ zoomAt(parseFloat(z) || 1, CW / 2, CH / 2); };
     window.__clSetCurl = function(code){
       var map = { J: "J", JC: "C", C: "C", CC: "C", L: "L", "L+": "L", LC: "LC", U: "U", CU: "U", M: "U", D: "D" };
       st.curl = map[String(code || "").toUpperCase()] || "C";
       syncCurlChips(); draw();
     };
+    syncZoomUI();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
   })();
 
-  /* ================= 반영구 컨설팅 ================= */
+  /* ================= 반영구 가이드 ================= */
   (function(){
     var run = $("cbRun"); if (!run) return;
     var cv = $("cbCanvas"), stage = $("cbStage"), ctx = cv.getContext("2d"), empty = $("cbEmpty");
@@ -14664,16 +14764,15 @@
     var ANC = ["nl","nr","el","er","il","ir"];
     var AN_LABEL = { nl:"콧볼", nr:"콧볼", el:"눈꼬리", er:"눈꼬리", il:"눈머리", ir:"눈머리" };
     var RATIOS = { f: [6, 3, 2.5, 2], m: [6, 2, 2, 2.5] };
-    var TECH_NAME = { embo: "자연눈썹(엠보)", combo: "콤보", powder: "수지(파우더)", ombre: "옴브레", feather: "페더링" };
-    var BCOLORS = { "#3a2518": "다크브라운", "#6e4a2e": "내추럴브라운", "#6c6058": "애쉬브라운", "#4a2c1a": "초코브라운", "#7d746d": "그레이브라운" };
     var st = {
-      anchors: {}, pts: {}, off: { x: 0, y: 0 }, pat: [6, 3, 2.5, 2], thick: 14,
+      anchors: {}, pts: {}, off: { x: 0, y: 0 }, pat: [6, 3, 2.5, 2], thick: 14, thickL: 0, thickR: 0,
       ratio: "f", color: "#f4c56a", shapeOp: 90, spineOp: 80, guideOp: 70,
-      spine: true, adjust: true, locked: false, scale: 1,
-      tech: "combo", techPicked: false, browColor: "#3a2518", browColorName: "다크브라운", colorPicked: false, orig: null,
+      spine: true, adjust: true, locked: false, scale: 1, orig: null,
       showGuide: true, showSpine: true, showShape: true, showLabels: false, _hover: null, _k: 1, _eyeSpan: 0
     };
     var exporting = false;
+    /* view: 캔버스 확대·이동(1×~4×). 화면 좌표는 공용 변환 함수 한 곳에서만 view 를 적용한다 */
+    var view = { zoom: 1, panX: 0, panY: 0 }, dInv = 1;
     var hist = [], hidx = -1, HM = 40;
 
     function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
@@ -14685,6 +14784,7 @@
       var P = st.pat;
       var L = P[0] * u, arch = P[1] * u * 0.42, gap = P[2] * u;
       st.thick = P[3] * u * 0.26;
+      st.thickL = st.thick; st.thickR = st.thick;
       var y0 = eyeY - u * 1.75;
       [["l", -1], ["r", 1]].forEach(function(sd){
         var dir = sd[1], pre = sd[0];
@@ -14708,10 +14808,32 @@
       computeLayout();
       if (!(st.thick > 0)) st.thick = Math.max(8, W * 0.012);
     }
-    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }
+    function toCss(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH); }          /* 그리기용(확대 변환 안 캔버스 좌표) */
+    function toScr(p){ return window.__cnNormToCanvas((p.x + st.off.x) / imgW, (p.y + st.off.y) / imgH, CW, CH, view); }   /* 화면 CSS 좌표(view 적용) */
+    /* ── 확대·축소·이동 (줌/팬) ── */
+    function clampView(){ window.__cnViewClamp(view, CW, CH); }
+    function syncZoomUI(){
+      var p = $("cbZoomPct"), o = $("cbZoomOut"), i = $("cbZoomIn");
+      if (p) p.textContent = Math.round(view.zoom * 100) + "%";
+      if (o) o.disabled = view.zoom <= 1.0001;
+      if (i) i.disabled = view.zoom >= 3.9999;
+    }
+    function resetView(){ view.zoom = 1; view.panX = 0; view.panY = 0; syncZoomUI(); }
+    function zoomAt(nz, px, py){
+      nz = Math.max(1, Math.min(4, nz));
+      if (!isFinite(nz)) return;
+      var bx = (px - view.panX) / view.zoom, by = (py - view.panY) / view.zoom;
+      view.zoom = nz;
+      view.panX = px - bx * nz; view.panY = py - by * nz;
+      clampView(); draw(); syncZoomUI();
+    }
+    function zoomStep(dir){
+      var nz = dir > 0 ? Math.floor(view.zoom + 1e-4) + 1 : Math.ceil(view.zoom - 1e-4) - 1;
+      zoomAt(nz, CW / 2, CH / 2);
+    }
 
     /* ── 히스토리 ── */
-    function snap(){ return JSON.stringify({ a: st.anchors, p: st.pts, o: st.off, pat: st.pat, thick: st.thick, sc: st.scale }); }
+    function snap(){ return JSON.stringify({ a: st.anchors, p: st.pts, o: st.off, pat: st.pat, thick: st.thick, tl: st.thickL, tr: st.thickR, sc: st.scale }); }
     function pushHistory(){
       var s = snap(); if (hidx >= 0 && hist[hidx] === s) return;
       hist = hist.slice(0, hidx + 1); hist.push(s);
@@ -14720,7 +14842,7 @@
     }
     function applySnap(str){
       var d = JSON.parse(str);
-      st.anchors = d.a; st.pts = d.p; st.off = d.o; st.pat = d.pat; st.thick = d.thick; st.scale = d.sc || 1;
+      st.anchors = d.a; st.pts = d.p; st.off = d.o; st.pat = d.pat; st.thick = d.thick; st.thickL = d.tl || d.thick; st.thickR = d.tr || d.thick; st.scale = d.sc || 1;
       syncPatInputs(); syncScaleUI(); draw();
     }
     function undo(){ if (hidx > 0) { hidx--; applySnap(hist[hidx]); } else toast("되돌릴 작업이 없습니다."); }
@@ -14753,6 +14875,8 @@
         p.y = piv.y + (p.y - piv.y) * f;
       });
       st.thick = st.thick * f;
+      if (st.thickL > 0) st.thickL *= f;
+      if (st.thickR > 0) st.thickR *= f;
       st.scale = newScale;
       syncScaleUI();
       if (!silent){ draw(); updateSymBar(); }
@@ -14768,8 +14892,8 @@
     function seg(p1, p2, color, alpha, lw, dash){
       if (!p1 || !p2 || alpha <= 0) return;
       ctx.save();
-      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = lw || 1.1;
-      ctx.setLineDash(dash || []);
+      ctx.strokeStyle = rgba(color, alpha); ctx.lineWidth = (lw || 1.1) * dInv;
+      ctx.setLineDash(dash ? dash.map(function(v){ return v * dInv; }) : []);
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       ctx.restore();
     }
@@ -14795,12 +14919,14 @@
       out.push(pts[n - 1]);
       return out;
     }
-    /* ── 실사 눈썹: 엠보 털 결 스트로크 + 피부 블렌딩 파우더 셰이딩 (기법 5종 · 색상 5종 · 모양선 투명도 연동 · seed 고정) ── */
+    /* ── A~E 눈썹 아웃라인 — 시술 기법 질감 없이 모양선만 (대칭·가이드 전용) ── */
     function browBand(keys, colorHex, alpha){
       var pts = keys.map(function(k){ return toCss(st.pts[k]); });
       if (pts.length < 5 || alpha <= 0.005) return;
+      var side = keys[0].charAt(0);
+      var thBase = (side === "l" ? st.thickL : st.thickR) || st.thick;
       var sm = sampleCR(pts, 8);                        // 33점 중심선
-      var th = Math.max(5.2, st.thick * S) * 1.36;      // 실사 눈썹 밴드 두께(가이드보다 살짝 자연 볼륨)
+      var th = Math.max(5.2, thBase * S) * 1.36;        // 눈썹 밴드 두께(가이드보다 살짝 자연 볼륨)
       var taper = [0.60, 0.92, 1.0, 0.86, 0.40];
       var M = sm.length - 1;
       function tf(t){
@@ -14817,160 +14943,33 @@
         var sgn = tx >= 0 ? 1 : -1;
         return { x: px, y: py, tx: tx, ty: ty, nx: sgn * ty, ny: -sgn * tx, h: Math.max(1.1, th * tf(t) / 2) };
       }
-      function bandPath(scale){
+      function bandPath(){
         ctx.beginPath();
         var i, f0, hh;
-        for (i = 0; i <= M; i++){ f0 = frame(i / M); hh = f0.h * scale; if (i === 0) ctx.moveTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); else ctx.lineTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); }
-        for (i = M; i >= 0; i--){ f0 = frame(i / M); hh = f0.h * scale; ctx.lineTo(f0.x - f0.nx * hh, f0.y - f0.ny * hh); }
+        for (i = 0; i <= M; i++){ f0 = frame(i / M); hh = f0.h; if (i === 0) ctx.moveTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); else ctx.lineTo(f0.x + f0.nx * hh, f0.y + f0.ny * hh); }
+        for (i = M; i >= 0; i--){ f0 = frame(i / M); hh = f0.h; ctx.lineTo(f0.x - f0.nx * hh, f0.y - f0.ny * hh); }
         ctx.closePath();
       }
-      var geom = { M: M, frame: frame, bandPath: bandPath, sm: sm, th: th };
 
       /* A~E 모양 기준 얇은 점선 (조정 중에만 · 눈썹을 가리지 않게 가늘게) */
       if (st.adjust && !exporting){
         ctx.save();
-        ctx.strokeStyle = rgba(colorHex, Math.min(0.5, 0.42 * alpha)); ctx.lineWidth = Math.max(0.8, 0.62 * (st._k || 1)); ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = rgba(colorHex, Math.min(0.5, 0.42 * alpha)); ctx.lineWidth = Math.max(0.8, 0.62 * (st._k || 1)) * dInv; ctx.setLineDash([3 * dInv, 3 * dInv]);
         ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
         for (var pi = 1; pi < pts.length; pi++) ctx.lineTo(pts[pi].x, pts[pi].y);
         ctx.stroke(); ctx.restore();
       }
 
-      /* 아웃라인 클리핑 안에서 실사 질감 렌더 (저장 PNG 합성에도 그대로 포함) */
+      /* 눈썹 아웃라인 — 반투명 채움 + 외곽선 + 가운데 중심 점선 */
       ctx.save();
-      bandPath(1);
-      ctx.clip();
-      drawBrowTexture(sm, geom, alpha);
+      bandPath();
+      ctx.fillStyle = rgba(colorHex, 0.14 * alpha); ctx.fill();
+      ctx.strokeStyle = rgba(colorHex, alpha); ctx.lineWidth = Math.max(1, 1.4 * (st._k || 1)) * dInv; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sm[0].x, sm[0].y);
+      for (var ci = 1; ci < sm.length; ci++) ctx.lineTo(sm[ci].x, sm[ci].y);
+      ctx.strokeStyle = rgba(colorHex, alpha * 0.45); ctx.lineWidth = Math.max(0.7, 0.8 * (st._k || 1)) * dInv;
+      ctx.setLineDash([3 * dInv, 3 * dInv]); ctx.stroke();
       ctx.restore();
-    }
-    function drawBrowTexture(sm, geom, alpha){
-      var ks = Math.max(0.55, Math.min(1.9, st._k || 1));
-      var tech = st.tech || "combo";
-      var hex = st.browColor || "#3a2518";
-      var M = geom.M;
-      var outward = (sm[M].x < sm[0].x) ? -1 : 1;       // 앞머리(안쪽) → 꼬리(바깥쪽) 방향
-      var seed = 14159;                                 // 고정 seed — 드래그·재렌더에도 결이 깜빡이지 않게
-      function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      var h0 = String(hex).replace("#", "");
-      if (h0.length === 3) h0 = h0.charAt(0)+h0.charAt(0)+h0.charAt(1)+h0.charAt(1)+h0.charAt(2)+h0.charAt(2);
-      var n0 = parseInt(h0, 16);
-      var RGB = [(n0 >> 16) & 255, (n0 >> 8) & 255, n0 & 255];
-      function rgbs(rgb, a){ return "rgba(" + Math.round(rgb[0]) + "," + Math.round(rgb[1]) + "," + Math.round(rgb[2]) + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")"; }
-      function shade(rgb, f, add){ return [rgb[0] * f + (add || 0), rgb[1] * f + (add || 0), rgb[2] * f + (add || 0)]; }
-
-      /* 1) 부드러운 페더 파우더 음영 — 겹겹이 안쪽으로 좁혀 채워 가장자리를 자연스럽게 페더링 */
-      function softFill(profile, strength){
-        if (strength <= 0.002) return;
-        var g = ctx.createLinearGradient(sm[0].x, sm[0].y, sm[M].x, sm[M].y);
-        var stp = [0, 0.28, 0.62, 0.86, 1];
-        for (var si = 0; si < stp.length; si++){
-          var q = stp[si] * 4, a = Math.min(3, Math.floor(q)), b = Math.min(3, a + 1), f = q - a;
-          g.addColorStop(stp[si], rgbs(RGB, profile[a] * (1 - f) + profile[b] * f));
-        }
-        var K = 9;
-        ctx.save();
-        ctx.fillStyle = g;
-        for (var k = 1; k <= K; k++){
-          geom.bandPath(Math.pow(k / K, 0.72));
-          ctx.globalAlpha = Math.min(1, strength / K);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      /* 2) 미세 스티플(에어브러시) 점묘 — 가장자리로 갈수록 성기게 */
-      function stipple(attempts, weightFn, alphaFn, sizeMul){
-        ctx.save();
-        for (var k = 0; k < attempts; k++){
-          var t = rnd();
-          var w = weightFn(t);
-          if (w <= 0 || rnd() > w) continue;
-          var v = rnd() * 2 - 1;
-          if (rnd() < Math.abs(v) * Math.abs(v) * 0.85) continue;
-          var f0 = geom.frame(t);
-          var px = f0.x + f0.nx * (v * f0.h * 0.94), py = f0.y + f0.ny * (v * f0.h * 0.94);
-          var rad = (0.38 + rnd() * 0.72) * ks * (sizeMul || 1);
-          ctx.fillStyle = rgbs(RGB, alphaFn(t) * (0.5 + 0.5 * rnd()) * alpha);
-          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      /* 3) 실사 털 결 스트로크 — 앞머리 세로 → 중간 사선 → 꼬리 누운 결 · 모근 굵고 끝 뾰족 */
-      function hairAng(t){
-        if (t < 0.24) return -90 + (t / 0.24) * 22;
-        if (t < 0.58) return -68 + ((t - 0.24) / 0.34) * 26;
-        return -42 + ((t - 0.58) / 0.42) * 36;
-      }
-      function hair(opts){
-        var t = opts.t;
-        var f0 = geom.frame(t);
-        var hh = f0.h;
-        var v0 = opts.v0 != null ? opts.v0 : (-0.92 + rnd() * 1.0);
-        var rx = f0.x + f0.nx * (v0 * hh), ry = f0.y + f0.ny * (v0 * hh);
-        var th0 = (hairAng(t) + (rnd() * 2 - 1) * 5.5) * Math.PI / 180;
-        var sinUp = Math.max(0.24, -Math.sin(th0));
-        var targetV = 0.52 + rnd() * 0.44;
-        var len = Math.min(hh * 3.6, Math.max(hh * 0.8, (targetV - v0) * hh / sinUp)) * (opts.len || 1);
-        var bend = (opts.bend != null ? opts.bend : (7 + rnd() * 15)) * Math.PI / 180;
-        var wRoot = Math.max(0.5, (opts.w || 0.62 * ks)) * (0.82 + rnd() * 0.36);
-        var baseA = (opts.a != null ? opts.a : (0.46 + rnd() * 0.44)) * alpha;
-        var col = opts.col || shade(RGB, 0.78 + rnd() * 0.3, 0);
-        var SN = 6, px = [rx], py = [ry], aa = [th0];
-        var ang = th0, x = rx, y = ry, step = len / SN;
-        for (var j = 1; j <= SN; j++){
-          var fr = j / SN;
-          ang = th0 + bend * Math.pow(fr, 1.2);
-          x += outward * Math.cos(ang) * step; y += Math.sin(ang) * step;
-          px.push(x); py.push(y); aa.push(ang);
-        }
-        ctx.beginPath();
-        var jl, ox, oy, hl, tx, ty;
-        for (jl = 0; jl <= SN; jl++){
-          hl = (wRoot * Math.pow(1 - jl / SN, 1.15) + 0.05) / 2;
-          tx = outward * Math.cos(aa[jl]); ty = Math.sin(aa[jl]);
-          ox = -ty * hl; oy = tx * hl;
-          if (jl === 0) ctx.moveTo(px[0] + ox, py[0] + oy); else ctx.lineTo(px[jl] + ox, py[jl] + oy);
-        }
-        for (jl = SN; jl >= 0; jl--){
-          hl = (wRoot * Math.pow(1 - jl / SN, 1.15) + 0.05) / 2;
-          tx = outward * Math.cos(aa[jl]); ty = Math.sin(aa[jl]);
-          ox = -ty * hl; oy = tx * hl;
-          ctx.lineTo(px[jl] - ox, py[jl] - oy);
-        }
-        ctx.closePath();
-        ctx.fillStyle = rgbs(col, baseA);
-        ctx.fill();
-      }
-
-      var i;
-      if (tech === "embo"){
-        /* 자연눈썹(엠보): 가늘고 날렵한 털 스트로크 90가닥(뒤 32 + 앞 58), 음영 거의 없음 */
-        softFill([0.35, 0.55, 0.55, 0.22], 0.10);
-        for (i = 0; i < 36; i++) hair({ t: 0.03 + rnd() * 0.92, w: 0.82 * ks, a: 0.30 + rnd() * 0.20, col: shade(RGB, 0.92, 16) });
-        for (i = 0; i < 66; i++) hair({ t: 0.02 + rnd() * 0.95, w: 0.62 * ks, a: 0.56 + rnd() * 0.40, col: shade(RGB, 0.70 + rnd() * 0.2, 0) });
-        stipple(130, function(t){ return 0.6; }, function(t){ return 0.44; }, 0.8);
-      } else if (tech === "combo"){
-        /* 콤보: 엠보 털 결(앞~중간) + 중간~꼬리 파우더 그라데이션 음영 */
-        softFill([0.10, 0.36, 0.85, 0.95], 0.58);
-        stipple(360, function(t){ return 0.25 + 0.9 * t; }, function(t){ return 0.16 + 0.34 * t; }, 1.0);
-        for (i = 0; i < 46; i++) hair({ t: 0.03 + rnd() * 0.60, w: 0.62 * ks, a: 0.55 + rnd() * 0.38, col: shade(RGB, 0.74 + rnd() * 0.18, 0) });
-        for (i = 0; i < 18; i++) hair({ t: 0.58 + rnd() * 0.38, w: 0.55 * ks, a: 0.30 + rnd() * 0.24, len: 0.86, col: shade(RGB, 0.86, 8) });
-      } else if (tech === "powder"){
-        /* 수지(파우더): 미세 점묘·에어브러시 질감 — 경계 하드엣지 없는 파우더 블렌딩 */
-        softFill([0.45, 0.88, 1.0, 0.72], 0.74);
-        stipple(620, function(t){ return 0.96; }, function(t){ return 0.14 + 0.26 * Math.min(1, t * 1.4); }, 1.15);
-        stipple(180, function(t){ return 0.9; }, function(t){ return 0.58; }, 0.62);
-      } else if (tech === "ombre"){
-        /* 옴브레: 앞머리 흐릿 → 산·꼬리로 갈수록 진해지는 그라데이션 파우더 */
-        softFill([0.0, 0.16, 0.72, 0.95], 0.90);
-        stipple(560, function(t){ return 0.05 + 1.0 * t; }, function(t){ return 0.06 + 0.42 * t; }, 1.15);
-        stipple(160, function(t){ return Math.max(0, t - 0.35) * 1.6; }, function(t){ return 0.55; }, 0.6);
-      } else {
-        /* 페더링: 결 사이가 살짝 비치는 가볍고 자연스러운 시스루 결 */
-        softFill([0.5, 0.72, 0.68, 0.4], 0.34);
-        stipple(240, function(t){ return 0.85; }, function(t){ return 0.46; }, 1.0);
-        for (i = 0; i < 58; i++) hair({ t: 0.03 + rnd() * 0.93, w: 0.55 * ks, a: 0.34 + rnd() * 0.30, len: 0.92 + rnd() * 0.16, col: shade(RGB, 0.88, 12) });
-      }
     }
     var FONT_STACK = "Cabin, -apple-system, 'Apple SD Gothic Neo', '맑은 고딕', sans-serif";
     function labelFont(px){ return "700 " + px + "px " + FONT_STACK; }
@@ -14978,7 +14977,7 @@
       ctx.save();
       ctx.font = labelFont(fs);
       ctx.textAlign = align || "center"; ctx.textBaseline = "bottom";
-      ctx.lineWidth = Math.max(2, Math.round(fs * 0.3)); ctx.strokeStyle = "rgba(0,0,0,.62)";
+      ctx.lineWidth = Math.max(2 * dInv, fs * 0.3); ctx.strokeStyle = "rgba(0,0,0,.62)";
       ctx.strokeText(txt, x, y);
       ctx.fillStyle = color || "#fff"; ctx.fillText(txt, x, y);
       ctx.restore();
@@ -14995,13 +14994,14 @@
       ctx.save();
       ctx.font = labelFont(fs);
       var w = ctx.measureText(txt).width + fs * 1.0, h = fs + Math.round(fs * 0.6);
-      var x = Math.max(4, Math.min(CW - w - 4, px - w / 2)), y = py - h - 7;
-      if (y < 4) y = py + 9;
+      var pad = 4 * dInv;
+      var x = Math.max(pad, Math.min(CW - w - pad, px - w / 2)), y = py - h - 7 * dInv;
+      if (y < pad) y = py + 9 * dInv;
       ctx.fillStyle = "rgba(15,23,42,.92)";
       roundPath(x, y, w, h, h / 2); ctx.fill();
-      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2; roundPath(x, y, w, h, h / 2); ctx.stroke();
+      ctx.strokeStyle = color || "#fff"; ctx.lineWidth = 1.2 * dInv; roundPath(x, y, w, h, h / 2); ctx.stroke();
       ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5 * dInv);
       ctx.restore();
     }
     function makeLabelPlacer(){
@@ -15025,9 +15025,15 @@
     function draw(){
       if (!img) return;
       if (!syncCanvasSize()) return;
+      if (!exporting) clampView();
+      var vz = exporting ? 1 : view.zoom, vx = exporting ? 0 : view.panX, vy = exporting ? 0 : view.panY;
+      dInv = 1 / vz;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, CW, CH);
       ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, CW, CH);
+      ctx.save();
+      ctx.translate(vx, vy);
+      ctx.scale(vz, vz);
       ctx.drawImage(img, st.off.x * S, st.off.y * S, imgW * S, imgH * S);
 
       var P = {}, A = {};
@@ -15070,6 +15076,19 @@
           seg(P.lA, P.rA, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
           seg(P.lC, P.rC, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
           seg(P.lE, P.rE, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
+          /* 수평 대칭 보조선 — 좌↔우 A·B·C 쌍의 높이를 수평 점선으로 잇고 높이 차를 수직 틱으로 표시 (가이드선 투명도 연동 · 차이 크기에 따라 색 구분) */
+          var uCss = (A.el && A.er) ? dist(A.el, A.er) / 10 : 13.9;
+          ["A", "B", "C"].forEach(function(k){
+            var lp = P["l" + k], rp = P["r" + k];
+            if (!lp || !rp) return;
+            var dyK = lp.y - rp.y;                       // +면 왼쪽이 위
+            var pctK = Math.abs(dyK) / (uCss || 1) * 100;
+            var gcol = pctK < 1.0 ? "#34d399" : (pctK < 2.5 ? "#fbbf24" : "#fb7185");
+            var xl = Math.min(lp.x, rp.x) - 8 * kE, xr = Math.max(lp.x, rp.x) + 8 * kE;
+            seg({ x: xl, y: lp.y }, { x: xr, y: lp.y }, gcol, ga * 0.85, 0.75 * gw, [4, 3]);
+            seg({ x: xl, y: rp.y }, { x: xr, y: rp.y }, gcol, ga * 0.85, 0.75 * gw, [4, 3]);
+            if (Math.abs(dyK) > 0.4) seg({ x: rp.x, y: lp.y }, { x: rp.x, y: rp.y }, gcol, Math.min(1, ga * 1.15), 1.1 * gw);
+          });
         }
       }
       /* SPINE */
@@ -15080,7 +15099,7 @@
         if (cxs !== null) {
           seg({ x: cxs, y: 0 }, { x: cxs, y: CH }, "#f9a8d4", sa, 1.4 * gw, [7, 5]);
           seg({ x: cxs - 10 * kE, y: CH * 0.5 }, { x: cxs + 10 * kE, y: CH * 0.5 }, "#f9a8d4", sa, 1.2 * gw);
-          if (!exporting) drawText("SPINE", Math.min(CW - 4, cxs + 22), Math.max(15, 10.5 * kE), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)));
+          if (!exporting) drawText("SPINE", Math.min(CW - 4 * dInv, cxs + 22 * dInv), Math.max(15 * dInv, 10.5 * kE * dInv), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)) * dInv);
         }
       }
       /* 원본 인식 눈썹(대칭 보정 전) — 대칭 가이드와 차이 비교 */
@@ -15091,7 +15110,7 @@
           var o1 = sampleCR([OP.lA, OP.lB, OP.lC, OP.lD, OP.lE], 6);
           var o2 = sampleCR([OP.rA, OP.rB, OP.rC, OP.rD, OP.rE], 6);
           ctx.save();
-          ctx.lineWidth = 0.9 * gw; ctx.setLineDash([4, 3]); ctx.strokeStyle = rgba("#67e8f9", Math.min(0.6, 0.55 * ha));
+          ctx.lineWidth = 0.9 * gw * dInv; ctx.setLineDash([4 * dInv, 3 * dInv]); ctx.strokeStyle = rgba("#67e8f9", Math.min(0.6, 0.55 * ha));
           ctx.beginPath(); ctx.moveTo(o1[0].x, o1[0].y);
           for (var oi = 1; oi < o1.length; oi++) ctx.lineTo(o1[oi].x, o1[oi].y);
           ctx.stroke();
@@ -15107,13 +15126,13 @@
         browBand(["rA","rB","rC","rD","rE"], st.color, ha);
       }
       /* 기준점 (콧볼·눈꼬리·눈머리) — 얼굴 크기에 비례 */
-      var rAnc = Math.max(1.4, 2.2 * kE), rPt = Math.max(1.6, 2.2 * kE);
+      var rAnc = Math.max(1.4, 2.2 * kE) * dInv, rPt = Math.max(1.6, 2.2 * kE) * dInv;   /* 화면 두께 일정 — 확대해도 뚱뚱해지지 않게 1/zoom */
       ANC.forEach(function(k){
         if (!A[k]) return;
         ctx.save();
         ctx.beginPath(); ctx.arc(A[k].x, A[k].y, rAnc, 0, Math.PI * 2);
         ctx.fillStyle = "#34d399"; ctx.fill();
-        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE); ctx.stroke();
+        ctx.strokeStyle = "rgba(17,24,36,.85)"; ctx.lineWidth = Math.max(0.8, 1.0 * kE) * dInv; ctx.stroke();
         ctx.restore();
       });
       /* 눈썹 포인트 A~E */
@@ -15124,27 +15143,29 @@
             ctx.save();
             ctx.beginPath(); ctx.arc(p.x, p.y, rPt, 0, Math.PI * 2);
             ctx.fillStyle = "rgba(17,24,39,.86)"; ctx.fill();
-            ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(0.9, 1.1 * kE); ctx.stroke();
+            ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(0.9, 1.1 * kE) * dInv; ctx.stroke();
             ctx.restore();
           }
         });
       }
-      /* 크기 조절 드래그 핸들 (오른쪽 아래 모서리) */
+      /* 크기 조절 드래그 핸들 (오른쪽 아래 모서리 — 화면 기준 고정 위치) */
       if (hasP && !exporting) {
-        var hs = Math.max(8, 10 * kE);
-        var hp = { x: CW - hs - 14, y: CH - hs - 14 };
-        st._scaleHandle = hp;
+        var hsS = Math.max(8, 10 * kE);                      /* 화면 px */
+        var hs = hsS * dInv;                                  /* 확대 변환 안 그리기 단위 */
+        var hpS = { x: CW - hsS - 14, y: CH - hsS - 14 };     /* 화면 CSS 좌표(터치·히트테스트 기준) */
+        var hp = { x: (hpS.x - vx) * dInv, y: (hpS.y - vy) * dInv };
+        st._scaleHandle = hp; st._scaleHandleS = hpS;
         ctx.save();
         ctx.beginPath(); ctx.arc(hp.x, hp.y, hs, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(17,24,39,.88)"; ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = "#ffffff"; ctx.font = "800 " + Math.max(9, Math.round(11 * kE)) + "px Cabin, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("⤢", hp.x, hp.y + 0.5);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8 * dInv; ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 " + (Math.max(9, Math.round(11 * kE)) * dInv) + "px Cabin, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("⤢", hp.x, hp.y + 0.5 * dInv);
         ctx.restore();
-      } else st._scaleHandle = null;
+      } else { st._scaleHandle = null; st._scaleHandleS = null; }
       if (!exporting){
         /* 라벨: 기본 OFF(설정 탭에서 켜고 끔) · 켜면 겹침 자동 회피 · 터치·드래그 중인 점만 크게 강조 */
-        var fs = Math.max(8, Math.min(20, 10.5 * kE));
+        var fs = Math.max(8, Math.min(20, 10.5 * kE)) * dInv;
         var activeKey = drag ? drag.key : (st._hover || null);
         var shown = [];
         if (st.showLabels){
@@ -15157,11 +15178,12 @@
           function place(txt, p, col, r) {
             if (!p) return false;
             if (activeKey === p.__k) return false;
+            var g5 = 5 * dInv;
             var cand = [
-              { x: p.x, y: p.y - r - 5, a: "center" },
-              { x: p.x, y: p.y + r + 5 + fs, a: "center" },
-              { x: p.x + r + 5, y: p.y + fs * 0.35, a: "left" },
-              { x: p.x - r - 5, y: p.y + fs * 0.35, a: "right" }
+              { x: p.x, y: p.y - r - g5, a: "center" },
+              { x: p.x, y: p.y + r + g5 + fs, a: "center" },
+              { x: p.x + r + g5, y: p.y + fs * 0.35, a: "left" },
+              { x: p.x - r - g5, y: p.y + fs * 0.35, a: "right" }
             ];
             for (var ci = 0; ci < cand.length; ci++){
               var rc = placer.rect(txt, cand[ci].x, cand[ci].y, cand[ci].a, fs);
@@ -15180,8 +15202,8 @@
           ANC.forEach(function(k){ if (A[k]){ A[k].__k = k; place(AN_LABEL[k], A[k], "#a7f3d0", rAnc); } });
           if (st._scaleHandle){
             var hp2 = st._scaleHandle;
-            var hr = placer.rect("크기 조절", hp2.x - 6, hp2.y - hs - 6, "center", fs);
-            if (!placer.hit(hr) && hr.y0 > 2){ placer.add(hr); drawText("크기 조절", hp2.x - 6, hp2.y - hs - 6, "#e5e7eb", "center", fs); }
+            var hr = placer.rect("크기 조절", hp2.x - 6 * dInv, hp2.y - hs - 6 * dInv, "center", fs);
+            if (!placer.hit(hr) && hr.y0 > 2){ placer.add(hr); drawText("크기 조절", hp2.x - 6 * dInv, hp2.y - hs - 6 * dInv, "#e5e7eb", "center", fs); }
           }
           /* 드래그 중인 점은 글자 라벨을 제외하지 않고 pill 로만 강조 */
           ctx.restore();
@@ -15191,10 +15213,11 @@
           var actP = P[activeKey] || A[activeKey];
           if (actP){
             var actTxt = (activeKey.charAt(0) === "l" || activeKey.charAt(0) === "r") && activeKey.length === 2 && activeKey.charAt(1) >= "A" && activeKey.charAt(1) <= "E" ? activeKey.charAt(1) : (AN_LABEL[activeKey] || activeKey);
-            drawPill(actTxt, actP.x, actP.y - Math.max(3, rPt + 2), (P[activeKey] ? (st.color === "#ffffff" ? "#ffffff" : "#fbbf24") : "#34d399"), Math.max(12.5, Math.min(20, 12.5 * kE)));
+            drawPill(actTxt, actP.x, actP.y - Math.max(3 * dInv, rPt + 2 * dInv), (P[activeKey] ? (st.color === "#ffffff" ? "#ffffff" : "#fbbf24") : "#34d399"), Math.max(12.5, Math.min(20, 12.5 * kE)) * dInv);
           }
         }
       }
+      ctx.restore();
       try { updateSymBar(); } catch (e) {}
     }
     function syncCanvasSize(){
@@ -15213,24 +15236,48 @@
     }
     function fit(){
       if (!syncCanvasSize()) return;
+      clampView();
       draw();
     }
 
-    /* ── 포인터 (드래그) ── */
-    var drag = null;
+    /* ── 확대·축소 버튼 · 휠 ── */
+    if ($("cbZoomOut")) $("cbZoomOut").addEventListener("click", function(){ zoomStep(-1); });
+    if ($("cbZoomPct")) $("cbZoomPct").addEventListener("click", function(){ if (view.zoom !== 1) zoomAt(1, CW / 2, CH / 2); });
+    if ($("cbZoomIn")) $("cbZoomIn").addEventListener("click", function(){ zoomStep(1); });
+    cv.addEventListener("wheel", function(e){
+      if (!img) return;
+      /* Ctrl+휠은 1×에서도 확대·축소, 일반 휠은 확대 상태(zoom>1)에서만 — 1×에서는 페이지 스크롤을 막지 않는다 */
+      if (!e.ctrlKey && view.zoom <= 1) return;
+      e.preventDefault();
+      var p = evtXY(e);
+      var dy = e.deltaY * (e.deltaMode === 1 ? 32 : (e.deltaMode === 2 ? 400 : 1));
+      var f = Math.max(0.6, Math.min(1.6, Math.exp(-dy * (e.ctrlKey ? 0.004 : 0.0018))));
+      zoomAt(view.zoom * f, p.x, p.y);
+    }, { passive: false });
+
+    /* ── 포인터 (드래그 · 두 손가락 핀치 · 팬) ── */
+    var drag = null, ptrs = {}, ptrN = 0, pinch = null, suppressDrag = false;
     function evtXY(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function ptrList(){ var a = []; for (var id in ptrs) if (ptrs.hasOwnProperty(id)) a.push(ptrs[id]); return a; }
+    function pinchStart(){
+      var a = ptrList(); if (a.length < 2) return;
+      var p1 = a[0], p2 = a[1];
+      var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      var d = Math.sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y)) || 1;
+      pinch = { d0: d, z0: view.zoom, bx: (mx - view.panX) / view.zoom, by: (my - view.panY) / view.zoom };
+    }
     function hitTest(p){
-      if (st._scaleHandle && Math.sqrt((st._scaleHandle.x - p.x) * (st._scaleHandle.x - p.x) + (st._scaleHandle.y - p.y) * (st._scaleHandle.y - p.y)) < 18) return { kind: "scale" };
+      if (st._scaleHandleS && Math.sqrt((st._scaleHandleS.x - p.x) * (st._scaleHandleS.x - p.x) + (st._scaleHandleS.y - p.y) * (st._scaleHandleS.y - p.y)) < 18) return { kind: "scale" };
       var best = null, bd = 18;
       if (st.adjust) {
         PTS.forEach(function(k){
           var q = st.pts[k]; if (!q) return;
-          var c = toCss(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
+          var c = toScr(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
           if (d < bd) { bd = d; best = { kind: "pt", key: k }; }
         });
         ANC.forEach(function(k){
           var q = st.anchors[k]; if (!q) return;
-          var c = toCss(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
+          var c = toScr(q); var d = Math.sqrt((c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y));
           if (d < bd) { bd = d; best = { kind: "anc", key: k }; }
         });
       }
@@ -15239,22 +15286,48 @@
     cv.addEventListener("pointerdown", function(e){
       if (!img) return;
       var p = evtXY(e);
+      if (!ptrs[e.pointerId]) ptrN++;
+      ptrs[e.pointerId] = p;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      if (ptrN >= 2){
+        /* 두 손가락: 핀치 확대·축소 (캔버스 위에서만) */
+        if (drag && drag.moved) pushHistory();
+        drag = null; suppressDrag = true; cv.classList.remove("is-drag");
+        pinchStart();
+        e.preventDefault();
+        return;
+      }
+      if (suppressDrag) return;
       var hit = hitTest(p);
       if (hit && hit.kind === "scale") {
-        var pivC = toCss(scalePivot());
+        var pivC = toScr(scalePivot());
         drag = { kind: "scale", sx: e.clientX, sy: e.clientY, moved: false, origScale: st.scale || 1,
           startDist: Math.max(8, Math.sqrt((p.x - pivC.x) * (p.x - pivC.x) + (p.y - pivC.y) * (p.y - pivC.y))) };
       } else if (hit) {
         drag = { kind: hit.kind, key: hit.key, sx: e.clientX, sy: e.clientY, moved: false,
           orig: hit.kind === "pt" ? { x: st.pts[hit.key].x, y: st.pts[hit.key].y } : { x: st.anchors[hit.key].x, y: st.anchors[hit.key].y } };
+      } else if (view.zoom > 1){
+        /* 확대 상태: 빈 곳을 끌면 화면 이동(팬) */
+        drag = { kind: "pan", sx: e.clientX, sy: e.clientY, moved: false, origPan: { x: view.panX, y: view.panY } };
       } else if (!st.locked) {
         drag = { kind: "photo", sx: e.clientX, sy: e.clientY, moved: false, orig: { x: st.off.x, y: st.off.y } };
       } else return;
-      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       cv.classList.add("is-drag");
       e.preventDefault();
     });
     cv.addEventListener("pointermove", function(e){
+      if (ptrs[e.pointerId]) ptrs[e.pointerId] = evtXY(e);
+      if (pinch && ptrN >= 2){
+        var a = ptrList(), p1 = a[0], p2 = a[1];
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        var dNow = Math.sqrt((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y)) || 1;
+        var nz = Math.max(1, Math.min(4, pinch.z0 * dNow / pinch.d0));
+        view.zoom = nz;
+        view.panX = mx - pinch.bx * nz; view.panY = my - pinch.by * nz;
+        clampView(); draw(); syncZoomUI();
+        e.preventDefault();
+        return;
+      }
       if (!drag){
         if (e.pointerType === "mouse" && img){
           var hp0 = evtXY(e), hh0 = hitTest(hp0), hk0 = (hh0 && hh0.kind !== "scale") ? hh0.key : null;
@@ -15264,30 +15337,43 @@
       }
       var dxCss = e.clientX - drag.sx, dyCss = e.clientY - drag.sy;
       if (Math.abs(dxCss) + Math.abs(dyCss) > 1) drag.moved = true;
-      var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH);
-      var dx = dn.x * imgW, dy = dn.y * imgH;
-      if (drag.kind === "scale") {
-        var pp = evtXY(e), pivC = toCss(scalePivot());
+      if (drag.kind === "pan"){
+        view.panX = drag.origPan.x + dxCss; view.panY = drag.origPan.y + dyCss;
+        clampView();
+      } else if (drag.kind === "scale") {
+        var pp = evtXY(e), pivC = toScr(scalePivot());
         var d1 = Math.sqrt((pp.x - pivC.x) * (pp.x - pivC.x) + (pp.y - pivC.y) * (pp.y - pivC.y));
         scaleGuide(drag.origScale * (d1 / drag.startDist), true);
-      } else if (drag.kind === "photo") {
-        st.off.x = drag.orig.x + dx; st.off.y = drag.orig.y + dy;
-      } else if (drag.kind === "pt") {
-        st.pts[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
-      } else if (drag.kind === "anc") {
-        st.anchors[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
-        computeLayout();
+      } else {
+        /* 화면 이동량을 확대 배율로 나눠 이미지 좌표 이동량으로 — 어떤 배율에서도 손가락·커서 위치와 1px 일치 */
+        var dn = window.__cnCanvasToNorm(dxCss, dyCss, CW, CH, { zoom: view.zoom, panX: 0, panY: 0 });   /* 이동량(delta)이라 pan 은 빼고 배율만 적용 */
+        var dx = dn.x * imgW, dy = dn.y * imgH;
+        if (drag.kind === "photo") {
+          st.off.x = drag.orig.x + dx; st.off.y = drag.orig.y + dy;
+        } else if (drag.kind === "pt") {
+          st.pts[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
+        } else if (drag.kind === "anc") {
+          st.anchors[drag.key] = { x: drag.orig.x + dx, y: drag.orig.y + dy };
+          computeLayout();
+        }
       }
       draw();
       e.preventDefault();
     });
     cv.addEventListener("pointerleave", function(){ if (st._hover){ st._hover = null; draw(); } });
     function endDrag(e){
-      if (!drag) return;
-      var d = drag; drag = null; cv.classList.remove("is-drag");
+      if (ptrs[e.pointerId]){ delete ptrs[e.pointerId]; ptrN = Math.max(0, ptrN - 1); }
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (pinch){
+        if (ptrN < 2) pinch = null;
+        if (ptrN === 0) suppressDrag = false;
+        return;
+      }
+      if (!drag){ if (ptrN === 0) suppressDrag = false; return; }
+      var d = drag; drag = null; cv.classList.remove("is-drag");
       if (d.moved) pushHistory();
       draw();
+      if (ptrN === 0) suppressDrag = false;
     }
     cv.addEventListener("pointerup", endDrag);
     cv.addEventListener("pointercancel", endDrag);
@@ -15301,6 +15387,7 @@
       readImage(f, function(im){
         img = im; imgW = im.naturalWidth || im.width; imgH = im.naturalHeight || im.height;
         st.off = { x: 0, y: 0 }; st.scale = 1; syncScaleUI();
+        resetView();
         /* 인식 성공 전에는 기본(가짜) 앵커·눈썹 점을 깔지 않는다 — 실패한 사진 위에 엉뚱한 점이 남지 않게 */
         st.anchors = {}; st.pts = {}; st.orig = null;
         hist = []; hidx = -1;
@@ -15336,8 +15423,10 @@
       var lLen = Math.abs(lE.x - lA.x), rLen = Math.abs(rE.x - rA.x);
       var browLen = (lLen + rLen) / 2 || 1;
       var dA = (-lA.y) - (-rA.y), dC = (-lC.y) - (-rC.y), dE = (-lE.y) - (-rE.y);   // +면 왼쪽이 높음
-      var pA = dA / u * 100, pC = dC / u * 100;
+      var pA = dA / u * 100, pC = dC / u * 100, pE = dE / u * 100;
       var tailDiff = (lLen - rLen) / browLen * 100;
+      var thL = st.thickL > 0 ? st.thickL : st.thick, thR = st.thickR > 0 ? st.thickR : st.thick;
+      var thDiff = (thL - thR) / (((thL + thR) / 2) || 1) * 100;
       var gap = Math.abs(rA.x - lA.x);
       var gapRatio = gap / browLen;
       var edgeDiff = Math.abs((spine - lA.x) - (rA.x - spine));
@@ -15360,7 +15449,8 @@
         heightMain: heightMain, heightSub: heightSub,
         lenMain: lenMain, lenSub: lenSub,
         headPct: pA, archPct: pC, tailDiff: tailDiff, gapRatio: gapRatio, rollDeg: rollDeg,
-        headTxt: sgn(pA), archTxt: sgn(pC), tailTxt: Math.abs(tailDiff).toFixed(1) + "%",
+        headNum: pA, archNum: pC, tailNum: pE, lenNum: tailDiff, thickNum: thDiff,
+        headTxt: sgn(pA), archTxt: sgn(pC), tailTxt: Math.abs(tailDiff).toFixed(1) + "%", thickTxt: Math.abs(thDiff).toFixed(1) + "%",
         gapTxt: gapRatio.toFixed(2) + " (황금비 0.62)",
         rollTxt: rollDeg.toFixed(1) + "°",
         summary: "좌우 대칭 " + sym + "%, 산 높이 차 " + sgn(pC) + ", 앞머리 높이 차 " + sgn(pA) + ", 꼬리 길이 차 " + Math.abs(tailDiff).toFixed(1) + "%, 앞머리 간격 " + gapRatio.toFixed(2) + "(황금비 0.62), 얼굴 기울기 보정 " + rollDeg.toFixed(1) + "°"
@@ -15368,17 +15458,38 @@
     }
     function updateSymBar(){
       var m = symMetrics();
-      var eS = $("cbMSym"), eSS = $("cbMSymS"), eH = $("cbMHeight"), eHS = $("cbMHeightS"), eL = $("cbMLen"), eLS = $("cbMLenS");
+      var eS = $("cbMSym"), eSS = $("cbMSymS");
+      var eHd = $("cbMHead"), eHdS = $("cbMHeadS"), eAr = $("cbMArch"), eArS = $("cbMArchS"), eTl = $("cbMTail"), eTlS = $("cbMTailS");
+      var eL = $("cbMLen"), eLS = $("cbMLenS"), eT = $("cbMThick"), eTS = $("cbMThickS");
       if (!eS) return;
       if (!m){
-        eS.textContent = "—"; eSS.textContent = "사진을 올리면 자동 계산";
-        eH.textContent = "—"; eHS.textContent = "—"; eL.textContent = "—"; eLS.textContent = "—";
-        eS.className = "cb-bar-v"; return;
+        eS.textContent = "—"; eSS.textContent = "사진을 올리면 자동 계산"; eS.className = "cb-bar-v";
+        [[eHd, "—"], [eAr, "—"], [eTl, "—"], [eL, "—"], [eT, "—"]].forEach(function(p){ if (p[0]){ p[0].textContent = p[1]; p[0].className = "cb-bar-v is-long"; } });
+        [[eHdS, "A 지점"], [eArS, "C 지점"], [eTlS, "E 지점"], [eLS, "꼬리 길이"], [eTS, "좌우 평균 두께"]].forEach(function(p){ if (p[0]) p[0].textContent = p[1]; });
+        return;
       }
       eS.textContent = m.sym + "%"; eSS.textContent = m.symNote;
-      eS.className = "cb-bar-v" + (m.sym >= 95 ? " is-ok" : (m.sym < 88 ? " is-rose" : ""));
-      eH.textContent = m.heightMain; eHS.textContent = m.heightSub;
-      eL.textContent = m.lenMain; eLS.textContent = m.lenSub;
+      eS.className = "cb-bar-v" + (m.sym >= 95 ? " is-ok" : (m.sym < 88 ? " is-rose" : " is-warn"));
+      /* 좌/우 어느 쪽이 높거나 긴지 + 상태 색(양호 초록 / 주의 주황 / 보정 필요 빨강) */
+      function setDiff(el, els, num, word, ok, warn, where){
+        if (!el) return;
+        var a = Math.abs(num);
+        if (a < 0.05){
+          el.textContent = "균형"; el.className = "cb-bar-v is-long is-ok";
+          if (els) els.textContent = "양호 · " + where;
+          return;
+        }
+        var cls = a < ok ? " is-ok" : (a < warn ? " is-warn" : " is-rose");
+        var stTxt = a < ok ? "양호" : (a < warn ? "주의" : "보정 필요");
+        el.textContent = (num > 0 ? "좌측" : "우측") + " +" + a.toFixed(1) + "% " + word;
+        el.className = "cb-bar-v is-long" + cls;
+        if (els) els.textContent = stTxt + " · " + where;
+      }
+      setDiff(eHd, eHdS, m.headNum, "높음", 1.0, 2.5, "앞머리 A");
+      setDiff(eAr, eArS, m.archNum, "높음", 1.0, 2.5, "산 C");
+      setDiff(eTl, eTlS, m.tailNum, "높음", 1.0, 2.5, "꼬리 E");
+      setDiff(eL, eLS, m.lenNum, "길음", 3, 6, "꼬리 길이");
+      setDiff(eT, eTS, m.thickNum, "두꺼움", 5, 12, "좌우 평균 두께");
     }
     function symmetrize(){
       var fr = symFrame(); if (!fr) return false;
@@ -15442,6 +15553,8 @@
       put("l", lb); put("r", rb);
       var autoThick = (lb.th + rb.th) / 2;
       st.thick = autoThick > 0 ? autoThick : st.pat[3] * (dist(el, er) / 10) * 0.26;
+      st.thickL = lb.th > 0 ? lb.th : st.thick;
+      st.thickR = rb.th > 0 ? rb.th : st.thick;
       /* 대칭 보정 전 원본 인식 결과 보관 (가이드와 차이 비교 표시용) */
       st.orig = {};
       ["lA", "lB", "lC", "lD", "lE", "rA", "rB", "rC", "rD", "rE"].forEach(function(k){ st.orig[k] = { x: st.pts[k].x, y: st.pts[k].y }; });
@@ -15477,12 +15590,27 @@
       }).then(function(){ b.disabled = false; b.textContent = lb; });
     }
     $("cbAuto").addEventListener("click", function(){ runAuto(this); });
-    $("cbSymBtn").addEventListener("click", function(){
+    /* ── 대칭 맞추기 3종 — 좌→우 복사 · 우→좌 복사 · 평균 대칭 (모두 SPINE 기준, 실행 취소 가능) ── */
+    function mirrorSide(src, dst){
+      var fr = symFrame(); if (!fr) return false;
+      var rot = fr.rot, unrot = fr.unrot, spx = fr.spine;
+      ["A", "B", "C", "D", "E"].forEach(function(k){
+        var q = rot(st.pts[src + k]);
+        st.pts[dst + k] = unrot({ x: 2 * spx - q.x, y: q.y });
+      });
+      return true;
+    }
+    function symAction(kind){
       if (!img){ toast("먼저 사진을 추가해 주세요."); return; }
-      if (!st.pts.lA){ toast("먼저 사진을 추가하고 기준점을 배치해 주세요."); return; }
-      symmetrize(); pushHistory(); draw(); updateSymBar();
-      toast("얼굴 중심축 기준으로 좌우 눈썹을 대칭 정렬했습니다.");
-    });
+      if (!st.pts.lA || !st.pts.rA){ toast("먼저 사진을 추가하고 기준점을 배치해 주세요."); return; }
+      var ok = kind === "l2r" ? mirrorSide("l", "r") : (kind === "r2l" ? mirrorSide("r", "l") : symmetrize());
+      if (!ok) return;
+      pushHistory(); draw(); updateSymBar();
+      toast(kind === "l2r" ? "왼쪽 눈썹을 SPINE 기준으로 오른쪽에 대칭 복사했습니다." : (kind === "r2l" ? "오른쪽 눈썹을 SPINE 기준으로 왼쪽에 대칭 복사했습니다." : "양쪽 눈썹을 SPINE 기준 평균으로 대칭 정렬했습니다."));
+    }
+    $("cbSymBtn").addEventListener("click", function(){ symAction("avg"); });
+    if ($("cbSymL2R")) $("cbSymL2R").addEventListener("click", function(){ symAction("l2r"); });
+    if ($("cbSymR2L")) $("cbSymR2L").addEventListener("click", function(){ symAction("r2l"); });
     /* ── 저장 (가이드선 합성 PNG) ── */
     $("cbSave").addEventListener("click", function(){
       if (!img) { toast("먼저 사진을 추가해 주세요."); return; }
@@ -15556,46 +15684,16 @@
         draw();
       });
     });
-    /* ── 시술 기법 칩 · 눈썹 색상 (캔버스 오버레이 + 리포트 미리보기 동시 반영) ── */
-    Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(b){
-      b.addEventListener("click", function(){
-        st.tech = b.getAttribute("data-tech"); st.techPicked = true;
-        Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(x){ x.classList.toggle("is-on", x === b); });
-        draw();
-        try { window.__cnRefreshBrowPreview(); } catch (e) {}
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#cbBrowColors .cb-bsw"), function(sw){
-      sw.addEventListener("click", function(){
-        st.browColor = sw.getAttribute("data-color");
-        st.browColorName = sw.getAttribute("data-name");
-        st.colorPicked = true;
-        $("cbBrowColorName").textContent = st.browColorName;
-        Array.prototype.forEach.call(document.querySelectorAll("#cbBrowColors .cb-bsw"), function(x){ x.classList.toggle("is-on", x === sw); });
-        draw();
-        try { window.__cnRefreshBrowPreview(); } catch (e) {}
-      });
-    });
     var scSl = $("cbScale");
     if (scSl) scSl.addEventListener("input", function(){ scaleGuide((parseInt(this.value, 10) || 100) / 100, true); draw(); });
     if (scSl) scSl.addEventListener("change", function(){ pushHistory(); updateSymBar(); });
     var scRst = $("cbScaleReset");
     if (scRst) scRst.addEventListener("click", function(){ if (!img) return; scaleGuide(1); pushHistory(); toast("눈썹 가이드를 자동 맞춤 크기로 되돌렸습니다."); });
     window.__cbSetScale = function(v){ scaleGuide((parseInt(v, 10) || 100) / 100); };
-    window.__cnBrowState = function(){ return { tech: st.tech, color: st.browColor, colorName: st.browColorName, colorPicked: st.colorPicked, techPicked: st.techPicked, hasImg: !!img }; };
-    window.__cnSetBrowTech = function(tech){
-      if (!tech || st.techPicked) return;
-      st.tech = tech;
-      Array.prototype.forEach.call(document.querySelectorAll("#cbTechChips .cb-chip"), function(x){ x.classList.toggle("is-on", x.getAttribute("data-tech") === tech); });
-      draw();
-    };
-    window.__cnSetBrowColor = function(hex, name){
-      if (!hex || st.colorPicked) return;
-      st.browColor = hex; st.browColorName = name || BCOLORS[hex] || "";
-      $("cbBrowColorName").textContent = st.browColorName;
-      Array.prototype.forEach.call(document.querySelectorAll("#cbBrowColors .cb-bsw"), function(x){ x.classList.toggle("is-on", String(x.getAttribute("data-color")).toLowerCase() === String(hex).toLowerCase()); });
-      draw();
-    };
+    window.__cbSetZoom = function(z){ zoomAt(parseFloat(z) || 1, CW / 2, CH / 2); };
+    window.__cbView = function(){ return { zoom: view.zoom, panX: view.panX, panY: view.panY, CW: CW, CH: CH }; };
+    window.__cbMetrics = function(){ var m = symMetrics(); if (!m) return null; return { sym: m.sym, head: m.headNum, arch: m.archNum, tail: m.tailNum, len: m.lenNum, thick: m.thickNum, summary: m.summary }; };
+    window.__cbPts = function(){ return JSON.parse(JSON.stringify(st.pts)); };
     function bindSlider(id, key, vid){
       var el = $(id), v = $(vid);
       el.addEventListener("input", function(){
@@ -15609,10 +15707,10 @@
     $("cbShowSpine").addEventListener("change", function(){ st.showSpine = this.checked; if (this.checked !== st.spine) { st.spine = this.checked; $("cbSpine").classList.toggle("is-on", st.spine); } draw(); });
     $("cbShowShape").addEventListener("change", function(){ st.showShape = this.checked; draw(); });
     $("cbShowLabels").addEventListener("change", function(){ st.showLabels = this.checked; draw(); });
-    $("cbResetOff").addEventListener("click", function(){ if (!img) return; st.off = { x: 0, y: 0 }; draw(); pushHistory(); toast("사진 위치를 되돌렸습니다."); });
+    $("cbResetOff").addEventListener("click", function(){ if (!img) return; st.off = { x: 0, y: 0 }; resetView(); draw(); pushHistory(); toast("사진 위치를 되돌렸습니다."); });
     $("cbResetAll").addEventListener("click", function(){
       if (!img) return;
-      defaultAnchors(); st.pat = (RATIOS[st.ratio] || RATIOS.f).slice(); syncPatInputs(); st.off = { x: 0, y: 0 };
+      defaultAnchors(); st.pat = (RATIOS[st.ratio] || RATIOS.f).slice(); syncPatInputs(); st.off = { x: 0, y: 0 }; resetView();
       draw(); pushHistory(); toast("가이드를 처음 위치로 되돌렸습니다.");
     });
 
@@ -15648,18 +15746,7 @@
           var rep = window.__cnRenderBrow(txt, $("cbPref").value, symMetrics());
           if (rep){
             out.className = "cn-out is-report"; out.innerHTML = rep.html;
-            if (rep.tech && !st.techPicked){
-              try { window.__cnSetBrowTech(rep.tech); window.__cnRefreshBrowPreview(); } catch (e) {}
-            }
-            if (rep.apiColor && !st.colorPicked){
-              st.browColor = rep.apiColor.hex; st.browColorName = rep.apiColor.short || rep.apiColor.name;
-              $("cbBrowColorName").textContent = st.browColorName;
-              Array.prototype.forEach.call(document.querySelectorAll("#cbBrowColors .cb-bsw"), function(x){
-                x.classList.toggle("is-on", String(x.getAttribute("data-color")).toLowerCase() === String(rep.apiColor.hex).toLowerCase());
-              });
-              draw();
-              try { window.__cnRefreshBrowPreview(); } catch (e) {}
-            }
+            try { window.__cnRefreshBrowPreview(); } catch (e) {}
           } else {
             out.className = "cn-out"; out.textContent = txt;
           }
@@ -15683,18 +15770,19 @@
     });
 
     /* ── 화면 전환·크기 변경 ── */
-    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, tech: st.tech, browColor: st.browColor, colorPicked: st.colorPicked, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics(), labels: !!st.showLabels, k: st._k || 1, eyeSpan: st._eyeSpan || 0, shown: (st._shown || []).slice(), hover: st._hover || null }; };
+    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, thickL: st.thickL, thickR: st.thickR, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics(), labels: !!st.showLabels, k: st._k || 1, eyeSpan: st._eyeSpan || 0, shown: (st._shown || []).slice(), hover: st._hover || null, zoom: view.zoom, panX: view.panX, panY: view.panY, scaleHandle: st._scaleHandleS || null }; };
     window.addEventListener("resize", function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 120); });
     window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
     if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
       if (ev && ev.detail && ev.detail.view === "v_consult_brow"){ setTimeout(fit, 30); try { cnFmWarm(); } catch (e) {} }
     });
+    syncZoomUI();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
   })();
 
-  /* ── 컨설팅 대분류 잠금 게이트 (세션 유지, 평문 비밀번호 미노출) ── */
+  /* ── 가이드 대분류 잠금 게이트 (세션 유지, 평문 비밀번호 미노출) ── */
   (function(){
     var CL_PW = atob("MDAwMA==");
     var CL_SS = "dia_consult_unlock";
@@ -15710,7 +15798,7 @@
     function unlockAll(){
       try { sessionStorage.setItem(CL_SS, "1"); } catch (e) {}
       applyOpen();
-      toast("컨설팅 잠금이 해제되었습니다.");
+      toast("가이드 잠금이 해제되었습니다.");
       try { document.dispatchEvent(new CustomEvent("dia:consult-unlocked")); } catch (e) {}
     }
     function initGate(id){
