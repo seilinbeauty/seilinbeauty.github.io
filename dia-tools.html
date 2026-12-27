@@ -865,13 +865,6 @@
   .cn-rc b{display:block;font-size:19px;font-weight:900;color:#111827;letter-spacing:-.03em;line-height:1.15;}
   .cn-rc span{display:block;font-size:10.5px;color:#6b7280;line-height:1.45;margin-top:3px;font-weight:500;}
   @media(max-width:560px){.cn-grid{gap:7px;}.cn-dcard{padding:9px 10px;}.cn-dcard-v{font-size:12px;}.cn-rc b{font-size:17px;}}
-  .cn-ment{position:relative;border:1px solid #fecdd3;background:linear-gradient(180deg,#fff7f8,#fff);border-radius:14px;padding:12px 14px 13px;}
-  .cn-ment-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-  .cn-ment-hd b{font-size:12.5px;font-weight:900;color:#be123c;}
-  .cn-ment-copy{margin-left:auto;border:1px solid #fecdd3;background:#fff;color:#be123c;font-family:inherit;font-size:11px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;line-height:1.1;white-space:nowrap;}
-  .cn-ment-copy:hover{background:#fff1f2;}
-  .cn-ment-q{position:relative;padding-left:16px;font-size:13px;line-height:1.65;font-weight:600;color:#111827;word-break:keep-all;}
-  .cn-ment-q::before{content:"\201C";position:absolute;left:-1px;top:-7px;font-size:28px;line-height:1;color:#fb7185;font-family:Georgia,serif;font-weight:700;}
   .cn-foot{display:flex;gap:8px;margin-top:12px;}
   .cn-foot[hidden]{display:none;}
   .cn-btn{flex:1 1 auto;padding:10px 12px;border:1px solid #d5d9df;border-radius:10px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:800;color:#374151;cursor:pointer;line-height:1.2;}
@@ -2746,7 +2739,7 @@
               </div>
             </div>
             <div class="cb-sl" style="grid-template-columns:92px 1fr auto;">
-              <span>A–E 모양선</span>
+              <span>눈썹 윤곽선</span>
               <span class="cb-hint">색은 오른쪽 색을 누르면 바뀝니다.</span>
               <span class="cb-swatches" id="cbSwatches">
                 <button type="button" class="cb-sw is-on" data-color="#f4c56a" style="background:#f4c56a;" aria-label="골드"></button>
@@ -2756,7 +2749,7 @@
                 <button type="button" class="cb-sw" data-color="#ffffff" style="background:#ffffff;" aria-label="화이트"></button>
               </span>
             </div>
-            <div class="cb-sl"><span>모양선 투명도</span><input type="range" id="cbSlShape" min="0" max="100" value="90"><em id="cbSlShapeV">90%</em></div>
+            <div class="cb-sl"><span>윤곽선 투명도</span><input type="range" id="cbSlShape" min="0" max="100" value="90"><em id="cbSlShapeV">90%</em></div>
             <div class="cb-sl"><span>SPINE 투명도</span><input type="range" id="cbSlSpine" min="0" max="100" value="80"><em id="cbSlSpineV">80%</em></div>
             <div class="cb-sl"><span>가이드선 투명도</span><input type="range" id="cbSlGuide" min="0" max="100" value="70"><em id="cbSlGuideV">70%</em></div>
           </div>
@@ -2764,7 +2757,7 @@
             <div class="cb-chk">
               <label><input type="checkbox" id="cbShowGuide" checked> 가이드선</label>
               <label><input type="checkbox" id="cbShowSpine" checked> SPINE</label>
-              <label><input type="checkbox" id="cbShowShape" checked> 모양선</label>
+              <label><input type="checkbox" id="cbShowShape" checked> 눈썹 윤곽선</label>
               <label><input type="checkbox" id="cbShowLabels"> 포인트 이름</label>
             </div>
             <div class="btn-row">
@@ -2774,6 +2767,14 @@
             <div class="cn-note">사진 잠금을 켜면 사진은 움직이지 않고 가이드·포인트만 이동합니다. 사진은 브라우저 메모리에서만 쓰이고 저장되지 않습니다.</div>
           </div>
           <div class="cb-techbar">
+            <div class="cb-techrow"><span class="cb-tl">가이드선</span>
+              <div class="cb-chips" role="group" aria-label="가이드선 구성 표시">
+                <button type="button" class="cb-chip is-on" id="cbChipSpine" aria-pressed="true" title="미간·인중 수직 중심선(대칭 기준)">중심축</button>
+                <button type="button" class="cb-chip is-on" id="cbChipGolden" aria-pressed="true" title="콧볼 → 눈앞머리(앞) · 동공 바깥쪽(산) · 눈꼬리(꼬) 연장선">황금비율 3선</button>
+                <button type="button" class="cb-chip is-on" id="cbChipHoriz" aria-pressed="true" title="앞머리(A) · 산(C) · 꼬리(E) 좌우 수평 기준선과 높이 차">수평 높이선</button>
+                <button type="button" class="cb-chip is-on" id="cbChipShape" aria-pressed="true" title="A~E 눈썹 윤곽선">눈썹 윤곽선</button>
+              </div>
+            </div>
             <div class="cb-techrow"><span class="cb-tl">대칭 맞추기</span>
               <div class="cb-symbtns">
                 <button type="button" class="cb-btn cb-mini" id="cbSymL2R" title="왼쪽 눈썹 A~E를 SPINE 기준으로 오른쪽에 대칭 복사">좌 → 우 복사</button>
@@ -2803,11 +2804,11 @@
             <div class="cb-bar-i"><div class="cb-bar-l">두께 차</div><div class="cb-bar-v is-long" id="cbMThick">—</div><div class="cb-bar-s" id="cbMThickS">좌우 평균 두께</div></div>
           </div>
           <div class="cb-legend">
-            <span><i style="background:#f4c56a;"></i>A~E 모양선(눈썹 아웃라인)</span>
+            <span><i style="background:#f4c56a;"></i>눈썹 윤곽선(A~E 아웃라인)</span>
             <span><i style="background:#67e8f9;"></i>원본 인식(대칭 보정 전)</span>
-            <span><i style="background:#f9a8d4;"></i>SPINE(얼굴 중심축)</span>
-            <span><i style="background:#93c5fd;"></i>가이드선(수직·수평·대각 대칭)</span>
-            <span><i style="background:#34d399;"></i>수평 대칭 보조선(A·B·C 쌍)</span>
+            <span><i style="background:#f9a8d4;"></i>중심축(SPINE)</span>
+            <span><i style="background:#93c5fd;"></i>황금비율 3선(앞·산·꼬)</span>
+            <span><i style="background:#34d399;"></i>수평 높이선(A·C·E 높이 차)</span>
             <span><i style="background:#34d399;"></i>기준점(콧볼·눈꼬리·눈머리)</span>
           </div>
           <div class="cn-note">사진은 분석과 가이드에만 쓰이고 저장되지 않습니다. 가이드는 상담용 디자인 참고선입니다.</div>
@@ -13771,12 +13772,6 @@
     return '<div class="' + cls + '"><div class="cn-dcard-l">' + cnEsc(label) + '</div>' +
       '<div class="cn-dcard-v' + (v ? '' : ' is-empty') + '">' + cnEsc(v || "정보 없음") + '</div></div>';
   }
-  function cnMentCard(ment){
-    if (!ment) return "";
-    return '<div class="cn-ment"><div class="cn-ment-hd"><b>상담 멘트</b>' +
-      '<button type="button" class="cn-ment-copy" data-copy="ment" data-ment="' + cnEsc(ment) + '">멘트 복사</button></div>' +
-      '<div class="cn-ment-q">' + cnEsc(ment) + '</div></div>';
-  }
   function cnHeader(badge, pref){
     return '<div class="cn-rep-hd"><span class="cn-rep-badge">' + cnEsc(badge) + '</span><b>상담 리포트</b>' +
       (pref ? '<span class="cn-rep-pref">선호 · ' + cnEsc(pref) + '</span>' : '') + '</div>';
@@ -13924,8 +13919,7 @@
     var vCare = cnPick(rep, /관리|시술 후/);
     var vRetouch = cnPick(rep, /리터치/);
     var vCaution = cnPick(rep, /주의/);
-    var vMent = cnPick(rep, /상담\s*멘트|멘트/);
-    var known = [vState, vCurl, vRod, vTime, vDesign, vCare, vRetouch, vCaution, vMent].filter(function(x){ return !!x; }).length;
+    var known = [vState, vCurl, vRod, vTime, vDesign, vCare, vRetouch, vCaution].filter(function(x){ return !!x; }).length;
     var curls = cnParseCurls(vCurl);
     if (known < 4 || !curls.first) return null;
     if (!vTime){
@@ -13941,7 +13935,6 @@
     var priSize = cnSizeLabel(rod.tokens, pri.defSize);
     var altSize = cnSizeLabel(rod.tokens, alt.defSize);
     var priKeyName = pri.name;
-    var ment = cnStripQuotes(vMent);
 
     var mb = measure ? cnMBars([
       measure.type ? cnMB("눈매 유형", measure.type) : "",
@@ -13986,7 +13979,6 @@
         cnDetail("리터치 시기", vRetouch, { wide: true, row: true, rowMain: ret.main, rowSub: ret.sub && ret.sub !== ret.main ? ret.sub : "" }) +
         cnDetail("주의사항", vCaution, { wide: true, tint: true }) +
       '</div>' +
-      cnMentCard(ment) +
     '</div>';
     return { html: html, curl1: curls.first, rodPrimary: rec.primary, priName: priKeyName };
   };
@@ -14032,15 +14024,13 @@
     var vPoint = cnPick(rep, /디자인\s*포인트|포인트/);
     var vKeep = cnPick(rep, /유지/);
     var vCaution = cnPick(rep, /주의/);
-    var vMent = cnPick(rep, /상담\s*멘트|멘트/);
-    var known = [vState, vShape, vCombo, vColor, vSize, vPoint, vKeep, vCaution, vMent].filter(function(x){ return !!x; }).length;
+    var known = [vState, vShape, vCombo, vColor, vSize, vPoint, vKeep, vCaution].filter(function(x){ return !!x; }).length;
     if (known < 4 || !vShape) return null;
     var shapeName = cnBrowShapeName(vShape);
     var shapeKey = shapeName ? cnBrowShapeOf(shapeName) : cnBrowShapeOf(vShape);
     if (!shapeName) shapeName = cnClip(String(vShape).replace(/\([^)]*\)/g, "").trim(), 14) || "추천 눈썹";
     var apiColor = cnDetectBrowColor(vColor);
     var keep = cnKeepMain(vKeep);
-    var ment = cnStripQuotes(vMent);
     window.__cnBrowLast = { shapeKey: shapeKey, shapeName: shapeName, apiColor: apiColor };
     var mb = measure ? cnMBars([
       measure.sym != null ? cnMB("좌우 대칭", measure.sym + "%") : "",
@@ -14068,7 +14058,6 @@
         cnDetail("디자인 포인트", vPoint) +
         cnDetail("주의사항", vCaution, { wide: true, tint: true }) +
       '</div>' +
-      cnMentCard(ment) +
     '</div>';
     return { html: html, apiColor: apiColor };
   };
@@ -14716,9 +14705,6 @@
         Array.prototype.forEach.call(out.querySelectorAll("[data-ess-set]"), function(x){ x.setAttribute("aria-expanded", "false"); });
         return;
       }
-      var b = t && t.closest ? t.closest("[data-copy]") : null;
-      if (!b) return;
-      if (b.getAttribute("data-copy") === "ment") copyText(b.getAttribute("data-ment") || "", "상담 멘트를 복사했습니다.");
     });
     out.addEventListener("change", function(e){
       var cb = e.target;
@@ -14768,7 +14754,7 @@
       anchors: {}, pts: {}, off: { x: 0, y: 0 }, pat: [6, 3, 2.5, 2], thick: 14, thickL: 0, thickR: 0,
       ratio: "f", color: "#f4c56a", shapeOp: 90, spineOp: 80, guideOp: 70,
       spine: true, adjust: true, locked: false, scale: 1, orig: null,
-      showGuide: true, showSpine: true, showShape: true, showLabels: false, _hover: null, _k: 1, _eyeSpan: 0
+      showGuide: true, showSpine: true, showShape: true, showGolden: true, showHoriz: true, showLabels: false, _hover: null, _k: 1, _eyeSpan: 0
     };
     var exporting = false;
     /* view: 캔버스 확대·이동(1×~4×). 화면 좌표는 공용 변환 함수 한 곳에서만 view 를 적용한다 */
@@ -15049,54 +15035,56 @@
       st._k = Math.round(kE * 100) / 100; st._eyeSpan = Math.round(eyeSpan * 10) / 10;
       var gw = Math.max(0.65, kE);
 
-      /* 가이드선 */
-      if (st.showGuide) {
-        var topY = hasP ? Math.max(0, Math.min(P.lA.y, P.lC.y, P.lE.y) - 28 * kE) : Math.round(CH * 0.12);
+      /* ① 황금비율 3선 — 콧볼 → 눈앞머리(앞) · 동공 바깥쪽(산) · 눈꼬리(꼬) 연장선 */
+      var topY = hasP ? Math.max(0, Math.min(P.lA.y, P.lC.y, P.lE.y) - 28 * kE) : Math.round(CH * 0.12);
+      if (st.showGolden) {
         if (A.el && A.er) {
-          seg({ x: Math.min(A.el.x, A.er.x) - 14 * gw, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14 * gw, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.6, 0.8 * gw);
+          seg({ x: Math.min(A.el.x, A.er.x) - 14 * gw, y: (A.el.y + A.er.y) / 2 }, { x: Math.max(A.el.x, A.er.x) + 14 * gw, y: (A.el.y + A.er.y) / 2 }, "#93c5fd", ga * 0.55, 0.8 * gw);
         }
-        if (A.nl && A.nr) {
-          seg(A.nl, A.nr, "#93c5fd", ga * 0.6, 0.8 * gw);
-          // 콧볼 → 위로 수직선 (앞머리 기준)
-          seg({ x: A.nl.x, y: A.nl.y }, { x: A.nl.x, y: topY }, "#93c5fd", ga * 0.62, 0.8 * gw);
-          seg({ x: A.nr.x, y: A.nr.y }, { x: A.nr.x, y: topY }, "#93c5fd", ga * 0.62, 0.8 * gw);
-          // 콧볼 → 눈꼬리 연장 대각선 (꼬리 기준)
-          if (A.el) seg(A.nl, extend(A.nl, A.el, topY), "#93c5fd", ga * 0.62, 0.8 * gw, [5, 4]);
-          if (A.er) seg(A.nr, extend(A.nr, A.er, topY), "#93c5fd", ga * 0.62, 0.8 * gw, [5, 4]);
-        }
-        if (hasP) {
-          var fx = Math.min(P.lA.x, P.rA.x) - 30 * kE, ftx = Math.max(P.lA.x, P.rA.x) + 30 * kE;
-          var fy = (P.lA.y + P.rA.y) / 2;
-          seg({ x: fx, y: fy }, { x: ftx, y: fy }, "#93c5fd", ga * 0.58, 0.75 * gw);
-          var py = (P.lC.y + P.rC.y) / 2;
-          seg({ x: Math.min(P.lC.x, P.rC.x) - 30 * kE, y: py }, { x: Math.max(P.lC.x, P.rC.x) + 30 * kE, y: py }, "#93c5fd", ga * 0.58, 0.75 * gw);
-          var ty = (P.lE.y + P.rE.y) / 2;
-          seg({ x: Math.min(P.lE.x, P.rE.x) - 20 * kE, y: ty }, { x: Math.max(P.lE.x, P.rE.x) + 20 * kE, y: ty }, "#93c5fd", ga * 0.58, 0.75 * gw);
-          // 좌우 대칭 연결 점선
-          seg(P.lA, P.rA, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
-          seg(P.lC, P.rC, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
-          seg(P.lE, P.rE, "#93c5fd", ga * 0.62, 0.75 * gw, [3, 3]);
-          /* 수평 대칭 보조선 — 좌↔우 A·B·C 쌍의 높이를 수평 점선으로 잇고 높이 차를 수직 틱으로 표시 (가이드선 투명도 연동 · 차이 크기에 따라 색 구분) */
-          var uCss = (A.el && A.er) ? dist(A.el, A.er) / 10 : 13.9;
-          ["A", "B", "C"].forEach(function(k){
-            var lp = P["l" + k], rp = P["r" + k];
-            if (!lp || !rp) return;
-            var dyK = lp.y - rp.y;                       // +면 왼쪽이 위
-            var pctK = Math.abs(dyK) / (uCss || 1) * 100;
-            var gcol = pctK < 1.0 ? "#34d399" : (pctK < 2.5 ? "#fbbf24" : "#fb7185");
-            var xl = Math.min(lp.x, rp.x) - 8 * kE, xr = Math.max(lp.x, rp.x) + 8 * kE;
-            seg({ x: xl, y: lp.y }, { x: xr, y: lp.y }, gcol, ga * 0.85, 0.75 * gw, [4, 3]);
-            seg({ x: xl, y: rp.y }, { x: xr, y: rp.y }, gcol, ga * 0.85, 0.75 * gw, [4, 3]);
-            if (Math.abs(dyK) > 0.4) seg({ x: rp.x, y: lp.y }, { x: rp.x, y: rp.y }, gcol, Math.min(1, ga * 1.15), 1.1 * gw);
+        if (A.nl && A.nr) seg(A.nl, A.nr, "#93c5fd", ga * 0.55, 0.8 * gw);
+        var goldLine = function(nose, eyeIn, eyeOut){
+          if (!nose || !eyeIn || !eyeOut) return;
+          var pu = { x: eyeIn.x + (eyeOut.x - eyeIn.x) * 0.66, y: eyeIn.y + (eyeOut.y - eyeIn.y) * 0.66 };   /* 동공 바깥쪽 */
+          [["앞", eyeIn], ["산", pu], ["꼬", eyeOut]].forEach(function(pair){
+            var tip = extend(nose, pair[1], topY);
+            seg(nose, tip, "#93c5fd", ga * 0.9, 0.9 * gw, [5, 4]);
+            if (!exporting) drawText(pair[0], tip.x, Math.max(11 * dInv, topY - 2 * dInv), "#dbeafe", "center", Math.max(8, Math.min(15, 9.5 * kE)) * dInv);
           });
-        }
+        };
+        goldLine(A.nl, A.il, A.el);
+        goldLine(A.nr, A.ir, A.er);
       }
-      /* SPINE */
+      /* ② 수평 높이선 — 좌↔우 앞머리(A)·산(C)·꼬리(E) 수평 기준선 + 높이 차 수직 틱 (수치 바와 같은 눈높이 축 기준 · 차이 크기에 따라 색 구분) */
+      if (st.showHoriz && hasP) {
+        var frH = symFrame();
+        var uCss = (A.el && A.er) ? dist(A.el, A.er) / 10 : 13.9;
+        ["A", "C", "E"].forEach(function(k){
+          var lp = P["l" + k], rp = P["r" + k];
+          if (!lp || !rp) return;
+          var dyK = lp.y - rp.y;                       // 화면 기준 높이 차(px)
+          var pctK;
+          if (frH && st.pts["l" + k] && st.pts["r" + k]){
+            var ql = frH.rot(st.pts["l" + k]), qr = frH.rot(st.pts["r" + k]);
+            pctK = Math.abs(ql.y - qr.y) / (frH.u || 1) * 100;   // 얼굴 기울기를 보정한 높이 차(%) — 6칸 대칭 수치 바와 같은 기준
+          } else pctK = Math.abs(dyK) / (uCss || 1) * 100;
+          var gcol = pctK < 1.0 ? "#34d399" : (pctK < 2.5 ? "#fbbf24" : "#fb7185");
+          var xl = Math.min(lp.x, rp.x) - 10 * kE, xr = Math.max(lp.x, rp.x) + 10 * kE;
+          seg({ x: xl, y: lp.y }, { x: xr, y: lp.y }, gcol, ga * 0.9, 0.8 * gw, [4, 3]);
+          seg({ x: xl, y: rp.y }, { x: xr, y: rp.y }, gcol, ga * 0.9, 0.8 * gw, [4, 3]);
+          if (Math.abs(dyK) > 0.4){
+            seg({ x: rp.x, y: lp.y }, { x: rp.x, y: rp.y }, gcol, Math.min(1, ga * 1.15), 1.15 * gw);
+            seg({ x: rp.x - 3.5 * kE, y: lp.y }, { x: rp.x + 3.5 * kE, y: lp.y }, gcol, Math.min(1, ga * 1.15), 1.15 * gw);
+            seg({ x: rp.x - 3.5 * kE, y: rp.y }, { x: rp.x + 3.5 * kE, y: rp.y }, gcol, Math.min(1, ga * 1.15), 1.15 * gw);
+          }
+        });
+      }
+      /* ③ 중심축(SPINE) — 미간·인중 수직 중심선 (또렷한 대칭 기준) */
       if (st.showSpine && st.spine) {
         var cxs = null;
         if (A.nl && A.nr) cxs = (A.nl.x + A.nr.x) / 2;
         else if (hasP) cxs = (Math.max(P.lA.x, P.lC.x) + Math.min(P.rA.x, P.rC.x)) / 2;
         if (cxs !== null) {
+          seg({ x: cxs, y: 0 }, { x: cxs, y: CH }, "#f9a8d4", sa * 0.18, 4.6 * gw);
           seg({ x: cxs, y: 0 }, { x: cxs, y: CH }, "#f9a8d4", sa, 1.4 * gw, [7, 5]);
           seg({ x: cxs - 10 * kE, y: CH * 0.5 }, { x: cxs + 10 * kE, y: CH * 0.5 }, "#f9a8d4", sa, 1.2 * gw);
           if (!exporting) drawText("SPINE", Math.min(CW - 4 * dInv, cxs + 22 * dInv), Math.max(15 * dInv, 10.5 * kE * dInv), "#f9a8d4", "center", Math.max(8, Math.min(20, 10.5 * kE)) * dInv);
@@ -15662,8 +15650,7 @@
     });
 
     $("cbSpine").addEventListener("click", function(){
-      st.spine = !st.spine; this.classList.toggle("is-on", st.spine); this.setAttribute("aria-pressed", st.spine ? "true" : "false");
-      $("cbShowSpine").checked = st.spine; draw();
+      st.spine = !st.spine; st.showSpine = st.spine; syncGuideChips(); draw();
     });
     $("cbAdjust").addEventListener("click", function(){
       st.adjust = !st.adjust; this.classList.toggle("is-on", st.adjust); this.setAttribute("aria-pressed", st.adjust ? "true" : "false");
@@ -15703,9 +15690,34 @@
     bindSlider("cbSlShape", "shapeOp", "cbSlShapeV");
     bindSlider("cbSlSpine", "spineOp", "cbSlSpineV");
     bindSlider("cbSlGuide", "guideOp", "cbSlGuideV");
-    $("cbShowGuide").addEventListener("change", function(){ st.showGuide = this.checked; draw(); });
-    $("cbShowSpine").addEventListener("change", function(){ st.showSpine = this.checked; if (this.checked !== st.spine) { st.spine = this.checked; $("cbSpine").classList.toggle("is-on", st.spine); } draw(); });
-    $("cbShowShape").addEventListener("change", function(){ st.showShape = this.checked; draw(); });
+    /* ── 가이드선 구성 토글 칩 (중심축 · 황금비율 3선 · 수평 높이선 · 눈썹 윤곽선) ── */
+    function syncGuideChips(){
+      function set(id, on){ var el = $(id); if (!el) return; el.classList.toggle("is-on", !!on); el.setAttribute("aria-pressed", on ? "true" : "false"); }
+      set("cbChipSpine", st.showSpine && st.spine);
+      set("cbChipGolden", st.showGolden);
+      set("cbChipHoriz", st.showHoriz);
+      set("cbChipShape", st.showShape);
+      var cg = $("cbShowGuide"); if (cg){ cg.checked = !!(st.showGolden && st.showHoriz); cg.indeterminate = !!(st.showGolden !== st.showHoriz); }
+      var cs = $("cbShowSpine"); if (cs) cs.checked = !!(st.showSpine && st.spine);
+      var csh = $("cbShowShape"); if (csh) csh.checked = !!st.showShape;
+      var bs = $("cbSpine"); if (bs){ bs.classList.toggle("is-on", !!(st.showSpine && st.spine)); bs.setAttribute("aria-pressed", (st.showSpine && st.spine) ? "true" : "false"); }
+    }
+    if ($("cbChipSpine")) $("cbChipSpine").addEventListener("click", function(){
+      var on = !(st.showSpine && st.spine);
+      st.showSpine = on; st.spine = on; syncGuideChips(); draw();
+    });
+    if ($("cbChipGolden")) $("cbChipGolden").addEventListener("click", function(){
+      st.showGolden = !st.showGolden; st.showGuide = !!(st.showGolden || st.showHoriz); syncGuideChips(); draw();
+    });
+    if ($("cbChipHoriz")) $("cbChipHoriz").addEventListener("click", function(){
+      st.showHoriz = !st.showHoriz; st.showGuide = !!(st.showGolden || st.showHoriz); syncGuideChips(); draw();
+    });
+    if ($("cbChipShape")) $("cbChipShape").addEventListener("click", function(){
+      st.showShape = !st.showShape; syncGuideChips(); draw();
+    });
+    $("cbShowGuide").addEventListener("change", function(){ st.showGuide = this.checked; st.showGolden = this.checked; st.showHoriz = this.checked; syncGuideChips(); draw(); });
+    $("cbShowSpine").addEventListener("change", function(){ st.showSpine = this.checked; st.spine = this.checked; syncGuideChips(); draw(); });
+    $("cbShowShape").addEventListener("change", function(){ st.showShape = this.checked; syncGuideChips(); draw(); });
     $("cbShowLabels").addEventListener("change", function(){ st.showLabels = this.checked; draw(); });
     $("cbResetOff").addEventListener("click", function(){ if (!img) return; st.off = { x: 0, y: 0 }; resetView(); draw(); pushHistory(); toast("사진 위치를 되돌렸습니다."); });
     $("cbResetAll").addEventListener("click", function(){
@@ -15756,11 +15768,6 @@
         }
       });
     });
-    out.addEventListener("click", function(e){
-      var b = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
-      if (!b) return;
-      if (b.getAttribute("data-copy") === "ment") copyText(b.getAttribute("data-ment") || "", "상담 멘트를 복사했습니다.");
-    });
     copy.addEventListener("click", function(){ copyText(lastRaw); });
     if (brRawTog) brRawTog.addEventListener("click", function(){
       var open = brRaw.hidden;
@@ -15770,13 +15777,14 @@
     });
 
     /* ── 화면 전환·크기 변경 ── */
-    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, thickL: st.thickL, thickR: st.thickR, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics(), labels: !!st.showLabels, k: st._k || 1, eyeSpan: st._eyeSpan || 0, shown: (st._shown || []).slice(), hover: st._hover || null, zoom: view.zoom, panX: view.panX, panY: view.panY, scaleHandle: st._scaleHandleS || null }; };
+    window.__cbState = function(){ return { img: !!img, w: imgW, h: imgH, CW: CW, CH: CH, pts: JSON.parse(JSON.stringify(st.pts)), anchors: JSON.parse(JSON.stringify(st.anchors)), thick: st.thick, thickL: st.thickL, thickR: st.thickR, off: st.off, locked: st.locked, pat: st.pat.slice(), hist: hist.length, hidx: hidx, scale: st.scale || 1, orig: JSON.parse(JSON.stringify(st.orig || {})), sym: symMetrics(), labels: !!st.showLabels, showSpine: !!(st.showSpine && st.spine), showGolden: !!st.showGolden, showHoriz: !!st.showHoriz, showShape: !!st.showShape, k: st._k || 1, eyeSpan: st._eyeSpan || 0, shown: (st._shown || []).slice(), hover: st._hover || null, zoom: view.zoom, panX: view.panX, panY: view.panY, scaleHandle: st._scaleHandleS || null }; };
     window.addEventListener("resize", function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 120); });
     window.addEventListener("orientationchange", function(){ setTimeout(fit, 250); });
     if (window.ResizeObserver){ try { new ResizeObserver(function(){ clearTimeout(window.__cbFitT); window.__cbFitT = setTimeout(fit, 80); }).observe(stage); } catch (e) {} }
     document.addEventListener("dia:v2open", function(ev){
       if (ev && ev.detail && ev.detail.view === "v_consult_brow"){ setTimeout(fit, 30); try { cnFmWarm(); } catch (e) {} }
     });
+    syncGuideChips();
     syncZoomUI();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(fit, 60); });
     else setTimeout(fit, 60);
