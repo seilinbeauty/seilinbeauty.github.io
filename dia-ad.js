@@ -1229,18 +1229,29 @@
     var s = (S.adStats && S.adStats[a && a.nccAdId]) || {};
     return { imp: +s.impCnt || 0, clk: +s.clkCnt || 0, ctr: +s.ctr || 0, cpc: +s.cpc || 0, cost: +s.salesAmt || 0 };
   }
+  /* 소재 객체(ad)는 API에 따라 JSON 문자열로 오기도 한다 */
+  function adObj(a) {
+    var d = (a && a.ad) || {};
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+    return (d && typeof d === 'object') ? d : {};
+  }
+  /* 플레이스 소재 이미지(ad.images)는 '/MjAy.../file.png' 상대 경로로 온다 → searchad-phinf 주소로 바꾼다 */
   function adImgs(a) {
-    var d = (a && a.ad) || {}, out = [], seen = {};
+    var d = adObj(a), out = [], seen = {};
     function add(u) {
-      if (typeof u !== 'string') return;
-      u = u.trim();
-      if (!/^https?:\/\//i.test(u) || seen[u]) return;
-      seen[u] = 1;
-      out.push(u);
+      var url = extImgUrl(u);
+      if (!url || seen[url]) return;
+      seen[url] = 1;
+      out.push(url);
     }
     function scan(v, depth) {
       if (!v || depth > 3) return;
-      if (typeof v === 'string') { add(v); return; }
+      if (typeof v === 'string') {
+        var s = v.trim();
+        if (s.charAt(0) === '{' || s.charAt(0) === '[') { try { scan(JSON.parse(s), depth + 1); } catch (e) {} return; }
+        add(s);
+        return;
+      }
       if (Array.isArray(v)) { v.forEach(function (x) { scan(x, depth + 1); }); return; }
       if (typeof v === 'object') {
         ['imageUrl', 'thumbnailUrl', 'thumbUrl', 'imgUrl', 'url', 'src', 'image', 'imagePath'].forEach(function (k) {
@@ -1253,30 +1264,27 @@
     scan(d.imageUrl, 0);
     scan(d.thumbnailUrl, 0);
     scan(d.thumbUrl, 0);
-    scan(d.info, 0);
-    return out;
+    return out.slice(0, 3);
   }
-  function adThumbHtml(imgs, size) {
+  /* 네이버 플레이스 광고 미리보기 이미지 — 첫 장이 대표, 가로 썸네일(최대 3장) */
+  function adThumbHtml(imgs) {
     if (!imgs || !imgs.length) return '';
-    var sz = size || 42;
-    return '<span style="display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px;">' +
-      imgs.slice(0, 3).map(function (u) {
-        return '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="소재 이미지 크게 보기" style="display:inline-block;width:' + sz + 'px;height:' + sz + 'px;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;background:#f8fafc;flex:0 0 auto;">' +
-          '<img src="' + esc(u) + '" alt="소재 이미지" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">' +
-          '</a>';
-      }).join('') + '</span>';
+    return '<div class="ad-pl-imgs">' + imgs.slice(0, 3).map(function (u, i) {
+      return '<a class="ad-pl-img' + (i === 0 ? ' is-main' : '') + '" href="' + esc(u) + '" target="_blank" rel="noopener" title="소재 이미지 크게 보기">' +
+        '<img src="' + esc(u) + '" alt="소재 이미지 ' + (i + 1) + '" loading="lazy"></a>';
+    }).join('') + '</div>';
   }
+  /* 검토(심사) 상태 배지 — ON/OFF 는 소재 카드의 ON/OFF 배지가 따로 보여 준다 */
   function adStateBadge(r) {
-    if (r.lock) return ['OFF', 'gray'];
     var ins = String(r.inspectStatus || '').toUpperCase();
     var st = String(r.adStatus || '').toUpperCase();
-    if (ins === 'UNDER_REVIEW' || ins === 'PENDING' || st === 'INSPECTING') return ['검수 중', 'amber'];
-    if (ins === 'REJECTED' || st === 'REJECTED') return ['반려', 'red'];
-    if (st === 'ELIGIBLE' || ins === 'APPROVED') return ['노출 가능', 'green'];
+    if (ins === 'DENIED' || ins === 'DISAPPROVED' || ins === 'REJECTED' || st === 'REJECTED') return ['반려', 'red'];
+    if (ins === 'UNDER_REVIEW' || ins === 'PENDING' || st === 'UNDER_REVIEW' || st === 'INSPECTING') return ['검수 중', 'amber'];
+    if (ins === 'APPROVED' || ins === 'ELIGIBLE' || st === 'ELIGIBLE' || st === 'LIMITED_ELIGIBLE') return ['노출 가능', 'green'];
     return [st || ins || '대기', 'gray'];
   }
   function abRow(a) {
-    var m = adMetric(a), d = (a && a.ad) || {};
+    var m = adMetric(a), d = adObj(a);
     var head = String(d.headline || (d.info && d.info.name) || '').trim(), desc = String(d.description || '').trim();
     return {
       id: a.nccAdId, head: head, desc: desc, imp: m.imp, clk: m.clk, ctr: m.ctr, cpc: m.cpc, cost: m.cost,
@@ -1422,10 +1430,10 @@
   }
   function abJudge(r) {
     if (r.lock) return ['OFF', 'gray'];
-    if (r.isDom) return r.status === 'fixed' ? ['유지 · 1등', 'green'] : ['유지 · 수집 중', 'amber'];
+    if (r.isDom) return ['1등', 'green'];
     if (r.offReady) return ['교체 후보', 'red'];
     if (r.rec) return ['교체 후보', 'amber'];
-    if (r.protect) return ['판정 보류', 'gray'];
+    if (r.protect) return ['보호', 'gray'];
     return ['유지', 'gray'];
   }
   function abOneLine(r) {
@@ -1436,15 +1444,19 @@
     if (r.protect) return '판정 보류 · 노출 ' + num(r.imp) + '회 (50회 미만 보호)';
     return '유지 · 1등과 비슷한 성과';
   }
+  function adPlaceCntHtml(n) {
+    return '<div class="ad-pl-head"><b>소재 목록</b><span class="ad-pl-cnt' + (n >= 5 ? ' is-full' : '') + '">' + n + ' / 5개</span></div>';
+  }
   function dnaHtml(m) {
     if (!m || !m.rows || !m.rows.length) {
-      return '<div class="ad-dna-empty">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b>을 누르면 이 광고그룹의 소재와 30일 통계를 읽어 옵니다.</div>';
+      return (isPlaceCamp() ? adPlaceCntHtml(0) : '') + '<div class="ad-dna-empty">아직 소재가 없습니다. <b>[원클릭 진화 실행]</b>을 누르면 이 광고그룹의 소재와 30일 통계를 읽어 옵니다.</div>';
     }
     var rows = m.rows.slice().sort(function (x, y) { return (y.ctr - x.ctr) || (x.cpc - y.cpc) || ((x.lock ? 1 : 0) - (y.lock ? 1 : 0)); });
     var dom = m.dom, avg = m.avgCtr;
     var fixedN = m.rows.filter(function (r) { return r.status === 'fixed'; }).length;
     var collectN = m.rows.filter(function (r) { return r.status === 'collect'; }).length;
     var h = '';
+    if (isPlaceCamp()) h += adPlaceCntHtml(m.rows.length);
     if (!dom) {
       h += '<div class="ad-ab-kpis">'
         + '<div class="ad-ab-kpi"><span>소재</span><b>' + m.rows.length + '개</b></div>'
@@ -1466,7 +1478,6 @@
       var nm = r.head || ('새 소재 (검수 중) · ' + String(r.id).slice(-6));
       var cls = r.isDom ? ' is-dom' : ((r.offReady || r.rec) ? ' is-rec' : (r.lock ? ' is-lock' : ''));
       var detail = '';
-      if (r.desc) detail += '<div style="margin-bottom:6px;">' + esc(r.desc) + '</div>';
       var dl = [];
       dl.push('<span>노출 <b>' + num(r.imp) + '</b></span>');
       dl.push('<span>CPC <b>' + (r.cpc > 0 ? won(r.cpc) : '—') + '</b></span>');
@@ -1495,13 +1506,20 @@
           + (r.offReady ? '이 소재 OFF' : '판정 보류') + '</button></div>';
       }
       h += '<div class="ad-ab-row' + cls + '">'
-        + '<div class="ad-ab-head">' + adThumbHtml(r.imgs, 36) + '<b>' + esc(nm) + '</b>'
-        + '<span class="ad-badge is-' + jb[1] + '">' + jb[0] + '</span>'
-        + '<span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span></div>'
-        + '<div class="ad-ab-nums">'
-        + '<div class="ad-ab-num"><span>CTR</span><b>' + pct(r.ctr) + '</b></div>'
-        + '<div class="ad-ab-num"><span>클릭</span><b>' + num(r.clk) + '</b></div>'
-        + '<div class="ad-ab-num"><span>비용</span><b>' + won(r.cost) + '</b></div></div>'
+        + '<div class="ad-ab-top"><div class="ad-ab-badges">'
+        + '<span class="ad-pl-on' + (r.lock ? '' : ' is-on') + '">' + (r.lock ? 'OFF' : 'ON') + '</span>'
+        + '<span class="ad-badge is-' + stB[1] + '">' + esc(stB[0]) + '</span>'
+        + (r.lock ? '' : '<span class="ad-badge is-' + jb[1] + '">' + jb[0] + '</span>')
+        + '</div></div>'
+        + '<div class="ad-pl-prev">' + adThumbHtml(r.imgs)
+        + '<div class="ad-pl-txt"><div class="ad-pl-name"><b>' + esc(nm) + '</b><span class="ad-pl-ad">AD</span></div>'
+        + (r.desc ? '<div class="ad-pl-desc">' + esc(r.desc) + '</div>' : '') + '</div></div>'
+        + '<div class="ad-pl-nums">'
+        + '<div><span>노출</span><b>' + num(r.imp) + '</b></div>'
+        + '<div><span>클릭</span><b>' + num(r.clk) + '</b></div>'
+        + '<div><span>CTR</span><b>' + pct(r.ctr) + '</b></div>'
+        + '<div><span>평균 CPC</span><b>' + (r.cpc > 0 ? won(r.cpc) : '—') + '</b></div>'
+        + '<div><span>광고비</span><b>' + won(r.cost) + '</b></div></div>'
         + '<div class="ad-ab-sum">' + esc(abOneLine(r)) + '</div>'
         + '<details class="ad-ab-det"><summary>상세 보기</summary><div class="ad-ab-det-body">' + detail + '</div></details>'
         + '</div>';
@@ -1618,10 +1636,15 @@
     var box = $('adImgExtList');
     if (!box) return;
     var gid = $('adGroup') ? $('adGroup').value : S.adgroupId;
+    var camp = currentCampaign();
+    /* 플레이스 소재(이미지 최대 3장·홍보문구)는 위 소재 A/B 대시보드에서 보여 준다 — 파워링크 이미지 확장소재 박스는 숨긴다 */
+    var place = !!(camp && camp.campaignTp === 'PLACE');
+    if ($('adImgExt')) $('adImgExt').style.display = place ? 'none' : '';
+    if (place) { if ($('adImgUp')) $('adImgUp').style.display = 'none'; return; }
     var web = gid ? groupIsWeb(gid) : false;
     if ($('adImgUp')) $('adImgUp').style.display = (gid && web && ready()) ? 'block' : 'none';
     if (!gid) { box.innerHTML = '<div class="ad-dna-empty">광고그룹을 선택하면 등록된 사진이 표시됩니다.</div>'; return; }
-    if (!web) { box.innerHTML = '<div class="ad-dna-empty">플레이스·쇼핑 캠페인 그룹은 파워링크 이미지 확장소재를 쓸 수 없습니다. 파워링크 캠페인을 선택해 주세요.</div>'; return; }
+    if (!web) { box.innerHTML = '<div class="ad-dna-empty">쇼핑 캠페인 그룹은 파워링크 이미지 확장소재를 쓸 수 없습니다. 파워링크 캠페인을 선택해 주세요.</div>'; return; }
     if (!ready()) { box.innerHTML = '<div class="ad-dna-empty">API 연동이 필요합니다 — 사진을 읽거나 등록하려면 고객 ID · Access License · Secret Key가 필요합니다.</div>'; return; }
     if (S.extsFor !== gid) {
       box.innerHTML = '<div class="ad-dna-empty">등록된 사진을 읽는 중…</div>';
