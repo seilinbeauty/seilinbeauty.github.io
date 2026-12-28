@@ -905,6 +905,40 @@
   .cn-btn:hover{background:#f7f8fa;}
   .cn-btn-main{border-color:#111827;background:#111827;color:#fff;}
   .cn-btn-main:hover{background:#1f2937;}
+  /* 인쇄 내용 수정 모달 (속눈썹펌 가이드) */
+  .cn-pe{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,24,39,.45);}
+  .cn-pe[hidden]{display:none;}
+  .cn-pe-card{width:100%;max-width:480px;max-height:min(88vh,88dvh);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 20px 55px rgba(17,24,39,.28);overflow:hidden;}
+  .cn-pe-hd{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px;border-bottom:1px solid #eef1f5;}
+  .cn-pe-t{font-size:15px;font-weight:900;color:#111827;letter-spacing:-.02em;line-height:1.2;}
+  .cn-pe-x{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:#f3f4f6;font-family:inherit;font-size:13px;font-weight:800;color:#4b5563;cursor:pointer;line-height:1;}
+  .cn-pe-x:hover{background:#e5e7eb;color:#111827;}
+  .cn-pe-bd{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 6px;display:flex;flex-direction:column;gap:10px;}
+  .cn-pe-row{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .cn-pe-lb{font-size:11px;font-weight:800;color:#6b7280;letter-spacing:-.01em;line-height:1.3;}
+  .cn-pe-f{display:block;width:100%;box-sizing:border-box;margin:0;padding:9px 11px;border:1px solid #d5d9df;border-radius:10px;background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:#111827;line-height:1.45;outline:none;-webkit-appearance:none;appearance:none;}
+  .cn-pe-f:focus{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08);}
+  textarea.cn-pe-f{resize:none;overflow:hidden;min-height:40px;}
+  .cn-pe-fx{flex:0 0 auto;border-top:1px solid #eef1f5;background:#fff;padding:10px 16px 0;}
+  .cn-pe-ft{display:flex;align-items:center;gap:8px;padding:10px 0 14px;}
+  .cn-pe-btn{flex:0 0 auto;min-height:42px;padding:10px 14px;border:1px solid #d5d9df;border-radius:11px;background:#fff;font-family:inherit;font-size:13px;font-weight:800;color:#374151;cursor:pointer;line-height:1.2;white-space:nowrap;}
+  .cn-pe-btn:hover{background:#f7f8fa;}
+  .cn-pe-reset{margin-right:auto;padding-left:0;padding-right:4px;border-color:transparent;background:transparent;color:#6b7280;font-weight:700;}
+  .cn-pe-reset:hover{background:transparent;color:#111827;text-decoration:underline;}
+  .cn-pe-print{flex:1 1 auto;min-width:0;border-color:#111827;background:#111827;color:#fff;}
+  .cn-pe-print:hover{background:#1f2937;}
+  .cn-pe-paper{display:flex;align-items:center;gap:8px;}
+  .cn-pe-paper-l{flex:0 0 auto;font-size:11px;font-weight:800;color:#6b7280;letter-spacing:-.01em;line-height:1.3;}
+  .cn-pe-paper-btns{flex:1 1 auto;display:flex;gap:6px;min-width:0;}
+  .cn-pe-paper-b{flex:1 1 0;min-width:0;min-height:38px;padding:8px 6px;border:1.5px solid #d5d9df;border-radius:10px;background:#fff;font-family:inherit;font-size:13px;font-weight:900;color:#374151;letter-spacing:-.01em;line-height:1.2;cursor:pointer;}
+  .cn-pe-paper-b:hover{background:#f7f8fa;}
+  .cn-pe-paper-b.is-on{border-color:#111827;background:#111827;color:#fff;}
+  @media(max-width:520px){
+    .cn-pe{padding:0;align-items:flex-end;}
+    .cn-pe-card{max-width:none;border-radius:16px 16px 0 0;max-height:90vh;max-height:90dvh;}
+    .cn-pe-f{font-size:16px;}
+    .cn-pe-ft{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));}
+  }
   /* 고객용 영수증 인쇄 — 평소에는 숨김, 인쇄(@media print)에서만 #cnPrintArea 만 출력 (58mm 감열지 · 흑백 고대비) */
   #cnPrintArea{display:none;}
   @media print{
@@ -931,6 +965,7 @@
     #cnPrintArea .cn-rcpt-ess-w{font-size:8.5pt;font-weight:800;line-height:1.35;margin-top:.3mm;}
     #cnPrintArea .cn-rcpt-ess-t{font-size:8.5pt;font-weight:700;line-height:1.4;margin-top:.3mm;}
     #cnPrintArea .cn-rcpt-empty{font-size:9pt;font-weight:800;text-align:center;padding:2mm 0;}
+    #cnPrintArea [data-cn-edit]{white-space:pre-wrap;}
   }
   /* 추천 롯드 */
   .cn-rod{display:grid;grid-template-columns:156px minmax(0,1fr);gap:12px;align-items:center;}
@@ -14202,13 +14237,17 @@
     if (!inner) return "";
     return '<div class="cn-rcpt-box"><div class="cn-rcpt-lb">' + cnEsc(label) + '</div>' + inner + '</div>';
   }
-  function cnRcptTxt(v){ return '<div class="cn-rcpt-v">' + cnEsc(v) + '</div>'; }
-  function cnRcptHead(title){
+  function cnRcptTxt(v, attr){ return '<div class="cn-rcpt-v"' + (attr || "") + '>' + cnEsc(v) + '</div>'; }
+  /* 인쇄 텍스트 수정용 속성 — data-cn-edit 식별자 · 라벨 · 여러 줄 여부 */
+  function cnEdAttr(key, label, multi){
+    return ' data-cn-edit="' + key + '" data-cn-lb="' + cnEsc(label) + '"' + (multi ? ' data-cn-multi="1"' : "");
+  }
+  function cnRcptHead(title, edit){
     var store = cnRcptStore() || "BEAUTY CONSULTATION";
     return '<div class="cn-rcpt-hd">' +
-      '<div class="cn-rcpt-store">' + cnEsc(store) + '</div>' +
-      '<div class="cn-rcpt-title">' + cnEsc(title) + '</div>' +
-      '<div class="cn-rcpt-date">' + cnRcptNow() + '</div></div>';
+      '<div class="cn-rcpt-store"' + (edit ? cnEdAttr("store", "상호") : "") + '>' + cnEsc(store) + '</div>' +
+      '<div class="cn-rcpt-title"' + (edit ? cnEdAttr("title", "제목") : "") + '>' + cnEsc(title) + '</div>' +
+      '<div class="cn-rcpt-date"' + (edit ? cnEdAttr("date", "날짜") : "") + '>' + cnRcptNow() + '</div></div>';
   }
   function cnRcptClear(){ var pa = document.getElementById("cnPrintArea"); if (pa) pa.innerHTML = ""; }
 
@@ -14251,6 +14290,10 @@
     var st = document.getElementById("cnPrintPageStyle");
     if (st) st.textContent = cnPaperCss(w);
     Array.prototype.forEach.call(document.querySelectorAll("input[data-cn-paper]"), function(r){ r.checked = (r.value === w); });
+    Array.prototype.forEach.call(document.querySelectorAll(".cn-pe-paper-b[data-cn-pe-paper]"), function(b){
+      var on = b.getAttribute("data-cn-pe-paper") === w;
+      b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     return w;
   }
   function cnPaperSet(w){
@@ -14278,25 +14321,25 @@
     /* 추천 컬 1·2순위 */
     var curlHtml = "";
     if (curls.first){
-      curlHtml += '<div class="cn-rcpt-row"><span class="cn-rcpt-k">1순위</span><b class="cn-rcpt-big">' + cnEsc(cnCurlLabel(curls.first)) + '</b></div>' +
-        (curls.r1 ? '<div class="cn-rcpt-sub">' + cnEsc(curls.r1) + '</div>' : "");
+      curlHtml += '<div class="cn-rcpt-row"><span class="cn-rcpt-k">1순위</span><b class="cn-rcpt-big"' + cnEdAttr("curl1", "추천 컬 · 1순위") + '>' + cnEsc(cnCurlLabel(curls.first)) + '</b></div>' +
+        (curls.r1 ? '<div class="cn-rcpt-sub"' + cnEdAttr("curl1_sub", "추천 컬 · 1순위 설명", true) + '>' + cnEsc(curls.r1) + '</div>' : "");
     }
     if (curls.second){
-      curlHtml += '<div class="cn-rcpt-row" style="margin-top:1.1mm;"><span class="cn-rcpt-k">2순위</span><b class="cn-rcpt-big2">' + cnEsc(cnCurlLabel(curls.second)) + '</b></div>' +
-        (curls.r2 ? '<div class="cn-rcpt-sub">' + cnEsc(curls.r2) + '</div>' : "");
+      curlHtml += '<div class="cn-rcpt-row" style="margin-top:1.1mm;"><span class="cn-rcpt-k">2순위</span><b class="cn-rcpt-big2"' + cnEdAttr("curl2", "추천 컬 · 2순위") + '>' + cnEsc(cnCurlLabel(curls.second)) + '</b></div>' +
+        (curls.r2 ? '<div class="cn-rcpt-sub"' + cnEdAttr("curl2_sub", "추천 컬 · 2순위 설명", true) + '>' + cnEsc(curls.r2) + '</div>' : "");
     }
     body += cnRcptBox("추천 컬", curlHtml);
     /* 눈매 진단 — 고객 친화 짧은 요약 */
     var diag = "";
-    if (measure && measure.type) diag += '<div class="cn-rcpt-tag">' + cnEsc(measure.type) + '</div>';
-    if (vState) diag += cnRcptTxt(vState);
+    if (measure && measure.type) diag += '<div class="cn-rcpt-tag"' + cnEdAttr("mtype", "눈매 진단 · 눈매 유형") + '>' + cnEsc(measure.type) + '</div>';
+    if (vState) diag += cnRcptTxt(vState, cnEdAttr("eye", "눈매 진단", true));
     body += cnRcptBox("눈매 진단", diag);
-    body += cnRcptBox("목표 디자인", vDesign ? cnRcptTxt(vDesign) : "");
-    body += cnRcptBox("시술 후 관리", vCare ? cnRcptTxt(vCare) : "");
+    body += cnRcptBox("목표 디자인", vDesign ? cnRcptTxt(vDesign, cnEdAttr("design", "목표 디자인", true)) : "");
+    body += cnRcptBox("시술 후 관리", vCare ? cnRcptTxt(vCare, cnEdAttr("care", "시술 후 관리", true)) : "");
     /* 리터치 시기 */
     var rtHtml = "";
-    if (ret.main && ret.main !== "—") rtHtml += '<div class="cn-rcpt-big2">' + cnEsc(ret.main) + '</div>';
-    if (ret.sub && ret.sub !== ret.main) rtHtml += '<div class="cn-rcpt-sub">' + cnEsc(ret.sub) + '</div>';
+    if (ret.main && ret.main !== "—") rtHtml += '<div class="cn-rcpt-big2"' + cnEdAttr("retouch", "리터치 시기") + '>' + cnEsc(ret.main) + '</div>';
+    if (ret.sub && ret.sub !== ret.main) rtHtml += '<div class="cn-rcpt-sub"' + cnEdAttr("retouch_sub", "리터치 시기 · 상세", true) + '>' + cnEsc(ret.sub) + '</div>';
     body += cnRcptBox("리터치 시기", rtHtml);
     /* 추천 영양제 — 보유 제품 중 추천 (제품명 · 사용 시점 · 한 줄 효능) */
     var essHtml = "";
@@ -14305,20 +14348,22 @@
       if (own.length){
         var hair = ($("clHairType") || {}).value || "", dmg = ($("clDamage") || {}).value || "";
         var picks = cnEssPick(own, hair, dmg, pref, measure);
+        var ei = 0;
         for (var i = 0; i < picks.length; i++){
           var en = CN_ESSENCE[picks[i]]; if (!en) continue;
           essHtml += '<div class="cn-rcpt-ess">' +
-            '<div class="cn-rcpt-ess-n">' + cnEsc(en.name) + '</div>' +
-            '<div class="cn-rcpt-ess-w">사용 시점 · ' + cnEsc(en.when) + '</div>' +
-            '<div class="cn-rcpt-ess-t">' + cnEsc(en.trait) + '</div>' +
+            '<div class="cn-rcpt-ess-n"' + cnEdAttr("ess" + ei + "_name", "추천 영양제 " + (ei + 1) + " · 이름") + '>' + cnEsc(en.name) + '</div>' +
+            '<div class="cn-rcpt-ess-w"' + cnEdAttr("ess" + ei + "_when", "추천 영양제 " + (ei + 1) + " · 사용 시점") + '>사용 시점 · ' + cnEsc(en.when) + '</div>' +
+            '<div class="cn-rcpt-ess-t"' + cnEdAttr("ess" + ei + "_trait", "추천 영양제 " + (ei + 1) + " · 설명", true) + '>' + cnEsc(en.trait) + '</div>' +
             '</div>';
+          ei++;
         }
       }
     } catch (err) {}
     body += cnRcptBox("추천 영양제", essHtml);
-    body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution) : "");
+    body += cnRcptBox("주의사항", vCaution ? cnRcptTxt(vCaution, cnEdAttr("caution", "주의사항", true)) : "");
     if (!body) body = '<div class="cn-rcpt-empty">상담 내용을 불러오지 못했습니다. 다시 분석해 주세요.</div>';
-    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 진단서") + '<div class="cn-rcpt-hr"></div>' + body + '</div>';
+    return '<div class="cn-rcpt">' + cnRcptHead("속눈썹펌 진단서", true) + '<div class="cn-rcpt-hr"></div>' + body + '</div>';
   };
 
   /* 반영구 고객용 상담 카드 — 추천 눈썹 모양 · 추천 색상 · 예상 유지 기간 · 눈썹 진단 · 주의사항 */
@@ -15066,12 +15111,91 @@
       var cx = window.__cnEssCtx || {};
       if (list) list.innerHTML = cnEssListInner(own, cx.hair, cx.damage, cx.pref, cx.measure);
     });
-    /* 인쇄 — 고객용 상담 카드를 #cnPrintArea 에 채우고 인쇄 미리보기를 연다 */
-    if (printBtn) printBtn.addEventListener("click", function(){
-      cnPaperApply(cnPaperGet());
+    /* 인쇄 — 인쇄 내용 수정 모달을 열어 #cnPrintArea 의 텍스트를 고친 뒤 그대로 인쇄한다 */
+    var pe = document.getElementById("cnPrintEdit"), peInputs = [], peBack = null;
+    function peBuild(){
+      if (pe) return pe;
+      pe = document.createElement("div");
+      pe.id = "cnPrintEdit"; pe.className = "cn-pe"; pe.hidden = true;
+      pe.setAttribute("role", "dialog"); pe.setAttribute("aria-modal", "true"); pe.setAttribute("aria-labelledby", "cnPeT");
+      pe.innerHTML =
+        '<div class="cn-pe-card">' +
+          '<div class="cn-pe-hd"><b class="cn-pe-t" id="cnPeT">인쇄 내용 수정</b>' +
+            '<button type="button" class="cn-pe-x" id="cnPeX" aria-label="닫기">✕</button></div>' +
+          '<div class="cn-pe-bd" id="cnPeBd"></div>' +
+          '<div class="cn-pe-fx">' +
+            '<div class="cn-pe-paper"><span class="cn-pe-paper-l">용지</span>' +
+              '<div class="cn-pe-paper-btns" role="group" aria-label="인쇄 용지">' +
+                '<button type="button" class="cn-pe-paper-b" data-cn-pe-paper="58" aria-pressed="false">58mm</button>' +
+                '<button type="button" class="cn-pe-paper-b" data-cn-pe-paper="80" aria-pressed="false">80mm</button>' +
+              '</div></div>' +
+            '<div class="cn-pe-ft">' +
+              '<button type="button" class="cn-pe-btn cn-pe-reset" id="cnPeReset">기본값 되돌리기</button>' +
+              '<button type="button" class="cn-pe-btn" id="cnPeCancel">취소</button>' +
+              '<button type="button" class="cn-pe-btn cn-pe-print" id="cnPePrint">인쇄</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(pe);
+      pe.addEventListener("click", function(e){ if (e.target === pe) peClose(); });
+      document.getElementById("cnPeX").addEventListener("click", peClose);
+      document.getElementById("cnPeCancel").addEventListener("click", peClose);
+      document.getElementById("cnPeReset").addEventListener("click", function(){ peSource(); peFill(); });
+      document.getElementById("cnPePrint").addEventListener("click", function(){
+        peClose(true);
+        cnPaperApply(cnPaperGet());
+        window.print();
+      });
+      Array.prototype.forEach.call(pe.querySelectorAll(".cn-pe-paper-b"), function(b){
+        b.addEventListener("click", function(){ cnPaperSet(b.getAttribute("data-cn-pe-paper")); });
+      });
+      return pe;
+    }
+    function peSource(){
       var pa = document.getElementById("cnPrintArea");
       if (pa) pa.innerHTML = window.__cnLashReceiptHtml(lastRaw, lastPref || $("clPref").value, lastMeasure || measure());
-      window.print();
+      return pa;
+    }
+    function peGrow(t){ t.style.height = "auto"; t.style.height = Math.max(40, t.scrollHeight + 2) + "px"; }
+    function peFill(){
+      var pa = document.getElementById("cnPrintArea"), bd = document.getElementById("cnPeBd");
+      if (!pa || !bd) return;
+      bd.innerHTML = ""; peInputs = [];
+      Array.prototype.forEach.call(pa.querySelectorAll("[data-cn-edit]"), function(el){
+        var lb = el.getAttribute("data-cn-lb") || "";
+        var multi = el.hasAttribute("data-cn-multi");
+        var row = document.createElement("label"); row.className = "cn-pe-row";
+        var span = document.createElement("span"); span.className = "cn-pe-lb"; span.textContent = lb;
+        var inp = document.createElement(multi ? "textarea" : "input");
+        if (!multi) inp.type = "text"; else inp.rows = 1;
+        inp.className = "cn-pe-f"; inp.value = el.textContent; inp.setAttribute("aria-label", lb);
+        inp.addEventListener("input", function(){ el.textContent = inp.value; if (multi) peGrow(inp); });
+        row.appendChild(span); row.appendChild(inp); bd.appendChild(row);
+        peInputs.push(inp);
+      });
+      bd.scrollTop = 0;
+      Array.prototype.forEach.call(peInputs, function(t){ if (t.tagName === "TEXTAREA") peGrow(t); });
+    }
+    function peOpen(){
+      peBuild();
+      peSource();
+      peBack = document.activeElement;
+      pe.hidden = false;
+      try { document.body.style.overflow = "hidden"; } catch (e) {}
+      peFill();
+      cnPaperApply(cnPaperGet());
+      if (window.innerWidth > 520 && peInputs[0]) { try { peInputs[0].focus({ preventScroll: true }); } catch (e2) {} }
+    }
+    function peClose(printed){
+      if (!pe || pe.hidden) return;
+      pe.hidden = true;
+      try { document.body.style.overflow = ""; } catch (e) {}
+      if (!printed && peBack && peBack.focus) { try { peBack.focus({ preventScroll: true }); } catch (e2) {} }
+      peBack = null;
+    }
+    if (printBtn) printBtn.addEventListener("click", peOpen);
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && pe && !pe.hidden){ e.stopPropagation(); peClose(); }
     });
 
     window.__clState = function(){
