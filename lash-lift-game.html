@@ -220,6 +220,31 @@
   .substeps li.done b { background: #e9f7ef; border-color: #bfe4d1; color: #2f9d6f; }
   .substeps li.done small { color: #9894a2; }
 
+  /* 시술자 시점 — 왼쪽 눈 / 오른쪽 눈 전환 · 양쪽 보기 */
+  .eyebar { margin: 8px 0 0; display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: stretch; }
+  .eyebtn {
+    display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 12px; background: #fcf4f6;
+    border: 1.5px solid transparent; color: #6a6674; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    text-align: left; min-width: 0; font-family: inherit;
+  }
+  .eyebtn.on { background: #fff0f3; border-color: #e88295; color: #be465e; box-shadow: 0 0 0 3px rgba(232, 130, 149, .14); }
+  .eyebtn.done { border-color: #bfe4d1; background: #e9f7ef; color: #2f9d6f; }
+  .eyebtn.done.on { box-shadow: 0 0 0 3px rgba(64, 186, 130, .16); }
+  .eye-mini { width: 28px; height: 28px; flex: 0 0 auto; display: block; border-radius: 8px; background: #f6e2d6; }
+  .eye-txt { min-width: 0; flex: 1 1 auto; line-height: 1.2; overflow: hidden; }
+  .eye-txt b { display: block; font-size: 11px; white-space: nowrap; }
+  .eye-txt small { display: block; font-size: 8.5px; font-weight: 700; opacity: .78; white-space: nowrap; }
+  .eye-pct { font-style: normal; font-size: 10px; font-weight: 800; flex: 0 0 auto; min-width: 26px; text-align: right; }
+  .eyebtn.both { padding: 0 8px; justify-content: center; font-size: 10.5px; white-space: nowrap; }
+  .eyebtn.both.on { background: #242229; border-color: #242229; color: #fff; box-shadow: none; }
+  .lash-count {
+    display: block; width: max-content; max-width: 100%; margin: 8px auto 0;
+    background: #fff7f4; color: #6a6674; border: 1px solid rgba(232, 130, 149, .22); border-radius: 999px; padding: 4px 12px;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  }
+  .lash-count .ok { color: #2f9d6f; }
+  .lash-count .ng { color: #d95d7c; }
+
   .stage-wrap {
     position: relative; margin: 10px auto 0; border-radius: 18px; overflow: hidden;
     width: 100%; max-width: 740px;
@@ -229,7 +254,7 @@
   }
   #stage { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
   .stage-hint {
-    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
     width: max-content; max-width: calc(100% - 20px); background: rgba(36, 34, 41, .72); color: #fff;
     font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
     pointer-events: none; text-align: center; transition: opacity .35s; line-height: 1.35;
@@ -412,7 +437,7 @@
   <div class="intro">
     <span class="tag">6단계 시술 체험 · 무료</span>
     <h1>속눈썹펌 시술 시뮬레이션</h1>
-    <p>손소독·립브러쉬 세척부터 연화 롯드·1제·클리닉·디자인 롯드·2제·블랙에센스·가닥 마무리까지, 실제 블랙에센스펌 순서 그대로 6단계로 익혀 보세요.</p>
+    <p>손소독·립브러쉬 세척부터 연화 롯드·1제·클리닉·디자인 롯드·2제·블랙에센스·가닥 마무리까지, 실제 블랙에센스펌 순서 그대로 6단계로 익혀 보세요. 베드에 누운 고객님을 내려다보는 <b>시술자 시점</b>으로 왼쪽 눈·오른쪽 눈을 차례로 시술해요.</p>
   </div>
 
   <section class="console" aria-label="시술 화면">
@@ -448,19 +473,35 @@
 
     <ol class="substeps" id="subSteps" aria-label="이번 단계 세부 순서"></ol>
 
+    <div class="eyebar" id="eyeBar" role="tablist" aria-label="시술할 눈 선택 (시술자 기준)">
+      <button type="button" class="eyebtn on" id="eyeBtnL" data-eye="L" role="tab" aria-selected="true" title="시술자 기준 왼쪽 눈 (고객님의 오른쪽 눈)">
+        <canvas class="eye-mini" id="eyeMiniL" width="96" height="96" aria-hidden="true"></canvas>
+        <span class="eye-txt"><b>왼쪽 눈</b><small>시술자 기준</small></span>
+        <em class="eye-pct" id="eyePctL">대기</em>
+      </button>
+      <button type="button" class="eyebtn" id="eyeBtnR" data-eye="R" role="tab" aria-selected="false" title="시술자 기준 오른쪽 눈 (고객님의 왼쪽 눈)">
+        <canvas class="eye-mini" id="eyeMiniR" width="96" height="96" aria-hidden="true"></canvas>
+        <span class="eye-txt"><b>오른쪽 눈</b><small>시술자 기준</small></span>
+        <em class="eye-pct" id="eyePctR">대기</em>
+      </button>
+      <button type="button" class="eyebtn both" id="eyeBtnBoth" aria-pressed="false">양쪽 보기</button>
+    </div>
+
+    <div class="lash-count" id="lashCount" hidden></div>
+
     <div class="stage-wrap" id="stageWrap">
-      <canvas id="stage" aria-label="속눈썹펌 시술 화면"></canvas>
+      <canvas id="stage" aria-label="속눈썹펌 시술 화면 (시술자 시점 · 고객님이 거꾸로 누운 두 눈)"></canvas>
       <div class="step-toast" id="stepToast"></div>
       <div class="stage-hint" id="stageHint">0. 손소독부터 시작해요</div>
     </div>
 
     <div class="controls">
       <div class="ctrl-row">
-        <span class="ctrl-label">난이도</span>
+        <span class="ctrl-label">난이도 (한쪽 기준)</span>
         <div class="chips" id="diffChips" role="group" aria-label="난이도 선택">
-          <button type="button" class="chip" data-diff="easy">입문 <em>22가닥</em></button>
-          <button type="button" class="chip on" data-diff="normal">실전 <em>30가닥</em></button>
-          <button type="button" class="chip" data-diff="pro">장인 <em>38가닥</em></button>
+          <button type="button" class="chip" data-diff="easy">입문 <em>12가닥</em></button>
+          <button type="button" class="chip on" data-diff="normal">실전 <em>13~14가닥</em></button>
+          <button type="button" class="chip" data-diff="pro">장인 <em>18가닥</em></button>
         </div>
         <span class="ctrl-label" id="toolLabel" hidden>도구</span>
         <div class="chips" id="toolChips" role="group" aria-label="도구 선택" hidden>
@@ -557,10 +598,11 @@
   'use strict';
 
   /* ───────────── 설정 데이터 ───────────── */
+  /* n = 한쪽 눈 당 가닥 수 (실제 매장 기준 평균 한쪽 12~14가닥) */
   var DIFFS = {
-    easy:   { key:'easy',   name:'입문', n:22, tangle:0.00, curl:0.10 },
-    normal: { key:'normal', name:'실전', n:30, tangle:0.18, curl:0.22 },
-    pro:    { key:'pro',    name:'장인', n:38, tangle:0.45, curl:0.38 }
+    easy:   { key:'easy',   name:'입문', n:[12, 12], tangle:0.00, curl:0.10 },
+    normal: { key:'normal', name:'실전', n:[13, 14], tangle:0.18, curl:0.22 },
+    pro:    { key:'pro',    name:'장인', n:[18, 18], tangle:0.45, curl:0.38 }
   };
   var U0 = 0.08, U1 = 0.92;
   var TOUCH_LIFT = 22;
@@ -757,6 +799,11 @@
   var rodBarPrev = document.getElementById('rodBarPrev');
   var rodBarChaldeok = document.getElementById('rodBarChaldeok');
   var rodBarGo = document.getElementById('rodBarGo');
+  var eyeBar = document.getElementById('eyeBar');
+  var eyeBtnL = document.getElementById('eyeBtnL'), eyeBtnR = document.getElementById('eyeBtnR'), eyeBtnBoth = document.getElementById('eyeBtnBoth');
+  var eyeMiniL = document.getElementById('eyeMiniL'), eyeMiniR = document.getElementById('eyeMiniR');
+  var eyePctL = document.getElementById('eyePctL'), eyePctR = document.getElementById('eyePctR');
+  var lashCountEl = document.getElementById('lashCount');
   var rodSheet = document.getElementById('rodSheet');
   var rodSheetBox = document.getElementById('rodSheetBox');
   var rodSheetClose = document.getElementById('rodSheetClose');
@@ -798,11 +845,78 @@
   var patchDrag = null;
   var rodPos = { x:0, y:0, rot:0 }, rodState = 'idle', rodAlpha = 1, rodAnim = null, rodDrag = null, rodReturn = null, rodPendingScore = 0;
   var p4 = null, p5 = null, fin = null;
+  var water = null, balm = null, bal = null;        /* 11 물칠 · 12 결 정리 · 15 PH밸런서 (눈별 도포 상태) */
   var highTapeT = 0, rodSwap = null;
+
+  /* 양쪽 눈(시술자 시점) — 눈별 상태는 ES.L / ES.R 에 보관하고 활성 눈의 값을 위 전역 변수에 올려 쓴다 */
+  var ES = { L:null, R:null }, activeEye = 'L', shotMode = 'eye';   /* shotMode: 'eye' | 'both' */
+  var layerCv = null, layerCtx = null;           /* 정면(설계) 뷰 레이어 → 시술자 시점으로 회전해 본 캔버스에 그림 */
+  var balmActive = false, balmLX = 0, balmLY = 0;
+  var COMB_TARGET_RATIO = 60;                      /* 결 정리 목표 = 한쪽 가닥수 × 60 */
 
   var soundOn = true;
   try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch(e) {}
   var audioCtx = null;
+
+  /* ───────────── 눈별 상태 (왼쪽 눈 · 오른쪽 눈) ───────────── */
+  function newEyeState(side){
+    return { side: side, lashes:[], N:0, GAP:22,
+      lockedCount:0, allLockedAt:0,
+      particles:[], removedCount:0, wasteSec:0, cleansedDone:false,
+      patches:{ L:{ ox:0, oy:330, snapped:false, anim:null }, R:{ ox:0, oy:330, snapped:false, anim:null } },
+      patchAcc:{ L:0, R:0 }, highTapeT:0,
+      rodPos:{ x:0, y:0, rot:0 }, rodState:'idle', rodAlpha:1, rodAnim:null, rodReturn:null, rodPendingScore:0,
+      p4:null, p5:null, fin:null, water:null, balm:null, bal:null,
+      phase:'', eyeDone:0, stepScore:0, prog:0 };
+  }
+  function stashEye(){
+    if(!ES || !ES[activeEye]) return;
+    var e = ES[activeEye];
+    e.lashes = lashes; e.N = N; e.GAP = GAP; e.lockedCount = lockedCount; e.allLockedAt = allLockedAt;
+    e.particles = particles; e.removedCount = removedCount; e.wasteSec = wasteSec; e.cleansedDone = cleansedDone;
+    e.patches = patches; e.patchAcc = patchAcc; e.highTapeT = highTapeT;
+    e.rodPos = rodPos; e.rodState = rodState; e.rodAlpha = rodAlpha; e.rodAnim = rodAnim; e.rodReturn = rodReturn; e.rodPendingScore = rodPendingScore;
+    e.p4 = p4; e.p5 = p5; e.fin = fin; e.water = water; e.balm = balm; e.bal = bal;
+    e.phase = phase;
+  }
+  function putEyeVars(e){
+    lashes = e.lashes; N = e.N; GAP = e.GAP; lockedCount = e.lockedCount; allLockedAt = e.allLockedAt;
+    particles = e.particles; removedCount = e.removedCount; wasteSec = e.wasteSec; cleansedDone = e.cleansedDone;
+    patches = e.patches; patchAcc = e.patchAcc; highTapeT = e.highTapeT;
+    rodPos = e.rodPos; rodState = e.rodState; rodAlpha = e.rodAlpha; rodAnim = e.rodAnim; rodReturn = e.rodReturn; rodPendingScore = e.rodPendingScore;
+    p4 = e.p4; p5 = e.p5; fin = e.fin; water = e.water; balm = e.balm; bal = e.bal;
+    phase = e.phase;
+  }
+  function clearTransients(){
+    drag = null; patchDrag = null; rodDrag = null; activePointer = null;
+    wipe.active = false; wipe.hit = false;
+    balmActive = false;
+    if(p4){ p4.applying = false; p4.cottonActive = false; }
+    if(p5){ p5.applying = false; p5.cottonActive = false; }
+    if(fin){ fin.applying = false; fin.combActive = false; }
+    if(bal){ bal.applying = false; }
+    tool.active = false;
+    sparks.length = 0; rings.length = 0;
+  }
+  /* 활성 눈 바꾸기: 현재 전역 → 보관, 대상 눈 → 전역 */
+  function switchEyeTo(side, keepFx){
+    if(side === activeEye){ return; }
+    stashEye();
+    activeEye = side;
+    putEyeVars(ES[side]);
+    if(!keepFx){ sparks.length = 0; rings.length = 0; }
+    drag = null; patchDrag = null; rodDrag = null; activePointer = null; wipe.active = false; wipe.hit = false;
+    balmActive = false; tool.active = false;
+  }
+  /* 두 눈 모두에 같은 작업 적용 (롯드 선택 변경 등) */
+  function forEachEye(fn){
+    stashEye();
+    var cur = activeEye, sides = ['L', 'R'];
+    for(var k = 0; k < sides.length; k++){
+      activeEye = sides[k]; putEyeVars(ES[sides[k]]); fn(sides[k]); stashEye();
+    }
+    activeEye = cur; putEyeVars(ES[cur]);
+  }
 
   /* ───────────── 수학 도우미 ───────────── */
   function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
@@ -1628,6 +1742,8 @@
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     DPR = Math.min(window.devicePixelRatio || 1, 3);
     CV.width = Math.round(W * DPR); CV.height = Math.round(H * DPR);
+    if(!layerCv){ layerCv = document.createElement('canvas'); layerCtx = layerCv.getContext('2d'); }
+    layerCv.width = CV.width; layerCv.height = CV.height;
     S = Math.min(W / 1000, H / 700);
     OX = (W - 1000 * S) / 2; OY = (H - 700 * S) / 2;
     baseCv = mkLayer(); renderBase(baseCv.getContext('2d'));
@@ -1646,8 +1762,8 @@
     var dx = tip.x - root.x, dy = tip.y - root.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
     return { x: mx + (-dy / len) * bend, y: my + (dx / len) * bend };
   }
-  function buildLashes(cfg){
-    var n = cfg.n, arr = [], us = [], i;
+  function buildLashes(cfg, n){
+    var arr = [], us = [], i;
     var stepU = (U1 - U0) / (n - 1);
     for(i = 0; i < n; i++){
       var u = U0 + stepU * i;
@@ -2045,30 +2161,23 @@
   }
   function drawRodLayer(now, alpha){
     if(step === 1) return;
-    if(step === 2){
-      if(rodState !== 'placed' && phase === 'place'){
-        var d = Math.sqrt(rodPos.x * rodPos.x + rodPos.y * rodPos.y);
-        var near = d < 170;
-        ctx.save();
-        setDesign(ctx);
-        buildRodPath(ctx);
-        ctx.fillStyle = 'rgba(73,191,169,0.13)';
-        ctx.fill();
-        ctx.setLineDash([16, 12]);
-        ctx.lineWidth = (near ? 4 : 3) / S;
-        ctx.strokeStyle = near ? 'rgba(232,130,149,0.95)' : 'rgba(255,255,255,0.9)';
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
-      drawRodSprite(rodPos.x, rodPos.y, rodPos.rot, alpha);
-      return;
+    var placing = (phase === 'place' || phase === 'swapIn');
+    if(placing && rodState !== 'placed' && !rodAnim){
+      var d = Math.sqrt(rodPos.x * rodPos.x + rodPos.y * rodPos.y);
+      var near = d < 170;
+      ctx.save();
+      setDesign(ctx);
+      buildRodPath(ctx);
+      ctx.fillStyle = 'rgba(73,191,169,0.13)';
+      ctx.fill();
+      ctx.setLineDash([16, 12]);
+      ctx.lineWidth = (near ? 4 : 3) / S;
+      ctx.strokeStyle = near ? 'rgba(232,130,149,0.95)' : 'rgba(255,255,255,0.9)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
-    if(step === 6){
-      if(rodState === 'gone') return;
-      drawRodSprite(rodPos.x, rodPos.y, rodPos.rot, alpha * rodAlpha);
-      return;
-    }
+    if(rodState === 'gone') return;
     drawRodSprite(rodPos.x, rodPos.y, rodPos.rot, alpha * rodAlpha);
   }
   function guidePt(u){
@@ -2177,17 +2286,69 @@
     }
     ctx.restore();
   }
+  function drawWaterDrops(l, alpha){
+    drawCoatStroke(l, '196,232,255', alpha, 5.8, 1.0, 0.34);
+    var fr = [0.36, 0.62, 0.84], n = 2 + (l.i % 2);
+    for(var k = 0; k < n; k++){
+      var q = qpt(l.root, l.ctrl, l.tip, fr[k]);
+      var r = (2.5 + (k % 2) * 0.9) / S;
+      var qx = q.x + (k ? 2.6 / S : -1.8 / S), qy = q.y - 1.0 / S;
+      var rg = ctx.createRadialGradient(qx - r * 0.35, qy - r * 0.4, r * 0.1, qx, qy, r);
+      rg.addColorStop(0, 'rgba(255,255,255,' + (0.95 * alpha).toFixed(3) + ')');
+      rg.addColorStop(0.55, 'rgba(210,238,255,' + (0.72 * alpha).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(138,194,235,' + (0.52 * alpha).toFixed(3) + ')');
+      ctx.beginPath(); ctx.arc(qx, qy, r, 0, 6.2832); ctx.fillStyle = rg; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.72 * alpha).toFixed(3) + ')'; ctx.lineWidth = 0.9 / S; ctx.stroke();
+      ctx.beginPath(); ctx.arc(qx - r * 0.32, qy - r * 0.36, r * 0.3, 0, 6.2832);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.95 * alpha).toFixed(3) + ')'; ctx.fill();
+    }
+  }
+  /* 빗질 결 정리·마무리 — 가닥을 따라 흐르는 빗질 광택선 */
+  function combSheen(alpha, pct){
+    if(pct <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha * pct * 0.55;
+    ctx.lineCap = 'round';
+    for(var i = 0; i < lashes.length; i++){
+      var l = lashes[i];
+      if(l.state !== 'on') continue;
+      ctx.beginPath();
+      var s1 = qpt(l.root, l.ctrl, l.tip, 0.2), s2 = qpt(l.root, l.ctrl, l.tip, 0.95);
+      ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.4 / S;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawCoatings(now, alpha){
     var i, l;
-    if((step === 4 || step === 5)){
-      var P = step === 4 ? p4 : p5;
-      if(!P) return;
-      var ca = alpha * P.clearAlpha;
+    if(step === 4 && p4){
       for(i = 0; i < lashes.length; i++){
         l = lashes[i];
-        if(l.state === 'on' && P.coat[i]){
-          if(step === 4) drawCoatStroke(l, '211,196,250', ca, 8.2, 0.55);
-          else drawCoatStroke(l, '255,180,206', ca, 7.6, 0.75);
+        if(l.state !== 'on') continue;
+        if(p4.clearAlpha > 0.01 && p4.coat[i]) drawCoatStroke(l, '211,196,250', alpha * p4.clearAlpha, 8.2, 0.55);
+        if(p4.cCoat[i]){
+          /* 9. 래쉬클리닉 노랑&핑크 — 겹으로 발려 노란빛 + 핑크 광택 */
+          drawCoatStroke(l, '255,214,96', alpha, 9.4, 0.6, 0.5);
+          drawCoatStroke(l, '255,142,182', alpha * 0.9, 4.6, 0.85, 0.5);
+        }
+      }
+      return;
+    }
+    if(step === 5 && p5){
+      if(water && water.cnt){
+        var wa = alpha * p5.clearAlpha;
+        for(i = 0; i < lashes.length; i++){
+          l = lashes[i];
+          if(l.state === 'on' && water.coat[i]) drawWaterDrops(l, wa);
+        }
+      }
+      if(balm && balm.dist > 0 && phase !== 'swapOut' && phase !== 'swapIn' && phase !== 'water') combSheen(alpha, balmPct() / 100);
+      if(p5.clearAlpha > 0.01){
+        for(i = 0; i < lashes.length; i++){
+          l = lashes[i];
+          if(l.state === 'on' && p5.coat[i]) drawCoatStroke(l, '255,180,206', alpha * p5.clearAlpha, 7.6, 0.75);
         }
       }
       return;
@@ -2196,33 +2357,66 @@
       for(i = 0; i < lashes.length; i++){
         l = lashes[i];
         if(fin.coat[i]){
-          drawCoatStroke(l, '255,208,120', alpha, 3.8, 0.92, 0.36);
+          /* 14. 블랙에센스 — 진한 블랙 광택 코팅 */
+          drawCoatStroke(l, '38,30,30', alpha, 4.4, 0.85, 0.66);
           if(fin.phase !== 'rod'){
             var tp = qpt(l.root, l.ctrl, l.tip, 0.62);
             ctx.beginPath();
-            ctx.arc(tp.x - 2, tp.y - 1, 2.2 / S, 0, 6.2832);
-            ctx.fillStyle = 'rgba(255,255,255,' + (0.75 * alpha).toFixed(3) + ')';
+            ctx.arc(tp.x - 2, tp.y - 1, 2.0 / S, 0, 6.2832);
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.7 * alpha).toFixed(3) + ')';
             ctx.fill();
           }
         }
-      }
-      if(fin.phase === 'comb'){
-        var cp = combPct() / 100;
-        ctx.save();
-        ctx.globalAlpha = alpha * cp * 0.5;
-        ctx.lineCap = 'round';
-        for(i = 0; i < lashes.length; i++){
-          l = lashes[i];
-          ctx.beginPath();
-          var s1 = qpt(l.root, l.ctrl, l.tip, 0.2), s2 = qpt(l.root, l.ctrl, l.tip, 0.95);
-          ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
-          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-          ctx.lineWidth = 1.4 / S;
-          ctx.stroke();
+        if(bal && bal.coat[i]){
+          /* 15. 얼리 PH밸런서 — 맑은 민트·하늘빛 윤기 */
+          drawCoatStroke(l, '132,224,214', alpha, 6.6, 0.95, 0.4);
+          var bq = qpt(l.root, l.ctrl, l.tip, 0.5);
+          ctx.beginPath(); ctx.arc(bq.x + 1.6 / S, bq.y - 1.4 / S, 1.9 / S, 0, 6.2832);
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.78 * alpha).toFixed(3) + ')'; ctx.fill();
         }
-        ctx.restore();
       }
+      if(fin.phase === 'comb') combSheen(alpha, combPct() / 100);
     }
+  }
+  /* 아직 안 발린 가닥을 은은하게 하이라이트 — 어디를 더 발라야 하는지 바로 보이게 */
+  function currentCoatInfo(){
+    if(step === 4 && p4){
+      if(p4.phase === 'apply') return { coat: p4.coat };
+      if(p4.phase === 'clinic') return { coat: p4.cCoat };
+    }
+    if(step === 5){
+      if(phase === 'water' && water) return { coat: water.coat };
+      if(p5 && p5.phase === 'apply') return { coat: p5.coat };
+    }
+    if(step === 6 && fin){
+      if(fin.phase === 'essence') return { coat: fin.coat };
+      if(fin.phase === 'balance' && bal) return { coat: bal.coat };
+    }
+    return null;
+  }
+  function drawUncoatedGuide(now, alpha){
+    if(shotMode === 'both') return;
+    var ci = currentCoatInfo();
+    if(!ci || !ci.coat) return;
+    var pulse = 0.5 + 0.5 * Math.sin(now / 210);
+    var lit = 'rgba(255,255,255,' + (0.55 + 0.4 * pulse).toFixed(3) + ')';
+    var glw = 'rgba(255,110,150,' + (0.30 + 0.45 * pulse).toFixed(3) + ')';
+    ctx.save();
+    ctx.lineCap = 'round';
+    for(var i = 0; i < lashes.length; i++){
+      var l = lashes[i];
+      if(l.state !== 'on' || ci.coat[i]) continue;
+      ctx.setLineDash([5 / S, 5 / S]);
+      ctx.beginPath(); ctx.moveTo(l.root.x, l.root.y); ctx.quadraticCurveTo(l.ctrl.x, l.ctrl.y, l.tip.x, l.tip.y);
+      ctx.strokeStyle = glw; ctx.lineWidth = 3.2 / S; ctx.stroke();
+      ctx.setLineDash([]);
+      var tp = qpt(l.root, l.ctrl, l.tip, 0.72);
+      ctx.beginPath(); ctx.arc(tp.x, tp.y, (4.4 + 1.8 * pulse) / S, 0, 6.2832);
+      ctx.fillStyle = lit; ctx.fill();
+      ctx.beginPath(); ctx.arc(tp.x, tp.y, (7.5 + 2.5 * pulse) / S, 0, 6.2832);
+      ctx.strokeStyle = glw; ctx.lineWidth = 1.3 / S; ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /* ───────────── 도구 커서 ───────────── */
@@ -2395,7 +2589,7 @@
     }
   }
   function drawToolCursor(now){
-    if(!tool.seen || finished || transition) return;
+    if(!tool.seen || finished || transition || shotMode === 'both') return;
     var isTouch = tool.type !== 'mouse';
     if(isTouch && !tool.active) return;
     var tx = tool.x, ty = tool.y, px = 1 / S;
@@ -2408,6 +2602,7 @@
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.globalAlpha = tool.active ? 0.98 : 0.86;
+    function ring(r){ ctx.beginPath(); ctx.arc(tx, ty, r, 0, 6.2832); ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.2 * px; ctx.setLineDash([4 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]); }
 
     if(step === 3 && phase === 'wind'){
       drawWinTool(tx, ty, px, dx, dy);
@@ -2416,28 +2611,42 @@
       ctx.beginPath(); ctx.arc(tx, ty, 30, 0, 6.2832);
       ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1.2 * px;
       ctx.setLineDash([4 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
-    } else if((step === 4 || step === 5) && phase === 'apply'){
-      if(step === 4){
-        drawMicroBrush(tx, ty, dx, dy, { head:26, handle:48, hw:5.2, bodyA:'#cdbaf5', bodyB:'#f2ebff', ferA:'#c9bfdc', ferB:'#fbf8ff', fuzzA:'rgba(246,240,255,0.95)', fuzzB:'rgba(186,166,228,0.9)', blobR:8.4, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(222,210,252,0.96)', blobB:'rgba(176,156,236,0.95)' });
-      } else {
-        drawMicroBrush(tx, ty, dx, dy, { head:26, handle:48, hw:5.2, bodyA:'#f5a7c0', bodyB:'#ffe4ed', ferA:'#dfb9c6', ferB:'#fff5f9', fuzzA:'rgba(255,240,246,0.95)', fuzzB:'rgba(226,150,176,0.9)', blobR:8.2, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(255,196,214,0.96)', blobB:'rgba(236,128,164,0.95)' });
-      }
-      ctx.beginPath(); ctx.arc(tx, ty, 34, 0, 6.2832);
-      ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 1.2 * px;
-      ctx.setLineDash([4 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
-    } else if((step === 4 || step === 5) && phase === 'timer'){
-      drawCottonSwab(tx, ty, dx, dy, px);
-      ctx.beginPath(); ctx.arc(tx, ty, 24, 0, 6.2832);
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.2 * px;
-      ctx.setLineDash([4 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
+    } else if(step === 4 && p4 && p4.phase === 'apply'){
+      drawMicroBrush(tx, ty, dx, dy, { head:26, handle:48, hw:5.2, bodyA:'#cdbaf5', bodyB:'#f2ebff', ferA:'#c9bfdc', ferB:'#fbf8ff', fuzzA:'rgba(246,240,255,0.95)', fuzzB:'rgba(186,166,228,0.9)', blobR:8.4, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(222,210,252,0.96)', blobB:'rgba(176,156,236,0.95)' });
+      ring(36);
+    } else if(step === 4 && p4 && p4.phase === 'clinic'){
+      /* 9. 래쉬클리닉 노랑&핑크 브러시 */
+      drawMicroBrush(tx, ty, dx, dy, { head:28, handle:46, hw:5.4, bodyA:'#ffd76e', bodyB:'#fff4cf', ferA:'#f0b6c4', ferB:'#fff0f5', fuzzA:'rgba(255,248,220,0.95)', fuzzB:'rgba(246,150,176,0.9)', blobR:9.2, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(255,224,120,0.97)', blobB:'rgba(255,150,184,0.95)' });
+      ring(38);
+    } else if(step === 4 && p4 && p4.phase === 'timer'){
+      drawCottonSwab(tx, ty, dx, dy, px); ring(24);
+    } else if(step === 5 && p5 && p5.phase === 'apply'){
+      drawMicroBrush(tx, ty, dx, dy, { head:26, handle:48, hw:5.2, bodyA:'#f5a7c0', bodyB:'#ffe4ed', ferA:'#dfb9c6', ferB:'#fff5f9', fuzzA:'rgba(255,240,246,0.95)', fuzzB:'rgba(226,150,176,0.9)', blobR:8.2, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(255,196,214,0.96)', blobB:'rgba(236,128,164,0.95)' });
+      ring(36);
+    } else if(step === 5 && p5 && p5.phase === 'timer'){
+      drawCottonSwab(tx, ty, dx, dy, px); ring(24);
+    } else if(step === 5 && phase === 'water'){
+      /* 11. 물 묻은 립브러쉬 — 연하늘 물방울 팔레트 */
+      drawMicroBrush(tx, ty, dx, dy, { head:24, handle:48, hw:5.2, bodyA:'#a9d8f2', bodyB:'#eaf7ff', ferA:'#bcd6e4', ferB:'#f4fbff', fuzzA:'rgba(240,250,255,0.95)', fuzzB:'rgba(150,198,232,0.9)', blobR:8.8, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(206,238,255,0.95)', blobB:'rgba(126,188,232,0.95)' });
+      ring(36);
+    } else if(step === 5 && phase === 'balm'){
+      /* 12. 얼리밤 프로 결 정리 — Y빗 */
+      var rb = GAP * 2.4;
+      ctx.beginPath(); ctx.arc(tx, ty, rb, 0, 6.2832);
+      ctx.fillStyle = tool.active ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.07)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.3 * px; ctx.setLineDash([5 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
+      drawYComb(tx, ty, dx, dy, px * 1.15);
     } else if(step === 6 && fin && fin.phase === 'essence'){
-      drawMicroBrush(tx, ty, dx, dy, { head:24, handle:46, hw:5.0, bodyA:'#e7b35a', bodyB:'#fff0c8', ferA:'#d2b98a', ferB:'#fff8e0', fuzzA:'rgba(255,246,214,0.95)', fuzzB:'rgba(206,160,80,0.9)', blobR:7.8, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(255,226,150,0.96)', blobB:'rgba(226,164,70,0.95)' });
-      ctx.beginPath(); ctx.arc(tx, ty, 34, 0, 6.2832);
-      ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 1.2 * px;
-      ctx.setLineDash([4 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
+      /* 14. 블랙에센스 브러시 */
+      drawMicroBrush(tx, ty, dx, dy, { head:24, handle:46, hw:5.0, bodyA:'#4a3d3a', bodyB:'#8a7772', ferA:'#c9b8a8', ferB:'#fff3e2', fuzzA:'rgba(120,104,98,0.95)', fuzzB:'rgba(48,36,34,0.92)', blobR:8.2, blobHi:'rgba(255,255,255,0.9)', blobA:'rgba(52,42,40,0.97)', blobB:'rgba(22,16,16,0.97)' });
+      ring(36);
+    } else if(step === 6 && fin && fin.phase === 'balance'){
+      /* 15. 얼리 PH밸런서 브러시 — 민트·하늘 */
+      drawMicroBrush(tx, ty, dx, dy, { head:24, handle:46, hw:5.0, bodyA:'#8fdfd4', bodyB:'#e6fbf7', ferA:'#b9dcd6', ferB:'#f2fffc', fuzzA:'rgba(236,255,251,0.95)', fuzzB:'rgba(126,214,204,0.9)', blobR:8.4, blobHi:'rgba(255,255,255,0.98)', blobA:'rgba(176,240,232,0.95)', blobB:'rgba(94,196,188,0.95)' });
+      ring(36);
     } else if(step === 6 && fin && fin.phase === 'comb'){
       drawSpoolie(tx, ty, dx, dy, px);
-    } else if(step === 1 || step === 2 || step === 3 || (step === 6 && fin && (fin.phase === 'rod' || fin.phase === 'balance'))){
+    } else {
       ctx.beginPath(); ctx.arc(tx, ty, 15 * px, 0, 6.2832);
       ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 1.5 * px; ctx.stroke();
@@ -2446,14 +2655,20 @@
   }
 
   /* ───────────── 입력 ───────────── */
+  /* 시술자 시점 카메라: 정면 그림을 180° 돌려 본다(왼쪽 작업 눈) / 좌우만 뒤집는다(오른쪽 작업 눈).
+     화면 좌표 → 레이어(정면 설계) 좌표 역변환 */
+  function camInvert(sx, sy, side){
+    return side === 'L' ? { x: W - sx, y: H - sy } : { x: sx, y: H - sy };
+  }
   function readPointer(e){
     var r = CV.getBoundingClientRect();
     var x = e.clientX - r.left, y = e.clientY - r.top;
     var type = e.pointerType || 'mouse';
     var isMouse = (type === 'mouse');
-    var fy = y, fx = x;
+    var fx = x, fy = y;
     if(!isMouse) y -= TOUCH_LIFT;
-    return { px:x, py:y, fx:fx, fy:fy, type:type, x:(x - OX) / S, y:(y - OY) / S };
+    var l = camInvert(x, y, activeEye);
+    return { px:x, py:y, fx:fx, fy:fy, type:type, x:(l.x - OX) / S, y:(l.y - OY) / S };
   }
   function segDist(px, py, a, b){
     var vx = b.x - a.x, vy = b.y - a.y, wx = px - a.x, wy = py - a.y;
@@ -2542,9 +2757,11 @@
     patchDrag = null;
     rodDrag = null;
     wipe.active = false;
+    balmActive = false;
     if(p4){ p4.applying = false; p4.cottonActive = false; }
     if(p5){ p5.applying = false; p5.cottonActive = false; }
     if(fin){ fin.applying = false; fin.combActive = false; }
+    if(bal){ bal.applying = false; }
     activePointer = null;
     tool.active = false;
   }
@@ -2564,6 +2781,7 @@
   }
   function onDown(e){
     if(overlayOpen || openAnim || transition || sheetOpen) return;
+    if(shotMode === 'both') return;
     if(activePointer !== null) return;
     e.preventDefault();
     activePointer = e.pointerId;
@@ -2573,32 +2791,39 @@
     tool.px = p.px; tool.py = p.py; tool.fx = p.fx; tool.fy = p.fy; tool.x = p.x; tool.y = p.y;
     ensureAudio();
     if(!startedAt) startedAt = performance.now();
-    if(!hintUsed && phase !== 'timer'){ hintUsed = true; hintEl.classList.add('hide'); }
+    if(!hintUsed && phase !== 'timer' && phase !== 'clinicRun'){ hintUsed = true; hintEl.classList.add('hide'); }
+    if(ES[activeEye].eyeDone === step) return;
 
-    if(step === 1){
-      if(phase === 'clean'){ wipe.active = true; wipeAt(p.x, p.y); }
-    } else if(step === 2){
-      if(phase === 'place' && rodState === 'free' && !rodAnim && hitRod(p)){
+    if(phase === 'place' || phase === 'swapIn'){
+      if(rodState === 'free' && !rodAnim && hitRod(p)){
         rodDrag = { gx: p.x - (rodC.x + rodPos.x), gy: p.y - (rodC.y + rodPos.y) };
       }
+      return;
+    }
+    if(phase === 'swapOut' || (step === 6 && fin && fin.phase === 'rod')){
+      if(rodState === 'placed' && hitRod(p)){
+        rodDrag = { forRemove:true, gx: p.x - (rodC.x + rodPos.x), gy: p.y - (rodC.y + rodPos.y), t0: performance.now(), startY: rodPos.y };
+      }
+      return;
+    }
+    if(step === 1){
+      if(phase === 'clean'){ wipe.active = true; wipeAt(p.x, p.y); }
     } else if(step === 3){
       if(phase === 'wind' && !drag) tryGrab(p);
       else if(phase === 'tape') tryGrabPatch(p);
-    } else if(step === 4 || step === 5){
-      var P = step === 4 ? p4 : p5;
-      if(!P) return;
-      if(P.phase === 'apply'){ P.applying = true; paintPerm(P, p.x, p.y); checkRootTouch(P, p.x, p.y); }
-      else if(P.phase === 'timer'){ P.cottonActive = true; P.cottonDist = 0; P.cottonLX = p.x; P.cottonLY = p.y; }
+    } else if(step === 4 && p4){
+      if(p4.phase === 'apply'){ p4.applying = true; paintPerm(p4, p.x, p.y); checkRootTouch(p4, p.x, p.y); }
+      else if(p4.phase === 'timer'){ p4.cottonActive = true; p4.cottonDist = 0; p4.cottonLX = p.x; p4.cottonLY = p.y; }
+      else if(p4.phase === 'clinic'){ p4.applying = true; paintClinic(p4, p.x, p.y); }
+    } else if(step === 5 && p5){
+      if(p5.phase === 'apply'){ p5.applying = true; paintPerm(p5, p.x, p.y); checkRootTouch(p5, p.x, p.y); }
+      else if(p5.phase === 'timer'){ p5.cottonActive = true; p5.cottonDist = 0; p5.cottonLX = p.x; p5.cottonLY = p.y; }
+      else if(phase === 'water' && water){ paintWater(p.x, p.y); }
+      else if(phase === 'balm'){ balmActive = true; balmLX = p.x; balmLY = p.y; }
     } else if(step === 6 && fin){
-      if(fin.phase === 'rod'){
-        if(rodState === 'placed' && hitRod(p)){
-          rodDrag = { forRemove:true, gx: p.x - (rodC.x + rodPos.x), gy: p.y - (rodC.y + rodPos.y), t0: performance.now(), startY: rodPos.y };
-        }
-      } else if(fin.phase === 'essence'){
-        fin.applying = true; paintEss(p.x, p.y);
-      } else if(fin.phase === 'comb'){
-        fin.combActive = true; fin.combLX = p.x; fin.combLY = p.y;
-      }
+      if(fin.phase === 'essence'){ fin.applying = true; paintEss(p.x, p.y); }
+      else if(fin.phase === 'balance' && bal){ bal.applying = true; paintBal(p.x, p.y); }
+      else if(fin.phase === 'comb'){ fin.combActive = true; fin.combLX = p.x; fin.combLY = p.y; }
     }
   }
   function onMove(e){
@@ -2607,40 +2832,44 @@
     tool.seen = true; tool.type = p.type;
     tool.px = p.px; tool.py = p.py; tool.fx = p.fx; tool.fy = p.fy; tool.x = p.x; tool.y = p.y;
     if(drag){ drag.p.x = p.x; drag.p.y = p.y; }
-    if(activePointer === null) return;
+    if(activePointer === null || shotMode === 'both') return;
 
     if(patchDrag){
       var pd = patchDrag, pt = patches[pd.side];
       pt.ox = clamp(pd.ox0 + (p.x - pd.x0), -160, 160);
       pt.oy = clamp(pd.oy0 + (p.y - pd.y0), -40, 330);
     }
-    if(step === 1){
+    if(rodDrag && (phase === 'place' || phase === 'swapIn')){
+      rodPos.x = clamp(p.x - rodDrag.gx - rodC.x, -320, 320);
+      rodPos.y = clamp(p.y - rodDrag.gy - rodC.y, -340, 140);
+      rodPos.rot = clamp(rodPos.x * 0.0012, -0.35, 0.35);
+    } else if(rodDrag && rodDrag.forRemove && rodState === 'placed' && (phase === 'swapOut' || (step === 6 && fin && fin.phase === 'rod'))){
+      var ny = p.y - rodDrag.gy - rodC.y;
+      rodPos.y = clamp(ny, -300, 40);
+      if(rodPos.y <= -120) startRodDetach();
+    } else if(step === 1){
       if(phase === 'clean' && wipe.active) wipeAt(p.x, p.y);
-    } else if(step === 2){
-      if(rodDrag){
-        rodPos.x = clamp(p.x - rodDrag.gx - rodC.x, -320, 320);
-        rodPos.y = clamp(p.y - rodDrag.gy - rodC.y, -340, 140);
-        rodPos.rot = clamp(rodPos.x * 0.0012, -0.35, 0.35);
+    } else if(step === 4 && p4){
+      if(p4.phase === 'apply' && p4.applying){ paintPerm(p4, p.x, p.y); checkRootTouch(p4, p.x, p.y); }
+      else if(p4.phase === 'timer' && p4.cottonActive){
+        p4.cottonDist += dist(p.x, p.y, p4.cottonLX, p4.cottonLY);
+        p4.cottonLX = p.x; p4.cottonLY = p.y;
+        if(p4.cottonDist >= 46) removePerm(p4);
       }
-    } else if(step === 4 || step === 5){
-      var P = step === 4 ? p4 : p5;
-      if(!P) return;
-      if(P.phase === 'apply' && P.applying){ paintPerm(P, p.x, p.y); checkRootTouch(P, p.x, p.y); }
-      else if(P.phase === 'timer' && P.cottonActive){
-        P.cottonDist += dist(p.x, p.y, P.cottonLX, P.cottonLY);
-        P.cottonLX = p.x; P.cottonLY = p.y;
-        if(P.cottonDist >= 46) removePerm(P);
+      else if(p4.phase === 'clinic' && p4.applying){ paintClinic(p4, p.x, p.y); }
+    } else if(step === 5 && p5){
+      if(p5.phase === 'apply' && p5.applying){ paintPerm(p5, p.x, p.y); checkRootTouch(p5, p.x, p.y); }
+      else if(p5.phase === 'timer' && p5.cottonActive){
+        p5.cottonDist += dist(p.x, p.y, p5.cottonLX, p5.cottonLY);
+        p5.cottonLX = p.x; p5.cottonLY = p.y;
+        if(p5.cottonDist >= 46) removePerm(p5);
       }
+      else if(phase === 'water' && water){ paintWater(p.x, p.y); }
+      else if(phase === 'balm' && balmActive){ balmMove(p.x, p.y); }
     } else if(step === 6 && fin){
-      if(fin.phase === 'rod' && rodDrag && rodDrag.forRemove && rodState === 'placed'){
-        var ny = p.y - rodDrag.gy - rodC.y;
-        rodPos.y = clamp(ny, -300, 40);
-        if(rodPos.y <= -120) startRodDetach();
-      } else if(fin.phase === 'essence' && fin.applying){
-        paintEss(p.x, p.y);
-      } else if(fin.phase === 'comb' && fin.combActive){
-        combMove(p.x, p.y);
-      }
+      if(fin.phase === 'essence' && fin.applying) paintEss(p.x, p.y);
+      else if(fin.phase === 'balance' && bal && bal.applying) paintBal(p.x, p.y);
+      else if(fin.phase === 'comb' && fin.combActive) combMove(p.x, p.y);
     }
   }
   function onUp(e){
@@ -2648,19 +2877,22 @@
     activePointer = null;
     tool.active = false;
     if(patchDrag) onPatchRelease();
-    if(step === 1){
-      if(wipe.active) wipe.active = false;
-    } else if(step === 2){
-      if(rodDrag){ onRodRelease(); rodDrag = null; }
-    } else if(step === 4 || step === 5){
-      var P = step === 4 ? p4 : p5;
-      if(P){ P.applying = false; P.cottonActive = false; }
-    } else if(step === 6 && fin){
-      if(fin.phase === 'rod' && rodDrag && rodDrag.forRemove){
+    if(rodDrag){
+      if(rodDrag.forRemove){
         rodDrag = null;
         if(rodState === 'placed') rodReturn = { fromY: rodPos.y, t0: performance.now() };
-      } else if(fin.phase === 'comb'){ fin.combActive = false; }
+      } else { onRodRelease(); rodDrag = null; }
+    }
+    if(step === 1){
+      if(wipe.active) wipe.active = false;
+    } else if(step === 4 && p4){
+      p4.applying = false; p4.cottonActive = false;
+    } else if(step === 5 && p5){
+      p5.applying = false; p5.cottonActive = false; balmActive = false;
+    } else if(step === 6 && fin){
       fin.applying = false;
+      if(bal) bal.applying = false;
+      if(fin.phase === 'comb') fin.combActive = false;
     }
     endDrag();
   }
@@ -2834,15 +3066,25 @@
     var fit = rodFitInfo;
     var sc = Math.round(0.6 * rodPendingScore + 0.4 * fit.fit);
     if(fit.chaldeok){ toast('찰떡 롯드!', 650); }
-    completeStep(sc);
+    if(step === 5){
+      /* 10. 디자인 롯드 교체 완료 → 11. 물칠로 */
+      if(p5) p5.phase = 'wait';
+      setPhase('water');
+      toast('10. 디자인 롯드로 교체 완료! 11. 물을 묻혀요', 950);
+    } else {
+      finishEyeTurn(sc);
+    }
   }
-  function newPermState(kind){
+  function newApplyState(n){ n = n || N || 30; return { coat: new Array(n).fill(false), cnt: 0, pct: 0, applying: false }; }
+  function newPermState(kind, n){
     var dur, z0, z1, cond = customer.cond;
+    n = n || N || 30;
     if(kind === 4){ dur = cond.dur; z0 = cond.z0; z1 = cond.z1; }
     else { dur = 7.5; z0 = 70; z1 = 85; }
-    return { kind: kind, phase:'apply', coat: new Array(N || 30).fill(false), pct: 0, gauge: 0, t0: 0, dur: dur, z0: z0, z1: z1,
+    return { kind: kind, phase:'apply', coat: new Array(n).fill(false), pct: 0, gauge: 0, t0: 0, dur: dur, z0: z0, z1: z1,
       score: 0, note: '', clearT: 0, clearAlpha: 1, applying: false, cottonActive: false, cottonDist: 0,
-      cottonLX: 0, cottonLY: 0, rootHits: 0, inBand: false, clinicDur: 5.5 };
+      cottonLX: 0, cottonLY: 0, rootHits: 0, inBand: false, clinicDur: 5.5,
+      cCoat: new Array(n).fill(false), cCnt: 0, cPct: 0 };
   }
   function paintPerm(P, x, y){
     if(P.phase !== 'apply') return;
@@ -2851,11 +3093,75 @@
       l = lashes[i];
       if(l.state !== 'on') continue;
       if(P.coat[i]){ cnt++; continue; }
-      if(distToLashUpper(l, x, y) < 36 || dist(l.tip.x, l.tip.y, x, y) < 44){
+      if(distToLashUpper(l, x, y) < 40 || dist(l.tip.x, l.tip.y, x, y) < 52){
         P.coat[i] = true; cnt++; newly++;
       }
     }
     if(newly){ P.pct = cnt / N * 100; sndDab(); }
+  }
+  /* 9. 래쉬클리닉(노랑&핑크) 도포 — 전 가닥(100%)을 발라야 5분 타이머 시작 */
+  function paintClinic(P, x, y){
+    if(!P || P.phase !== 'clinic') return;
+    var i, l, cnt = 0, newly = 0;
+    for(i = 0; i < lashes.length; i++){
+      l = lashes[i];
+      if(l.state !== 'on') continue;
+      if(P.cCoat[i]){ cnt++; continue; }
+      if(distToLashUpper(l, x, y) < 40 || dist(l.tip.x, l.tip.y, x, y) < 52){ P.cCoat[i] = true; cnt++; newly++; }
+    }
+    if(newly){
+      P.cCnt = cnt; P.cPct = cnt / N * 100; sndDab();
+      if(cnt >= N){
+        P.phase = 'clinicRun'; P.applying = false; P.t0 = performance.now(); P.gauge = 0; P.clinicDur = 5.5;
+        sndTimerStart(); buzz(8);
+        setPhase('clinicRun');
+        toast('9. 래쉬클리닉 5분 도포 시작!', 800);
+      }
+    }
+  }
+  /* 11. 물칠 — 물 묻은 립브러쉬로 모발 전체(100%)에 물방울이 맺히게 */
+  function paintWater(x, y){
+    if(!water || phase !== 'water') return;
+    var i, l, cnt = 0, newly = 0;
+    for(i = 0; i < lashes.length; i++){
+      l = lashes[i];
+      if(l.state !== 'on') continue;
+      if(water.coat[i]){ cnt++; continue; }
+      if(distToLashUpper(l, x, y) < 40 || dist(l.tip.x, l.tip.y, x, y) < 52){ water.coat[i] = true; cnt++; newly++; }
+    }
+    if(newly){
+      water.cnt = cnt; water.pct = cnt / N * 100; sndDab();
+      if(cnt >= N){
+        sndDing(); buzz(8);
+        if(balm){ balm.dist = 0; balm.rev = 0; balm.down = 0; }
+        balmActive = false;
+        setPhase('balm');
+        toast('11. 물칠 완료! 이제 얼리밤 프로로 결을 정리해요', 950);
+      }
+    }
+  }
+  function balmTarget(){ return Math.max(420, N * COMB_TARGET_RATIO); }
+  function combTarget(){ return Math.max(520, N * COMB_TARGET_RATIO); }
+  function balmPct(){ return (balm && phase !== 'water' && phase !== 'swapOut' && phase !== 'swapIn') ? clamp(balm.dist / balmTarget() * 100, 0, 100) : 0; }
+  /* 12. 얼리밤 프로 결 정리 — 뿌리→끝(시술자 화면 아래쪽) 방향으로 빗질 */
+  function balmMove(x, y){
+    if(!balm || phase !== 'balm') return;
+    if(x < 20 || x > 980){ balmLX = x; balmLY = y; return; }
+    var dy = y - balmLY;
+    balmLX = x; balmLY = y;
+    if(dy < -0.5){
+      if(y < 660 && y > 50){ balm.dist += Math.min(64, -dy); balm.down = 0; }
+    } else if(dy > 0.5){
+      balm.down = (balm.down || 0) + dy;
+      if(balm.down > 40){ balm.rev++; balm.down = 0; }
+    }
+    if(balm.dist >= balmTarget()){
+      balm.dist = balmTarget();
+      sndLock(); buzz(8);
+      if(p5) p5.phase = 'apply';
+      setPhase('apply');
+      toast('12. 결 정리 완료! 이제 2제를 도포해요', 900);
+    }
   }
   function checkRootTouch(P, x, y){
     var inB = nearEyeLine(x, y, 16);
@@ -2887,10 +3193,10 @@
   function updatePerm(P, stepNo, now, dt){
     if(P.phase === 'apply'){
       if(P.applying){ paintPerm(P, tool.x, tool.y); checkRootTouch(P, tool.x, tool.y); }
-      if(P.pct >= 85){
+      if(P.pct >= 100){
         P.phase = 'timer'; P.t0 = now; P.gauge = 0;
         setPhase('timer');
-        toast(stepNo === 4 ? '1제 타이머 시작!' : '2제 타이머 시작!', 800);
+        toast(stepNo === 4 ? '8. 1제 도포 완료! 타이머 시작' : '13. 2제 도포 완료! 타이머 시작', 850);
         sndTimerStart();
       }
     } else if(P.phase === 'timer'){
@@ -2900,13 +3206,12 @@
       P.clearAlpha = 1 - t;
       if(t >= 1 && !transition && step === stepNo){
         if(stepNo === 4){
-          P.phase = 'clinic';
-          P.gauge = 0;
+          P.phase = 'clinic'; P.applying = false;
           setPhase('clinic');
-          toast('9. 클리닉 5분 도포 (노랑&핑크)', 900);
+          toast('9. 래쉬클리닉 5분 도포 (노랑&핑크) — 속눈썹 전체에 발라요', 1050);
         } else {
           P.phase = 'done';
-          completeStep(P.score);
+          finishEyeTurn(P.score);
         }
       }
     } else if(P.phase === 'clinicRun'){
@@ -2914,58 +3219,33 @@
       if(P.gauge >= 100 && !transition && step === stepNo){
         P.phase = 'done';
         toast('클리닉 5분 완료!', 700);
-        completeStep(P.score);
+        finishEyeTurn(P.score);
       }
     }
   }
-  function startClinic(){
-    if(!p4 || p4.phase !== 'clinic' || transition) return;
-    p4.phase = 'clinicRun';
-    p4.t0 = performance.now();
-    p4.gauge = 0;
-    p4.clinicDur = 5.5;
-    sndUi(); sndTimerStart(); buzz(6);
-    setPhase('clinicRun');
-    toast('래쉬클리닉 5분 도포 시작!', 750);
+  /* 10. 디자인 롯드 교체 — 기존 롯드를 끌어 떼어낸 뒤(onRodGone) 디자인 롯드를 새로 끌어다 붙인다 */
+  function onRodGone(){
+    rodState = 'gone'; rodAlpha = 0;
+    if(step === 6 && fin){
+      fin.phase = 'essence'; fin.applying = false;
+      toast('롯드 제거 완료! 14. 블랙에센스 도포', 800);
+      setPhase('essence');
+    } else if(step === 5 && p5){
+      rodPos = { x:-90, y:-170, rot:clamp(-90 * 0.0012, -0.35, 0.35) };
+      rodState = 'free'; rodAlpha = 1; rodAnim = null; rodReturn = null; rodPendingScore = 0;
+      p5.phase = 'wait';
+      setPhase('swapIn');
+      toast('10. 기존 롯드 분리 완료! 디자인 롯드를 끌어다 붙여요', 1050);
+    }
   }
-  function doRodSwap(){
-    if(step !== 5 || phase !== 'swap' || transition) return;
-    sndUi(); sndSnapRod(); buzz(8);
-    rodSwap = { t0: performance.now() };
-    spawnLockFx(rodC.x, rodC.y);
-    setPhase('water');
-    toast('10. 디자인 롯드로 교체 완료!', 750);
-  }
-  function doWater(){
-    if(step !== 5 || phase !== 'water' || transition) return;
-    sndUi(); sndWipe(); buzz(6);
-    for(var k = 0; k < 6; k++){ var rpw = rodPt(0.12 + 0.76 * k / 5); spawnLockFx(rpw.x, rpw.y + 18); }
-    setPhase('balm');
-    toast('11. 모발에 전체적으로 물칠 완료!', 750);
-  }
-  function doBalm(){
-    if(step !== 5 || phase !== 'balm' || transition) return;
-    sndUi(); sndLock(); buzz(6);
-    for(var k = 0; k < 4; k++){ var rpb = rodPt(0.18 + 0.64 * k / 3); spawnLockFx(rpb.x, rpb.y + 6); }
-    p5.phase = 'apply';
-    setPhase('apply');
-    toast('12. 결 정리 완료! 이제 2제 도포', 800);
-  }
-  function doPhBalance(){
-    if(!fin || fin.phase !== 'balance' || transition) return;
-    sndUi(); sndDing(); buzz(8);
-    for(var k = 0; k < 5; k++){ var rpp = rodPt(0.14 + 0.72 * k / 4); spawnLockFx(rpp.x, rpp.y + 4); }
-    fin.phase = 'comb'; fin.combActive = false;
-    setPhase('comb');
-    toast('15. 얼리 PH밸런서 도포 완료!', 800);
-  }
-  function newFinState(){
-    return { phase:'rod', coat: new Array(N || 30).fill(false), essPct: 0, combDist: 0, combRev: 0, combLast: 0, combDown: 0,
-      rodScore: 100, essScore: 0, combScore: 0, score: 0, applying: false, combActive: false, combLX: 0, combLY: 0 };
+  function newFinState(n){
+    n = n || N || 30;
+    return { phase:'rod', coat: new Array(n).fill(false), essPct: 0, combDist: 0, combRev: 0, combLast: 0, combDown: 0,
+      rodScore: 100, essScore: 0, combScore: 0, balScore: 0, score: 0, applying: false, combActive: false, combLX: 0, combLY: 0 };
   }
   function combPct(){
     if(!fin) return 0;
-    return clamp(fin.combDist / COMB_TARGET * 100, 0, 100);
+    return clamp(fin.combDist / combTarget() * 100, 0, 100);
   }
   function paintEss(x, y){
     if(!fin || fin.phase !== 'essence') return;
@@ -2973,18 +3253,38 @@
     for(i = 0; i < lashes.length; i++){
       l = lashes[i];
       if(fin.coat[i]){ cnt++; continue; }
-      if(distToLash(l, { x:x, y:y }) < 34 || dist(l.tip.x, l.tip.y, x, y) < 44){
+      if(distToLash(l, { x:x, y:y }) < 38 || dist(l.tip.x, l.tip.y, x, y) < 48){
         fin.coat[i] = true; cnt++; newly++;
       }
     }
     if(newly){
       fin.essPct = cnt / N * 100;
       sndDab();
-      if(fin.essPct >= 90){
-        fin.essScore = clamp(Math.round(fin.essPct), 0, 100);
+      if(cnt >= N){
+        fin.essScore = 100;
         fin.phase = 'balance'; fin.applying = false;
+        if(bal) bal.applying = false;
         setPhase('balance');
-        toast('14. 블랙에센스 도포 완료!', 800);
+        toast('14. 블랙에센스 도포 완료! 이제 15. 얼리 PH밸런서', 900);
+      }
+    }
+  }
+  /* 15. 얼리 PH밸런서 도포 — 맑은 민트빛 코팅, 전 가닥(100%)을 발라야 함 */
+  function paintBal(x, y){
+    if(!bal || !fin || fin.phase !== 'balance') return;
+    var i, l, cnt = 0, newly = 0;
+    for(i = 0; i < lashes.length; i++){
+      l = lashes[i];
+      if(bal.coat[i]){ cnt++; continue; }
+      if(distToLash(l, { x:x, y:y }) < 38 || dist(l.tip.x, l.tip.y, x, y) < 48){ bal.coat[i] = true; cnt++; newly++; }
+    }
+    if(newly){
+      bal.cnt = cnt; bal.pct = cnt / N * 100; sndDab();
+      if(cnt >= N){
+        sndDing(); buzz(8);
+        fin.phase = 'comb'; fin.combActive = false;
+        setPhase('comb');
+        toast('15. 얼리 PH밸런서 도포 완료! 16. 가닥 가닥 마무리', 950);
       }
     }
   }
@@ -2995,7 +3295,7 @@
     var speed = Math.abs(rodPos.y - rodDrag.startY) / sec;
     var sc = 100;
     if(speed > 2000) sc = 70; else if(speed > 1200) sc = 86;
-    fin.rodScore = sc;
+    if(fin) fin.rodScore = sc;
     rodAnim = { type:'fly', t0: performance.now(), dur: 520, fromY: rodPos.y, fromRot: rodPos.rot };
     rodDrag = null;
     sndPop(); buzz(10);
@@ -3014,15 +3314,23 @@
       fin.combDown += dy;
       if(fin.combLast === -1 && fin.combDown > 34){ fin.combRev++; fin.combLast = 1; fin.combDown = 0; }
     }
-    if(fin.combDist >= COMB_TARGET) finishCombDone();
+    if(fin.combDist >= combTarget()) finishCombDone();
+  }
+  /* 16. 양쪽 가닥 수 대칭 점수 — 같고 12~14가닥(실전 기준)에 가까울수록 높다 */
+  function symmetryScore(){
+    var nL = ES.L ? ES.L.N : 0, nR = ES.R ? ES.R.N : 0;
+    var d = Math.abs(nL - nR);
+    var base = (nL >= 12 && nL <= 14 && nR >= 12 && nR <= 14) ? 100 : 94;
+    return clamp(base - d * 8, 60, 100);
   }
   function finishCombDone(){
     if(!fin || fin.phase !== 'comb') return;
     fin.phase = 'done';
-    fin.combScore = clamp(100 - fin.combRev * 6, 55, 100);
-    fin.essScore = clamp(Math.round(fin.essPct), 0, 100);
-    fin.score = Math.round(0.3 * fin.rodScore + 0.35 * fin.essScore + 0.35 * fin.combScore);
-    completeStep(fin.score);
+    fin.combScore = clamp(Math.round((100 - fin.combRev * 5) * 0.7 + symmetryScore() * 0.3), 55, 100);
+    fin.essScore = 100;
+    fin.balScore = 100;
+    fin.score = Math.round(0.25 * fin.rodScore + 0.30 * fin.essScore + 0.15 * fin.balScore + 0.30 * fin.combScore);
+    finishEyeTurn(fin.score);
   }
   function updateFin(now, dt){
     // 콤(빗질)은 onMove에서 누적, 나머지는 이벤트 기반
@@ -3031,6 +3339,7 @@
   /* ───────────── 단계 전환 · 결과 ───────────── */
   function setPhase(p){
     phase = p;
+    if(ES && ES[activeEye]) ES[activeEye].phase = p;
     hintUsed = false;
     setHint(hintForPhase());
     updateToolDesc();
@@ -3048,13 +3357,14 @@
     toastHideAt = performance.now() + (dur || 900);
   }
   function hintForPhase(){
+    var sideTxt = activeEye === 'L' ? '왼쪽 눈' : '오른쪽 눈';
     if(step === 1){
       if(phase === 'sanitize') return '0. 손소독 — 버튼을 눌러요';
-      if(phase === 'clean') return '1. 물 묻은 립브러쉬로 속눈썹 전체를 닦아요';
+      if(phase === 'clean') return '1. ' + sideTxt + ' — 물 묻은 립브러쉬로 속눈썹 전체를 닦아요';
       if(phase === 'rodpick') return '2. 롯드 선택 — 앞·중앙·꼬리 사이즈 체크';
       return '3. 눈두덩이 하이 테이핑 — 버튼을 눌러요';
     }
-    if(step === 2) return '4. 연화 롯드를 눈꺼풀 라인 가이드에 부착해요';
+    if(step === 2) return '4. 연화 롯드를 눈꺼풀 라인 가이드에 끌어다 부착해요';
     if(step === 3){
       if(phase === 'wind') return toolMode === 'comb' ? '5. 얼리밤 프로로 가닥을 눌러 롯드에 붙여요' : '5. 얼리밤 프로로 한 가닥씩 롯드에 붙여요';
       if(phase === 'tape') return '6. 언더 모발 분리 후 언더 테이핑 — 끌어 붙여요';
@@ -3063,23 +3373,24 @@
     if(step === 4){
       if(phase === 'timer') return '초록 구간(' + p4.z0 + '~' + p4.z1 + '%)에서 닦아내기를 눌러요';
       if(phase === 'clear') return '1제를 깨끗이 닦아내요';
-      if(phase === 'clinic') return '9. 클리닉 5분 도포 (노랑&핑크) — 버튼을 눌러요';
+      if(phase === 'clinic') return '9. 래쉬클리닉(노랑&핑크) — 브러시로 속눈썹 전체를 문질러 발라요 (100%)';
       if(phase === 'clinicRun') return '래쉬클리닉 5분 도포 중…';
-      return '8. 1제 도포 — 롤리킹 기준 1차: 8분 / 2차: 5분';
+      return '8. 1제 도포 — 브러시로 속눈썹 전체에 발라요 (100%)';
     }
     if(step === 5){
-      if(phase === 'swap') return '10. 디자인 롯드로 교체 — 버튼을 눌러요';
-      if(phase === 'water') return '11. 모발에 전체적으로 물칠 — 버튼을 눌러요';
-      if(phase === 'balm') return '12. 얼리밤 프로로 결 정리 — 버튼을 눌러요';
+      if(phase === 'swapOut') return '10. 기존 롯드를 손가락으로 잡고 이마 쪽으로 끌어 떼어내요';
+      if(phase === 'swapIn') return '10. 디자인 롯드를 눈꺼풀 라인 가이드로 끌어다 붙여요';
+      if(phase === 'water') return '11. 물 묻은 립브러쉬로 모발 전체에 물을 묻혀요 (100%)';
+      if(phase === 'balm') return '12. 픽·Y빗으로 뿌리→끝 방향으로 빗어 결을 정리해요';
       if(phase === 'timer') return '초록 구간(' + p5.z0 + '~' + p5.z1 + '%)에서 중화 제거를 눌러요';
       if(phase === 'clear') return '2제를 깨끗이 제거해요';
-      return '13. 2제 도포 — 롤리킹 기준: 6분 ~ 8분';
+      return '13. 2제 도포 — 브러시로 속눈썹 전체에 발라요 (100%)';
     }
     if(step === 6){
-      if(phase === 'rod') return '디자인 롯드를 살짝 위로 끌어 떼어내요';
-      if(phase === 'essence') return '14. 블랙에센스 도포 5분 ~ 10분 — 발라요';
-      if(phase === 'balance') return '15. 얼리 PH밸런서 도포 — 버튼을 눌러요';
-      return '16. 가닥 가닥 마무리 — 양쪽 개수 맞춰요';
+      if(phase === 'rod') return '디자인 롯드를 이마 쪽으로 끌어 떼어내요';
+      if(phase === 'essence') return '14. 블랙에센스 — 브러시로 속눈썹 전체에 발라요 (100%)';
+      if(phase === 'balance') return '15. 얼리 PH밸런서 — 브러시로 속눈썹 전체에 발라요 (100%)';
+      return '16. 스크류 브러시로 뿌리→끝 결 방향으로 빗어 마무리해요';
     }
     return '';
   }
@@ -3099,21 +3410,22 @@
     if(step === 4){
       if(phase === 'timer') return '솜 · 초록 구간에서 닦아내요 (버튼 또는 드래그)';
       if(phase === 'clear') return '솜 · 1제를 깨끗이 닦아내요';
-      if(phase === 'clinic' || phase === 'clinicRun') return '래쉬클리닉 노랑&핑크 · 5분 도포';
+      if(phase === 'clinic' || phase === 'clinicRun') return '래쉬클리닉 노랑&핑크 브러시 · 5분 도포 (100%)';
       return '1제 브러시 · 롤리킹 기준 1차: 8분 / 2차: 5분';
     }
     if(step === 5){
-      if(phase === 'swap') return '디자인 롯드로 교체 · 버튼으로 교체해요';
-      if(phase === 'water') return '물칠 · 모발에 전체적으로 물을 묻혀요';
-      if(phase === 'balm') return '얼리밤 프로 · 결 정리';
+      if(phase === 'swapOut') return '롯드 떼어내기 · 손가락으로 잡고 끌어 떼어요';
+      if(phase === 'swapIn') return '디자인 롯드 부착 · 끌어다 붙여요';
+      if(phase === 'water') return '물 묻은 립브러쉬 · 모발 전체에 물칠 (100%)';
+      if(phase === 'balm') return '픽·Y빗 · 뿌리→끝 결 정리';
       if(phase === 'timer') return '솜 · 초록 구간에서 중화 제거해요 (버튼 또는 드래그)';
       if(phase === 'clear') return '솜 · 2제를 깨끗이 제거해요';
       return '2제 브러시 · 롤리킹 기준: 6분 ~ 8분';
     }
     if(step === 6){
-      if(phase === 'rod') return '롯드 · 살짝 위로 끌어 떼어내요';
+      if(phase === 'rod') return '롯드 · 이마 쪽으로 끌어 떼어내요';
       if(phase === 'essence') return '블랙에센스 브러시 · 5분 ~ 10분 도포';
-      if(phase === 'balance') return '얼리 PH밸런서 · 버튼으로 도포해요';
+      if(phase === 'balance') return '얼리 PH밸런서 브러시 · 맑은 민트빛 코팅';
       return '스크류 브러시 · 가닥 가닥 마무리 (양쪽 개수 맞추기)';
     }
     return '';
@@ -3136,9 +3448,10 @@
     stepDone[step] = true;
     refreshStepBar();
     sndStepDone(); buzz(14);
-    toast(step + '단계 완료 · ' + sc + '점', 850);
+    toast(step + '단계 완료 (양쪽 눈) · ' + sc + '점', 950);
     transition = { t0: performance.now(), next: step + 1 };
     endAllDrags();
+    updateEyeBar();
     updateHudUI(performance.now());
   }
   function currentSubIndex(){
@@ -3146,7 +3459,7 @@
     if(step === 2) return 0;
     if(step === 3) return phase === 'wind' ? 0 : phase === 'tape' ? 1 : 2;
     if(step === 4) return (phase === 'clinic' || phase === 'clinicRun') ? 1 : 0;
-    if(step === 5) return phase === 'swap' ? 0 : phase === 'water' ? 1 : phase === 'balm' ? 2 : 3;
+    if(step === 5) return (phase === 'swapOut' || phase === 'swapIn') ? 0 : phase === 'water' ? 1 : phase === 'balm' ? 2 : 3;
     if(step === 6) return phase === 'rod' ? 0 : phase === 'essence' ? 1 : phase === 'balance' ? 2 : 3;
     return 0;
   }
@@ -3174,43 +3487,84 @@
       items[i].firstElementChild.textContent = ok ? '✓' : arr[i].n;
     }
   }
-  function startStep(s){
-    step = s;
-    transition = null;
-    endAllDrags();
-    hintUsed = false;
+  /* 눈 하나의 단계 상태 초기화 */
+  function initEyeStep(side, s){
+    var e = ES[side];
+    e.eyeDone = 0; e.stepScore = 0; e.prog = 0; e.rodPendingScore = 0;
     if(s === 1){
-      phase = 'sanitize';
-      buildParticles();
-      patches.L = { ox:0, oy:330, snapped:false, anim:null };
-      patches.R = { ox:0, oy:330, snapped:false, anim:null };
-      patchAcc.L = 0; patchAcc.R = 0;
-      highTapeT = 0; rodSwap = null;
-      rodPos = { x:-90, y:-170, rot:-0.108 }; rodState = 'idle'; rodAnim = null; rodAlpha = 1; rodReturn = null;
+      e.phase = side === 'L' ? 'sanitize' : 'clean';
+      e.cleansedDone = false; e.removedCount = 0; e.wasteSec = 0;
+      e.patches.L = { ox:0, oy:330, snapped:false, anim:null };
+      e.patches.R = { ox:0, oy:330, snapped:false, anim:null };
+      e.patchAcc.L = 0; e.patchAcc.R = 0;
+      e.highTapeT = 0; e.rodSwap = null;
+      e.rodPos = { x:-90, y:-170, rot:-0.108 }; e.rodState = 'idle'; e.rodAnim = null; e.rodAlpha = 1; e.rodReturn = null;
     } else if(s === 2){
-      phase = 'place';
-      rodPos = { x:-90, y:-170, rot:clamp(-90 * 0.0012, -0.35, 0.35) };
-      rodState = 'free'; rodAnim = null; rodAlpha = 1; rodReturn = null;
+      e.phase = 'place';
+      e.rodPos = { x:-90, y:-170, rot:clamp(-90 * 0.0012, -0.35, 0.35) };
+      e.rodState = 'free'; e.rodAnim = null; e.rodAlpha = 1; e.rodReturn = null;
     } else if(s === 3){
-      phase = 'wind';
-      allLockedAt = 0;
+      e.phase = 'wind'; e.allLockedAt = 0;
     } else if(s === 4){
-      phase = 'apply'; p4 = newPermState(4);
+      e.p4 = newPermState(4, e.N); e.p5 = null; e.fin = null; e.water = null; e.balm = null; e.bal = null;
+      e.phase = 'apply';
     } else if(s === 5){
-      phase = 'swap'; p5 = newPermState(5); p5.phase = 'wait';
-      rodPos = { x:0, y:0, rot:0 }; rodAlpha = 1; rodSwap = null;
+      e.p5 = newPermState(5, e.N); e.p5.phase = 'wait';
+      e.rodPos = { x:0, y:0, rot:0 }; e.rodAlpha = 1; e.rodState = 'placed'; e.rodAnim = null; e.rodReturn = null;
+      e.water = newApplyState(e.N); e.balm = { dist:0, rev:0, down:0 };
+      e.phase = 'swapOut';
     } else if(s === 6){
-      phase = 'rod'; fin = newFinState();
-      rodPos = { x:0, y:0, rot:0 }; rodState = 'placed'; rodAlpha = 1; rodAnim = null; rodReturn = null;
+      e.fin = newFinState(e.N); e.bal = newApplyState(e.N);
+      e.rodPos = { x:0, y:0, rot:0 }; e.rodState = 'placed'; e.rodAlpha = 1; e.rodAnim = null; e.rodReturn = null;
+      e.phase = 'rod';
     }
+  }
+  /* 해당 눈 차례 시작: 활성 눈 전환 + UI 갱신 (직전 활성 눈은 호출자가 stashEye 로 보관해 두었다) */
+  function beginEyeTurn(s, side){
+    activeEye = side; putEyeVars(ES[side]);
+    sparks.length = 0; rings.length = 0;
+    drag = null; patchDrag = null; rodDrag = null; activePointer = null;
+    wipe.active = false; wipe.hit = true; balmActive = false; tool.active = false;
+    phase = ES[side].phase;
     refreshStepBar();
     paintStaticUI();
     pointText.textContent = STEP_POINTS[s];
     renderSubSteps();
     updateToolDesc();
     setHint(hintForPhase());
-    toast(s + '단계 · ' + STEP_INFO[s].full, 950);
     updateHudUI(performance.now());
+    updateEyeBar();
+  }
+  /* 이 눈의 단계 수행 완료 → 다른 눈 차례로 전환, 둘 다 끝났으면 단계 완료 */
+  function finishEyeTurn(score){
+    if(transition) return;
+    var e = ES[activeEye];
+    e.stepScore = clamp(Math.round(score), 0, 100);
+    e.eyeDone = step; e.prog = 100;
+    stashEye();
+    endAllDrags();
+    sndDing(); buzz(10);
+    var other = activeEye === 'L' ? 'R' : 'L';
+    var myName = activeEye === 'L' ? '왼쪽 눈' : '오른쪽 눈';
+    var otName = other === 'L' ? '왼쪽 눈' : '오른쪽 눈';
+    if(ES[other].eyeDone !== step){
+      toast(myName + ' ' + step + '단계 완료 · ' + e.stepScore + '점! 이제 ' + otName, 1150);
+      transition = { t0: performance.now(), next: 0, eyeTurn: other };
+    } else {
+      completeStep((ES.L.stepScore + ES.R.stepScore) / 2);
+    }
+    updateEyeBar();
+    updateHudUI(performance.now());
+  }
+  function startStep(s){
+    step = s;
+    transition = null;
+    endAllDrags();
+    hintUsed = false;
+    stashEye();
+    ['L', 'R'].forEach(function(side){ initEyeStep(side, s); });
+    beginEyeTurn(s, 'L');
+    toast(s + '단계 · ' + STEP_INFO[s].full + ' — 왼쪽 눈부터', 1050);
   }
   function startCompletion(){
     if(openAnim) return;
@@ -3253,7 +3607,7 @@
     resultMsg.textContent = GRADE_MSG[grade];
     resultScore.textContent = total;
     var picked = getRodType(rodType), sz = getRodSize(rodSize);
-    todayLine.textContent = '오늘 고객: ' + customer.eye.name + ' · ' + customer.lashLen.name + ' · ' + customer.cond.name;
+    todayLine.textContent = '오늘 고객: ' + customer.eye.name + ' · ' + customer.lashLen.name + ' · ' + customer.cond.name + ' · 왼쪽 ' + ES.L.N + '가닥 / 오른쪽 ' + ES.R.N + '가닥';
     rodLine.textContent = '선택 롯드: ' + picked.name + ' · ' + sz.key + (rodFitInfo.chaldeok ? ' · 찰떡 롯드!' : '');
     resultSteps.innerHTML = reviewHtml();
     statTime.textContent = fmtTime(startedAt ? finishedAt - startedAt : 0);
@@ -3267,14 +3621,32 @@
     overlay.setAttribute('aria-hidden', 'false');
     overlayOpen = true;
   }
+  function rollCounts(cfg){
+    var lo = cfg.n[0], hi = cfg.n[1];
+    function one(){ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+    return { L: one(), R: one() };
+  }
   function newGame(key){
     if(key) diffKey = key;
     rollCustomer();
     resize();
     var cfg = DIFFS[diffKey];
-    N = cfg.n;
-    lashes = buildLashes(cfg);
-    retargetLashes();
+    var counts = rollCounts(cfg);
+    ES = { L: newEyeState('L'), R: newEyeState('R') };
+    shotMode = 'eye';
+    ['L', 'R'].forEach(function(side){
+      activeEye = side;
+      N = counts[side];
+      lashes = buildLashes(cfg, N);
+      particles = []; removedCount = 0; wasteSec = 0; cleansedDone = false;
+      buildParticles();
+      patches = { L:{ ox:0, oy:330, snapped:false, anim:null }, R:{ ox:0, oy:330, snapped:false, anim:null } };
+      patchAcc = { L:0, R:0 };
+      p4 = null; p5 = null; fin = null; water = null; balm = null; bal = null;
+      phase = '';
+      stashEye();
+    });
+    activeEye = 'L'; putEyeVars(ES.L);
     drag = null; activePointer = null;
     startedAt = 0; finishedAt = 0; finished = false; allLockedAt = 0;
     lockedCount = 0; lastSec = -1;
@@ -3282,7 +3654,6 @@
     sparks.length = 0; rings.length = 0;
     stepScores = { prep:0, rod:0, winding:0, perm1:0, perm2:0, finish:0 };
     stepDone = { 1:false, 2:false, 3:false, 4:false, 5:false, 6:false };
-    p4 = null; p5 = null; fin = null;
     highTapeT = 0; rodSwap = null; rodAlpha = 1;
     rodFitInfo = { chaldeok:false, fit:0, acc:0 };
     overlay.classList.remove('open');
@@ -3294,20 +3665,21 @@
     for(var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i].getAttribute('data-diff') === diffKey);
     var tchips = toolChips.querySelectorAll('.chip');
     for(i = 0; i < tchips.length; i++) tchips[i].classList.toggle('on', tchips[i].getAttribute('data-tool') === toolMode);
+    paintShotMode();
     startStep(1);
   }
   function applyRodSelection(){
     applyRodCfgOnly();
     preloadRodCutout(getRodType(rodType));
-    retargetLashes();
+    forEachEye(function(){ retargetLashes(); });
     rebuildRodAndOpen();
     updateRodPanel();
   }
   function paintStaticUI(){
-    var showTools = step === 3 && phase === 'wind';
+    var showTools = step === 3 && phase === 'wind' && shotMode !== 'both';
     toolLabel.hidden = !showTools;
     toolChips.hidden = !showTools;
-    rodPanel.hidden = !(step === 2 && rodState === 'free');
+    rodPanel.hidden = !(step === 2 && phase === 'place' && rodState === 'free' && !rodAnim);
     if(!rodPanel.hidden) hydrateRodImgs();
     if(!canPickRod() && sheetOpen) closeRodSheet();
     updateRodPanel();
@@ -3316,6 +3688,7 @@
   /* ───────────── HUD · 롯드 패널 ───────────── */
   function setText(el, html){ if(el.__c !== html){ el.__c = html; el.innerHTML = html; } }
   function actionBtnState(){
+    if(shotMode === 'both' || transition) return null;
     if(step === 1){
       if(phase === 'sanitize') return { label:'손소독 완료', can:true, pulse:true };
       if(phase === 'hightape') return { label:'하이 테이핑 붙이기', can:true, pulse:true };
@@ -3323,17 +3696,12 @@
       if(phase === 'tapecheck') return { label:'끼인 모발 확인 완료', can:true, pulse:true };
     } else if(step === 4 && p4){
       if(p4.phase === 'timer') return { label:'닦아내기', can:true, pulse: p4.gauge >= p4.z0 && p4.gauge <= p4.z1 };
-      if(p4.phase === 'clinic') return { label:'래쉬클리닉 도포 시작', can:true, pulse:true };
     } else if(step === 5 && p5){
-      if(phase === 'swap') return { label:'디자인 롯드로 교체', can:true, pulse:true };
-      if(phase === 'water') return { label:'모발에 전체적으로 물칠', can:true, pulse:true };
-      if(phase === 'balm') return { label:'얼리밤 프로로 결 정리', can:true, pulse:true };
       if(p5.phase === 'timer') return { label:'중화 제거', can:true, pulse: p5.gauge >= p5.z0 && p5.gauge <= p5.z1 };
-    } else if(step === 6 && fin){
-      if(fin.phase === 'balance') return { label:'얼리 PH밸런서 도포', can:true, pulse:true };
     }
     return null;
   }
+  function countCoat(coat){ var c = 0; if(!coat) return 0; for(var i = 0; i < coat.length; i++) if(coat[i]) c++; return c; }
   function updateHudUI(now){
     refreshSubSteps();
     var l1, v1, l2, v2, bar, zone = false, good = false;
@@ -3348,7 +3716,7 @@
       } else if(phase === 'rodpick'){
         l1 = '롯드 선택'; v1 = '대기'; l2 = '세부 순서'; v2 = '3<small>/4</small>'; bar = 50;
       } else {
-        l1 = '하이 테이핑'; v1 = '대기'; l2 = '세부 순서'; v2 = '4<small>/4</small>'; bar = 75;
+        l1 = '하이 테이핑'; v1 = (ES && ES[activeEye] && ES[activeEye].eyeDone === step) ? '완료' : '대기'; l2 = '세부 순서'; v2 = '4<small>/4</small>'; bar = 75;
       }
     } else if(step === 2){
       var d = Math.sqrt(rodPos.x * rodPos.x + rodPos.y * rodPos.y);
@@ -3373,16 +3741,30 @@
     } else if(step === 4 || step === 5){
       var P = step === 4 ? p4 : p5;
       if(!P) return;
-      if(phase === 'swap' || phase === 'water' || phase === 'balm'){
-        l1 = phase === 'swap' ? '디자인 롯드' : (phase === 'water' ? '물칠' : '결 정리');
-        v1 = '대기';
-        l2 = '세부 순서'; v2 = (phase === 'swap' ? '1' : (phase === 'water' ? '2' : '3')) + '<small>/4</small>';
-        bar = phase === 'swap' ? 0 : (phase === 'water' ? 25 : 50);
+      if(step === 5 && phase === 'swapOut'){
+        var rp0 = clamp(Math.round(-rodPos.y / 120 * 100), 0, 100);
+        l1 = '롯드 떼어내기'; v1 = rp0 + '<small>%</small>';
+        l2 = '세부 순서'; v2 = '1<small>/4</small>';
+        bar = rp0;
+      } else if(step === 5 && phase === 'swapIn'){
+        var d2 = Math.sqrt(rodPos.x * rodPos.x + rodPos.y * rodPos.y);
+        var acc2 = rodState === 'placed' ? 100 : clamp(Math.round((1 - d2 / 300) * 100), 0, 100);
+        l1 = '디자인 롯드'; v1 = acc2 + '<small>%</small>';
+        l2 = '세부 순서'; v2 = '1<small>/4</small>';
+        bar = acc2;
+      } else if(phase === 'water'){
+        l1 = '물칠'; v1 = Math.round(water ? water.pct : 0) + '<small>%</small>';
+        l2 = '발린 가닥'; v2 = (water ? water.cnt : 0) + '<small>/' + N + '</small>';
+        bar = water ? water.pct : 0;
+      } else if(phase === 'balm'){
+        l1 = '결 정리'; v1 = Math.round(balmPct()) + '<small>%</small>';
+        l2 = '세부 순서'; v2 = '3<small>/4</small>';
+        bar = balmPct();
       } else if(P.phase === 'timer' || P.phase === 'clear'){
         if(P.phase === 'timer'){
           l1 = step === 4 ? '연화 게이지' : '고정 게이지';
           v1 = Math.round(P.gauge) + '<small>%</small>';
-          l2 = '도포율'; v2 = Math.round(P.pct) + '<small>%</small>';
+          l2 = '발린 가닥'; v2 = countCoat(P.coat) + '<small>/' + N + '</small>';
           bar = P.gauge; zone = true;
           good = P.gauge >= P.z0 && P.gauge <= P.z1;
         } else {
@@ -3392,13 +3774,18 @@
           bar = 100;
         }
       } else if(P.phase === 'clinic' || P.phase === 'clinicRun'){
-        l1 = '래쉬클리닉 5분';
-        v1 = (P.phase === 'clinicRun' ? Math.round(P.gauge) : 0) + '<small>%</small>';
-        l2 = '세부 순서'; v2 = '2<small>/2</small>';
-        bar = P.phase === 'clinicRun' ? P.gauge : 0;
+        if(P.phase === 'clinic'){
+          l1 = '래쉬클리닉 도포'; v1 = Math.round(P.cPct) + '<small>%</small>';
+          l2 = '발린 가닥'; v2 = P.cCnt + '<small>/' + N + '</small>';
+          bar = P.cPct;
+        } else {
+          l1 = '래쉬클리닉 5분'; v1 = Math.round(P.gauge) + '<small>%</small>';
+          l2 = '세부 순서'; v2 = '2<small>/2</small>';
+          bar = P.gauge;
+        }
       } else {
         l1 = '도포율'; v1 = Math.round(P.pct) + '<small>%</small>';
-        l2 = step === 4 ? '1제 연화' : '2제 고정'; v2 = '대기';
+        l2 = '발린 가닥'; v2 = countCoat(P.coat) + '<small>/' + N + '</small>';
         bar = P.pct;
       }
     } else if(step === 6 && fin){
@@ -3409,16 +3796,16 @@
         bar = rp;
       } else if(phase === 'essence'){
         l1 = '블랙에센스'; v1 = Math.round(fin.essPct) + '<small>%</small>';
-        l2 = '세부 순서'; v2 = '2<small>/4</small>';
+        l2 = '발린 가닥'; v2 = countCoat(fin.coat) + '<small>/' + N + '</small>';
         bar = fin.essPct;
       } else if(phase === 'balance'){
-        l1 = 'PH밸런서'; v1 = '대기';
-        l2 = '세부 순서'; v2 = '3<small>/4</small>';
-        bar = 100;
+        l1 = 'PH밸런서'; v1 = Math.round(bal ? bal.pct : 0) + '<small>%</small>';
+        l2 = '발린 가닥'; v2 = (bal ? bal.cnt : 0) + '<small>/' + N + '</small>';
+        bar = bal ? bal.pct : 0;
       } else {
         var cp = combPct();
         l1 = '가닥 마무리'; v1 = Math.round(cp) + '<small>%</small>';
-        l2 = '세부 순서'; v2 = '4<small>/4</small>';
+        l2 = '왼·오른'; v2 = (ES ? ES.L.N : 0) + '<small>·</small>' + (ES ? ES.R.N : 0);
         bar = cp;
       }
     }
@@ -3440,7 +3827,10 @@
       }
       hudZone.classList.toggle('hit', good);
       hudV1.classList.toggle('good', good);
+      if(ES && ES[activeEye] && ES[activeEye].eyeDone !== step) ES[activeEye].prog = clamp(bar, 0, 100);
     }
+    updateEyeBar();
+    updateLashCount();
     var act = actionBtnState();
     if(act){
       if(actionBtn.hidden) actionBtn.hidden = false;
@@ -3512,7 +3902,7 @@
     var ims = document.querySelectorAll('.rod-card .rod-mini[data-src]');
     for(var i = 0; i < ims.length; i++){ if(!ims[i].getAttribute('src')) ims[i].src = ims[i].getAttribute('data-src'); }
   }
-  function canPickRod(){ return step === 1 || (step === 2 && rodState === 'free'); }
+  function canPickRod(){ return shotMode !== 'both' && (step === 1 || (step === 2 && rodState === 'free')); }
   function updateRodPanel(){
     var t = getRodType(rodType), s = getRodSize(rodSize);
     rodPicked.textContent = t.name + ' · ' + s.key + ' 사이즈';
@@ -3570,7 +3960,7 @@
   /* ───────────── 업데이트 · 메인 루프 ───────────── */
   function update(dt, now){
     updateFx(dt);
-    if(step === 1 && phase === 'clean'){
+    if(step === 1 && phase === 'clean' && shotMode !== 'both'){
       if(wipe.active){ wipeAt(tool.x, tool.y); if(!wipe.hit) wasteSec += dt; }
       var i, p, aliveCnt = 0;
       for(i = 0; i < particles.length; i++){
@@ -3581,9 +3971,14 @@
       if(aliveCnt === 0 && !cleansedDone){
         cleansedDone = true;
         sndDing();
-        toast('립브러쉬 세척 완료!', 700);
-        setPhase('rodpick');
-        openRodSheet();
+        if(activeEye === 'L'){
+          toast('립브러쉬 세척 완료! 2. 롯드를 선택해요', 800);
+          setPhase('rodpick');
+          openRodSheet();
+        } else {
+          toast('립브러쉬 세척 완료! 3. 하이 테이핑', 800);
+          setPhase('hightape');
+        }
       }
     }
     ['L', 'R'].forEach(function(side){
@@ -3609,12 +4004,7 @@
         rodPos.y = lerp(rodAnim.fromY, -470, fe);
         rodPos.rot = rodAnim.fromRot + rt * 0.22;
         rodAlpha = Math.max(0, 1 - rt * rt);
-        if(rt >= 1){
-          rodAnim = null; rodState = 'gone'; rodAlpha = 0;
-          if(fin){ fin.phase = 'essence'; fin.applying = false; }
-          toast('롯드 제거 완료!', 700);
-          setPhase('essence');
-        }
+        if(rt >= 1){ rodAnim = null; onRodGone(); }
       }
     }
     if(rodReturn){
@@ -3623,7 +4013,7 @@
       rodPos.y = lerp(rodReturn.fromY, 0, ve);
       if(vt >= 1){ rodPos.y = 0; rodReturn = null; }
     }
-    if(step === 3 && phase === 'wind' && !transition){
+    if(step === 3 && phase === 'wind' && !transition && shotMode !== 'both'){
       if(allLockedAt && now >= allLockedAt){
         allLockedAt = 0;
         setPhase('tape');
@@ -3632,20 +4022,22 @@
         updateGame(dt);
       }
     }
-    if(rodSwap){
-      var swt = clamp((now - rodSwap.t0) / 700, 0, 1);
-      if(swt < 0.5){ var sw1 = swt * 2; sw1 = sw1 * sw1; rodPos.x = sw1 * 480; rodAlpha = 1 - sw1 * 0.55; }
-      else { var sw2 = (swt - 0.5) * 2; sw2 = 1 - Math.pow(1 - sw2, 3); rodPos.x = -(1 - sw2) * 480; rodAlpha = 0.45 + 0.55 * sw2; }
-      if(swt >= 1){ rodPos.x = 0; rodAlpha = 1; rodSwap = null; }
+    if(shotMode !== 'both'){
+      if(step === 4 && p4) updatePerm(p4, 4, now, dt);
+      if(step === 5 && p5) updatePerm(p5, 5, now, dt);
+      if(step === 6 && fin) updateFin(now, dt);
     }
-    if(step === 4 && p4) updatePerm(p4, 4, now, dt);
-    if(step === 5 && p5) updatePerm(p5, 5, now, dt);
-    if(step === 6 && fin) updateFin(now, dt);
-    if(transition && now - transition.t0 >= 920){
-      var nx = transition.next;
-      transition = null;
-      if(nx <= 6) startStep(nx);
-      else startCompletion();
+    if(transition){
+      var need = transition.eyeTurn ? 950 : 920;
+      if(now - transition.t0 >= need){
+        if(transition.eyeTurn){ var to = transition.eyeTurn; transition = null; beginEyeTurn(step, to); }
+        else {
+          var nx = transition.next;
+          transition = null;
+          if(nx <= 6) startStep(nx);
+          else startCompletion();
+        }
+      }
     }
   }
   function updateClock(now){
@@ -3673,7 +4065,7 @@
     updateClock(now);
     render(now);
   }
-  function render(now){
+  function renderScene(now){
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, CV.width, CV.height);
     var openT = openState;
@@ -3691,6 +4083,7 @@
       for(var i = 0; i < lashes.length; i++) drawLash(lashes[i]);
       ctx.globalAlpha = 1;
       drawCoatings(now, sceneA);
+      drawUncoatedGuide(now, sceneA);
       if(!finished) drawToolCursor(now);
     }
     if(openT > 0.001 && openSprite){
@@ -3701,6 +4094,46 @@
     }
     setDesign(ctx);
     drawFx();
+  }
+  /* 레이어(정면 그림)를 시술자 시점으로 본 캔버스에 그린다 — 왼쪽 작업 눈: 180° 회전 / 오른쪽 작업 눈: 상하 반전 */
+  function blitEye(mainCtx, side, dx, dy, dw, dh, sy, sh){
+    mainCtx.save();
+    mainCtx.translate(dx + (side === 'L' ? dw : 0), dy + dh);
+    mainCtx.scale(side === 'L' ? -1 : 1, -1);
+    mainCtx.imageSmoothingEnabled = true;
+    mainCtx.imageSmoothingQuality = 'high';
+    if(sy === undefined) mainCtx.drawImage(layerCv, 0, 0, dw, dh);
+    else mainCtx.drawImage(layerCv, 0, sy, CV.width, sh, 0, 0, dw, dh);
+    mainCtx.restore();
+  }
+  function render(now){
+    var mainCtx = ctx;
+    mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+    mainCtx.clearRect(0, 0, CV.width, CV.height);
+    if(shotMode === 'both' && ES && ES.L && ES.R){
+      var cur = activeEye;
+      stashEye();
+      var order = ['L', 'R'], dw = CV.width / 2, dh = CV.height / 2, dy0 = (CV.height - dh) / 2;
+      /* 눈·롯드가 놓이는 설계 y 140~490 구간만 잘라 반씩 보여 준다 */
+      var sy0 = Math.round((OY + S * 140) * DPR), sh0 = Math.round(S * 350 * DPR);
+      for(var k = 0; k < 2; k++){
+        activeEye = order[k]; putEyeVars(ES[order[k]]);
+        ctx = layerCtx; renderScene(now);
+        ctx = mainCtx;
+        blitEye(mainCtx, order[k], k * dw, dy0, dw, dh, sy0, sh0);
+      }
+      activeEye = cur; putEyeVars(ES[cur]);
+      ctx = mainCtx;
+      /* 좌우 구분선 */
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      mainCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      mainCtx.fillRect(Math.round(CV.width / 2) - Math.max(1, Math.round(DPR)), dy0, Math.max(2, Math.round(2 * DPR)), dh);
+      return;
+    }
+    ctx = layerCtx;
+    renderScene(now);
+    ctx = mainCtx;
+    blitEye(mainCtx, activeEye, 0, 0, CV.width, CV.height);
   }
 
   /* ───────────── 버튼 · 설정 ───────────── */
@@ -3755,7 +4188,7 @@
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && sheetOpen) closeRodSheet(); });
   resetBtn.addEventListener('click', function(){ sndUi(); newGame(diffKey); });
   actionBtn.addEventListener('click', function(){
-    if(actionBtn.disabled) return;
+    if(actionBtn.disabled || transition || shotMode === 'both') return;
     if(step === 1 && phase === 'sanitize'){
       sndUi(); buzz(8);
       toast('0. 손소독 완료!', 700);
@@ -3764,24 +4197,139 @@
       sndLock(); buzz(10);
       highTapeT = performance.now();
       spawnLockFx(500, EYE.cy - 70);
-      toast('하이 테이핑 완료!', 750);
-      completeStep(computePrepScore());
+      toast('3. 하이 테이핑 완료!', 750);
+      finishEyeTurn(computePrepScore());
     } else if(step === 3 && phase === 'tapecheck'){
       sndLock(); buzz(8);
       toast('7. 끼인 모발 확인 완료!', 700);
-      completeStep(clamp(Math.round(computeScore().total * 0.75 + computeTapeScore() * 0.25), 0, 100));
+      finishEyeTurn(clamp(Math.round(computeScore().total * 0.75 + computeTapeScore() * 0.25), 0, 100));
     } else if(step === 4){
       if(p4 && p4.phase === 'timer') removePerm(p4);
-      else if(p4 && p4.phase === 'clinic') startClinic();
     } else if(step === 5){
-      if(phase === 'swap') doRodSwap();
-      else if(phase === 'water') doWater();
-      else if(phase === 'balm') doBalm();
-      else if(p5 && p5.phase === 'timer') removePerm(p5);
-    } else if(step === 6 && fin && fin.phase === 'balance'){
-      doPhBalance();
+      if(p5 && p5.phase === 'timer') removePerm(p5);
     }
   });
+
+  /* ───────────── 양쪽 눈 UI (시술자 시점) ───────────── */
+  function eyeSideName(side){ return side === 'L' ? '왼쪽 눈' : '오른쪽 눈'; }
+  function paintShotMode(){
+    if(eyeBtnBoth){
+      var on = shotMode === 'both';
+      eyeBtnBoth.classList.toggle('on', on);
+      eyeBtnBoth.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    [eyeBtnL, eyeBtnR].forEach(function(b){
+      if(!b) return;
+      var on = shotMode === 'eye' && b.getAttribute('data-eye') === activeEye;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if(CV) CV.style.cursor = shotMode === 'both' ? 'pointer' : 'crosshair';
+  }
+  function updateEyeBar(){
+    if(!ES || !ES.L || !ES.R || !eyeBtnL) return;
+    var sides = ['L', 'R'], btns = { L:eyeBtnL, R:eyeBtnR }, pcts = { L:eyePctL, R:eyePctR };
+    for(var k = 0; k < 2; k++){
+      var side = sides[k], e = ES[side], b = btns[side], pe = pcts[side];
+      var done = e.eyeDone === step;
+      b.classList.toggle('done', done);
+      if(shotMode === 'eye') b.classList.toggle('on', side === activeEye);
+      var txt;
+      if(done) txt = '✓';
+      else if(e.N) txt = Math.round(e.prog || 0) + '%';
+      else txt = '대기';
+      if(pe.textContent !== txt) pe.textContent = txt;
+      var ttl = eyeSideName(side) + (side === 'L' ? ' (고객님 오른쪽 눈)' : ' (고객님 왼쪽 눈)') + (done ? ' · 완료' : '');
+      if(b.title !== ttl) b.title = ttl;
+    }
+    var sig = step + '|' + activeEye + '|' + shotMode + '|' + ES.L.eyeDone + '|' + ES.R.eyeDone + '|' + Math.round(ES.L.prog || 0) + '|' + Math.round(ES.R.prog || 0) + '|' + ES.L.N + '|' + ES.R.N + '|' + ES.L.rodState + '|' + ES.R.rodState + '|' + ES.L.lockedCount + '|' + ES.R.lockedCount;
+    if(updateEyeBar.__sig !== sig){ updateEyeBar.__sig = sig; refreshEyeMinis(); }
+  }
+  function updateLashCount(){
+    if(!lashCountEl) return;
+    var show = ES && ES.L && ES.R && step === 6;
+    if(!show){ if(!lashCountEl.hidden) lashCountEl.hidden = true; return; }
+    if(lashCountEl.hidden) lashCountEl.hidden = false;
+    var nL = ES.L.N, nR = ES.R.N, d = Math.abs(nL - nR);
+    var cls = d === 0 ? 'ok' : 'ng';
+    var tail = d === 0 ? '✓ 양쪽 일치' : (d + '가닥 차이');
+    var html = '왼 ' + nL + '가닥 · 오른 ' + nR + '가닥 <span class="' + cls + '">' + tail + '</span>';
+    if(lashCountEl.__c !== html){ lashCountEl.__c = html; lashCountEl.innerHTML = html; }
+  }
+  /* 왼쪽/오른쪽 눈 미니 프리뷰 (시술자 시점 — 료드·가닥·코팅을 간단히 보여줌) */
+  function drawEyeMini(cv, side){
+    if(!cv || !ES || !ES[side]) return;
+    var e = ES[side], n = e.N || 12;
+    var g = cv.getContext('2d'), cw = cv.width, ch = cv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    // 피부 바탕
+    g.fillStyle = '#f6e2d6'; g.fillRect(0, 0, cw, ch);
+    // 눈매(시술자 시점: 눈꺼풀이 아래쪽에 있고 속눈썹은 아래로 뻗는다)
+    var cx = cw * 0.5, lidY = ch * 0.30, w = cw * 0.70, hh = ch * 0.16;
+    // 아이섀도 영역
+    g.fillStyle = 'rgba(232,180,164,0.55)';
+    g.beginPath(); g.ellipse(cx, lidY - hh * 0.1, w * 0.56, hh * 1.25, 0, 0, 6.2832); g.fill();
+    // 속눈썹 가닥
+    var progress = (e.eyeDone === step) ? 1 : clamp((e.prog || 0) / 100, 0, 1);
+    var coatCol = '#3a2f2c';
+    if(step === 4) coatCol = '#b6a4f0';
+    else if(step === 5) coatCol = '#ffb4ce';
+    else if(step === 6) coatCol = '#7fd8cc';
+    for(var i = 0; i < n; i++){
+      var u = n > 1 ? i / (n - 1) : 0.5;
+      var x = cx + (u - 0.5) * w;
+      var arch = Math.sin(Math.PI * clamp(u, 0, 1));
+      var len = ch * (0.16 + 0.20 * arch);
+      var col = (e.eyeDone === step || (e.lockedCount || 0) >= n || step >= 4) ? coatCol : '#5a4740';
+      g.strokeStyle = col; g.lineWidth = Math.max(1.4, cw * 0.022); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, lidY + arch * hh * 0.35); g.lineTo(x + (u - 0.5) * w * 0.06, lidY + arch * hh * 0.35 + len); g.stroke();
+    }
+    // 롯드 (붙어 있을 때)
+    if(e.rodState === 'placed' || e.rodState === 'detaching'){
+      g.strokeStyle = 'rgba(90,190,170,0.9)'; g.lineWidth = Math.max(2, cw * 0.05); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx - w * 0.52, lidY + hh * 1.15); g.quadraticCurveTo(cx, lidY + hh * 2.3, cx + w * 0.52, lidY + hh * 1.15); g.stroke();
+    }
+    // 완료 표시
+    if(e.eyeDone === step){
+      g.fillStyle = 'rgba(47,157,111,0.20)'; g.fillRect(0, 0, cw, ch);
+    } else if(cw && side === activeEye && shotMode === 'eye'){
+      g.strokeStyle = 'rgba(232,130,149,0.9)'; g.lineWidth = Math.max(2, cw * 0.045); g.strokeRect(1, 1, cw - 2, ch - 2);
+    }
+  }
+  function refreshEyeMinis(){
+    drawEyeMini(eyeMiniL, 'L');
+    drawEyeMini(eyeMiniR, 'R');
+  }
+  function chooseEye(side){
+    if(shotMode === 'both'){ setShotMode('eye'); }
+    if(transition || overlayOpen || openAnim || sheetOpen) return;
+    if(side === activeEye) return;
+    if(ES[side].eyeDone === step){
+      toast(eyeSideName(side) + '은 이번 단계를 이미 마쳤어요. ' + eyeSideName(activeEye) + '을 시술해요', 900);
+      sndWarn(); return;
+    }
+    sndUi();
+    stashEye();
+    activeEye = side; putEyeVars(ES[side]);
+    sparks.length = 0; rings.length = 0;
+    drag = null; patchDrag = null; rodDrag = null; activePointer = null;
+    wipe.active = false; activePointer = null; balmActive = false; tool.active = false;
+    phase = ES[side].phase;
+    refreshStepBar(); paintStaticUI(); renderSubSteps(); updateToolDesc();
+    setHint(hintForPhase());
+    paintShotMode(); updateEyeBar(); refreshEyeMinis(); updateHudUI(performance.now());
+    toast(eyeSideName(side) + ' 시술로 전환!', 650);
+  }
+  function setShotMode(m){
+    shotMode = m === 'both' ? 'both' : 'eye';
+    drag = null; patchDrag = null; rodDrag = null; activePointer = null; tool.active = false;
+    paintShotMode(); paintStaticUI(); updateEyeBar(); updateHudUI(performance.now());
+  }
+  if(eyeBtnL) eyeBtnL.addEventListener('click', function(){ chooseEye('L'); });
+  if(eyeBtnR) eyeBtnR.addEventListener('click', function(){ chooseEye('R'); });
+  if(eyeBtnBoth) eyeBtnBoth.addEventListener('click', function(){ sndUi(); setShotMode(shotMode === 'both' ? 'eye' : 'both'); });
+
   againBtn.addEventListener('click', function(){ sndUi(); newGame(diffKey); });
 
   function paintSoundBtn(){
@@ -3821,11 +4369,24 @@
   requestAnimationFrame(frame);
 
   /* 검증용 최소 정보 */
+  function eyeSnap(e){
+    if(!e) return null;
+    return { N:e.N, phase:e.phase, eyeDone:e.eyeDone, stepScore:e.stepScore, prog:e.prog, locked:e.lockedCount, rodState:e.rodState, rodPos:{ x:e.rodPos.x, y:e.rodPos.y },
+      cleaned:e.removedCount, particles:e.particles.length,
+      patches:{ L:!!e.patches.L.snapped, R:!!e.patches.R.snapped },
+      p4: e.p4 ? { phase:e.p4.phase, pct:e.p4.pct, gauge:e.p4.gauge, cPct:e.p4.cPct, cCnt:e.p4.cCnt, score:e.p4.score } : null,
+      p5: e.p5 ? { phase:e.p5.phase, pct:e.p5.pct, gauge:e.p5.gauge, score:e.p5.score } : null,
+      water: e.water ? { pct:e.water.pct, cnt:e.water.cnt } : null,
+      balm: e.balm ? { dist:e.balm.dist } : null,
+      fin: e.fin ? { phase:e.fin.phase, essPct:e.fin.essPct, combPct: clamp(e.fin.combDist / Math.max(520, e.N * COMB_TARGET_RATIO) * 100, 0, 100), score:e.fin.score } : null,
+      bal: e.bal ? { pct:e.bal.pct, cnt:e.bal.cnt } : null };
+  }
   window.__SIM = {
     state: function(){
       var sc = computeScore(), tot = computeTotal();
       return {
         step: step, phase: phase, sub: currentSubIndex(), highTape: !!highTapeT,
+        activeEye: activeEye, shotMode: shotMode, eyes: { L: eyeSnap(ES.L), R: eyeSnap(ES.R) }, sym: symmetryScore(),
         scores: { prep:stepScores.prep, rod:stepScores.rod, winding:stepScores.winding, perm1:stepScores.perm1, perm2:stepScores.perm2, finish:stepScores.finish },
         done: stepDone, total: tot, grade: gradeOf(tot),
         customer: customer ? { eye: customer.eye.key, eyeName: customer.eye.name, lashLen: customer.lashLen.key, lashLenName: customer.lashLen.name, cond: customer.cond.key, condName: customer.cond.name, condDur: customer.cond.dur, condZ: [customer.cond.z0, customer.cond.z1] } : null,
@@ -3834,8 +4395,9 @@
         patches: { L:{ ox:patches.L.ox, oy:patches.L.oy, snapped:patches.L.snapped }, R:{ ox:patches.R.ox, oy:patches.R.oy, snapped:patches.R.snapped } },
         rodPos: { x:rodPos.x, y:rodPos.y, rot:rodPos.rot }, rodState: rodState, rodC: { x:rodC.x, y:rodC.y },
         locked: lockedCount, N: N, GAP: GAP, ang: sc.ang, sep: sc.sep, adh: sc.adh, windScore: Math.round(sc.total),
-        p4: p4 ? { phase:p4.phase, pct:p4.pct, gauge:p4.gauge, score:p4.score, z0:p4.z0, z1:p4.z1, dur:p4.dur, note:p4.note } : null,
+        p4: p4 ? { phase:p4.phase, pct:p4.pct, gauge:p4.gauge, score:p4.score, z0:p4.z0, z1:p4.z1, dur:p4.dur, note:p4.note, cPct:p4.cPct, cCnt:p4.cCnt } : null,
         p5: p5 ? { phase:p5.phase, pct:p5.pct, gauge:p5.gauge, score:p5.score, z0:p5.z0, z1:p5.z1, dur:p5.dur, note:p5.note } : null,
+        water: water ? { pct:water.pct, cnt:water.cnt } : null, balm: balm ? { dist:balm.dist } : null, bal: bal ? { pct:bal.pct, cnt:bal.cnt } : null,
         fin: fin ? { phase:fin.phase, essPct:fin.essPct, combPct: combPct(), combRev:fin.combRev, rodScore:fin.rodScore, essScore:fin.essScore, combScore:fin.combScore, score:fin.score } : null,
         open: openState, finished: finished, overlay: overlayOpen, diff: diffKey, tool: toolMode, sheet: sheetOpen,
         rodBarText: rodBarVal ? rodBarVal.textContent : '', canPickRod: canPickRod(),
@@ -3853,7 +4415,13 @@
     },
     toScreen: function(x, y){
       var r = CV.getBoundingClientRect();
-      return { x: r.left + OX + x * S, y: r.top + OY + y * S };
+      var lx = OX + x * S, ly = OY + y * S, sx, sy;
+      if(activeEye === 'L'){ sx = W - lx; sy = H - ly; } else { sx = lx; sy = H - ly; }
+      return { x: r.left + sx, y: r.top + sy };
+    },
+    /* 현재 활성 눈의 가닥 접합 좌표(정면 설계 좌표) */
+    lashPts: function(){
+      return lashes.map(function(l){ return { i:l.i, state:l.state, root:{ x:l.root.x, y:l.root.y }, T:{ x:l.T.x, y:l.T.y }, tip:{ x:l.tip.x, y:l.tip.y } }; });
     }
   };
 })();
