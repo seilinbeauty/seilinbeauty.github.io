@@ -126,6 +126,93 @@
     }, true);
   } catch(e){}
 
+  /* 광고 유입 IP 기록 (2026-12-30 · 커비 · 창고 mode=ip_log)
+     - 광고 파라미터(n_media·n_query·n_keyword·NVKWD·NVADKWD·n_ad_group·NaPm·utm_source·gclid 등)로 들어오면 페이지마다 기록,
+       일반 방문은 탭 세션의 첫 페이지만 1회 기록한다(시트 용량 절약).
+     - 공인 IP 는 api64.ipify.org → api.ipify.org → cloudflare trace 순으로 3초 안에 조회하고,
+       모두 실패하면 기록하지 않는다. 전부 비동기라 페이지 속도·기존 통계에는 영향이 없다.
+     - 상태(정상/감시중/차단필요)와 차단후보 등재는 창고 Apps Script 가 같은 IP 누적 광고클릭으로 판정한다.
+       (1회=정상 · 2~4회=감시중 · 5회 이상=차단필요) */
+  try {
+    if (!trackOff() && window.fetch) {
+      var ipFile = fileName();
+      if (!SKIPF.test(ipFile)) {
+        (function(){
+          var EXEC_IP = 'https://script.google.com/macros/s/AKfycbxLu7nD0RH1FkCKdmgQkP7AybLKit34KN9ISnuW_pHwYrLW7EaqsWddNWBSGWfJ0S-V5A/exec';
+          var ADKEYS = ['n_media', 'n_query', 'n_rank', 'n_ad_group', 'n_ad', 'n_keyword', 'nvkwd', 'nvadkwd', 'nvar', 'napm', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'];
+          var q = {};
+          var parts = String(location.search || '').replace(/^\?/, '').split('&');
+          for (var i = 0; i < parts.length; i++) {
+            if (!parts[i]) continue;
+            var kv = parts[i].split('=');
+            var k = '';
+            var v = '';
+            try { k = decodeURIComponent((kv[0] || '').replace(/\+/g, ' ')).toLowerCase(); } catch(e0){ k = String(kv[0] || '').toLowerCase(); }
+            try { v = decodeURIComponent((kv.slice(1).join('=') || '').replace(/\+/g, ' ')); } catch(e1){ v = kv.slice(1).join('='); }
+            if (k && !q[k]) q[k] = v;
+          }
+          var ad = false;
+          for (var j = 0; j < ADKEYS.length; j++) { if (q[ADKEYS[j]]) { ad = true; break; } }
+          var kw = q['n_query'] || q['n_keyword'] || q['nvkwd'] || q['nvadkwd'] || q['utm_term'] || '';
+          var media = '';
+          if (q['n_media']) media = q['n_media'];
+          else if (q['nvkwd'] || q['nvadkwd'] || q['nvar'] || q['napm'] || q['n_query'] || q['n_ad_group'] || q['n_ad'] || q['n_keyword'] || q['n_rank']) media = 'naver';
+          else if (q['gclid']) media = 'google';
+          else if (q['utm_source']) media = q['utm_source'];
+          var grp = q['n_ad_group'] || q['utm_medium'] || '';
+          var mediaStr = media ? (media + (grp ? (' / ' + grp) : '')) : (grp || '');
+
+          if (!ad) {
+            /* 일반 방문: 탭 세션당 1회(첫 페이지만) */
+            try {
+              if (sessionStorage.getItem('dia_iplog_s') === '1') return;
+            } catch(e2){}
+          }
+
+          function trimIp(s) {
+            s = String(s || '').trim();
+            if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(s)) return s;
+            if (s.length <= 64 && s.indexOf(':') !== -1 && /^[0-9a-fA-F:.]+$/.test(s)) return s;
+            return '';
+          }
+          function timeout(ms, p) {
+            return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res(null); }, ms); })]);
+          }
+          function fromIpify(u) {
+            return timeout(3000, fetch(u, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ return trimIp(j && j.ip); })).catch(function(){ return ''; });
+          }
+          function fromCf() {
+            return timeout(3000, fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+              var m = /(?:^|\n)ip=([^\n]+)/.exec(t || '');
+              return m ? trimIp(m[1]) : '';
+            })).catch(function(){ return ''; });
+          }
+          function finish(ip) {
+            if (!ip) return;
+            try { sessionStorage.setItem('dia_iplog_s', '1'); } catch(e3){}
+            var pg = String(location.pathname || '/').slice(0, 120) || '/';
+            var url = EXEC_IP + '?mode=ip_log'
+              + '&ip=' + encodeURIComponent(ip)
+              + '&ad=' + (ad ? 'Y' : 'N')
+              + '&kw=' + encodeURIComponent(kw)
+              + '&page=' + encodeURIComponent(pg)
+              + '&media=' + encodeURIComponent(mediaStr)
+              + '&ua=' + encodeURIComponent(String(navigator.userAgent || ''))
+              + '&ref=' + encodeURIComponent(String(document.referrer || ''));
+            fetch(url, { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function(){});
+          }
+          fromIpify('https://api64.ipify.org?format=json').then(function(ip){
+            if (ip) return ip;
+            return fromIpify('https://api.ipify.org?format=json').then(function(ip2){
+              if (ip2) return ip2;
+              return fromCf();
+            });
+          }).then(finish).catch(function(){});
+        })();
+      }
+    }
+  } catch(e){}
+
   /* 회원별 페이지 방문 · 체류 시간 트래커 (course_views/dia_user_trace_v1) */
   try {
     if (!window.fetch) return;
