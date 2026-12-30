@@ -610,34 +610,34 @@
 
   /* 시중 롯드 9종 + 연화 롯드 */
   var ROD_TYPES = [
-    { key:'kissC', name:'키스롯드 C컬', curl:'C', feature:'깔끔한 C컬 · 아이보리', eyes:['round','almond','up'], lens:['M','L'], img:'assets/rod/kissC.png',
+    { key:'kissC', name:'키스롯드 C컬', curl:'C', feature:'깔끔한 C컬 · 아이보리', eyes:['round','almond','up'], lens:['M','L'], img:'assets/rod/kissC.png', cutoutImg:'assets/rod/cutout/kissC.png',
       hf:0.92, topPow:0.60, botPow:0.60,
       grad:[[0,'#ffffff'],[0.2,'#f7f2ec'],[0.55,'#e8dfd4'],[0.8,'#d0c4b7'],[1,'#b4a698']], rim:'rgba(255,255,255,0.78)', tex:'milk' },
-    { key:'kissL', name:'키스롯드 L컬', curl:'L', feature:'각진 L컬 · 아이보리', eyes:['droop','almond','up'], lens:['M','L'], img:'assets/rod/kiss.png',
+    { key:'kissL', name:'키스롯드 L컬', curl:'L', feature:'각진 L컬 · 아이보리', eyes:['droop','almond','up'], lens:['M','L'], img:'assets/rod/kiss.png', cutoutImg:'assets/rod/cutout/kissL.png',
       hf:0.98, topPow:0.28, botPow:0.36,
       grad:[[0,'#ffffff'],[0.2,'#f8f3ee'],[0.55,'#eae1d6'],[0.8,'#d1c5b8'],[1,'#b5a799']], rim:'rgba(255,255,255,0.8)', tex:'milk' },
-    { key:'pearl', name:'진주롯드', curl:'C', feature:'펄 화이트 · 우아한 C컬', eyes:['round','almond'], lens:['S','M','L'], img:'assets/rod/pearl.png',
+    { key:'pearl', name:'진주롯드', curl:'C', feature:'펄 화이트 · 우아한 C컬', eyes:['round','almond'], lens:['S','M','L'], img:'assets/rod/pearl.png', cutoutImg:'assets/rod/cutout/pearl.png', cutH:0.95,
       hf:1.02, topPow:0.72, botPow:0.38,
       grad:[[0,'#fffafc'],[0.18,'#fbe4ee'],[0.5,'#f2c7da'],[0.8,'#d9a4bb'],[1,'#b9829a']], rim:'rgba(255,255,255,0.88)', tex:'pearl' },
-    { key:'bread', name:'식빵롯드', curl:'C', feature:'도톰 말랑 · 자연 볼륨', eyes:['round','droop','almond'], lens:['M','L'], img:'assets/rod/bread.png',
+    { key:'bread', name:'식빵롯드', curl:'C', feature:'도톰 말랑 · 자연 볼륨', eyes:['round','droop','almond'], lens:['M','L'], img:'assets/rod/bread.png', cutoutImg:'assets/rod/cutout/bread.png', cutH:0.90,
       hf:1.18, topPow:0.26, botPow:0.30, scallop:0.05,
       grad:[[0,'#fff6e3'],[0.2,'#f8e7c8'],[0.5,'#ecd3a9'],[0.8,'#d6b988'],[1,'#b99a69']], rim:'rgba(255,255,255,0.72)', tex:'bread' },
-    { key:'mango', name:'망고롯드', curl:'LC', feature:'물방울 C + 끝 LC', eyes:['droop','up','almond'], lens:['M','L'], img:'assets/rod/mango.png',
+    { key:'mango', name:'망고롯드', curl:'LC', feature:'물방울 C + 끝 LC', eyes:['droop','up','almond'], lens:['M','L'], img:'assets/rod/mango.png', cutoutImg:'assets/rod/cutout/mango.png',
       hf:1.0, topPow:0.52, botPow:0.46, shift:0.14,
       grad:[[0,'#fff4c2'],[0.2,'#ffe07a'],[0.5,'#ffc25e'],[0.8,'#f79a5e'],[1,'#d97b4a']], rim:'rgba(255,255,255,0.72)', tex:'mango' },
-    { key:'romansa', name:'로만사 CUL', curl:'CUL', feature:'민트·핑크 클래식 아치', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/romansaB.png',
+    { key:'romansa', name:'로만사 CUL', curl:'CUL', feature:'민트·핑크 클래식 아치', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/romansaB.png', cutoutImg:'assets/rod/cutout/romansa.png',
       hf:1.0, topPow:0.50, botPow:0.50,
       grad:[[0,'#d2faf1'],[0.16,'#9aefe0'],[0.46,'#5ed1bc'],[0.78,'#39ab96'],[1,'#2a8d7b']], rim:'rgba(255,255,255,0.58)', tex:'arch' },
-    { key:'snail', name:'달팽이롯드', curl:'CU', feature:'돌출눈 · 도톰 볼륨', eyes:['round','up'], lens:['M','L'], img:'assets/rod/snail.png',
+    { key:'snail', name:'달팽이롯드', curl:'CU', feature:'돌출눈 · 도톰 볼륨', eyes:['round','up'], lens:['M','L'], img:'assets/rod/snail.png', cutoutImg:'assets/rod/cutout/snail.png',
       hf:1.14, topPow:0.34, botPow:0.34,
       grad:[[0,'#eef6ff'],[0.2,'#bfe0fb'],[0.5,'#93b9f2'],[0.8,'#7f93da'],[1,'#6a6fc0']], rim:'rgba(255,255,255,0.74)', tex:'snail' },
-    { key:'songpyeon', name:'송편롯드', curl:'L', feature:'긴 모·대칭 반달', eyes:['almond','droop'], lens:['L'], img:'assets/rod/songpyeon.png',
+    { key:'songpyeon', name:'송편롯드', curl:'L', feature:'긴 모·대칭 반달', eyes:['almond','droop'], lens:['L'], img:'assets/rod/songpyeon.png', cutoutImg:'assets/rod/cutout/songpyeon.png', cutFit:'stretch', cutW:0.92, cutH:1.20,
       hf:0.94, topPow:0.46, botPow:0.74,
       grad:[[0,'#f4ffe6'],[0.2,'#d8f7b6'],[0.5,'#b2e88a'],[0.8,'#8fcf6c'],[1,'#6fae55']], rim:'rgba(255,255,255,0.72)', tex:'moon' },
-    { key:'crown', name:'왕관롯드', curl:'crown', feature:'짧은 모·밀착 대칭', eyes:['round','up'], lens:['S','M'], img:'assets/rod/crown.png',
+    { key:'crown', name:'왕관롯드', curl:'crown', feature:'짧은 모·밀착 대칭', eyes:['round','up'], lens:['S','M'], img:'assets/rod/crown.png', cutoutImg:'assets/rod/cutout/crown.png',
       hf:0.90, topPow:0.50, botPow:0.50, scallop:0.10,
       grad:[[0,'#fff2fb'],[0.2,'#f9d6f0'],[0.5,'#e6b7ea'],[0.8,'#c09ae0'],[1,'#9a7cc6']], rim:'rgba(255,255,255,0.8)', tex:'crown' },
-    { key:'yeonhwa', name:'연화 롯드', curl:'I', feature:'1제 연화 전용 · 초슬림', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/yeonhwa.png',
+    { key:'yeonhwa', name:'연화 롯드', curl:'I', feature:'1제 연화 전용 · 초슬림', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/yeonhwa.png', cutoutImg:'assets/rod/cutout/yeonhwa.png', cutFit:'stretch', cutW:0.98, cutH:1.00,
       hf:0.30, topPow:0.30, botPow:0.30, alpha:0.88,
       grad:[[0,'rgba(255,248,242,0.95)'],[0.25,'#f7e3d3'],[0.55,'#efd0bb'],[0.8,'#e2bca4'],[1,'#cfa48c']], rim:'rgba(255,255,255,0.82)', tex:'slim' }
   ];
@@ -1169,6 +1169,8 @@
   }
   function renderRodDesign(g){
     var t = rodCfg.t, alpha = rodCfg.alpha || 1, k, u, p, h;
+    var cut = rodCutout(t);
+    if(cut){ drawRodCutout(g, cut, t, alpha); return; }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     g.setTransform(S * DPR, 0, 0, S * DPR, 0, 0);
@@ -1260,6 +1262,59 @@
     c.height = Math.max(1, Math.round(700 * S * DPR));
     renderRodDesign(c.getContext('2d'));
     return c;
+  }
+  /* ── 실사 누끼(투명 PNG) 롯드: 곡선(rodPt)을 따라 사진을 휘어 그린다 ── */
+  var ROD_CUT = {};
+  function preloadRodCutout(t){
+    if(!t || !t.cutoutImg || ROD_CUT[t.key]) return;
+    var im = new Image();
+    im.decoding = 'async';
+    im.onload = function(){
+      if(rodCfg && rodCfg.t && rodCfg.t.key === t.key){
+        try { rodSprite = buildRodSprite(); drawMiniRod(rodBarPrev, t); } catch(err) {}
+      }
+    };
+    im.src = t.cutoutImg;
+    ROD_CUT[t.key] = im;
+  }
+  function preloadAllRodCutouts(){ for(var i = 0; i < ROD_TYPES.length; i++) preloadRodCutout(ROD_TYPES[i]); }
+  function rodCutout(t){ var im = t && ROD_CUT[t.key]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
+  var rodCutTmp = null;
+  function drawRodCutout(g, img, t, alpha){
+    var cw = g.canvas.width, ch = g.canvas.height;
+    if(!rodCutTmp || rodCutTmp.width !== cw || rodCutTmp.height !== ch){
+      rodCutTmp = document.createElement('canvas'); rodCutTmp.width = cw; rodCutTmp.height = ch;
+    }
+    var tg = rodCutTmp.getContext('2d');
+    tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, cw, ch);
+    tg.setTransform(S * DPR, 0, 0, S * DPR, 0, 0);
+    var P0 = rodPt(0), P1 = rodPt(1);
+    var span = Math.abs(P1.x - P0.x);
+    var halfH = ROD.h * rodCfg.hf;
+    var maxW = span * (t.cutW || 1.0), maxH = 2 * halfH * (t.cutH || 1.0);
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var W, H;
+    if(t.cutFit === 'stretch'){ W = maxW; H = maxH; }
+    else { var kk = Math.min(maxW / iw, maxH / ih); W = iw * kk; H = ih * kk; }
+    var x0 = P0.x + (span - W) / 2;
+    function uAt(x){
+      var lo = 0, hi = 1, m, px;
+      for(var it = 0; it < 18; it++){ m = (lo + hi) / 2; px = rodPt(m).x; if(px < x) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    var n = Math.max(60, Math.round(W / 5));
+    for(var i = 0; i < n; i++){
+      var xa = x0 + W * i / n, xb = x0 + W * (i + 1) / n;
+      var py = rodPt(uAt((xa + xb) / 2)).y;
+      var sx = i * iw / n, sw = iw / n;
+      tg.drawImage(img, sx, 0, sw, ih, xa, py - H / 2, (xb - xa) + 0.8, H);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save();
+    g.shadowColor = 'rgba(108,56,42,0.34)'; g.shadowBlur = 22 * S * DPR; g.shadowOffsetY = 16 * S * DPR;
+    g.globalAlpha = alpha;
+    g.drawImage(rodCutTmp, 0, 0);
+    g.restore();
   }
   function taperPath(g, P0, P1, P2, wRoot, wTip, seg){
     var i, t, m, x, y, tx, ty, tl, hw;
@@ -3006,6 +3061,7 @@
   }
   function applyRodSelection(){
     applyRodCfgOnly();
+    preloadRodCutout(getRodType(rodType));
     retargetLashes();
     rebuildRodAndOpen();
     updateRodPanel();
@@ -3117,6 +3173,17 @@
     var g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, Wm, Hm);
+    var cut = rodCutout(t);
+    if(cut){
+      var mw = Wm - 12, mh = Hm - 10;
+      var kc = Math.min(mw / cut.naturalWidth, mh / cut.naturalHeight);
+      var dw = cut.naturalWidth * kc, dh = cut.naturalHeight * kc;
+      g.save();
+      g.shadowColor = 'rgba(120,80,60,0.30)'; g.shadowBlur = 3; g.shadowOffsetY = 1.5;
+      g.drawImage(cut, (Wm - dw) / 2, (Hm - dh) / 2, dw, dh);
+      g.restore();
+      return;
+    }
     var cx = Wm / 2, cy = Hm / 2 + 1, halfW = Wm / 2 - 10, halfH = Math.min(17, 14 * t.hf);
     var n = 36, k, u, x, y;
     function at(uu, side){
@@ -3424,6 +3491,7 @@
   buildRodCards();
   rollCustomer();
   resize();
+  preloadAllRodCutouts();
   newGame('normal');
   requestAnimationFrame(frame);
 
