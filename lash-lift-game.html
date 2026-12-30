@@ -610,34 +610,34 @@
 
   /* 시중 롯드 9종 + 연화 롯드 */
   var ROD_TYPES = [
-    { key:'kissC', name:'키스롯드 C컬', curl:'C', feature:'깔끔한 C컬 · 아이보리', eyes:['round','almond','up'], lens:['M','L'], img:'assets/rod/kissC.png', cutoutImg:'assets/rod/cutout/kissC.png',
+    { key:'kissC', name:'키스롯드 C컬', curl:'C', feature:'깔끔한 C컬 · 아이보리', eyes:['round','almond','up'], lens:['M','L'], img:'assets/rod/kissC.png', cutoutImg:'assets/rod/cutout/kissC.png?v=2',
       hf:0.92, topPow:0.60, botPow:0.60,
       grad:[[0,'#ffffff'],[0.2,'#f7f2ec'],[0.55,'#e8dfd4'],[0.8,'#d0c4b7'],[1,'#b4a698']], rim:'rgba(255,255,255,0.78)', tex:'milk' },
-    { key:'kissL', name:'키스롯드 L컬', curl:'L', feature:'각진 L컬 · 아이보리', eyes:['droop','almond','up'], lens:['M','L'], img:'assets/rod/kiss.png', cutoutImg:'assets/rod/cutout/kissL.png',
+    { key:'kissL', name:'키스롯드 L컬', curl:'L', feature:'각진 L컬 · 아이보리', eyes:['droop','almond','up'], lens:['M','L'], img:'assets/rod/kiss.png', cutoutImg:'assets/rod/cutout/kissL.png?v=2',
       hf:0.98, topPow:0.28, botPow:0.36,
       grad:[[0,'#ffffff'],[0.2,'#f8f3ee'],[0.55,'#eae1d6'],[0.8,'#d1c5b8'],[1,'#b5a799']], rim:'rgba(255,255,255,0.8)', tex:'milk' },
-    { key:'pearl', name:'진주롯드', curl:'C', feature:'펄 화이트 · 우아한 C컬', eyes:['round','almond'], lens:['S','M','L'], img:'assets/rod/pearl.png', cutoutImg:'assets/rod/cutout/pearl.png', cutH:0.95,
+    { key:'pearl', name:'진주롯드', curl:'C', feature:'펄 화이트 · 우아한 C컬', eyes:['round','almond'], lens:['S','M','L'], img:'assets/rod/pearl.png', cutoutImg:'assets/rod/cutout/pearl.png?v=2', cutH:0.95,
       hf:1.02, topPow:0.72, botPow:0.38,
       grad:[[0,'#fffafc'],[0.18,'#fbe4ee'],[0.5,'#f2c7da'],[0.8,'#d9a4bb'],[1,'#b9829a']], rim:'rgba(255,255,255,0.88)', tex:'pearl' },
-    { key:'bread', name:'식빵롯드', curl:'C', feature:'도톰 말랑 · 자연 볼륨', eyes:['round','droop','almond'], lens:['M','L'], img:'assets/rod/bread.png', cutoutImg:'assets/rod/cutout/bread.png', cutH:0.90,
+    { key:'bread', name:'식빵롯드', curl:'C', feature:'도톰 말랑 · 자연 볼륨', eyes:['round','droop','almond'], lens:['M','L'], img:'assets/rod/bread.png', cutoutImg:'assets/rod/cutout/bread.png?v=2', cutH:0.90,
       hf:1.18, topPow:0.26, botPow:0.30, scallop:0.05,
       grad:[[0,'#fff6e3'],[0.2,'#f8e7c8'],[0.5,'#ecd3a9'],[0.8,'#d6b988'],[1,'#b99a69']], rim:'rgba(255,255,255,0.72)', tex:'bread' },
-    { key:'mango', name:'망고롯드', curl:'LC', feature:'물방울 C + 끝 LC', eyes:['droop','up','almond'], lens:['M','L'], img:'assets/rod/mango.png', cutoutImg:'assets/rod/cutout/mango.png',
+    { key:'mango', name:'망고롯드', curl:'LC', feature:'물방울 C + 끝 LC', eyes:['droop','up','almond'], lens:['M','L'], img:'assets/rod/mango.png', cutoutImg:'assets/rod/cutout/mango.png?v=2',
       hf:1.0, topPow:0.52, botPow:0.46, shift:0.14,
       grad:[[0,'#fff4c2'],[0.2,'#ffe07a'],[0.5,'#ffc25e'],[0.8,'#f79a5e'],[1,'#d97b4a']], rim:'rgba(255,255,255,0.72)', tex:'mango' },
-    { key:'romansa', name:'로만사 CUL', curl:'CUL', feature:'민트·핑크 클래식 아치', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/romansaB.png', cutoutImg:'assets/rod/cutout/romansa.png',
+    { key:'romansa', name:'로만사 CUL', curl:'CUL', feature:'민트·핑크 클래식 아치', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/romansaB.png', cutoutImg:'assets/rod/cutout/romansa.png?v=2',
       hf:1.0, topPow:0.50, botPow:0.50,
       grad:[[0,'#d2faf1'],[0.16,'#9aefe0'],[0.46,'#5ed1bc'],[0.78,'#39ab96'],[1,'#2a8d7b']], rim:'rgba(255,255,255,0.58)', tex:'arch' },
-    { key:'snail', name:'달팽이롯드', curl:'CU', feature:'돌출눈 · 도톰 볼륨', eyes:['round','up'], lens:['M','L'], img:'assets/rod/snail.png', cutoutImg:'assets/rod/cutout/snail.png',
+    { key:'snail', name:'달팽이롯드', curl:'CU', feature:'돌출눈 · 도톰 볼륨', eyes:['round','up'], lens:['M','L'], img:'assets/rod/snail.png', cutoutImg:'assets/rod/cutout/snail.png?v=2',
       hf:1.14, topPow:0.34, botPow:0.34,
       grad:[[0,'#eef6ff'],[0.2,'#bfe0fb'],[0.5,'#93b9f2'],[0.8,'#7f93da'],[1,'#6a6fc0']], rim:'rgba(255,255,255,0.74)', tex:'snail' },
-    { key:'songpyeon', name:'송편롯드', curl:'L', feature:'긴 모·대칭 반달', eyes:['almond','droop'], lens:['L'], img:'assets/rod/songpyeon.png', cutoutImg:'assets/rod/cutout/songpyeon.png', cutFit:'stretch', cutW:0.92, cutH:1.20,
+    { key:'songpyeon', name:'송편롯드', curl:'L', feature:'긴 모·대칭 반달', eyes:['almond','droop'], lens:['L'], img:'assets/rod/songpyeon.png', cutoutImg:'assets/rod/cutout/songpyeon.png?v=2', cutFit:'stretch', cutW:0.92, cutH:1.20,
       hf:0.94, topPow:0.46, botPow:0.74,
       grad:[[0,'#f4ffe6'],[0.2,'#d8f7b6'],[0.5,'#b2e88a'],[0.8,'#8fcf6c'],[1,'#6fae55']], rim:'rgba(255,255,255,0.72)', tex:'moon' },
-    { key:'crown', name:'왕관롯드', curl:'crown', feature:'짧은 모·밀착 대칭', eyes:['round','up'], lens:['S','M'], img:'assets/rod/crown.png', cutoutImg:'assets/rod/cutout/crown.png',
+    { key:'crown', name:'왕관롯드', curl:'crown', feature:'짧은 모·밀착 대칭', eyes:['round','up'], lens:['S','M'], img:'assets/rod/crown.png', cutoutImg:'assets/rod/cutout/crown.png?v=2',
       hf:0.90, topPow:0.50, botPow:0.50, scallop:0.10,
       grad:[[0,'#fff2fb'],[0.2,'#f9d6f0'],[0.5,'#e6b7ea'],[0.8,'#c09ae0'],[1,'#9a7cc6']], rim:'rgba(255,255,255,0.8)', tex:'crown' },
-    { key:'yeonhwa', name:'연화 롯드', curl:'I', feature:'1제 연화 전용 · 초슬림', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/yeonhwa.png', cutoutImg:'assets/rod/cutout/yeonhwa.png', cutFit:'stretch', cutW:0.98, cutH:1.00,
+    { key:'yeonhwa', name:'연화 롯드', curl:'I', feature:'1제 연화 전용 · 초슬림', eyes:['round','almond','droop','up'], lens:['S','M','L'], img:'assets/rod/yeonhwa.png', cutoutImg:'assets/rod/cutout/yeonhwa.png?v=2', cutFit:'stretch', cutW:0.98, cutH:1.00,
       hf:0.30, topPow:0.30, botPow:0.30, alpha:0.88,
       grad:[[0,'rgba(255,248,242,0.95)'],[0.25,'#f7e3d3'],[0.55,'#efd0bb'],[0.8,'#e2bca4'],[1,'#cfa48c']], rim:'rgba(255,255,255,0.82)', tex:'slim' }
   ];
@@ -1287,7 +1287,8 @@
     }
     var tg = rodCutTmp.getContext('2d');
     tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, cw, ch);
-    tg.setTransform(S * DPR, 0, 0, S * DPR, 0, 0);
+    tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high';
+    var K = S * DPR;                        // 디자인 단위 → 기기 픽셀
     var P0 = rodPt(0), P1 = rodPt(1);
     var span = Math.abs(P1.x - P0.x);
     var halfH = ROD.h * rodCfg.hf;
@@ -1302,16 +1303,29 @@
       for(var it = 0; it < 18; it++){ m = (lo + hi) / 2; px = rodPt(m).x; if(px < x) lo = m; else hi = m; }
       return (lo + hi) / 2;
     }
-    var n = Math.max(60, Math.round(W / 5));
-    for(var i = 0; i < n; i++){
-      var xa = x0 + W * i / n, xb = x0 + W * (i + 1) / n;
-      var py = rodPt(uAt((xa + xb) / 2)).y;
-      var sx = i * iw / n, sw = iw / n;
-      tg.drawImage(img, sx, 0, sw, ih, xa, py - H / 2, (xb - xa) + 0.8, H);
+    // 기기 픽셀 1열 단위로 잘라 곡선(rodPt)을 따라 내려 그린다 → 겹침·이중 리샘플링 없이 1:1 픽셀 매칭
+    var dx0 = Math.round(x0 * K), dwPx = Math.max(1, Math.round(W * K)), dhPx = Math.max(1, Math.round(H * K));
+    for(var i = 0; i < dwPx; i++){
+      var py = rodPt(uAt(x0 + W * (i + 0.5) / dwPx)).y;
+      var sx = i * iw / dwPx, sw = iw / dwPx;
+      var swc = Math.min(sw + 0.5, iw - sx);
+      tg.drawImage(img, sx, 0, swc, ih, dx0 + i, (py - H / 2) * K, 1, dhPx);
     }
+    // 실리콘 윗 능선의 얇은 광택(탱글) — 실루엣 안쪽에만 아주 옅게
+    tg.save();
+    tg.globalCompositeOperation = 'source-atop';
+    var k2, uu, pp, hh;
+    tg.beginPath();
+    for(k2 = 0; k2 <= 40; k2++){ uu = k2 / 40; pp = rodPt(uu); hh = rodHalf(uu, 'top'); if(k2 === 0) tg.moveTo(pp.x * K, (pp.y - hh * 0.98) * K); else tg.lineTo(pp.x * K, (pp.y - hh * 0.98) * K); }
+    for(k2 = 40; k2 >= 0; k2--){ uu = k2 / 40; pp = rodPt(uu); hh = rodHalf(uu, 'top'); tg.lineTo(pp.x * K, (pp.y - hh * 0.66) * K); }
+    tg.closePath(); tg.clip();
+    tg.fillStyle = 'rgba(255,255,255,0.12)';
+    tg.fillRect(0, 0, cw, ch);
+    tg.restore();
+    // 피부에 밀착된 얇고 또렷한 접촉 그림자
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.save();
-    g.shadowColor = 'rgba(108,56,42,0.34)'; g.shadowBlur = 22 * S * DPR; g.shadowOffsetY = 16 * S * DPR;
+    g.shadowColor = 'rgba(88,44,32,0.46)'; g.shadowBlur = 3.0 * K; g.shadowOffsetY = 2.4 * K;
     g.globalAlpha = alpha;
     g.drawImage(rodCutTmp, 0, 0);
     g.restore();
@@ -1554,7 +1568,7 @@
     if(!customer) return;
     var r = wrap.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    DPR = Math.min(window.devicePixelRatio || 1, 3);
     CV.width = Math.round(W * DPR); CV.height = Math.round(H * DPR);
     S = Math.min(W / 1000, H / 700);
     OX = (W - 1000 * S) / 2; OY = (H - 700 * S) / 2;
@@ -1935,9 +1949,13 @@
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = alpha;
-    ctx.translate((OX + (rodC.x + rx) * S) * DPR, (OY + (rodC.y + ry) * S) * DPR);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    // 회전이 없을 때는 스프라이트를 기기 픽셀에 1:1 정수 정렬(부분픽셀 리샘플링 방지)
+    var ox = Math.round(rodC.x * S * DPR), oy = Math.round(rodC.y * S * DPR);
+    var tx = Math.round((OX + (rodC.x + rx) * S) * DPR), ty = Math.round((OY + (rodC.y + ry) * S) * DPR);
+    ctx.translate(tx, ty);
     if(rot) ctx.rotate(rot);
-    ctx.drawImage(rodSprite, -rodC.x * S * DPR, -rodC.y * S * DPR);
+    ctx.drawImage(rodSprite, -ox, -oy);
     ctx.restore();
   }
   function drawRodLayer(now, alpha){
@@ -3168,18 +3186,19 @@
     }
   }
   function drawMiniRod(cv, t){
-    var Wm = 150, Hm = 44, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var Wm = 150, Hm = 44, dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.round(Wm * dpr); cv.height = Math.round(Hm * dpr);
     var g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, Wm, Hm);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     var cut = rodCutout(t);
     if(cut){
       var mw = Wm - 12, mh = Hm - 10;
       var kc = Math.min(mw / cut.naturalWidth, mh / cut.naturalHeight);
       var dw = cut.naturalWidth * kc, dh = cut.naturalHeight * kc;
       g.save();
-      g.shadowColor = 'rgba(120,80,60,0.30)'; g.shadowBlur = 3; g.shadowOffsetY = 1.5;
+      g.shadowColor = 'rgba(110,70,52,0.34)'; g.shadowBlur = 1.6; g.shadowOffsetY = 0.9;
       g.drawImage(cut, (Wm - dw) / 2, (Hm - dh) / 2, dw, dh);
       g.restore();
       return;
