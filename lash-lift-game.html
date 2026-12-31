@@ -424,9 +424,39 @@
   .result-best .new { display: inline-block; margin-left: 5px; font-size: 10.5px; font-weight: 800; color: #fff; background: #e88295; border-radius: 999px; padding: 2px 8px; vertical-align: 1px; }
   .result-actions { display: flex; gap: 8px; margin-top: 14px; }
   .result-actions .btn-ghost { flex: 0 0 auto; }
+
+  /* ── 잠금 게이트 (비밀번호 0000, 같은 탭 세션 유지) ── */
+  body.lg-locked { overflow: hidden; }
+  .lg-lock { position: fixed; inset: 0; z-index: 9999; background: #fbf8f9; display: flex; align-items: center; justify-content: center; padding: 24px 16px; overflow: hidden; touch-action: none; overscroll-behavior: contain; }
+  .lg-lock-in { width: 100%; max-width: 360px; background: #fff; border: 1px solid rgba(232, 130, 149, .24); border-radius: 18px; box-shadow: 0 12px 32px rgba(190, 70, 94, .12); padding: 26px 22px 22px; text-align: center; }
+  .lg-lock-ico { font-size: 28px; line-height: 1; }
+  .lg-lock-in b { display: block; margin-top: 8px; font-size: 16px; font-weight: 900; color: #242229; letter-spacing: -.02em; }
+  .lg-lock-in p { margin: 6px 0 14px; font-size: 12px; color: #6a6674; line-height: 1.55; }
+  .lg-lock-pw { display: block; width: 100%; box-sizing: border-box; text-align: center; font-size: 20px; font-weight: 800; letter-spacing: .35em; padding: 12px 10px; border: 1px solid rgba(232, 130, 149, .34); border-radius: 12px; font-family: inherit; color: #242229; background: #fff; }
+  .lg-lock-pw:focus { outline: none; border-color: #e88295; box-shadow: 0 0 0 3px rgba(232, 130, 149, .16); }
+  .lg-lock-err { min-height: 18px; margin-top: 7px; font-size: 11.5px; font-weight: 800; color: #be465e; }
+  .lg-lock-btn { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #f3a7b8, #e88295); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
+<div class="lg-lock" id="lgLock" role="dialog" aria-modal="true" aria-labelledby="lgLockT">
+  <div class="lg-lock-in">
+    <div class="lg-lock-ico" aria-hidden="true">🔒</div>
+    <b id="lgLockT">시술 시뮬레이션 잠금</b>
+    <p>비밀번호를 입력하면 속눈썹펌 시술 시뮬레이션이 열립니다.</p>
+    <input type="password" id="lgLockPw" class="lg-lock-pw" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="시술 시뮬레이션 비밀번호">
+    <div class="lg-lock-err" id="lgLockErr" aria-live="polite"></div>
+    <button type="button" class="lg-lock-btn" id="lgLockBtn">열기</button>
+  </div>
+</div>
+<script>
+(function(){
+  var g = document.getElementById('lgLock');
+  var open = false; try { open = sessionStorage.getItem('sbp_game_unlock') === '1'; } catch(e){}
+  if(open){ g.hidden = true; }
+  else { document.body.classList.add('lg-locked'); }
+})();
+</script>
 <header class="topbar">
   <a class="top-back" href="board.html">← 자료실로</a>
   <div class="top-brand">SEILIN BEAUTY</div>
@@ -4424,6 +4454,47 @@
       return lashes.map(function(l){ return { i:l.i, state:l.state, root:{ x:l.root.x, y:l.root.y }, T:{ x:l.T.x, y:l.T.y }, tip:{ x:l.tip.x, y:l.tip.y } }; });
     }
   };
+})();
+</script>
+<script>
+/* ── 잠금 게이트: 비밀번호 0000 을 넣어야 게임이 열립니다 (자료실 0000 잠금과 같은 키) ── */
+(function(){
+  var KEY = atob('MDAwMA==');
+  var SS = 'sbp_game_unlock';
+  var gate = document.getElementById('lgLock');
+  if(!gate) return;
+  var body = document.body;
+  function setInert(on){
+    for(var i = 0; i < body.children.length; i++){
+      var el = body.children[i];
+      if(el === gate || el.tagName === 'SCRIPT') continue;
+      el.inert = on;
+    }
+  }
+  function open(){
+    gate.hidden = true;
+    body.classList.remove('lg-locked');
+    setInert(false);
+  }
+  var unlocked = false; try { unlocked = sessionStorage.getItem(SS) === '1'; } catch(e){}
+  if(unlocked){ open(); return; }
+  setInert(true);
+  var pw = document.getElementById('lgLockPw'), err = document.getElementById('lgLockErr'), btn = document.getElementById('lgLockBtn');
+  function attempt(){
+    var val = String(pw.value || '').trim();
+    if(val === KEY){
+      err.textContent = '';
+      pw.value = '';
+      try { sessionStorage.setItem(SS, '1'); } catch(e){}
+      open();
+    } else {
+      err.textContent = '비밀번호가 맞지 않습니다.';
+      try { pw.focus(); pw.select(); } catch(e){}
+    }
+  }
+  btn.addEventListener('click', attempt);
+  pw.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); attempt(); } });
+  pw.addEventListener('input', function(){ if(err.textContent) err.textContent = ''; });
 })();
 </script>
 </body>
