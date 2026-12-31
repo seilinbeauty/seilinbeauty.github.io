@@ -4,7 +4,8 @@
    - 페이지 조회수(pv): 같은 기기·같은 페이지 30분에 1회(새로고침 중복 방지) · 방문자(uv): 기기당 하루 1회
    - 페이지 이벤트(이벤트 위임): board-charts.html 'PDF 받기' 클릭(pg_board_charts_html_ev_pdf),
      lash-lift-game.html '새로 시작'(ev_start)·'시술 완료'(ev_finish)·'다시 시술하기'(ev_again)
-   - 로컬·자동화 브라우저·?notrack=1·dia_no_track 기기, 관리·미리보기 페이지(preview·*-ops·sb-* 등)는 세지 않습니다.
+   - 로컬·자동화 브라우저(webdriver·HeadlessChrome 등)·?notrack=1(영구 플래그 sb_notrack=1) 기기·관리자/도현 님 본인 계정 로그인 기기,
+     관리·미리보기 페이지(preview·*-ops·sb-* 등)는 세지 않습니다. (2026-12-31 제외 규칙 강화)
    - 페이지 이름(pg_ 키)은 파일 이름을 영문 슬러그로 바꾼 것이고, 한글 표시명은 dia-academy-ops.html 이 담당합니다. */
 (function(){
   var BASE = 'https://firestore.googleapis.com/v1/projects/seilindia/databases/(default)/';
@@ -40,20 +41,79 @@
     return String(file).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
   function kstDay(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
-  function trackOff(){
-    try {
-      if (!window.fetch) return true;
-      if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) return true;
-      if (navigator.webdriver === true) return true;
-      if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|\bbot\b|crawler|spider/i.test(navigator.userAgent || '')) return true;
-      if (/[?&]notrack=1(?:&|$)/.test(location.search || '')) {
-        try { localStorage.setItem('dia_no_track', '1'); } catch(e){}
-        return true;
-      }
-      try { if (localStorage.getItem('dia_no_track') === '1') return true; } catch(e){}
-    } catch(e){ return true; }
+
+  /* 접속 집계 제외 공통 규칙 (2026-12-31 강화 · 커비)
+     - 자동 검증 브라우저: navigator.webdriver=true · UA HeadlessChrome/Playwright/Puppeteer/PhantomJS/bot/crawl/spider
+     - ?notrack=1 한 번 열면 이 기기는 영구 제외(localStorage sb_notrack=1 · 옛 키 dia_no_track=1 도 함께 기록) · ?notrack=0 이면 해제(sb_track_on=1)
+     - 관리자·도현 님 본인 계정 흔적(dia_login_member·dia_login_member_bak·dia_sns_auth·dia_sns_user·dia_sns_linked_ig·운영센터 인증)이
+       보이면 자동으로 sb_notrack=1 을 켜고 제외한다. dia-track.js·dia-pv.js·dia-fb.js·인라인 집계 블록이 같은 규칙을 쓴다. */
+  var NT_OWNER_IDS = ['staff', '세이린뷰티', '문도현', '라현균', '쀼쀼쀼', 'seilin_beauty', 'seilin0_0', 'sei_lin0.0', 'rrkdwldl', 'seilin', 'test@gmail.com'];
+  function ntOwnerText(v){
+    var s = String(v == null ? '' : v).replace(/^@+/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if(!s) return false;
+    for(var i = 0; i < NT_OWNER_IDS.length; i++){
+      var t = NT_OWNER_IDS[i];
+      if(t === 'staff' || t === 'seilin' || t === 'test@gmail.com'){ if(s === t) return true; }
+      else if(s.indexOf(t) !== -1) return true;
+    }
     return false;
   }
+  function ntOwnerScan(v, d){
+    if(v == null) return false;
+    if(typeof v === 'string'){
+      var s = String(v).trim();
+      if(s.charAt(0) === '{' || s.charAt(0) === '['){ try{ return ntOwnerScan(JSON.parse(s), (d || 0) + 1); }catch(e0){} }
+      return ntOwnerText(s);
+    }
+    if(typeof v !== 'object' || (d || 0) > 2) return false;
+    for(var k in v){ if(Object.prototype.hasOwnProperty.call(v, k) && ntOwnerScan(v[k], (d || 0) + 1)) return true; }
+    return false;
+  }
+  function ntOwner(){
+    try{
+      var keys = ['dia_login_member', 'dia_login_member_bak', 'dia_sns_auth', 'dia_sns_user', 'dia_sns_linked_ig'];
+      for(var i = 0; i < keys.length; i++){
+        var a = null, b = null;
+        try{ a = localStorage.getItem(keys[i]); }catch(e1){}
+        if(a && ntOwnerScan(a, 0)) return true;
+        try{ b = sessionStorage.getItem(keys[i]); }catch(e2){}
+        if(b && ntOwnerScan(b, 0)) return true;
+      }
+      var ss = ['dia_ops_ss', 'dia_qna_admin', 'dia_staff_ok'];
+      for(var j = 0; j < ss.length; j++){
+        try{ if(sessionStorage.getItem(ss[j]) === '1') return true; }catch(e3){}
+      }
+    }catch(e4){}
+    return false;
+  }
+  function ntOff(){
+    try{
+      if(!window.fetch) return true;
+      if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) return true;
+      var q = location.search || '';
+      if(/[?&]notrack=1(?:&|$)/.test(q)){
+        try{ localStorage.setItem('sb_notrack', '1'); localStorage.setItem('dia_no_track', '1'); localStorage.removeItem('sb_track_on'); }catch(e0){}
+        return true;
+      }
+      if(/[?&]notrack=0(?:&|$)/.test(q)){
+        try{ localStorage.removeItem('sb_notrack'); localStorage.removeItem('dia_no_track'); localStorage.setItem('sb_track_on', '1'); }catch(e1){}
+      }
+      var force = false;
+      try{
+        if(localStorage.getItem('sb_notrack') === '1'){ try{ localStorage.setItem('dia_no_track', '1'); }catch(e2){} return true; }
+        if(localStorage.getItem('dia_no_track') === '1'){ try{ localStorage.setItem('sb_notrack', '1'); }catch(e2b){} return true; }
+        force = (localStorage.getItem('sb_track_on') === '1');
+      }catch(e3){}
+      if(!force && ntOwner()){
+        try{ localStorage.setItem('sb_notrack', '1'); localStorage.setItem('dia_no_track', '1'); }catch(e4){}
+        return true;
+      }
+      if(navigator.webdriver === true) return true;
+      if(/HeadlessChrome|Playwright|Puppeteer|PhantomJS|\bbot\b|crawl|spider/i.test(navigator.userAgent || '')) return true;
+    }catch(e9){ return true; }
+    return false;
+  }
+  function trackOff(){ return ntOff(); }
   function send(keys){
     try {
       if (!keys || !keys.length) return;
@@ -215,9 +275,7 @@
 
   /* 회원별 페이지 방문 · 체류 시간 트래커 (course_views/dia_user_trace_v1) */
   try {
-    if (!window.fetch) return;
-    if (localStorage.getItem('dia_no_track') === '1') return;
-    if (navigator.webdriver) return;
+    if (trackOff()) return;
     var uNick = '';
     try { uNick = String(localStorage.getItem('dia_login_member') || localStorage.getItem('dia_login_member_bak') || '').trim(); } catch(e){}
     if (!uNick) {
