@@ -1157,8 +1157,7 @@
       'dia-shop.html': '샵매매',
       'dia-shop-write.html': '샵매매작성',
       'dia-tools.html': '마케팅프로',
-      'dia-mypage.html': '마이페이지',
-      'dia-santa.html': '산타'
+      'dia-mypage.html': '마이페이지'
     };
     return map[p] || '';
   }

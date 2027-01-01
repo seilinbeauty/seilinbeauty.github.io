@@ -102,7 +102,7 @@
       if (!t) return;
       if (t.getAttribute('data-pagetab')) {
         nav.querySelectorAll('.ops-nav-item').forEach(function(x){ x.setAttribute('data-on', x === t ? '1' : '0'); });
-        ['ops-stats','ops-members','ops-course','ops-notice','ops-banner','ops-diaworld','ops-tag','ops-santa','ops-cats'].forEach(function(id){
+        ['ops-stats','ops-members','ops-course','ops-notice','ops-banner','ops-diaworld','ops-tag','ops-cats'].forEach(function(id){
           var el = document.getElementById(id); if (el) el.style.display = 'none';
         });
         panel.style.display = '';
