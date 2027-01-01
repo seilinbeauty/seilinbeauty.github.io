@@ -4569,6 +4569,7 @@
        칸: pv·uv(유입·기기별), inq(수강 문의 클릭: 위치·기기·유입별), cur(커리큘럼), dgs·dgd(자가진단 시작·완료), sc50·sc90(스크롤 50%·90%)
           btn_all·btn_mo·btn_pc(전체 버튼 클릭), b_<카테고리>(버튼 카테고리), bl_<버튼키>(개별 버튼)
           dw_<섹션>(섹션 체류 초), dv_<섹션>(섹션 도달 세션)
+          edw_<섹션>·edv_<섹션>·esc50·esc90(2027-01-01 추가: 위와 같은 값을 외부 유입(유입 채널이 direct가 아닐 때)만 따로 합산 — 전체 합산 키는 그대로 둠)
        기존 analytics/{날짜}.aca 조회수와 GA4 이벤트 전송은 그대로 둔다. -->
   <script>
     (function () {
@@ -4676,6 +4677,7 @@
           } catch (e) { return 'direct'; }
         }
         var CH = channel();
+        var EXT = (CH !== 'direct');   /* 2027-01-01: 외부 유입(네이버·카카오·구글·인스타·기타)만 섹션·스크롤을 ed* 키에 따로 합산 — 직접 유입은 dv_·dw_·sc* 만 */
         function send(pairs) {
           try {
             if (!pairs || !pairs.length) return;
@@ -4746,8 +4748,8 @@
             var h = Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0) - window.innerHeight;
             if (h <= 0) return;
             var ratio = (window.pageYOffset || de.scrollTop || 0) / h;
-            if (ratio >= 0.5 && !sget('aca_ev_s50')) { sset('aca_ev_s50'); inc(['sc50']); }
-            if (ratio >= 0.9 && !sget('aca_ev_s90')) { sset('aca_ev_s90'); inc(['sc90']); }
+            if (ratio >= 0.5 && !sget('aca_ev_s50')) { sset('aca_ev_s50'); inc(EXT ? ['sc50', 'esc50'] : ['sc50']); }
+            if (ratio >= 0.9 && !sget('aca_ev_s90')) { sset('aca_ev_s90'); inc(EXT ? ['sc90', 'esc90'] : ['sc90']); }
             if (sget('aca_ev_s50') && sget('aca_ev_s90')) window.removeEventListener('scroll', onScroll);
           } catch (ex) {}
         }
@@ -4817,7 +4819,8 @@
         /* ⑥ 섹션별 체류 시간 (2026-12-24 추가)
            실제 섹션: .hero / #reviews / #evidence / #authority / #difference / #courses / #addon / #diagnosis / #portfolio / #faq / #inquire / .closing-band / footer
            화면에 보이는 동안의 초를 메모리에 쌓고 15초마다 · 탭 전환 · 페이지 이탈 시 1회 몰아서 increment.
-           dw_<섹션> = 누적 초, dv_<섹션> = 도달 세션(세션당 1회). 한 번 flush 최대 300초. */
+           dw_<섹션> = 누적 초, dv_<섹션> = 도달 세션(세션당 1회). 한 번 flush 최대 300초.
+           EXT(외부 유입: CH !== 'direct')이면 같은 값을 edw_<섹션>·edv_<섹션>·esc50·esc90 에도 함께 올린다. */
         var SECS = [
           ['hero', '.hero'], ['reviews', '#reviews'], ['evidence', '#evidence'], ['authority', '#authority'],
           ['difference', '#difference'], ['courses', '#courses'], ['addon', '#addon'], ['diagnosis', '#diagnosis'],
@@ -4851,7 +4854,7 @@
                   var on = en.isIntersecting && (en.intersectionRatio >= 0.35 || en.intersectionRect.height >= vh * 0.35);
                   if (on && !vis[k]) {
                     vis[k] = 1;
-                    if (!sget('aca_dv_' + k)) { sset('aca_dv_' + k); inc(['dv_' + k]); }
+                    if (!sget('aca_dv_' + k)) { sset('aca_dv_' + k); inc(EXT ? ['dv_' + k, 'edv_' + k] : ['dv_' + k]); }
                   } else if (!on && vis[k]) { vis[k] = 0; }
                 }
               } catch (e2) {}
@@ -4868,7 +4871,7 @@
               if (acc[k] >= 1) {
                 var s = Math.round(acc[k]);
                 if (s > 300) s = 300;
-                if (s > 0) pairs.push(['dw_' + k, s]);
+                if (s > 0) { pairs.push(['dw_' + k, s]); if (EXT) pairs.push(['edw_' + k, s]); }
               }
               acc[k] = 0;
             }
