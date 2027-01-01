@@ -306,6 +306,136 @@
     savedName: savedName, saveName: saveName, kst: kst, kstDay: kstDay, safeId: safeId
   };
 
+  // ════════════════════════════════════════════════════════════════════
+  //  웹 푸시 알림 · 앱 아이콘 배지 — VAPID + Cloudflare Worker (2027-01-01)
+  //   · 로그인한 회원이 dia-chat.html 의 '알림 켜기' 로 켜고 끈다.
+  //   · 회원 열쇠(aliases)와 고객 쪽 열쇠(u_아이디)에 함께 등록해서
+  //     원장님으로 받는 알림과, 다른 원장님께 문의한 답장 알림을 모두 받는다.
+  //   · 모든 호출은 조용히 실패한다 — 채팅 보내기·화면에는 영향이 없다.
+  // ════════════════════════════════════════════════════════════════════
+  var PUSH_WORKER = 'https://dia-push.rrkdwldl.workers.dev';
+  function pushApi(path, body){
+    var opt = { method: body === undefined ? 'GET' : 'POST', cache: 'no-store' };
+    if(body !== undefined){ opt.headers = { 'Content-Type': 'application/json' }; opt.body = JSON.stringify(body); }
+    return fetch(PUSH_WORKER + path, opt);
+  }
+  function pushSupported(){
+    return !!(PUSH_WORKER && window.isSecureContext && navigator.serviceWorker && window.PushManager && window.Notification);
+  }
+  function pushB64u(s){
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while(s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function pushSw(){ return navigator.serviceWorker.ready; }
+  // 알림을 받을 열쇠들 — 로그인 회원의 별칭 전부 + 고객 쪽 열쇠(u_아이디)
+  function pushOwners(){
+    var me = member();
+    if(!me) return [];
+    var out = [], seen = {};
+    function add(k){
+      k = normId(k);
+      if(!k || seen[k] || out.length >= 12) return;
+      seen[k] = 1; out.push(k);
+    }
+    (me.aliases || []).forEach(add);
+    if(me.key) add('u_' + safeId(me.key));
+    return out;
+  }
+  function pushIsOn(){
+    if(!pushSupported()) return Promise.resolve(false);
+    return pushSw().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+      return !!(sub && Notification.permission === 'granted');
+    }, function(){ return false; });
+  }
+  function pushEnable(){
+    if(!pushSupported()) return Promise.reject(new Error('unsupported'));
+    var owners = pushOwners();
+    if(!owners.length) return Promise.reject(new Error('login'));
+    return Notification.requestPermission().then(function(perm){
+      if(perm !== 'granted') throw new Error('denied');
+      return pushApi('/vapid-public-key');
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(!d || !d.publicKey) throw new Error('key');
+      return pushSw().then(function(reg){
+        return reg.pushManager.getSubscription().then(function(old){
+          return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64u(d.publicKey) });
+        });
+      });
+    }).then(function(sub){
+      var j = sub.toJSON ? sub.toJSON() : null;
+      if(!j || !j.keys || !j.keys.p256dh){
+        var raw = null, k = sub.getKey ? sub.getKey('p256dh') : null;
+        if(k){ var b = new Uint8Array(k), s = ''; for(var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); raw = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+        var ra = null, ka = sub.getKey ? sub.getKey('auth') : null;
+        if(ka){ var b2 = new Uint8Array(ka), s2 = ''; for(var j2 = 0; j2 < b2.length; j2++) s2 += String.fromCharCode(b2[j2]); ra = btoa(s2).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+        j = { endpoint: sub.endpoint, keys: { p256dh: raw || '', auth: ra || '' } };
+      }
+      return Promise.all(owners.map(function(owner){
+        return pushApi('/subscribe', { owner: owner, subscription: j }).then(function(){ return true; }, function(){ return false; });
+      })).then(function(){ return true; });
+    });
+  }
+  function pushDisable(){
+    if(!pushSupported()) return Promise.resolve(false);
+    return pushSw().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+      if(!sub) return false;
+      var endpoint = sub.endpoint, owners = pushOwners();
+      return sub.unsubscribe().then(function(){
+        return Promise.all(owners.map(function(owner){
+          return pushApi('/unsubscribe', { owner: owner, endpoint: endpoint }).then(function(){ return true; }, function(){ return false; });
+        })).then(function(){ return true; });
+      }, function(){ return false; });
+    });
+  }
+  // 상대방에게 웹 푸시 알림 보내기 — 실패해도 채팅에는 영향 없음(기다리지 않음)
+  function pushNotify(owner, title, body, url){
+    if(!PUSH_WORKER || !owner) return;
+    try{
+      fetch(PUSH_WORKER + '/notify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', keepalive: true,
+        body: JSON.stringify({ owner: String(owner), title: String(title || '').slice(0, 80), body: String(body || '').slice(0, 160), badge: 1, url: String(url || '/dia-chat.html') })
+      }).then(function(){}, function(){});
+    }catch(e){}
+  }
+
+  // ── 앱 아이콘 빨간 숫자 배지 (안 읽은 채팅 합계) ──
+  var _badgeLast = -1, _badgeBusy = false, _badgeAt = 0;
+  function appBadgeSupported(){ return !!(navigator.setAppBadge && navigator.clearAppBadge); }
+  function applyAppBadge(n){
+    if(!appBadgeSupported()) return;
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if(n === _badgeLast) return;
+    _badgeLast = n;
+    try{
+      var p = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+      if(p && p.then) p.then(function(){}, function(){});
+    }catch(e){}
+  }
+  function refreshAppBadge(){
+    if(!appBadgeSupported() || document.hidden || _badgeBusy) return;
+    if(Date.now() - _badgeAt < 8000) return;
+    _badgeAt = Date.now(); _badgeBusy = true;
+    var me = member();
+    var cust = (me && me.key) ? ('u_' + safeId(me.key)) : custId();
+    var p1 = me ? roomsOfOwner(me.aliases).then(function(r){ return r || []; }, function(){ return []; }) : Promise.resolve([]);
+    var p2 = roomsOfCust(cust).then(function(r){ return r || []; }, function(){ return []; });
+    Promise.all([p1, p2]).then(function(res){
+      var n = 0, seen = {};
+      (res[0] || []).forEach(function(r){ if(!r || !r.id || seen[r.id]) return; seen[r.id] = 1; if(!읽었나(r.id, r.lastAt)) n += (r.unreadI || 0); });
+      (res[1] || []).forEach(function(r){ if(!r || !r.id || seen[r.id]) return; seen[r.id] = 1; if(!읽었나(r.id, r.lastAt)) n += (r.unreadC || 0); });
+      applyAppBadge(n);
+    }, function(){}).then(function(){ _badgeBusy = false; });
+  }
+  if(appBadgeSupported()){
+    setTimeout(function(){ refreshAppBadge(); }, 800);
+    setInterval(function(){ refreshAppBadge(); }, 30000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshAppBadge(); });
+    window.addEventListener('pageshow', function(){ refreshAppBadge(); });
+  }
+
   // ══════════════════════════════════════
   //  버튼·배지 — dia.html 마이페이지 · dia-course.html 카드/하단 탭
   // ══════════════════════════════════════
@@ -490,6 +620,59 @@
     return '연결이 잠깐 안 돼요. 잠시 뒤 다시 시도해 주세요.';
   }
 
+  // ── 알림 켜기/켜짐 버튼 (로그인 회원만 보임)
+  (function initPushBell(){
+    var bell = document.getElementById('chBell');
+    if(!bell) return;
+    if(!S.me || !pushSupported()){ bell.hidden = true; return; }
+    // 채팅 화면에서도 서비스 워커를 켜 둔다 (푸시 수신·알림 클릭 처리)
+    try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+    var on = false, busy = false;
+    function draw(){
+      bell.hidden = false;
+      bell.textContent = on ? '🔔 알림 켜짐' : '🔔 알림 켜기';
+      bell.className = on ? 'ch-bell on' : 'ch-bell';
+      bell.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    pushIsOn().then(function(v){ on = v; draw(); }, function(){ draw(); });
+    bell.addEventListener('click', function(){
+      if(busy) return;
+      busy = true;
+      if(on){
+        pushDisable().then(function(){ on = false; draw(); toast('알림을 껐어요.'); }, function(){ toast(failMsg()); }).then(function(){ busy = false; });
+      }else{
+        pushEnable().then(function(){
+          return pushIsOn();
+        }).then(function(v){
+          on = v; draw();
+          if(on) toast('알림을 켰어요. 새 메시지가 오면 폰으로 알려드려요.');
+          else toast('알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        }, function(e){
+          if(e && e.message === 'denied') toast('알림 권한이 꺼져 있어요. 폰 설정에서 알림을 허용해 주세요.');
+          else toast('알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        }).then(function(){ busy = false; });
+      }
+    });
+  })();
+
+  // 보낸 메시지를 상대방 폰으로 알림 (실패해도 채팅 전송에는 영향 없음)
+  function notifyOther(text){
+    try{
+      var url = '/dia-chat.html#r=' + encodeURIComponent(S.id);
+      if(S.side === 'i'){
+        var who = (S.room && S.room.cust) || '';
+        if(!who || who === 'staffnotice' || who === 'passnotice') return;
+        var otitle = (S.room && S.room.nick) || (S.me && S.me.nick) || S.owner || '원장님';
+        pushNotify(who, otitle, text, url);
+      }else{
+        var ow = (S.room && S.room.owner) || S.owner || '';
+        if(!ow) return;
+        var cname = (S.room && S.room.custName) || (S.me && S.me.nick) || '수강 문의';
+        pushNotify(ow, cname + ' · 뷰티수강 채팅', text, url);
+      }
+    }catch(e){}
+  }
+
   // ── 목록
   function showList(){
     stopPoll();
@@ -663,6 +846,7 @@
       drawMsgs(rows, first);
       읽음기록(id);
       읽음대기에(id, S.side);
+      refreshAppBadge();
     }, function(){});
   }
   function drawMsgs(rows, first){
@@ -708,6 +892,7 @@
           input.value = '';
           input.style.height = '';
           S.busy = false;
+          notifyOther(text);
           loadMsgs(false);
         }, function(e){
           S.busy = false;

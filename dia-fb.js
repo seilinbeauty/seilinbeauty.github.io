@@ -994,6 +994,18 @@
   function ensureStaffRoom(rid, owner, nick){ return ensureRoom(rid, owner, nick, STAFF_CUST, STAFF_ROOM_NAME); }
   function ensurePassRoom(rid, owner, nick){ return ensureRoom(rid, owner, nick, PASS_CUST, PASS_ROOM_NAME); }
 
+  // 완료패스 지급을 폰 푸시로도 알림 — 실패해도 지급·기록에는 영향 없음(기다리지 않음)
+  var PUSH_WORKER = 'https://dia-push.rrkdwldl.workers.dev';
+  function pushNotifyPass(owner, title, body, url){
+    if(!PUSH_WORKER || !owner) return;
+    try{
+      fetch(PUSH_WORKER + '/notify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', keepalive: true,
+        body: JSON.stringify({ owner: String(owner), title: String(title || '').slice(0, 80), body: String(body || '').slice(0, 160), badge: 1, url: String(url || '/dia-chat.html') })
+      }).then(function(){}, function(){});
+    }catch(e){}
+  }
+
   // 완료패스 1장 지급 + 본인 채팅 안내 1건 + STAFF 방 기록 1건 (한 초대 건당 1회)
   function grantInvitePass(o){
     o = o || {};
@@ -1053,6 +1065,7 @@
           ];
           return commit(writes).then(function(){
             tidy('checks', cid);
+            pushNotifyPass(owner, '🎫 완료패스 1장이 지급됐어요', notice, '/dia-chat.html#r=' + encodeURIComponent(noticeRoomId));
             return { ok: true, at: new Date().toISOString(), roomId: roomId, noticeRoomId: noticeRoomId, pass: base + 1 };
           }, function(e2){
             tidy('checks', cid);
